@@ -24,7 +24,7 @@ privacy: { dataClass: public, network: none }
 disclaimer: professional
 seo:
   title: GST Calculator – Add/Remove GST, CGST, SGST, IGST + VAT
-  h1: GST & Tax Calculator
+  h1: GST Calculator
   description: GST calculator to add or remove GST with CGST, SGST and IGST split. Also VAT, sales tax and custom slabs for UK, UAE, USA and more. Free, in your browser.
   primaryKeyword: gst calculator
   secondaryKeywords: [gst calculator, vat calculator, sales tax calculator, reverse tax calculator]
