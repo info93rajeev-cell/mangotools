@@ -4,8 +4,9 @@ id: amazon-india-seller-fee-profit-estimator
 slug: amazon-india-seller-fee-profit-estimator
 status: beta
 tier: T2
-version: 0.2.0
+version: 0.2.1
 changelog:
+  - { version: 0.2.1, date: 2026-11-29, type: changed, summary: "Search title now says fee calculator and profit estimator." }
   - { version: 0.2.0, date: 2026-11-03, type: changed, summary: "All numbers now come from the tested profitability engine; fee GST claimable as ITC; break-even; separate ads and returns." }
   - { version: 0.1.1, date: 2026-11-03, type: fixed, summary: "Fee GST follows the fees; separate closing/weight fees; 0.6% TCS/TDS; no invented mode profits." }
   - { version: 0.1.0, date: 2026-10-14, type: added, summary: "Manual Amazon India profit, settlement, fee, tax and scenario estimates with local saved presets." }
@@ -23,8 +24,8 @@ capabilities: { print: true }
 privacy: { dataClass: personal, network: none }
 disclaimer: professional
 seo:
-  title: Amazon India Seller Fee Calculator – Profit & Settlement
-  description: Estimate Amazon India seller profit and settlement using your own fees, costs, GST and return adjustments. Browser-local calculation; no fee lookup.
+  title: Amazon India Seller Fee Calculator & Profit Estimator
+  description: "Amazon India seller fee calculator: enter your own fees, costs, GST and returns to estimate profit and settlement. Runs in your browser; no fee lookup."
   primaryKeyword: amazon india seller fee calculator
   secondaryKeywords: [amazon seller profit calculator india, amazon referral fee calculator, amazon closing fee calculator, amazon fba profit calculator india, amazon seller settlement estimate]
   h1: Amazon India Seller Fee & Profit Estimator
