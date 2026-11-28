@@ -24,12 +24,16 @@ export function breadcrumbList(items: Crumb[]) {
   };
 }
 
+/** Spellings people use for the brand; helps Google connect them to one entity. */
+const BRAND_ALIASES = ['Beyand The AI', 'Beyond The AI', 'BeyandTheAI'];
+
 export function organization(logoUrl: string) {
   return {
     '@context': CONTEXT,
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
     name: brand.name,
+    alternateName: BRAND_ALIASES,
     url: siteUrl,
     logo: absolute(logoUrl),
     ...(brand.parent
