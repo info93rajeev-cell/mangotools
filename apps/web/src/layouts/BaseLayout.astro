@@ -24,7 +24,14 @@ interface Props {
 const { title, description, path, template, jsonLd = [], noindex = false, showHeaderSearch = true } = Astro.props;
 const canonical = absolute(path);
 const robots = !indexable || noindex ? 'noindex' : 'index, follow';
-const ogImage = absolute(ogImageUrl);
+// Per-page share images live in assets/og/pages/<slug>.png (pnpm og); the default covers the rest.
+const pageImages = import.meta.glob<string>('../../../../assets/og/pages/*.png', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+const pageImage = pageImages[`../../../../assets/og/pages/${path.replace(/^\//, '')}.png`];
+const ogImage = absolute(pageImage ?? ogImageUrl);
 ---
 
 <!doctype html>

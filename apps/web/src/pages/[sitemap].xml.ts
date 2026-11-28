@@ -1,12 +1,23 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { absolute, indexable, listedTools, visibleCategories } from '../lib/site.ts';
+import { absolute, indexable, listedTools, toolById, visibleCategories } from '../lib/site.ts';
+
+/** Latest review date among the given tools; hub pages change when their tools do. */
+const latestReview = (ids: string[]): string | undefined =>
+  ids
+    .flatMap((id) => {
+      const tool = toolById.get(id);
+      return tool?.listed ? [tool.content.lastReviewed] : [];
+    })
+    .sort()
+    .at(-1);
 
 /** Indexable pages: home, /tools, visible categories and beta/stable tools. */
 export function indexablePages(): { path: string; lastmod?: string }[] {
+  const allIds = listedTools.map((t) => t.id);
   return [
-    { path: '/' },
-    { path: '/tools' },
-    ...visibleCategories.map((c) => ({ path: c.url })),
+    { path: '/', lastmod: latestReview(allIds) },
+    { path: '/tools', lastmod: latestReview(allIds) },
+    ...visibleCategories.map((c) => ({ path: c.url, lastmod: latestReview(c.toolIds) })),
     ...listedTools.map((t) => ({ path: t.url, lastmod: t.content.lastReviewed })),
   ];
 }
