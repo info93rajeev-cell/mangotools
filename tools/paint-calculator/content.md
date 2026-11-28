@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-05
+lastReviewed: 2026-11-29
 example: 001-room-4x3x2.7-m
 ---
 
@@ -88,6 +88,14 @@ application.
 ### Does this use AI?
 
 No. This tool is a deterministic calculator — the same inputs always give the same result.
+
+### How do I calculate paint for a room and ceiling in square feet?
+
+Choose ft and tick "Also paint the ceiling". A 12 × 10 ft room with 8 ft walls has 352 ft² of wall and 120 ft² of ceiling, 472 ft² in all. With 2 coats, coverage of 350 ft² per US gallon and no wastage, that is 2.70 gal, so three 1-gallon cans.
+
+### How do I calculate paint in square metres?
+
+Choose m. For the 4 × 3 m room in the worked example above, the net wall area is 34.11 m². With 2 coats at 10 m² per litre that is 6.82 L, or 7.50 L with a 10% wastage allowance.
 
 ## References
 

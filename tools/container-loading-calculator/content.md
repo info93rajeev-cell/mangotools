@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-09-30
+lastReviewed: 2026-11-29
 example: 001-40ft-standard-basic
 ---
 
@@ -75,6 +75,10 @@ Turn off stacking if your cargo genuinely cannot be stacked (fragile or top-load
 ### How is this different from the CBM Calculator and the Volumetric Weight Calculator?
 
 The [CBM Calculator](tool:cbm-calculator) works out carton and shipment volume on its own, without a container. The [Volumetric Weight Calculator](tool:volumetric-weight-calculator) turns a carton's size into a weight for courier and freight billing. This calculator compares carton volume and a simple loading grid against a specific container's capacity.
+
+### How many pallets fit in a 20 ft container?
+
+It depends on the loaded pallet size, and this tool gives a simple estimate. Enter the loaded pallet, including the pallet itself, as one carton. A 120 × 80 × 150 cm loaded pallet in a 20 ft standard container (589.8 × 235.2 × 239.3 cm inside) fits 4 along the length, 2 across the width and 1 high, which is 8 pallets in the simple grid, while the volume estimate says 23. The gap is why the grid number is the safer planning figure. Real loads that mix pallet directions can fit more, and stacking pallets needs loads that are strong enough. Confirm with your forwarder.
 
 ## References
 

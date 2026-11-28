@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-22
+lastReviewed: 2026-11-29
 example: 006-shipment-sample
 ---
 
@@ -58,6 +58,18 @@ Volume comparison only — not a guarantee of physical fit. Dimensions, orientat
 ### Are descriptions or shipment data uploaded?
 
 No. Processing is browser-local with no network upload. Descriptions/SKUs remain in browser memory and are excluded from numeric engine payloads. Copy and print include the current worksheet when you choose those actions.
+
+### How do I calculate CBM for sea freight?
+
+CBM is the volume in cubic metres: length × width × height of each carton in metres, times the number of cartons. 100 cartons of 50 × 40 × 30 cm are 0.06 m³ each, so 6.000 CBM in total. Enter the carton size and quantity above, or add several package types for a mixed shipment.
+
+### How many cubic feet is one CBM?
+
+One CBM is one cubic metre, which is about 35.315 cubic feet. The 6.000 CBM example above is 211.888 ft³.
+
+### Is sea freight charged per CBM?
+
+Part-container (LCL) sea freight is commonly quoted per cubic metre or per tonne, but the forwarder's quote and rules decide which applies. This calculator gives the CBM and does not know your rate or carrier terms, so use it to prepare the figure you give the forwarder.
 
 ## References
 
