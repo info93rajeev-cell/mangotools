@@ -64,6 +64,8 @@ const extras: Record<MemberType, MemberFieldKey[]> = {
 };
 export function memberFields(type: MemberType, method: string): MemberField[] {
   const base = [...COMMON_FIELDS, ...MEMBER_FIELDS[type]];
+  if (type === 'beam' || type === 'column')
+    base.push({ key: 'seismicHookLengthMm', kind: 'number', optional: true });
   if (method !== 'site-practice-method-b') return base;
   const optional = extras[type].map(
     (key): MemberField => ({ key, kind: 'number', optional: true }),
