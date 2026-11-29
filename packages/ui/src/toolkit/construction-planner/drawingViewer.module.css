@@ -1,0 +1,63 @@
+.viewer {
+  background: var(--surface, #fff);
+  color: var(--text, #17243a);
+  border: 1px solid #b9c9db;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+.viewer label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.viewer select {
+  max-width: 100%;
+  padding: 8px;
+}
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.controls input {
+  width: 75px;
+  padding: 8px;
+}
+.viewer button {
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.viewer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.canvas {
+  overflow: auto;
+  max-height: 70vh;
+  min-height: 120px;
+  border: 1px solid #b9c9db;
+  background: #e5eaf1;
+  margin-top: 12px;
+}
+.canvas canvas,
+.canvas img {
+  display: block;
+}
+@media (max-width: 600px) {
+  .viewer {
+    padding: 12px;
+  }
+}
+
+:global([data-theme="dark"]) .viewer {
+  background: #152238;
+  color: #e6eef8;
+  border-color: #405573;
+}
+:global([data-theme="dark"]) .canvas {
+  background: #22344e;
+}

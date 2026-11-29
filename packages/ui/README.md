@@ -382,3 +382,5 @@ All 18 recipes in the Food Planner catalog are now fully sourced, verified, and 
 Issue #360 connects new/open/sample projects to durable local storage. Project overview fields hydrate from the saved model; queued edits use the latest committed version. The sample is explicitly labelled and empty projects do not show example totals. Drawings require selected PDF/image content and retain the real filename/type/bytes. Backup restoration is awaited before reporting success; metadata-only imports remain pending until files are reattached. Save errors remain visible and block silently successful backups.
 
 Changelog: real Construction Planner project lifecycle, drawing intake and runtime backup integration. No new dependency or engine changes.
+
+Construction drawing viewer (#364): Drawings & Scope now loads actual stored PDF/image bytes, renders PDF pages through the existing same-origin PDF worker, and supports page/zoom controls. Missing files stay explicit. Preview scale is not a measurement scale; no CAD extraction or engineering approval is implied. Worker and image URL resources are released when switching files.
