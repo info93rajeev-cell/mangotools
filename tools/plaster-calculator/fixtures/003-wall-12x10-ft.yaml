@@ -1,0 +1,8 @@
+id: 003-wall-12x10-ft
+preset: civil/plaster-quantity-v2
+source:
+  type: hand-verified
+  citation: "12 x 10 ft = 120 ft2 - 3 x 7 ft door 21 ft2 = 99 ft2; 1 ft2 = 0.09290304 m2 so 99 ft2 = 9.19740096 m2; x 12 mm = 0.110368812 m3"
+input: { surfaceType: wall, unit: ft, length: "12", secondDimension: "10", quantity: "1", openings: [{ width: "3", height: "7", quantity: "1" }], thicknessUnit: mm, thickness: "12", wastagePercent: "0", materialMode: none }
+expected: { grossAreaFt2: "120.00", openingAreaFt2: "21.00", netAreaFt2: "99.00", netAreaM2: "9.20", wetVolumeM3: "0.110", wetVolumeLitres: "110.37" }
+expectedWarnings: [CIVIL_ASSUMPTION_NO_WASTAGE, CIVIL_INFO_PLASTER_MATERIAL, CIVIL_ESTIMATION_AID_ONLY, CIVIL_VERIFY_PLASTER_BEFORE_CONSTRUCTION, CIVIL_PLASTER_CONDITIONS_VARY, CIVIL_NOT_PROFESSIONAL_REPLACEMENT_MASON, CIVIL_PLASTER_SCOPE_LIMIT]

@@ -4,8 +4,9 @@ id: paint-calculator
 slug: paint-calculator
 status: beta
 tier: T2
-version: 0.3.1
+version: 0.3.2
 changelog:
+  - { version: 0.3.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
   - { version: 0.3.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention ceiling, walls, ft² and m²." }
   - { version: 0.3.0, date: 2026-10-05, type: added, summary: "Add compact workspace, Roof mode with uniform pitch, and selectable 2–4 place decimal presentation." }
   - { version: 0.2.0, date: 2026-10-01, type: changed, summary: "Room-dimension mode with optional ceiling, door/window rows, coverage in m²/L or ft²/gal, optional containers, converting units." }

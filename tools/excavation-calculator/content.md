@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-05
+lastReviewed: 2026-11-29
 example: 001-trench-swell-trucks
 ---
 
@@ -89,6 +89,10 @@ certified bill of quantities. Actual site quantities can differ due to soil cond
 side slopes, shoring, compaction, and local measurement rules — verify quantities before excavation,
 purchase, billing, or construction, and confirm the final figures with a licensed engineer, architect,
 contractor, or professional quantity surveyor.
+
+### Does this calculator handle sloped sides?
+
+No. It calculates vertical-sided trenches, footings and pits. For a sloped (battered) trench, the cross-section is a trapezoid: average width × depth, where the top width is the bottom width plus 2 × depth × the horizontal run per 1 of height. For example, a 1 m wide trench 2 m deep with 1:1 sides is 5 m wide at the top, so its average width is 3 m, its cross-section is 6 m² and 10 m of length is 60 m³. Slope stability, shoring and safe slopes must come from a qualified engineer and local rules, not from this estimate.
 
 ## References
 
