@@ -6,11 +6,11 @@ status: beta
 tier: T2
 version: 0.2.0
 changelog:
-  - { version: 0.2.0, date: 2026-11-29, type: changed, summary: "Working local project lifecycle, actual PDF/image viewer, confirmed manual member quantities, saved BBS/CSV and revision comparison; file-inclusive backup and missing-file recovery." }
+  - { version: 0.2.0, date: 2026-11-29, type: changed, summary: "Local projects, PDF/image viewing, manual member quantities, saved BBS/CSV, revision comparison and drawing backup recovery." }
   - { version: 0.1.0, date: 2026-11-15, type: added, summary: "Stage 2: Tab 1 Project Setup with project overview, drawing package, project summary, workflow roadmap, recent work, and getting started." }
 name: Construction Project Planner
 shortName: Project Planner
-summary: Plan one project's concrete and rebar quantities from confirmed manual inputs, view PDF/image drawings, export BBS and compare saved revisions locally.
+summary: Estimate concrete and rebar from confirmed manual inputs, view PDF/image drawings, export BBS and compare saved revisions locally.
 archetype: B
 preset: civil/construction-planner
 sample: residence-g3-sample
