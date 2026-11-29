@@ -84,12 +84,36 @@ function idbListProjects(db: IDBDatabase): Promise<ConstructionProjectSummary[]>
   });
 }
 
-function idbPutProject(db: IDBDatabase, toSave: ConstructionProject): Promise<void> {
+function nextSavedProject(project: ConstructionProject, existing?: ConstructionProject) {
+  if (existing && project.version !== existing.version)
+    throw new Error(
+      'Project was modified by another tab or session. Reload to see the latest changes.',
+    );
+  if (existing) assertRevisionsImmutable(existing, project);
+  return {
+    ...cloneVal(project),
+    schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
+    version: existing ? existing.version + 1 : (project.version ?? 1),
+  };
+}
+function idbPutProject(db: IDBDatabase, project: ConstructionProject): Promise<void> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_PROJECTS, 'readwrite');
-    const req = tx.objectStore(STORE_PROJECTS).put(toSave);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error ?? new Error(`Failed to save project ${toSave.id}`));
+    const store = tx.objectStore(STORE_PROJECTS);
+    const req = store.get(project.id);
+    let failure: Error | undefined;
+    req.onsuccess = () => {
+      try {
+        const existing = req.result as ConstructionProject | undefined;
+        store.put(nextSavedProject(project, existing));
+      } catch (error) {
+        failure = error instanceof Error ? error : new Error('Project save failed.');
+        tx.abort();
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () =>
+      reject(failure ?? tx.error ?? new Error('Project save failed.'));
   });
 }
 
@@ -195,21 +219,7 @@ export function createIndexedDbProjectStore(idb?: IDBFactory): ProjectStore {
       return idbListProjects(await getDb());
     },
     async saveProject(project: ConstructionProject): Promise<void> {
-      const existing = await this.getProject(project.id);
-      if (existing) {
-        if (project.version !== existing.version) {
-          throw new Error(
-            'Project was modified by another tab or session. Reload to see the latest changes.',
-          );
-        }
-        assertRevisionsImmutable(existing, project);
-      }
-      const toSave: ConstructionProject = {
-        ...cloneVal(project),
-        schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
-        version: existing ? existing.version + 1 : (project.version ?? 1),
-      };
-      return idbPutProject(await getDb(), toSave);
+      return idbPutProject(await getDb(), project);
     },
     async deleteProject(id: string): Promise<boolean> {
       const existing = await this.getProject(id);

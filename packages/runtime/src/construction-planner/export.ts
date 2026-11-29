@@ -12,6 +12,7 @@ import type {
   ImportProjectResult,
   ProjectExportBundle,
 } from './types.ts';
+import { validateImportedProject } from './validate-project.ts';
 
 export const MAX_PROJECT_EXPORT_BYTES = 25 * 1024 * 1024; // 25 MB
 
@@ -125,6 +126,7 @@ export function importProject(
 
   const bundle = parseResult.data;
   const project = bundle.project as unknown as ConstructionProject;
+  validateImportedProject(project);
   const existingSet = new Set(options?.existingProjectIds ?? []);
   const isExisting = existingSet.has(project.id);
 
