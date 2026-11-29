@@ -1,0 +1,63 @@
+import type { ConstructionProject } from '@mangotools/runtime';
+import { reportStrings as t } from './reportStrings.ts';
+export type SavedOutput = NonNullable<
+  ConstructionProject['revisions'][number]['calculationOutput']
+>;
+export type BbsItem = SavedOutput['bbsItems'][number];
+export const BBS_COLUMNS = [
+  ['barMark', t.mark],
+  ['memberId', t.memberId],
+  ['memberLabel', t.member],
+  ['memberType', t.type],
+  ['description', t.description],
+  ['diameterMm', t.diameter],
+  ['calculatedCuttingLengthMm', t.calculated],
+  ['singleBarCuttingLengthMm', t.cut],
+  ['singleBarCuttingLengthM', t.cutM],
+  ['barsPerMember', t.perMember],
+  ['totalBarCount', t.count],
+  ['totalLengthM', t.length],
+  ['unitWeightKgPerM', t.unitWeight],
+  ['totalWeightKg', t.weight],
+  ['totalWeightTonnes', t.tonnes],
+  ['cuttingMethodLabel', t.method],
+] as const satisfies readonly (readonly [keyof BbsItem, string])[];
+export function csvCell(value: string): string {
+  const safe = /^[\s]*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+export function bbsCsv(project: ConstructionProject, revisionNumber: number): string {
+  const output = project.revisions.find(
+    (r) => r.revisionNumber === revisionNumber,
+  )?.calculationOutput;
+  if (!output) throw new Error(t.noOutput);
+  const headers = [
+    t.projectId,
+    t.projectName,
+    t.revision,
+    ...BBS_COLUMNS.map(([, label]) => label),
+    t.shape,
+    t.dimensions,
+  ];
+  const rows = output.bbsItems.map((item) => [
+    project.id,
+    project.name,
+    String(revisionNumber),
+    ...BBS_COLUMNS.map(([key]) => item[key]),
+    item.shapeDetails.shapeType,
+    Object.entries(item.shapeDetails.dimensionsMm)
+      .map(([key, value]) => `${key}: ${value}`)
+      .join('; '),
+  ]);
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+}
+export function downloadBbs(project: ConstructionProject, revisionNumber: number) {
+  const url = URL.createObjectURL(
+    new Blob(['\uFEFF', bbsCsv(project, revisionNumber)], { type: 'text/csv;charset=utf-8' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `construction-bbs-r${revisionNumber}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

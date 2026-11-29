@@ -69,6 +69,10 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
       return exportStoredProject(storage.store, project, include);
     },
     addSheet,
-    handlePrint: () => window.print(),
+    handlePrint: () =>
+      runAction(async () => {
+        await storage.session.flush();
+        window.print();
+      }),
   };
 }
