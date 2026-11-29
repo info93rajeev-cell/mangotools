@@ -182,6 +182,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         <PlannerStage planner={p} />
       )}
 
+      <PersistentMemberEditor planner={p} />
       <ExportImportModal
         isOpen={p.isExportModalOpen}
         onClose={() => p.setIsExportModalOpen(false)}
@@ -225,14 +226,7 @@ function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructi
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
   if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
-  if (p.activeTab === 'concrete-rebar')
-    return (
-      <MemberEditor
-        key={`${p.project?.id}-${p.selectedMemberType}`}
-        planner={p}
-        initialType={p.selectedMemberType}
-      />
-    );
+  if (p.activeTab === 'concrete-rebar') return null;
   if (p.activeTab === 'drawings')
     return (
       <DrawingViewer
@@ -245,6 +239,22 @@ function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructi
   return (
     <div class="no-print">
       <StageNoticeCard activeTab={p.activeTab} onReturnToSetup={() => p.setActiveTab('setup')} />
+    </div>
+  );
+}
+
+function PersistentMemberEditor({
+  planner: p,
+}: {
+  planner: ReturnType<typeof useConstructionPlanner>;
+}) {
+  return (
+    <div class="no-print" hidden={p.activeTab !== 'concrete-rebar'}>
+      <MemberEditor
+        key={`${p.project?.id}-${p.selectedMemberType}`}
+        planner={p}
+        initialType={p.selectedMemberType}
+      />
     </div>
   );
 }

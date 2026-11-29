@@ -45,6 +45,7 @@ export function MemberEditor({
       <h2>{t.title}</h2>
       <p>{t.notice}</p>
       <p>{t.unsupported}</p>
+      <p>{t.draftNotice}</p>
       {!p.project ? (
         <p>{t.noProject}</p>
       ) : (

@@ -51,6 +51,8 @@ export const memberStrings = {
   notice:
     'Quantity estimate only. All dimensions are millimetres. This does not size or approve structural reinforcement. A qualified engineer must review detailing, assumptions and final output.',
   unsupported: 'Supported shapes only; no automatic drawing extraction or structural design.',
+  draftNotice:
+    'This member form is unsaved until you calculate and save. Entries stay while switching planner tabs; switching projects or closing this page discards an unsaved form.',
   calculate: 'Calculate and save new revision',
   calculating: 'Calculating…',
   newMember: 'New member',

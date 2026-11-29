@@ -276,5 +276,19 @@ for (const scheme of ['light', 'dark'] as const) {
         page.getByRole('combobox', { name: 'Drawing sheet', exact: true }).locator('option'),
       ).toHaveCount(1);
     });
+    test('member inputs remain while consulting the drawing tab', async ({ page }) => {
+      await newProject(page);
+      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Member label', exact: true }).fill('Unsaved F1');
+      await page.getByRole('spinbutton', { name: 'Length (mm)', exact: true }).fill('2350');
+      await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+      await expect(page.getByRole('textbox', { name: 'Member label', exact: true })).toHaveValue(
+        'Unsaved F1',
+      );
+      await expect(page.getByRole('spinbutton', { name: 'Length (mm)', exact: true })).toHaveValue(
+        '2350',
+      );
+    });
   });
 }
