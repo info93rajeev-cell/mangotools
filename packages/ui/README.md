@@ -376,3 +376,9 @@ All 18 recipes in the Food Planner catalog are now fully sourced, verified, and 
 - Occasion / Event classifications (`events: ['diwali', 'wedding', 'festival', ...]`) and country/region codes (`countries: ['IN', 'US', 'GB']`).
 - Promoted all 5 previously pending dishes (`samosa`, `paneer-tikka`, `pakoda`, `chana-masala`, `masala-chai`) with vector ingredient icons (`kabuli-chana.svg`, `tea-leaves.svg`), verified unit dimensions, and local reference pricing.
 - 0 recipes awaiting trials; all 18 recipes are ready and selectable across desktop and mobile workflows.
+
+## Construction project UI lifecycle
+
+Issue #360 connects new/open/sample projects to durable local storage. Project overview fields hydrate from the saved model; queued edits use the latest committed version. The sample is explicitly labelled and empty projects do not show example totals. Drawings require selected PDF/image content and retain the real filename/type/bytes. Backup restoration is awaited before reporting success; metadata-only imports remain pending until files are reattached. Save errors remain visible and block silently successful backups.
+
+Changelog: real Construction Planner project lifecycle, drawing intake and runtime backup integration. No new dependency or engine changes.

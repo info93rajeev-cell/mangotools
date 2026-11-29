@@ -129,6 +129,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
       )}
 
       <div class="no-print">
+        <ProjectActions planner={p} />
         <TabNavigation activeTab={p.activeTab} onSelectTab={p.setActiveTab} />
       </div>
 
@@ -178,8 +179,12 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         isOpen={p.isExportModalOpen}
         onClose={() => p.setIsExportModalOpen(false)}
         project={p.project}
-        onProjectImported={() => notify?.(t.importSuccessMsg)}
-        existingProjectIds={p.project ? [p.project.id] : []}
+        onProjectImported={async (result) => {
+          await p.restore(result);
+          notify?.(t.importSuccessMsg);
+        }}
+        onExportProject={p.exportProjectFile}
+        existingProjectIds={p.projects.map((project) => project.id)}
       />
       <DrawingUploadModal
         isOpen={p.isUploadModalOpen}
@@ -193,5 +198,52 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         recentWork={p.recentWork}
       />
     </div>
+  );
+}
+
+function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
+  return (
+    <section class="no-print" aria-label={t.openProject}>
+      <button type="button" disabled={!p.isStorageAvailable} onClick={p.createProject}>
+        {t.newProject}
+      </button>
+      <label>
+        {t.openProject}
+        <select
+          value={p.project?.id ?? ''}
+          onChange={(e) => void p.selectProject(e.currentTarget.value)}
+        >
+          <option value="" disabled>
+            {t.chooseProject}
+          </option>
+          {p.projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p role="status">
+        {p.saveStatus === 'saving'
+          ? t.autoSaveSaving
+          : p.saveStatus === 'saved'
+            ? t.autoSaveSaved
+            : t.autoSaveError}
+      </p>
+      {!p.project && <p>{t.emptyNotice}</p>}
+      {p.sheets.some((sheet) => sheet.status === 'Pending') && <p>{t.metadataNotice}</p>}
+      {p.project?.id.startsWith('sample-') && <p>{t.sampleNotice}</p>}
+      {p.error && (
+        <div role="alert">
+          <p>{p.error}</p>
+          <p>{t.saveFailure}</p>
+          {p.project && (
+            <button type="button" onClick={() => void p.selectProject(p.project?.id ?? '')}>
+              {t.reloadSaved}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

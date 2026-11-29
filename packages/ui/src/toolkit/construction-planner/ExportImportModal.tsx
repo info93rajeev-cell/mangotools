@@ -1,6 +1,5 @@
 import {
   type ConstructionProject,
-  exportProject,
   type ImportProjectResult,
   importProject,
 } from '@mangotools/runtime';
@@ -9,12 +8,14 @@ import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { usePlannerDialog } from './usePlannerDialog.ts';
 
 interface ExportImportModalProps {
   isOpen: boolean;
   onClose: () => void;
   project: ConstructionProject | null;
-  onProjectImported: (project: ConstructionProject) => void;
+  onProjectImported: (result: ImportProjectResult) => Promise<void>;
+  onExportProject: (includeDrawings: boolean) => Promise<string>;
   existingProjectIds: string[];
 }
 
@@ -117,18 +118,19 @@ function ExportImportSections({
 function useExportImportState(
   project: ConstructionProject | null,
   existingProjectIds: string[],
-  onProjectImported: (project: ConstructionProject) => void,
+  onProjectImported: (result: ImportProjectResult) => Promise<void>,
   onClose: () => void,
+  onExportProject: (includeDrawings: boolean) => Promise<string>,
 ) {
-  const [includeDrawings, setIncludeDrawings] = useState(true);
+  const [includeDrawings, setIncludeDrawings] = useState(false);
   const [conflict, setConflict] = useState<ImportConflict | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!project) return;
     try {
-      const jsonStr = exportProject(project, { includeDrawings });
+      const jsonStr = await onExportProject(includeDrawings);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       triggerDownload(
         blob,
@@ -150,7 +152,7 @@ function useExportImportState(
       if (res.status === 'conflict') {
         setConflict(res);
       } else {
-        onProjectImported(res.project);
+        await onProjectImported(res);
         onClose();
       }
     } catch (err) {
@@ -158,7 +160,7 @@ function useExportImportState(
     }
   };
 
-  const handleResolve = (resolution: 'replace' | 'copy') => {
+  const handleResolve = async (resolution: 'replace' | 'copy') => {
     if (!pendingText) return;
     try {
       const res = importProject(pendingText, {
@@ -166,7 +168,7 @@ function useExportImportState(
         onConflict: resolution,
       });
       if (res.status === 'success') {
-        onProjectImported(res.project);
+        await onProjectImported(res);
         setConflict(null);
         onClose();
       }
@@ -193,13 +195,21 @@ export function ExportImportModal({
   project,
   onProjectImported,
   existingProjectIds,
+  onExportProject,
 }: ExportImportModalProps) {
+  const state = useExportImportState(
+    project,
+    existingProjectIds,
+    onProjectImported,
+    onClose,
+    onExportProject,
+  );
+  const dialogRef = usePlannerDialog(isOpen, onClose);
   if (!isOpen) return null;
-
-  const state = useExportImportState(project, existingProjectIds, onProjectImported, onClose);
 
   return (
     <div
+      ref={dialogRef}
       class={styles.modalOverlay}
       role="dialog"
       aria-modal="true"
