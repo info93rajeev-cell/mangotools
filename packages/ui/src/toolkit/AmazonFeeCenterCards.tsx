@@ -88,6 +88,12 @@ export function AmazonFeeResultsSummaryCard({ state }: { state: AmazonFeeEstimat
         <span class={`${styles.ico} ${styles.icoGreen}`}>✓</span>
         <span>Profit & Settlement Estimate</span>
       </div>
+      {state.isSample ? (
+        <div class={styles.note} data-sample-banner="">
+          These are sample numbers, not your result. Replace the price, costs and fees with your own
+          from Seller Central.
+        </div>
+      ) : null}
       {state.error ? (
         <div class={styles.note} role="alert">
           {state.error}
@@ -205,6 +211,9 @@ export function AmazonFeeVisualCard({ state }: { state: AmazonFeeEstimatorState 
     color,
     share: Math.max(0, (Number(v) / price) * 100),
   }));
+  // On a loss the costs add up to more than the price: scale the bar so it never overflows.
+  const total = parts.reduce((sum, p) => sum + p.share, 0);
+  const fit = total > 100 ? 100 / total : 1;
   return (
     <section class={styles.card} aria-label="Revenue Allocation">
       <div class={styles.heading}>
@@ -213,7 +222,7 @@ export function AmazonFeeVisualCard({ state }: { state: AmazonFeeEstimatorState 
       </div>
       <div class={styles.bar}>
         {parts.map((p) => (
-          <span key={p.label} style={{ width: `${p.share}%`, background: p.color }} />
+          <span key={p.label} style={{ width: `${p.share * fit}%`, background: p.color }} />
         ))}
       </div>
       <div class={styles.legend}>

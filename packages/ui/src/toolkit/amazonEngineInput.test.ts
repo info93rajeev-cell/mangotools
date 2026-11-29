@@ -32,8 +32,13 @@ describe('Amazon studio → estimate.marketplace.manual-profitability@1 input', 
     expect(unregistered).not.toHaveProperty('tcs');
   });
 
-  it('a category makes the referral fee a percentage the engine computes', () => {
-    const input = amazonEngineInput({ ...AMAZON_DEFAULTS, category: 'electronics' });
+  it('a seller-entered referral percentage is computed by the engine; no rate is built in', () => {
+    const input = amazonEngineInput({
+      ...AMAZON_DEFAULTS,
+      referralMode: 'percent',
+      referralRatePercent: 8.5,
+    });
     expect(lines(input)[0]).toMatchObject({ mode: 'percent', ratePercent: '8.5' });
+    expect(lines(amazonEngineInput(AMAZON_DEFAULTS))[0]).toMatchObject({ mode: 'fixed' });
   });
 });

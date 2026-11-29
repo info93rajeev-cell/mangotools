@@ -59,9 +59,10 @@ export function VolumetricWeightSettings({
         <div class={styles.calloutTitle}>
           <span aria-hidden="true">💡</span> Common divisors:
         </div>
-        <div>• Air freight (IATA): 6000 cm³/kg</div>
-        <div>• Courier (e.g. DHL, FedEx): 5000 cm³/kg</div>
-        <div>• Custom: Enter your value</div>
+        <div>• Courier and e-commerce parcels: usually 5000 cm³/kg (about 139 in³/lb)</div>
+        <div>• Air cargo (IATA): 6000 cm³/kg (about 166 in³/lb)</div>
+        <div>• Road freight: often 4000 cm³/kg</div>
+        <div>• Divisors differ by carrier: use the one on your rate card.</div>
       </div>
     </div>
   );
@@ -134,6 +135,10 @@ export function VolumetricWeightResults({ result }: VolumetricResultsProps) {
             : result.governingFactor === 'actual'
               ? 'Actual weight exceeds volumetric weight (Actual Governs)'
               : 'Volumetric and actual weight are equal'}
+        </span>
+        <span class={styles.chargeableSub} data-billing-note="">
+          Exact weight. Carriers usually round the bill up to the next 0.5 kg or 1 kg and may add a
+          minimum charge, so check your rate card.
         </span>
       </div>
 

@@ -32,14 +32,15 @@ test('production Amazon studio loads initial result, computes live and resets to
   await expect(page.locator('[data-tool-presets]')).toHaveCount(0);
 });
 
-test('production Amazon studio category selection and ITC claim toggle update financial results', async ({
+test('production Amazon studio referral percentage and ITC claim toggle update financial results', async ({
   page,
 }) => {
   await gotoReady(page, `/${slug}`);
   await expect(primaryResult(page)).toHaveText('₹291.19');
 
-  // Category selection computes referral fee percentage dynamically
-  await page.locator('#amz-category').selectOption('electronics');
+  // A seller-entered referral percentage is computed from the selling price
+  await page.locator('#amz-category').selectOption('percent');
+  await page.locator('#amz-ref-rate').fill('8.5');
   await expect(primaryResult(page)).not.toHaveText('…');
   await expect(page.locator('#amz-ref-fee')).toHaveValue('₹127.50');
 
