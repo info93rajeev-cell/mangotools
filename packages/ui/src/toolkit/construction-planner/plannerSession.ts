@@ -1,0 +1,67 @@
+import type { ConstructionProject, ProjectStore } from '@mangotools/runtime';
+import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+
+export type PlannerSaveState = 'saved' | 'saving' | 'error' | 'unavailable';
+type Update = (project: ConstructionProject) => ConstructionProject;
+type Listener = (
+  project: ConstructionProject | null,
+  status: PlannerSaveState,
+  error: string,
+) => void;
+
+export class PlannerSession {
+  project: ConstructionProject | null = null;
+  private committed: ConstructionProject | null = null;
+  private queue: Promise<void> = Promise.resolve();
+  private failure: Error | null = null;
+  private generation = 0;
+  constructor(
+    readonly store: ProjectStore,
+    private readonly listener: Listener,
+  ) {}
+  async open(id: string) {
+    await this.queue;
+    const project = await this.store.getProject(id);
+    if (!project) throw new Error(t.noProjectFound);
+    this.failure = null;
+    this.committed = this.project = project;
+    this.listener(project, 'saved', '');
+  }
+  async install(
+    project: ConstructionProject,
+    drawings = new Map<string, ArrayBuffer>(),
+    replace = false,
+  ) {
+    await this.flush();
+    await this.store.restoreProject(project, drawings, replace);
+    await this.open(project.id);
+  }
+  update(change: Update): Promise<void> {
+    if (!this.project) return Promise.reject(new Error(t.createFirst));
+    const generation = ++this.generation;
+    this.project = change(this.project);
+    this.listener(this.project, 'saving', '');
+    const operation = this.queue.then(async () => {
+      if (this.failure) throw this.failure;
+      if (!this.committed) throw new Error(t.notLoaded);
+      const next = { ...change(this.committed), updatedAt: new Date().toISOString() };
+      await this.store.saveProject(next);
+      const saved = await this.store.getProject(next.id);
+      if (!saved) throw new Error(t.reopenFailed);
+      this.committed = saved;
+      if (generation === this.generation) {
+        this.project = saved;
+        this.listener(saved, 'saved', '');
+      }
+    });
+    this.queue = operation.catch((error: unknown) => {
+      this.failure = error instanceof Error ? error : new Error(t.saveFailed);
+      this.listener(this.project, 'error', this.failure.message);
+    });
+    return operation;
+  }
+  async flush() {
+    await this.queue;
+    if (this.failure) throw this.failure;
+  }
+}

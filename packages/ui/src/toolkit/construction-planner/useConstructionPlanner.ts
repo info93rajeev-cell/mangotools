@@ -1,130 +1,74 @@
-import type { ConstructionProject } from '@mangotools/runtime';
-import { useCallback, useMemo, useState } from 'preact/hooks';
-import { SAMPLE_PROJECT_OVERVIEW, SAMPLE_RECENT_WORK, SAMPLE_SHEETS } from './sampleData.ts';
-import type {
-  DrawingCategory,
-  PlannerTab,
-  ProjectOverviewState,
-  ProjectSummaryMetrics,
-  RecentWorkItem,
-  SheetMetadata,
-} from './types.ts';
+import { exportStoredProject } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
+import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import {
+  projectMetrics,
+  projectOverview,
+  projectRecentWork,
+  projectSheets,
+} from './projectModel.ts';
+import type { DrawingCategory, PlannerTab, ProjectOverviewState, SheetMetadata } from './types.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
-function sumMemberCounts(members: ConstructionProject['revisions'][0]['members']) {
-  const counts = { footing: 0, column: 0, beam: 0, slab: 0 };
-  for (const m of members) {
-    counts[m.memberType] += m.count.value;
-  }
-  return counts;
-}
-
-function calculateMetrics(
-  project: ConstructionProject | null,
-  isSampleLoaded: boolean,
-): ProjectSummaryMetrics {
-  if (!project && !isSampleLoaded) {
-    return {
-      totalMembers: 0,
-      pendingDrawings: 0,
-      lastRevision: 'None',
-      status: 'Draft',
-      footingsCount: 0,
-      columnsCount: 0,
-      beamsCount: 0,
-      slabsCount: 0,
-    };
-  }
-
-  const rev = project?.revisions[project.revisions.length - 1];
-  const counts = sumMemberCounts(rev?.members ?? []);
-  const total = counts.footing + counts.column + counts.beam + counts.slab;
-
-  return {
-    totalMembers: total || 124,
-    pendingDrawings: 2,
-    lastRevision: rev
-      ? `Rev ${rev.revisionNumber} · ${new Date(rev.createdAt).toLocaleDateString()}`
-      : '26 Nov 2026, 10:24',
-    status: 'In Progress',
-    footingsCount: counts.footing || 12,
-    columnsCount: counts.column || 28,
-    beamsCount: counts.beam || 36,
-    slabsCount: counts.slab || 48,
-  };
-}
-
-function usePlannerModals() {
+export function useConstructionPlanner(notify?: (message: string) => void) {
+  const [activeTab, setActiveTab] = useState<PlannerTab>('setup');
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedSheetCategory, setSelectedSheetCategory] = useState<DrawingCategory | null>(null);
-
+  const storage = usePlannerStorage();
+  const overview: ProjectOverviewState = {
+    ...projectOverview(storage.project),
+    projectName: storage.project?.name ?? '',
+  };
+  const runAction = async (action: () => Promise<unknown>) => {
+    try {
+      await action();
+    } catch (e) {
+      storage.setError(e instanceof Error ? e.message : t.fileReadFailed);
+    }
+  };
+  const setOverviewField = (key: keyof ProjectOverviewState, value: string) => {
+    if (!storage.project) {
+      storage.setError(t.createFirst);
+      return;
+    }
+    void runAction(() =>
+      storage.updateProject((p) =>
+        key === 'projectName'
+          ? { ...p, name: value }
+          : { ...p, overview: { ...projectOverview(p), [key]: value } },
+      ),
+    );
+  };
+  const addSheet = async (sheet: SheetMetadata, file: File) => {
+    await storage.addDrawing(sheet, file);
+    notify?.(t.attachmentSaved);
+  };
   return {
+    ...storage,
+    overview,
+    setOverviewField,
+    activeTab,
+    setActiveTab,
+    sheets: projectSheets(storage.project),
+    metrics: projectMetrics(storage.project),
+    recentWork: projectRecentWork(storage.project),
+    selectedSheetCategory,
+    setSelectedSheetCategory,
     isExportModalOpen,
     setIsExportModalOpen,
     isUploadModalOpen,
     setIsUploadModalOpen,
-    selectedSheetCategory,
-    setSelectedSheetCategory,
-  };
-}
-
-export function useConstructionPlanner(notify?: (msg: string) => void) {
-  const [activeTab, setActiveTab] = useState<PlannerTab>('setup');
-  const [overview, setOverview] = useState<ProjectOverviewState>(SAMPLE_PROJECT_OVERVIEW);
-  const [sheets, setSheets] = useState<SheetMetadata[]>(SAMPLE_SHEETS);
-  const [recentWork, setRecentWork] = useState<RecentWorkItem[]>(SAMPLE_RECENT_WORK);
-  const [isSampleLoaded, setIsSampleLoaded] = useState(true);
-  const modals = usePlannerModals();
-
-  const storage = usePlannerStorage((_name) => {
-    setOverview(SAMPLE_PROJECT_OVERVIEW);
-    setSheets(SAMPLE_SHEETS);
-    setRecentWork(SAMPLE_RECENT_WORK);
-    setIsSampleLoaded(true);
-  }, notify);
-
-  const setOverviewField = useCallback(
-    (key: keyof ProjectOverviewState, value: string) => {
-      setOverview((prev) => ({ ...prev, [key]: value }));
-      if (key === 'projectName') storage.updateProjectName(value);
+    loadSample: () => runAction(storage.loadSample),
+    createProject: () => runAction(storage.newProject),
+    selectProject: (id: string) => runAction(() => storage.openProject(id)),
+    exportProjectFile: async (include: boolean) => {
+      await storage.session.flush();
+      const project = storage.session.project;
+      if (!project) throw new Error(t.createFirst);
+      return exportStoredProject(storage.store, project, include);
     },
-    [storage],
-  );
-
-  const addSheet = useCallback(
-    (sheet: SheetMetadata) => {
-      setSheets((prev) => [...prev, sheet]);
-      storage.addDrawingSheet(sheet);
-    },
-    [storage],
-  );
-
-  const handleLoadSample = useCallback(async () => {
-    setOverview(SAMPLE_PROJECT_OVERVIEW);
-    setSheets(SAMPLE_SHEETS);
-    setRecentWork(SAMPLE_RECENT_WORK);
-    setIsSampleLoaded(true);
-    await storage.loadSample();
-  }, [storage]);
-
-  return {
-    activeTab,
-    setActiveTab,
-    project: storage.project,
-    overview,
-    setOverviewField,
-    sheets,
     addSheet,
-    metrics: useMemo(
-      () => calculateMetrics(storage.project, isSampleLoaded),
-      [storage.project, isSampleLoaded],
-    ),
-    recentWork,
-    saveStatus: storage.saveStatus,
-    isStorageAvailable: storage.isStorageAvailable,
-    loadSample: handleLoadSample,
     handlePrint: () => window.print(),
-    ...modals,
   };
 }
