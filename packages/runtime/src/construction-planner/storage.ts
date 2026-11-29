@@ -5,6 +5,7 @@
  * 2. 'drawing_binaries' (keyPath: ['projectId', 'drawingId']) — holds drawing Blob/ArrayBuffer data
  */
 
+import { drawingWrites } from './drawing-writes.ts';
 import { createIndexedDbProjectStore } from './idb-storage.ts';
 import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
 import type { ConstructionProject, ConstructionProjectSummary, ProjectStore } from './types.ts';
@@ -93,7 +94,11 @@ export function createMemoryProjectStore(): ProjectStore {
       return summaries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
 
-    async saveProject(project: ConstructionProject): Promise<void> {
+    async saveProject(
+      project: ConstructionProject,
+      drawings?: Map<string, ArrayBuffer>,
+    ): Promise<void> {
+      const binaries = drawingWrites(project, drawings);
       const existing = projectMap.get(project.id);
       if (existing) {
         if (project.version !== existing.version) {
@@ -110,6 +115,7 @@ export function createMemoryProjectStore(): ProjectStore {
         version: existing ? existing.version + 1 : (project.version ?? 1),
       };
       projectMap.set(toSave.id, toSave);
+      for (const [id, bytes] of binaries) drawingMap.set(drawingKey(project.id, id), bytes);
     },
 
     async deleteProject(id: string): Promise<boolean> {
