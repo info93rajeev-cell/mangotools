@@ -4,6 +4,9 @@ import { expect, type Page, test } from '@playwright/test';
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await expect(
+    page.getByRole('combobox', { name: 'Open saved project', exact: true }),
+  ).not.toHaveValue('');
   await page
     .getByRole('textbox', { name: 'Project name', exact: true })
     .fill('Construction acceptance');
@@ -75,8 +78,12 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await newProject(page);
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
-  await page.getByLabel('Cutting-length method', { exact: true }).selectOption('is2502-method-a');
-  await page.getByLabel('Explicit bend factor k', { exact: true }).selectOption('3');
+  await page
+    .getByRole('combobox', { name: 'Cutting-length method', exact: true })
+    .selectOption('is2502-method-a');
+  await page
+    .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
+    .selectOption('3');
   const inputs = {
     'Identical member count': '1',
     'Concrete grade': 'M20',
@@ -107,11 +114,11 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await expect(
     page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
   ).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
   await page.reload();
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit F-acceptance', exact: true })).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
   await checkSavedReport(page);
 });
 
@@ -135,12 +142,12 @@ async function checkSavedReport(page: Page) {
     })
     .check();
   await page.getByRole('button', { name: 'Calculate and save new revision', exact: true }).click();
-  await expect(page.locator('dd').filter({ hasText: /^2\.4$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^2\.4$/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
   ).toBeVisible();
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
-  await page.getByLabel('Revision', { exact: true }).selectOption('2');
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
 }
