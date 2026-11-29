@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-09-30
+lastReviewed: 2026-11-29
 example: 001-price-from-markup
 ---
 
@@ -50,6 +50,18 @@ No. Enter cost and selling price on the same basis, normally both excluding GST.
 
 No. The calculator does the arithmetic and shows every step so you can check it. Confirm prices, tax
 treatment and accounting figures with your accountant before you rely on them.
+
+### How do I calculate the selling price from cost and markup?
+
+Multiply the cost by one plus the markup as a decimal: selling price = cost × (1 + markup ÷ 100). A cost of ₹200 with a 25% markup gives ₹250. Choose selling price in the calculator, enter the cost and markup, and the steps are shown.
+
+### How do I find the cost from the selling price and markup?
+
+Divide the selling price by one plus the markup as a decimal: cost = selling price ÷ (1 + markup ÷ 100). A selling price of ₹250 with a 25% markup gives a cost of ₹200.
+
+### How does the calculator round?
+
+Money is rounded to two decimal places first, half-up, and the profit, markup and margin are then calculated from those rounded amounts. Percentages are rounded last.
 
 ## References
 

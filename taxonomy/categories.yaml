@@ -10,14 +10,17 @@ categories:
       title: Surveying Calculators – Leveling & Traverse Tools
       description: Free surveying calculators for leveling and traverse adjustment. Every check and step is shown, and everything runs in your browser.
     about:
-      - Differential leveling and traverse calculators built specifically for land surveyors, civil site engineers, and surveying students. The Survey Leveling Calculator reduces differential level books using either the Rise & Fall or Height of Instrument (Collimation) method, with complete arithmetic equality checks, closing misclosure comparison, allowable error limits, and distance- or setup-proportional adjustments.
-      - Input observations quickly by typing or pasting directly from Excel or Google Sheets. Change points with both incoming foresight and outgoing backsight are automatically detected and verified against engineering sequence rules.
-      - All reductions and adjustments use exact rational decimal arithmetic and run 100% locally on your device. Your field measurements and project benchmarks are never sent to any server.
+      - "Differential leveling and traverse calculators built specifically for land surveyors, civil site engineers, and surveying students. The Survey Leveling Calculator reduces differential level books using either the Rise & Fall or Height of Instrument (Collimation) method, with complete arithmetic equality checks, closing misclosure comparison, allowable error limits, and distance- or setup-proportional adjustments."
+      - "Input observations quickly by typing or pasting directly from Excel or Google Sheets. Change points with both incoming foresight and outgoing backsight are automatically detected and verified against engineering sequence rules. Typical jobs include reducing a level book from a site survey, checking whether a leveling loop closes within the allowable error, and spreading the remaining misclosure over the reduced levels."
+      - "Every line of the working is shown, so a level book can be checked by a second person before the levels are used for setting out, drainage falls or earthwork. Use the Rise & Fall method when you want three independent arithmetic checks, and Height of Instrument when many intermediate sights are taken from each setup."
+      - "All reductions and adjustments use exact rational decimal arithmetic and run 100% locally on your device. Your field measurements and project benchmarks are never sent to any server."
     faq:
       - q: "Are these surveying calculators free?"
         a: "Yes. All calculators are free to use, require no account registration, and contain no ads."
       - q: "Which leveling reduction methods are supported?"
         a: "Both standard differential leveling reduction methods are supported: Rise & Fall (with three agreeing deltas arithmetic checks) and Height of Instrument / Collimation (HI = RL + BS)."
+      - q: "What is misclosure in leveling?"
+        a: "Misclosure is the difference between the closing level you compute and the known level you should have reached. The calculator compares it with the allowable error and shows whether the level book is within the limit."
       - q: "Can I paste field readings from Excel or spreadsheets?"
         a: "Yes. The Paste from Excel modal parses tab-separated or comma-separated rows with automatic column header detection and live sequence validation."
       - q: "Are my survey benchmark coordinates or field notes uploaded anywhere?"
@@ -32,16 +35,21 @@ categories:
       title: Construction Calculators – Concrete, Brick, Plaster & Paint
       description: Free construction quantity calculators for concrete, excavation, brickwork, plaster, tiles and paint, with every step shown. Runs in your browser.
     about:
-      - Six quantity calculators for site engineers, contractors, estimators and homeowners. The Concrete Quantity Calculator works out concrete volume for a slab, beam, column or footing. The Excavation Calculator works out earthwork volume for a pit, trench or footing, with a bulking allowance. The Brickwork Calculator estimates brick count and brickwork volume for a wall. The Plaster Calculator works out plaster area and volume for a wall, ceiling or surface. The Tile / Flooring Calculator estimates tiles and boxes for a rectangular floor or wall, and the Paint Calculator estimates litres of paint from coverage and coats.
-      - These are estimation aids, not structural designs or certified bills of quantities. Local codes, site conditions, mix design, wastage and measurement rules vary by project — verify quantities before purchase or construction, and confirm the final figures with a licensed engineer, architect or professional quantity surveyor.
-      - The calculators run entirely in your browser and show their working. The dimensions you enter are never sent to a server.
+      - "Quantity calculators for site engineers, contractors, estimators and homeowners. The Concrete Quantity Calculator works out concrete volume for a slab, beam, column or footing. The Excavation Calculator works out earthwork volume for a pit, trench or footing, with a bulking allowance. The Brickwork Calculator estimates brick count and brickwork volume for a wall. The Plaster Calculator works out plaster area and volume for a wall, ceiling or surface. The Tile / Flooring Calculator estimates tiles and boxes for a rectangular floor or wall, and the Paint Calculator estimates litres of paint from coverage and coats. The Construction Project Planner organises structural drawings, concrete members, rebar calculations, bar bending schedules, revisions and reports for a site."
+      - "A common order of work is excavation first, then concrete for footings and slabs, brickwork for walls, plaster for the finished surfaces, and finally tiles and paint. Using the calculators in that order helps you build a material list for each stage. Each calculator accepts millimetres, centimetres, metres, inches or feet, so drawings in either metric or imperial units can be used directly."
+      - "These are estimation aids, not structural designs or certified bills of quantities. Local codes, site conditions, mix design, wastage and measurement rules vary by project — verify quantities before purchase or construction, and confirm the final figures with a licensed engineer, architect or professional quantity surveyor."
+      - "The calculators run entirely in your browser and show their working. The dimensions you enter are never sent to a server."
     faq:
-      - q: Are these civil and construction calculators free?
-        a: Yes. The calculators are free to use, with no sign-up and no ads.
-      - q: Which units can I use?
-        a: Enter dimensions in millimetres, centimetres, metres, inches or feet. Volumes are shown in cubic metres and cubic feet, and areas in square metres and square feet. The Brickwork, Tile / Flooring and Paint calculators also show brick count, tiles and boxes, and litres of paint.
-      - q: Does this replace a quantity surveyor or engineer?
-        a: No. These are estimation aids to help you plan and check quantities. They do not calculate reinforcement, structural design, mix design, material cost or labour, and they do not replace a licensed engineer, architect or professional quantity surveyor.
+      - q: "Are these civil and construction calculators free?"
+        a: "Yes. The calculators are free to use, with no sign-up and no ads."
+      - q: "Which units can I use?"
+        a: "Enter dimensions in millimetres, centimetres, metres, inches or feet. Volumes are shown in cubic metres and cubic feet, and areas in square metres and square feet. The Brickwork, Tile / Flooring and Paint calculators also show brick count, tiles and boxes, and litres of paint."
+      - q: "Do the calculators include wastage?"
+        a: "Where a calculator has a wastage field, you enter the percentage yourself and it is added to the order quantity. Nothing is added unless you enter it, so set wastage from your own site experience."
+      - q: "Does this replace a quantity surveyor or engineer?"
+        a: "No. These are estimation aids to help you plan and check quantities. They do not calculate reinforcement, structural design, mix design, material cost or labour, and they do not replace a licensed engineer, architect or professional quantity surveyor."
+      - q: "Does the excavation calculator handle sloped sides?"
+        a: "No. It calculates vertical-sided pits, trenches and footings. Its page shows how to work out a sloped trench by hand, but slope stability and shoring must come from a qualified engineer."
   - id: logistics
     slug: logistics
     name: Logistics
@@ -52,16 +60,21 @@ categories:
       title: Logistics Calculators – CBM, Weight, Container & Pallet
       description: Free logistics calculators for CBM, volumetric weight, container loading and pallet loading estimates, with every step shown. No sign-up, runs in your browser.
     about:
-      - Freight forwarders, couriers, shippers and warehouses price and plan cargo by volume, weight, container capacity and pallet capacity. The CBM Calculator works out the volume of one carton and of a whole shipment in cubic metres and cubic feet. The Volumetric Weight Calculator compares actual and volumetric weight to find the chargeable weight. The Container Loading Calculator estimates how many cartons fit in a container by volume and by a simple loading grid. The Pallet Loading Calculator estimates how many cartons fit on a pallet by a simple base-orientation grid fit, and how many pallets a quantity needs.
-      - Volumes, weights and loading estimates are calculated with exact decimal arithmetic and rounded only for display, and every result shows its working so you can check it before you share a quote.
-      - The calculators run entirely in your browser. The dimensions and weights you enter are never sent to a server.
+      - "Freight forwarders, couriers, shippers and warehouses price and plan cargo by volume, weight, container capacity and pallet capacity. The CBM Calculator works out the volume of one carton and of a whole shipment in cubic metres and cubic feet. The Volumetric Weight Calculator compares actual and volumetric weight to find the chargeable weight. The Container Loading Calculator estimates how many cartons fit in a container by volume and by a simple loading grid. The Pallet Loading Calculator estimates how many cartons fit on a pallet by a simple base-orientation grid fit, and how many pallets a quantity needs."
+      - "A typical export workflow uses them in sequence: work out how many cartons fit on a pallet, how many pallets or cartons fit in a container, the total CBM of the shipment, and the chargeable weight of parcels sent by courier or air. CBM matters most for sea freight, while volumetric weight matters for courier and air freight, where bulky light parcels are billed on size rather than on the scale weight."
+      - "Volumes, weights and loading estimates are calculated with exact decimal arithmetic and rounded only for display, and every result shows its working so you can check it before you share a quote."
+      - "The calculators run entirely in your browser. The dimensions and weights you enter are never sent to a server."
     faq:
-      - q: Are these logistics calculators free?
-        a: Yes. The calculators are free to use, with no sign-up and no ads.
-      - q: Which units can I use?
-        a: Dimensions in centimetres, metres, millimetres or inches throughout. The CBM Calculator shows cubic metres (CBM) and cubic feet; the Volumetric Weight Calculator accepts weights in kilograms, grams or pounds and shows kilograms; the Container and Pallet Loading Calculators show cubic metres, area and carton counts.
-      - q: Do these calculators give the freight rate or a guaranteed loading plan?
-        a: No. They give volume, chargeable weight and loading estimates, not prices or a certified stowage or load-safety plan. Confirm freight rates with your carrier or forwarder, and verify the final loading plan with a freight forwarder or logistics professional before shipment.
+      - q: "Are these logistics calculators free?"
+        a: "Yes. The calculators are free to use, with no sign-up and no ads."
+      - q: "Which units can I use?"
+        a: "Dimensions in centimetres, metres, millimetres or inches throughout. The CBM Calculator shows cubic metres (CBM) and cubic feet; the Volumetric Weight Calculator accepts weights in kilograms, grams or pounds and shows kilograms; the Container and Pallet Loading Calculators show cubic metres, area and carton counts."
+      - q: "What is the difference between CBM and volumetric weight?"
+        a: "CBM is a volume in cubic metres. Volumetric weight turns a package's size into a weight using your carrier's divisor, and the chargeable weight is the higher of the actual and volumetric weight. Use CBM for shipment volume and volumetric weight for courier and air freight."
+      - q: "Do these calculators give the freight rate or a guaranteed loading plan?"
+        a: "No. They give volume, chargeable weight and loading estimates, not prices or a certified stowage or load-safety plan. Confirm freight rates with your carrier or forwarder, and verify the final loading plan with a freight forwarder or logistics professional before shipment."
+      - q: "Why is the container grid number lower than the volume estimate?"
+        a: "The volume estimate assumes the container is filled perfectly with no gaps, while the grid is a real single-orientation arrangement of cartons. The grid number is the safer planning figure, and mixed-orientation loads can sometimes fit more."
   - id: export-import
     slug: export-import
     name: Export & Import Documents
@@ -72,16 +85,21 @@ categories:
       title: Export Documents – Invoice & Packing List Tools
       description: Free tools to prepare export commercial invoices and packing lists for exporters, ecommerce sellers and MSMEs. Runs in your browser, no sign-up.
     about:
-      - Practical document generators for small exporters, ecommerce sellers and retail businesses. The Export Commercial Invoice Generator prepares an export invoice draft — exporter, buyer/consignee, item, shipping and declaration details — with the item and invoice totals calculated. The Export Packing List Generator prepares a packing-list draft — exporter, buyer/consignee, item, package count, net/gross weight and declaration details — with an optional one-time transfer of selected details from the Commercial Invoice Generator.
-      - These tools help you prepare documents and drafts. They do not file anything with Customs, India Post, DGFT, ICEGATE, DNK, ECCS, or any bank or government portal, and they do not give legal, tax, or FEMA/bank compliance advice. Verify final documents with India Post, your courier, customs broker, CA, bank, or the official portal before filing or shipping.
-      - The tools run entirely in your browser. The business and shipment details you enter are never sent to a server.
+      - "Practical document generators for small exporters, ecommerce sellers and retail businesses. The Export Commercial Invoice Generator prepares an export invoice draft — exporter, buyer/consignee, item, shipping and declaration details — with the item and invoice totals calculated. The Export Packing List Generator prepares a packing-list draft — exporter, buyer/consignee, item, package count, net/gross weight and declaration details — with an optional one-time transfer of selected details from the Commercial Invoice Generator."
+      - "Preparing the invoice first and the packing list second saves retyping, because the shared exporter, buyer and item details can be carried across once. Both drafts can be reviewed on screen and printed, so you can check the numbers with your courier, customs broker or CA before the shipment goes out."
+      - "These tools help you prepare documents and drafts. They do not file anything with Customs, India Post, DGFT, ICEGATE, DNK, ECCS, or any bank or government portal, and they do not give legal, tax, or FEMA/bank compliance advice. Verify final documents with India Post, your courier, customs broker, CA, bank, or the official portal before filing or shipping."
+      - "The tools run entirely in your browser. The business and shipment details you enter are never sent to a server."
     faq:
-      - q: Are these export document tools free?
-        a: Yes. Both tools are free to use, with no sign-up and no ads.
-      - q: Do these tools file anything with Customs, India Post, DGFT, ICEGATE, DNK, or ECCS?
-        a: No. These are document preparation helpers only. They never file, submit, or integrate with any government or courier filing system. Verify final documents with the relevant official channel before filing or shipping.
-      - q: Is this legal, tax, or FEMA/bank compliance advice?
-        a: No. These tools help you prepare documents and drafts. Confirm compliance requirements with your CA, customs broker, bank, or the official portal.
+      - q: "Are these export document tools free?"
+        a: "Yes. Both tools are free to use, with no sign-up and no ads."
+      - q: "What is the difference between a commercial invoice and a packing list?"
+        a: "A commercial invoice states what is being sold, to whom and for how much, with the totals. A packing list describes how the goods are packed: the packages, their contents and their net and gross weights. Both are commonly needed for an export shipment, and your courier or customs broker will tell you which ones they require."
+      - q: "Do these tools file anything with Customs, India Post, DGFT, ICEGATE, DNK, or ECCS?"
+        a: "No. These are document preparation helpers only. They never file, submit, or integrate with any government or courier filing system. Verify final documents with the relevant official channel before filing or shipping."
+      - q: "Is this legal, tax, or FEMA/bank compliance advice?"
+        a: "No. These tools help you prepare documents and drafts. Confirm compliance requirements with your CA, customs broker, bank, or the official portal."
+      - q: "Is my business or buyer information uploaded?"
+        a: "No. The documents are prepared in your browser and the details you enter are not sent to a server."
   - id: privacy-tools
     slug: privacy-tools
     name: Privacy & Compliance
@@ -101,16 +119,21 @@ categories:
       title: Business Calculators – GST, Margin & Markup
       description: Free business calculators for GST, profit margin and markup with every step shown. No sign-up, no ads, runs in your browser.
     about:
-      - These calculators handle the numbers behind everyday pricing and invoicing work. Money is calculated with exact decimal arithmetic and rounded to the paisa, so the totals you see reconcile line by line.
-      - Every result shows its working. You can check how each figure was produced before you copy it into an invoice, a quotation or a spreadsheet.
-      - The tools run entirely in your browser. The amounts you enter are never sent to a server.
+      - "These calculators handle the numbers behind everyday pricing and invoicing work. The GST Calculator adds or removes GST with the CGST, SGST and IGST split, and also handles VAT, sales tax and custom slabs. The Seller Profitability Calculator works out profit, margin, bank payout and break-even price for one product from price, GST, costs, fees and returns. The Amazon India Seller Fee & Profit Estimator does the same for an Amazon India sale using the fees you enter. The Markup Calculator works out selling price, markup or cost from the other two."
+      - "Money is calculated with exact decimal arithmetic and rounded to the paisa, so the totals you see reconcile line by line. Every result shows its working. You can check how each figure was produced before you copy it into an invoice, a quotation or a spreadsheet."
+      - "A practical order is to start with cost and markup to set a selling price, use the GST Calculator to add tax to an invoice or remove it from a tax-inclusive price, and then check the profit and margin after fees and returns. Marketplace fee schedules change, so the seller tools use the rates you enter rather than looking them up."
+      - "The tools run entirely in your browser. The amounts you enter are never sent to a server."
     faq:
-      - q: Are these business calculators free?
-        a: Yes. The calculators are free to use, with no sign-up and no ads.
-      - q: How are amounts rounded?
-        a: Money is rounded to two decimal places using commercial rounding, where halves round away from zero. Each tool explains its exact rounding rule on its page.
-      - q: Is this tax or accounting advice?
-        a: No. The tools help you calculate and check figures. Confirm tax treatment with the official rules or your accountant.
+      - q: "Are these business calculators free?"
+        a: "Yes. The calculators are free to use, with no sign-up and no ads."
+      - q: "How are amounts rounded?"
+        a: "Money is rounded to two decimal places using commercial rounding, where halves round away from zero. Each tool explains its exact rounding rule on its page."
+      - q: "What is the difference between markup and margin?"
+        a: "Markup is profit as a percentage of cost, while margin is profit as a percentage of the selling price. The same sale has a lower margin figure than markup figure, so check which one your supplier or marketplace means."
+      - q: "Do the seller calculators fetch current marketplace fees?"
+        a: "No. They use the fee rates you enter and do not look up live fees, so enter the rates that apply to your account and product, and compare the result with your settlement report."
+      - q: "Is this tax or accounting advice?"
+        a: "No. The tools help you calculate and check figures. Confirm tax treatment with the official rules or your accountant."
   - id: food-and-catering
     slug: food-and-catering
     name: Food & Catering
@@ -121,15 +144,20 @@ categories:
       title: Food & Catering Tools – Recipe Scaling & Meal Planning
       description: Free Food & Catering planning tools for Indian events and parties. Scale recipe ingredients, consolidate shopping lists, estimate costs and schedule prep.
     about:
-      - The Food & Catering planning tools help home cooks, event hosts, caterers and cloud kitchens plan menus with precision. Scale recipe ingredients for any guest count, consolidate shared items into an aisle-grouped shopping list, estimate grocery and event costs against retail and wholesale benchmarks, and generate backward-scheduled cooking timelines.
-      - All ingredient arithmetic and unit conversions use exact decimal math. Recipe scalings preserve verified kitchen ratios, and your custom menus and event budgets remain completely private on your device.
+      - "The Food & Catering planning tools help home cooks, event hosts, caterers and cloud kitchens plan menus with precision. The Food Planner scales recipe ingredients for any guest count, consolidates shared items into an aisle-grouped shopping list, estimates grocery and event costs against retail and wholesale benchmarks, and generates backward-scheduled cooking timelines."
+      - "A typical use is to enter your recipes and the number of guests, let the planner scale every ingredient, combine the shared items into one shopping list, and then work backwards from the serving time to see when each dish should start. The same plan works for a family dinner and for a large community meal."
+      - "All ingredient arithmetic and unit conversions use exact decimal math. Recipe scalings preserve verified kitchen ratios, and your custom menus and event budgets remain completely private on your device."
     faq:
-      - q: Are these food and catering planning tools free?
-        a: Yes. All tools are free to use with no sign-up, no subscriptions and no ads.
-      - q: Can I plan events for large guest counts?
-        a: Yes. The engine scales seamlessly from intimate family dinners of 5-10 guests to large community feasts and catering events of 100+ guests.
-      - q: Is my menu or pricing data uploaded to any server?
-        a: No. All calculations run client-side in your browser. Nothing is sent to any server.
+      - q: "Are these food and catering planning tools free?"
+        a: "Yes. All tools are free to use with no sign-up, no subscriptions and no ads."
+      - q: "Can I plan events for large guest counts?"
+        a: "Yes. The engine scales seamlessly from intimate family dinners of 5-10 guests to large community feasts and catering events of 100+ guests."
+      - q: "How does the shopping list work?"
+        a: "Ingredients that appear in more than one recipe are combined into a single line and grouped by aisle, so you buy each item once in the total quantity needed."
+      - q: "Are the cost estimates exact prices?"
+        a: "No. They are estimates against retail and wholesale benchmarks, and actual prices vary by shop, city and season. Replace them with your own prices where you have them."
+      - q: "Is my menu or pricing data uploaded to any server?"
+        a: "No. All calculations run client-side in your browser. Nothing is sent to any server."
   - id: developer
     slug: developer
     name: Developer & Data
@@ -140,16 +168,21 @@ categories:
       title: Developer Tools – JSON, CSV, Base64, URL & Timestamps
       description: Free developer tools to format JSON, convert CSV to JSON and back, encode Base64 and URLs, and convert Unix timestamps. Everything runs in your browser.
     about:
-      - Six tools for everyday data work. The JSON Formatter formats, minifies and validates JSON. CSV to JSON and JSON to CSV convert between a CSV table and a JSON array of objects. Base64 Encode & Decode and URL Encode & Decode encode and decode text with correct UTF-8. The Timestamp Converter converts a Unix timestamp to a date and back, in seconds or milliseconds, UTC and local time.
-      - The tools follow the relevant standards, so the output is predictable in every browser. The JSON Formatter never rounds numbers or rewrites escapes, which matters for large IDs and financial values, and the CSV converters keep values as text rather than guessing types.
-      - Everything runs on your device. API keys, tokens and payloads you paste are never uploaded.
+      - "Six tools for everyday data work. The JSON Formatter formats, minifies and validates JSON. CSV to JSON and JSON to CSV convert between a CSV table and a JSON array of objects. Base64 Encode & Decode and URL Encode & Decode encode and decode text with correct UTF-8. The Timestamp Converter converts a Unix timestamp to a date and back, in seconds or milliseconds, UTC and local time."
+      - "They suit the small jobs that come up while building or debugging software: checking whether an API response is valid JSON, turning a spreadsheet export into JSON for a script, decoding a Base64 value or a percent-encoded query string, and reading a timestamp from a log line."
+      - "The tools follow the relevant standards, so the output is predictable in every browser. The JSON Formatter never rounds numbers or rewrites escapes, which matters for large IDs and financial values, and the CSV converters keep values as text rather than guessing types."
+      - "Everything runs on your device. API keys, tokens and payloads you paste are never uploaded."
     faq:
-      - q: Is it safe to paste API responses or tokens here?
-        a: The tools run entirely in your browser and make no network requests with your data. As with any tool, avoid pasting secrets on a shared or untrusted computer.
-      - q: Which standards do these tools follow?
-        a: JSON follows RFC 8259, CSV follows RFC 4180, Base64 follows RFC 4648, URL encoding follows RFC 3986 and the WHATWG form-encoding rules, and Unix time follows the POSIX definition.
-      - q: Do the tools work with large inputs?
-        a: Yes. Text inputs of up to 50 MB are processed in a background worker so the page stays responsive.
+      - q: "Is it safe to paste API responses or tokens here?"
+        a: "The tools run entirely in your browser and make no network requests with your data. As with any tool, avoid pasting secrets on a shared or untrusted computer."
+      - q: "Which standards do these tools follow?"
+        a: "JSON follows RFC 8259, CSV follows RFC 4180, Base64 follows RFC 4648, URL encoding follows RFC 3986 and the WHATWG form-encoding rules, and Unix time follows the POSIX definition."
+      - q: "Do the tools work with large inputs?"
+        a: "Yes. Text inputs of up to 50 MB are processed in a background worker so the page stays responsive."
+      - q: "Why does the CSV converter keep numbers as text?"
+        a: "Guessing types can silently change data, for example dropping leading zeros from an ID or rounding a long number. Keeping values as text means the converted output matches the input exactly."
+      - q: "Is a Unix timestamp in seconds or milliseconds?"
+        a: "Both are in common use, so the Timestamp Converter lets you choose seconds or milliseconds and shows the result in UTC and in your local time."
   - id: pdf
     slug: pdf
     name: PDF & Documents
@@ -160,15 +193,20 @@ categories:
       title: PDF Tools – Merge, Split, Compress & Convert Free Online
       description: Free browser PDF tools to merge, split heavy books, compress, and convert between PDF and Word. 100% private with zero server uploads.
     about:
-      - PDF & Documents tools let you merge multiple documents, split large files and heavy 1,500+ page books into chapters, compress PDF file size, and convert between Word DOCX and PDF — all running directly inside your browser with zero server uploads.
-      - Every operation runs locally on your device, ensuring complete confidentiality for contracts, invoices, textbooks, and personal documents.
+      - "PDF & Documents tools let you merge multiple documents, split large files and heavy 1,500+ page books into chapters, compress PDF file size, and convert between Word DOCX and PDF — all running directly inside your browser with zero server uploads. PDF Merge combines several PDFs into one in the order you choose. PDF Split divides a PDF by page ranges, chosen pages, every page or fixed chunks. Compress PDF reduces file size by re-encoding images. JPG to PDF turns one or more photos into a single PDF, PDF to Word extracts the text into an editable DOCX, and Word to PDF turns a DOCX into a PDF."
+      - "These cover the usual paperwork jobs: combining scanned pages into one application file, sending only the pages someone needs, shrinking a file to fit an upload limit, and putting photos of documents into one PDF. Results are measured on your own file, so check the output size and the pages before you submit it."
+      - "Every operation runs locally on your device, ensuring complete confidentiality for contracts, invoices, textbooks, and personal documents."
     faq:
-      - q: Are these PDF tools free?
-        a: Yes. Every PDF tool is free to use with no sign-up, no watermarks, and no ads.
-      - q: Are my files uploaded anywhere?
-        a: No. Every tool processes your files locally in this browser. Nothing is uploaded to any server.
-      - q: Can I split large books with 1,500+ pages?
-        a: Yes. The High-Capacity Splitter easily splits 1,500 to 1,600+ page textbooks and manuals into chapters or custom ranges without freezing your browser.
+      - q: "Are these PDF tools free?"
+        a: "Yes. Every PDF tool is free to use with no sign-up, no watermarks, and no ads."
+      - q: "Are my files uploaded anywhere?"
+        a: "No. Every tool processes your files locally in this browser. Nothing is uploaded to any server."
+      - q: "Can I split large books with 1,500+ pages?"
+        a: "Yes. The High-Capacity Splitter easily splits 1,500 to 1,600+ page textbooks and manuals into chapters or custom ranges without freezing your browser."
+      - q: "How does Compress PDF reduce the file size?"
+        a: "It re-encodes the images inside the PDF, so it helps most with scanned or photo-heavy files. A text-only PDF may not shrink much, and the tool shows the measured result."
+      - q: "Will PDF to Word keep the original layout?"
+        a: "It turns the text of a PDF into headings, paragraphs and simple tables in an editable Word file. Page layout, images, colours and fonts are not carried over, and a scanned PDF is a picture of text with nothing to convert, so check the result."
   - id: media
     slug: media
     name: Image & Media
@@ -179,13 +217,20 @@ categories:
       title: Image Tools – Resize, Compress, Convert & Crop Images
       description: "Free image tools for JPG, PNG and WebP: resize, compress, convert, crop, watermark and remove metadata. Nothing is uploaded."
     about:
-      - Image & Media tools work on a single JPG, PNG or WebP image at a time, entirely in your browser. Image Resize changes the width and height, Image Compress reduces file size where possible, Image Format Converter changes the file format between JPG, PNG and WebP, Image Metadata Remover creates a copy with common metadata removed, Image Watermark adds your own text watermark, and Image Crop cuts out an exact pixel rectangle — all with no sign-up and no watermark added to the result.
-      - These are simple, browser-first tools for everyday images, such as preparing a photo for a website, an online store, a social post, a document, or an AI-generated image that arrived in the wrong format. Very large images may fail because of browser memory limits, output can differ slightly between browsers because image encoders vary, and transparent areas are flattened onto a white background when exporting to JPG. Nothing is uploaded to a server.
+      - "Image & Media tools work on a single JPG, PNG or WebP image at a time, entirely in your browser. Image Resize changes the width and height, Image Compress reduces file size where possible, Image Format Converter changes the file format between JPG, PNG and WebP, Image Metadata Remover creates a copy with common metadata removed, Image Watermark adds your own text watermark, and Image Crop cuts out an exact pixel rectangle — all with no sign-up and no watermark added to the result."
+      - "The collection also has tools for common upload requirements: Photo Size Reducer brings a photo below a maximum size in KB, Passport Photo Resizer and Signature Resizer set exact pixel dimensions for application forms, Image Enlarger increases resolution, and Background Remover creates a transparent PNG or WebP."
+      - "These are simple, browser-first tools for everyday images, such as preparing a photo for a website, an online store, a social post, a document, or an AI-generated image that arrived in the wrong format. Very large images may fail because of browser memory limits, output can differ slightly between browsers because image encoders vary, and transparent areas are flattened onto a white background when exporting to JPG. Nothing is uploaded to a server."
     faq:
-      - q: Are these image tools free?
-        a: Yes. The tools are free to use, with no sign-up and no ads.
-      - q: Are my images uploaded anywhere?
-        a: No. The image you select is read and processed in this browser. No file upload is required for these tools.
+      - q: "Are these image tools free?"
+        a: "Yes. The tools are free to use, with no sign-up and no ads."
+      - q: "Are my images uploaded anywhere?"
+        a: "No. The image you select is read and processed in this browser. No file upload is required for these tools."
+      - q: "How do I get a photo under a size limit such as 100 KB?"
+        a: "Use Photo Size Reducer and enter the maximum size in KB. It checks the actual file size of the result and can reduce the dimensions if needed. Check the downloaded file against the limit on the form you are submitting."
+      - q: "Which image formats are supported?"
+        a: "The tools work with JPG, PNG and WebP images. When a PNG with transparency is saved as JPG, the transparent areas become white."
+      - q: "Why does my result look slightly different in another browser?"
+        a: "Image encoders vary between browsers, so the output file can differ slightly in size or compression. Check the downloaded file before you use it."
   - id: utilities
     slug: utilities
     name: Everyday Utilities

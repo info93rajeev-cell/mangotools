@@ -4,8 +4,9 @@ id: food-planner
 slug: food-planner
 status: beta
 tier: T2
-version: 0.1.0
+version: 0.1.1
 changelog:
+  - { version: 0.1.1, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.1.0, date: 2026-11-03, type: added, summary: "Initial beta of Food Planner with 5 connected sections: Recipes, Ingredients, Shopping, Cost Estimation, and Cooking Schedule." }
 name: Food Planner
 shortName: Food Planner

@@ -87,7 +87,12 @@ export function RecentWorkCard({ items, onOpenItem }: RecentWorkCardProps) {
         </div>
       </div>
 
-      <div class={styles.tableResponsiveWrap}>
+      <section
+        class={styles.tableResponsiveWrap}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access is required for horizontal scrolling.
+        tabIndex={0}
+        aria-label={t.recentWorkTitle}
+      >
         <table class={styles.recentTable}>
           <thead>
             <tr>
@@ -112,7 +117,7 @@ export function RecentWorkCard({ items, onOpenItem }: RecentWorkCardProps) {
             )}
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
   );
 }

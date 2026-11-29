@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-18
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -31,6 +31,22 @@ It first fits within your maximum width/height without stretching or upscaling. 
 ### Is the photo sent to a server?
 
 No. Encoding and byte verification happen on your device, without an account, upload, analytics payload or network-based codec.
+
+### How do I reduce a photo to 100 KB?
+
+Enter 100 as the maximum size, choose JPG and download. The tool returns a file only when its actual encoded size is at or below 100 KB, where 1 KB is exactly 1000 bytes. If quality alone cannot reach the limit, you can allow smaller dimensions, but check the result against your form's minimum pixel size.
+
+### Which size limits can I enter?
+
+Any whole number of KB from 1 to 25000, such as 20, 50, 100 or 200. The tool does not pad the file up to the limit, so the result can be smaller than the number you enter.
+
+### Should I choose JPG or PNG?
+
+JPG usually reaches a small size limit more easily, because the tool lowers its quality in steps from your maximum down to 50. PNG ignores quality, keeps transparency and is often larger. A JPG flattens any transparency to white.
+
+### Is camera or location information kept?
+
+No. Metadata such as camera and location information is not preserved in the downloaded copy.
 
 ## References
 

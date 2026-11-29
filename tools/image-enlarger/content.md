@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-26
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -42,3 +42,15 @@ No. Unlike cloud-based AI upscalers that send your private photos to remote serv
 ### How does the 1-Click Auto Enhance feature work?
 
 Auto Enhance analyzes the luminance histogram of your photograph, expands dynamic range, recovers shadows, and introduces subtle clarity and vibrance, replicating the professional Camera Raw workflow in one click.
+
+### Does the image enlarger use AI?
+
+No. It uses bicubic interpolation with edge-preserving sharpening, not AI generation, so it cannot add detail that is not in the photo. A very small or blurry image will still look soft when enlarged.
+
+### Can I enter exact dimensions instead of 2× or 4×?
+
+Yes. Enter custom target dimensions in pixels. Proportions are preserved automatically.
+
+### Which formats can I download?
+
+PNG, JPG, WebP or PDF. Use the Before / After slider to inspect the edges and detail before you download.

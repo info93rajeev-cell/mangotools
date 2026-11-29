@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-11-02
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -44,3 +44,19 @@ No. Open the file in Word or LibreOffice and save it as `.docx` first.
 ### Are my documents uploaded?
 
 No. Everything runs in your browser and nothing is sent anywhere.
+
+### Why do some characters appear as question marks?
+
+The PDF uses the standard Helvetica font family, which covers Western European text. Other characters, for example Hindi or the ₹ sign, are shown as "?", and the page tells you how many were affected. If you need those characters, use "Save as PDF" in Word or Google Docs.
+
+### Can I combine several Word files into one PDF?
+
+Yes. Open or drop several `.docx` files and choose one combined PDF, or choose one PDF per document. The summary shows the real page count and file size before you download.
+
+### Which page size and margins can I choose?
+
+A4 or Letter, with the margins you set. Text wraps to the page width and flows onto new pages as needed.
+
+### How are tables converted?
+
+Each table row is written as one line with its cells separated by "|". The table borders and column widths from Word are not carried over.

@@ -4,8 +4,9 @@ id: photo-size-reducer
 slug: photo-size-reducer
 status: beta
 tier: T3
-version: 0.1.0
+version: 0.1.1
 changelog:
+  - { version: 0.1.1, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.1.0, date: 2026-10-18, type: added, summary: "Real maximum-KB search with opt-in dimension reduction and honest failure." }
 name: Photo Size Reducer
 summary: "Reduce a photo below your maximum KB with actual byte checks and optional smaller dimensions. No uploads or oversized downloads."
