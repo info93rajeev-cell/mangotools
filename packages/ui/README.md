@@ -384,4 +384,8 @@ Issue #360 connects new/open/sample projects to durable local storage. Project o
 Changelog: real Construction Planner project lifecycle, drawing intake and runtime backup integration. No new dependency or engine changes.
 
 Construction drawing viewer (#364): Drawings & Scope now loads actual stored PDF/image bytes, renders PDF pages through the existing same-origin PDF worker, and supports page/zoom controls. Missing files stay explicit. Preview scale is not a measurement scale; no CAD extraction or engineering approval is implied. Worker and image URL resources are released when switching files.
-`nConstruction member inputs (#365): manual footing/column/beam/slab forms call the existing validated worker operation. Explicit input confirmation and method/factor selection precede calculation. Edits and removals append immutable revisions; persisted totals survive reload. No structural sizing, engineering certification, engine formula or fixture changes. Validation: pnpm verify passed 188 files / 3041 tests; known footing manually checked in browser (1.2 m³, 39.294 kg) and reopened successfully.
+
+Construction member inputs (#365): manual footing/column/beam/slab forms call the existing validated worker operation. Explicit input confirmation and method/factor selection precede calculation. Edits and removals append immutable revisions; persisted totals survive reload. No structural sizing, engineering certification, engine formula or fixture changes. Validation: pnpm verify passed 188 files / 3041 tests; known footing manually checked in browser (1.2 m³, 39.294 kg) and reopened successfully.
+
+
+Construction saved reports (#368): all supported BBS fields and shape dimensions, diameter/member/grade totals, quoted CSV with formula protection, current saved quantities in print output, and immutable revision input/quantity comparison. Results are planning quantities requiring engineer review. No new engine math or dependencies.

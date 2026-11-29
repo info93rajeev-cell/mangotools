@@ -112,4 +112,35 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit F-acceptance', exact: true })).toBeVisible();
   await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await checkSavedReport(page);
 });
+
+async function checkSavedReport(page: Page) {
+  await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'F-acceptance', exact: true })).toHaveCount(2);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download BBS CSV', exact: true }).click();
+  const path = await (await download).path();
+  if (!path) throw new Error('BBS did not download');
+  const csv = await readFile(path, 'utf8');
+  expect(csv).toContain('F-acceptance');
+  expect(csv).toContain('Cutting length (mm)');
+  await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit F-acceptance', exact: true }).click();
+  await page.getByLabel('Identical member count', { exact: true }).fill('2');
+  await page
+    .getByRole('checkbox', {
+      name: 'I checked all member inputs and the selected method against the approved drawing.',
+      exact: true,
+    })
+    .check();
+  await page.getByRole('button', { name: 'Calculate and save new revision', exact: true }).click();
+  await expect(page.locator('dd').filter({ hasText: /^2\.4$/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
+  await page.getByLabel('Revision', { exact: true }).selectOption('2');
+  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+}

@@ -2,6 +2,7 @@ import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { BbsPanel } from './BbsPanel.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { DrawingPackageCard } from './DrawingPackageCard.tsx';
@@ -10,10 +11,12 @@ import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { MemberEditor } from './MemberEditor.tsx';
+import { PrintQuantityReport } from './PrintQuantityReport.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
+import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
 import { TabNavigation } from './TabNavigation.tsx';
 import { useConstructionPlanner } from './useConstructionPlanner.ts';
@@ -194,6 +197,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         sheets={p.sheets}
         recentWork={p.recentWork}
       />
+      <PrintQuantityReport project={p.project} />
     </div>
   );
 }
@@ -246,6 +250,9 @@ function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstruc
 }
 
 function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
+  const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
+  if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
+  if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
   if (p.activeTab === 'concrete-rebar') return <MemberEditor planner={p} />;
   if (p.activeTab === 'drawings')
     return (
