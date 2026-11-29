@@ -1,15 +1,19 @@
 ---
-lastReviewed: 2026-11-15
+lastReviewed: 2026-11-29
 example: 001-residence-g3
 ---
 
 ## How to use
 
-1. In Project Setup, configure your project name, geographic location, building classification, floor count, site/portion division, and code standards (IS 456 for concrete, IS 1786 for reinforcement).
-2. Attach vector drawings (architectural plans, structural layouts, sections, and member details) in the Drawing Package. Drawings remain private and are stored solely in your local browser storage.
-3. Review your Project Summary metrics: structural member counts across footings, columns, beams, and slabs, pending drawing revisions, and active revision timestamps.
-4. Track your construction delivery progress across the 6-step Workflow Roadmap from Drawing Intake through BBS schedule generation to Revision and Quantity comparison.
-5. Review recent member calculations in Recent Work or jump into member detailing using Getting Started quick triggers.
+1. Choose **New project** or **Open saved project**. Wait for the project to open, then enter its name, location and other overview fields. Use a separate project for each independent quantity scope: the site/portion label does not filter member totals.
+2. In **Upload Drawings**, select an actual PDF, PNG, JPEG or WebP file (maximum 15 MB each), enter its sheet number/title and attach it. **Drawings & Scope** displays the saved file with PDF page and zoom controls. Preview zoom is not a measurement scale; dimensions are entered manually.
+3. In **Concrete & Rebar**, choose footing, column, beam or slab. Enter drawing dimensions in millimetres, grades, counts, bars, spacing and cover. Explicitly choose a supported cutting method and its required bend factor or hook extension; confirm the inputs before calculation. No dimensions are extracted automatically from drawings.
+4. Calculate and save to create a new revision. Editing or removing a saved member creates another revision and retains earlier snapshots. **BBS & Quantities** displays saved schedules, shape dimensions, diameter/grade/member totals and CSV download for the selected revision.
+5. Use **Revisions & Reports** to compare saved member inputs and quantity changes. Header **Print / Save PDF** prints the current saved revision through the browser's print dialog; the CSV selector can export an earlier revision.
+6. Use **Share** to export a project JSON backup. Enable the drawing-content checkbox to include the actual files; the complete bundle is limited to 25 MB. Without that checkbox the backup contains drawing references only. Import offers explicit copy or replace when the project already exists.
+7. For a reference-only imported drawing, open **Drawings & Scope**, select the sheet and choose **Reattach selected drawing file**. This restores the file under the same sheet identity. Save a file-inclusive backup separately before clearing browser data or moving devices.
+
+The sample project is demonstration data and does not contain the referenced drawing files. The workflow is local quantity planning; it does not provide CAD takeoff, independent multi-portion filtering, structural sizing, cutting-stock optimization or an engineering approval system.
 
 ## Method
 
