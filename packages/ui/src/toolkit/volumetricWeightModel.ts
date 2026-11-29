@@ -17,26 +17,33 @@ export interface VolumetricStandard {
   description: string;
 }
 
+export const DEFAULT_VOLUMETRIC_STANDARD_ID = 'courier';
+
 export const VOLUMETRIC_STANDARDS: VolumetricStandard[] = [
   {
-    id: 'iata',
-    name: 'Air freight (IATA)',
-    divisor: 6000,
-    description: '6000 cm³/kg (Standard air cargo)',
+    id: 'courier',
+    name: 'Courier & e-commerce parcels (5000)',
+    divisor: 5000,
+    description: '5000 cm³/kg, common for express and Indian courier parcels',
   },
   {
-    id: 'courier',
-    name: 'Express Courier (DHL, FedEx, UPS)',
-    divisor: 5000,
-    description: '5000 cm³/kg (International express parcels)',
+    id: 'iata',
+    name: 'Air cargo (IATA, 6000)',
+    divisor: 6000,
+    description: '6000 cm³/kg, standard air cargo',
   },
   {
     id: 'domestic',
-    name: 'Domestic Express',
+    name: 'Road / surface freight (4000)',
     divisor: 4000,
-    description: '4000 cm³/kg (Domestic road express)',
+    description: '4000 cm³/kg, common for road freight (1 m³ = 250 kg)',
   },
-  { id: 'custom', name: 'Custom Divisor', divisor: 6000, description: 'User-specified divisor' },
+  {
+    id: 'custom',
+    name: 'Custom divisor',
+    divisor: 5000,
+    description: 'Divisor from your rate card',
+  },
 ];
 
 export const SAMPLE_VOLUMETRIC_ITEMS: VolumetricItem[] = [

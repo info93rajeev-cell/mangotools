@@ -4,8 +4,9 @@ id: volumetric-weight-calculator
 slug: volumetric-weight-calculator
 status: beta
 tier: T2
-version: 0.2.3
+version: 0.2.4
 changelog:
+  - { version: 0.2.4, date: 2026-11-29, type: changed, summary: "Opens at divisor 5000, adds 4000 and inch/lb notes, labels weight per piece and says carriers round the bill up." }
   - { version: 0.2.3, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.2.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
   - { version: 0.2.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention cm, inches, kg and lb." }

@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-14
+lastReviewed: 2026-11-29
 example: 001-sample
 ---
 
