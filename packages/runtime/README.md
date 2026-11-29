@@ -75,3 +75,9 @@ of the value. Rendering and add/remove controls are UI work (`packages/ui`).
 - Reset vs delete: resetting a form (`ToolStore.reset`) returns it to its defaults and never touches
   saved presets. Deleting one preset (`remove`) and deleting all of a tool's presets (`clear`) are
   separate, explicit actions.
+
+## Construction backup compatibility
+
+V1 projects may now include optional project overview and drawing-sheet metadata. Older metadata-only V1 files still open; missing files are never presented as complete drawing backups by `exportStoredProject`. `importProject` returns decoded drawing bytes keyed by copied IDs, and `restoreImportedProject` writes project and files through a single IndexedDB transaction. Explicit replace is distinct from normal immutable-revision saves. Copy leaves the source intact. Browser code must await restoration before announcing success.
+
+Changelog: construction backup metadata/byte fidelity and atomic restore added; no engine or dependency changes.

@@ -8,7 +8,22 @@ import type {
   ConstructionPlannerEngineOutput,
 } from '@mangotools/engine-civil';
 
+export interface ProjectOverview {
+  location: string;
+  projectType: string;
+  floors: string;
+  sitePortion: string;
+  unitSystem: string;
+  concreteStandard: string;
+  rebarStandard: string;
+}
+
 export interface DrawingReference {
+  category?: 'architectural' | 'structural' | 'section-elevation' | 'member-details';
+  sheetNumber?: string;
+  title?: string;
+  revision?: string;
+  status?: 'Uploaded' | 'Pending' | 'Draft';
   id: string; // sheetId
   fileName: string;
   fileSizeBytes: number;
@@ -35,6 +50,7 @@ export interface ProjectRevision {
 }
 
 export interface ConstructionProject {
+  overview?: ProjectOverview;
   schemaVersion: number;
   version: number;
   id: string;
@@ -99,5 +115,10 @@ export interface ProjectStore {
   saveDrawing(projectId: string, drawingId: string, data: Blob | ArrayBuffer): Promise<void>;
   getDrawing(projectId: string, drawingId: string): Promise<Blob | ArrayBuffer | null>;
   deleteDrawing(projectId: string, drawingId: string): Promise<boolean>;
+  restoreProject(
+    project: ConstructionProject,
+    drawings: Map<string, ArrayBuffer>,
+    replace: boolean,
+  ): Promise<void>;
   close(): void;
 }

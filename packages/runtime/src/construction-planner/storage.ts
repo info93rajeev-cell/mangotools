@@ -134,6 +134,17 @@ export function createMemoryProjectStore(): ProjectStore {
       return drawingMap.delete(drawingKey(pId, dId));
     },
 
+    async restoreProject(project, drawings, replace) {
+      if (projectMap.has(project.id) && !replace)
+        throw new Error('Project already exists; choose copy or replace.');
+      const prepared = cloneVal(project);
+      const bytes = new Map([...drawings].map(([id, data]) => [id, data.slice(0)]));
+      for (const key of drawingMap.keys()) {
+        if (key.startsWith(`${project.id}::`)) drawingMap.delete(key);
+      }
+      projectMap.set(project.id, prepared);
+      for (const [id, data] of bytes) drawingMap.set(drawingKey(project.id, id), data);
+    },
     close(): void {
       projectMap.clear();
       drawingMap.clear();
