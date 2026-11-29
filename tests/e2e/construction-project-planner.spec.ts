@@ -75,8 +75,12 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await newProject(page);
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
-  await page.getByLabel('Cutting-length method', { exact: true }).selectOption('is2502-method-a');
-  await page.getByLabel('Explicit bend factor k', { exact: true }).selectOption('3');
+  await page
+    .getByRole('combobox', { name: 'Cutting-length method', exact: true })
+    .selectOption('is2502-method-a');
+  await page
+    .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
+    .selectOption('3');
   const inputs = {
     'Identical member count': '1',
     'Concrete grade': 'M20',
@@ -107,9 +111,9 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await expect(
     page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
   ).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
   await page.reload();
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit F-acceptance', exact: true })).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
 });
