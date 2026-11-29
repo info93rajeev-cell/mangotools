@@ -376,3 +376,22 @@ All 18 recipes in the Food Planner catalog are now fully sourced, verified, and 
 - Occasion / Event classifications (`events: ['diwali', 'wedding', 'festival', ...]`) and country/region codes (`countries: ['IN', 'US', 'GB']`).
 - Promoted all 5 previously pending dishes (`samosa`, `paneer-tikka`, `pakoda`, `chana-masala`, `masala-chai`) with vector ingredient icons (`kabuli-chana.svg`, `tea-leaves.svg`), verified unit dimensions, and local reference pricing.
 - 0 recipes awaiting trials; all 18 recipes are ready and selectable across desktop and mobile workflows.
+
+## Construction project UI lifecycle
+
+Issue #360 connects new/open/sample projects to durable local storage. Project overview fields hydrate from the saved model; queued edits use the latest committed version. The sample is explicitly labelled and empty projects do not show example totals. Drawings require selected PDF/image content and retain the real filename/type/bytes. Backup restoration is awaited before reporting success; metadata-only imports remain pending until files are reattached. Save errors remain visible and block silently successful backups.
+
+Changelog: real Construction Planner project lifecycle, drawing intake and runtime backup integration. No new dependency or engine changes.
+
+Construction drawing viewer (#364): Drawings & Scope now loads actual stored PDF/image bytes, renders PDF pages through the existing same-origin PDF worker, and supports page/zoom controls. Missing files stay explicit. Preview scale is not a measurement scale; no CAD extraction or engineering approval is implied. Worker and image URL resources are released when switching files.
+
+Construction member inputs (#365): manual footing/column/beam/slab forms call the existing validated worker operation. Explicit input confirmation and method/factor selection precede calculation. Edits and removals append immutable revisions; persisted totals survive reload. No structural sizing, engineering certification, engine formula or fixture changes. Validation: pnpm verify passed 188 files / 3041 tests; known footing manually checked in browser (1.2 m³, 39.294 kg) and reopened successfully.
+
+
+Construction saved reports (#368): all supported BBS fields and shape dimensions, diameter/member/grade totals, quoted CSV with formula protection, current saved quantities in print output, and immutable revision input/quantity comparison. Results are planning quantities requiring engineer review. No new engine math or dependencies.
+
+Construction user acceptance (#373): existing sheet identities can receive reattached PDF/image bytes; failed metadata saves restore prior bytes. Setup shortcuts choose the requested member type. Portion labels explicitly do not filter project quantities; planner UI no longer promises structural design, DWG import or approval. Drawing preview is keyboard-scrollable. Browser scenarios now cover serious accessibility checks on functional tabs and narrow-screen selection.
+
+Atomic drawing integration (#378): PlannerSession passes optional drawing bytes through its serialized version-aware project save. Attach/reattach now commit metadata and files together, without separate writes or destructive rollbacks. File reads also guard against an active-project switch. Existing stale-conflict and exact-byte recovery tests remain in force.
+
+Member draft continuity (#378, refined size M): the unsaved member form remains mounted while the user consults Drawings or another planner tab. Switching project/explicit member shortcut resets the draft. The form clearly states it is saved only after calculation; no new persisted draft shape was introduced. Both-theme regression first reproduced the previous loss.

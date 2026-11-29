@@ -7,23 +7,7 @@ import type { WorkingStep } from './WorkingSteps.tsx';
 
 export type FulfilmentMode = 'fba' | 'easy_ship' | 'self_ship';
 
-export interface AmazonCategoryPreset {
-  id: string;
-  name: string;
-  /** Referral rate, %; null for "enter the ₹ fee yourself". */
-  rate: number | null;
-}
-
-/** Reference rates only; the user confirms them in Seller Central. */
-export const AMAZON_CATEGORY_PRESETS: AmazonCategoryPreset[] = [
-  { id: 'custom', name: 'Enter referral fee in ₹', rate: null },
-  { id: 'electronics', name: 'Electronics & Mobiles (8.5%)', rate: 8.5 },
-  { id: 'apparel', name: 'Apparel & Fashion (13%)', rate: 13 },
-  { id: 'home', name: 'Home & Kitchen (10%)', rate: 10 },
-  { id: 'beauty', name: 'Beauty & Personal Care (8%)', rate: 8 },
-  { id: 'grocery', name: 'Grocery & Gourmet (6%)', rate: 6 },
-  { id: 'books', name: 'Books & Media (6%)', rate: 6 },
-];
+export type ReferralMode = 'amount' | 'percent';
 
 /** GST TCS (s.52 CGST Act) and income-tax TDS (s.194-O), both on the tax-exclusive value. */
 export const AMAZON_TCS_PERCENT = '0.5';
@@ -37,7 +21,9 @@ export interface AmazonInputs {
   packagingCost: number;
   packedWeight: number;
   monthlyQty: number;
-  category: string;
+  /** The referral fee is the seller's own ₹ amount or the seller's own % of the selling price. */
+  referralMode: ReferralMode;
+  referralRatePercent: number;
   referralFee: number;
   closingFee: number;
   weightHandling: number;
@@ -55,7 +41,8 @@ export const AMAZON_DEFAULTS: AmazonInputs = {
   packagingCost: 35,
   packedWeight: 500,
   monthlyQty: 100,
-  category: 'custom',
+  referralMode: 'amount',
+  referralRatePercent: 0,
   referralFee: 120,
   closingFee: 25,
   weightHandling: 100,
@@ -85,15 +72,14 @@ function fixedFee(id: string, amount: number, gstTreatment: string) {
 export function amazonEngineInput(i: AmazonInputs): Record<string, unknown> {
   const registered = i.productGstRate > 0;
   const gstTreatment = registered && i.claimFeeGstCredit ? 'recoverable' : 'non-recoverable';
-  const rate = AMAZON_CATEGORY_PRESETS.find((c) => c.id === i.category)?.rate ?? null;
   const referral =
-    rate === null
+    i.referralMode === 'amount'
       ? fixedFee('referral', i.referralFee, gstTreatment)
       : {
           id: 'referral',
           enabled: true,
           mode: 'percent',
-          ratePercent: text(rate),
+          ratePercent: text(i.referralRatePercent),
           percentageBase: 'realized-customer-value',
           gstTreatment,
           scenarios: SALE,
@@ -163,6 +149,8 @@ export interface AmazonFeeEstimatorState extends AmazonInputs {
   set: <K extends keyof AmazonInputs>(key: K, value: AmazonInputs[K]) => void;
   load: (values: AmazonInputs) => void;
   result: AmazonResult | null;
+  /** True while every input still holds the prefilled sample value. */
+  isSample: boolean;
   error: string | null;
   monthlyProfit: string | null;
   copySummary: () => void;
@@ -218,8 +206,9 @@ export function useAmazonFeeEstimator(
   return {
     ...inputs,
     set: (key, value) => setInputs((prev) => ({ ...prev, [key]: value })),
-    load: setInputs,
+    load: (values) => setInputs({ ...AMAZON_DEFAULTS, ...values }),
     result: r,
+    isSample: JSON.stringify(inputs) === JSON.stringify(AMAZON_DEFAULTS),
     error: main.error ? messageFor(preset, main.error) : null,
     monthlyProfit,
     copySummary: async () => {

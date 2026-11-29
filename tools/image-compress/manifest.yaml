@@ -4,8 +4,9 @@ id: image-compress
 slug: image-compress
 status: beta
 tier: T3
-version: 0.2.0
+version: 0.2.1
 changelog:
+  - { version: 0.2.1, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.2.0, date: 2026-10-19, type: changed, summary: "Enforce byte reduction: output must be smaller than input; bounded search down to 50%; fail honestly if file is already optimal." }
   - { version: 0.1.3, date: 2026-09-30, type: changed, summary: "Describe limitations without future versions; say free to use; state that processing is local." }
   - { version: 0.1.2, date: 2026-09-30, type: changed, summary: "Classify the input as personal data (files, documents or free text the tool may receive). No behaviour change." }

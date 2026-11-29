@@ -4,8 +4,12 @@ id: volumetric-weight-calculator
 slug: volumetric-weight-calculator
 status: beta
 tier: T2
-version: 0.2.0
+version: 0.2.4
 changelog:
+  - { version: 0.2.4, date: 2026-11-29, type: changed, summary: "Opens at divisor 5000, adds 4000 and inch/lb notes, labels weight per piece and says carriers round the bill up." }
+  - { version: 0.2.3, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
+  - { version: 0.2.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
+  - { version: 0.2.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention cm, inches, kg and lb." }
   - { version: 0.2.0, date: 2026-11-04, type: changed, summary: "All figures now come from the logistics engine in exact decimals; the divisor updates as you type." }
   - { version: 0.1.2, date: 2026-11-02, type: fixed, summary: "Rows with a zero size or a non-whole quantity are flagged and left out instead of being counted as 1." }
   - { version: 0.1.1, date: 2026-10-07, type: changed, summary: "Compact workspace, converting dimension and weight units, selectable 2/3/4-place precision, and collapsed supporting sections." }
@@ -24,8 +28,8 @@ capabilities: { print: true, share: true }
 privacy: { dataClass: public, network: none }
 disclaimer: professional
 seo:
-  title: Volumetric Weight Calculator – Chargeable Weight in kg
-  description: Work out volumetric, actual and chargeable weight for courier and air freight packages, with divisor 5000, 6000 or custom. Every step shown, in your browser.
+  title: Volumetric Weight Calculator – cm, Inches, kg & lb
+  description: Volumetric and chargeable weight in kg from cm or inches, for courier and air freight, with divisor 5000, 6000 or custom. Every step shown, in your browser.
   primaryKeyword: volumetric weight calculator
   secondaryKeywords: [dimensional weight calculator, chargeable weight calculator]
 graph:

@@ -1,10 +1,10 @@
 import { inr } from './businessFormat.ts';
 import styles from './businessStudio.module.css';
-import {
-  AMAZON_CATEGORY_PRESETS,
-  type AmazonFeeEstimatorState,
-  type AmazonInputs,
-  type FulfilmentMode,
+import type {
+  AmazonFeeEstimatorState,
+  AmazonInputs,
+  FulfilmentMode,
+  ReferralMode,
 } from './useAmazonFeeEstimator.ts';
 
 type NumberKey = {
@@ -28,10 +28,13 @@ function NumberField(props: {
       <input
         id={props.id}
         type="number"
+        min="0"
         inputMode={props.numeric ? 'numeric' : 'decimal'}
         class={styles.fieldInput}
         value={state[field]}
-        onInput={(e) => state.set(field, Number((e.target as HTMLInputElement).value) || 0)}
+        onInput={(e) =>
+          state.set(field, Math.max(0, Number((e.target as HTMLInputElement).value) || 0))
+        }
       />
     </div>
   );
@@ -125,7 +128,7 @@ export function AmazonListingFulfilmentCard({ state }: { state: AmazonFeeEstimat
 
 export function AmazonFeeInputsCard({ state }: { state: AmazonFeeEstimatorState }) {
   const fees = state.result?.marketplaceFees ?? [];
-  const byCategory = AMAZON_CATEGORY_PRESETS.find((c) => c.id === state.category)?.rate != null;
+  const byPercent = state.referralMode === 'percent';
   const registered = state.productGstRate > 0;
   return (
     <section class={styles.card} aria-label="Manual Amazon Fee Inputs">
@@ -135,28 +138,35 @@ export function AmazonFeeInputsCard({ state }: { state: AmazonFeeEstimatorState 
       </div>
       <div class={styles.field}>
         <label class={styles.label} for="amz-category">
-          Referral fee
+          Referral fee: enter it as
         </label>
         <select
           id="amz-category"
           class={styles.fieldInput}
-          value={state.category}
-          onChange={(e) => state.set('category', (e.target as HTMLSelectElement).value)}
+          value={state.referralMode}
+          onChange={(e) =>
+            state.set('referralMode', (e.target as HTMLSelectElement).value as ReferralMode)
+          }
         >
-          {AMAZON_CATEGORY_PRESETS.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          <option value="amount">A ₹ amount per sale</option>
+          <option value="percent">A % of the selling price</option>
         </select>
       </div>
       <div class={styles.grid2} style={{ marginTop: '8px' }}>
-        {byCategory ? (
-          <EngineValue
-            id="amz-ref-fee"
-            label="Referral fee (₹)"
-            value={fees.find((f) => f.id === 'referral')?.amount ?? null}
-          />
+        {byPercent ? (
+          <>
+            <NumberField
+              state={state}
+              field="referralRatePercent"
+              id="amz-ref-rate"
+              label="Referral rate (%)"
+            />
+            <EngineValue
+              id="amz-ref-fee"
+              label="Referral fee (₹)"
+              value={fees.find((f) => f.id === 'referral')?.amount ?? null}
+            />
+          </>
         ) : (
           <NumberField
             state={state}
@@ -195,8 +205,9 @@ export function AmazonFeeInputsCard({ state }: { state: AmazonFeeEstimatorState 
         </label>
       ) : null}
       <div class={styles.note} style={{ marginTop: '9px' }}>
-        Category rates are a starting point; confirm every fee in Seller Central. No live fees are
-        fetched.
+        Enter the fees shown for your product in Seller Central. Referral, closing and weight fees
+        depend on category, price, size, programme and date, so none are filled in for you. No live
+        fees are fetched.
       </div>
     </section>
   );

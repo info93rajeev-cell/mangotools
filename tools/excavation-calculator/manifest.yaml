@@ -4,8 +4,9 @@ id: excavation-calculator
 slug: excavation-calculator
 status: beta
 tier: T2
-version: 0.3.0
+version: 0.3.1
 changelog:
+  - { version: 0.3.1, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
   - { version: 0.3.0, date: 2026-10-05, type: added, summary: "Add Circular pit / shaft mode using diameter, depth and quantity." }
   - { version: 0.2.1, date: 2026-10-05, type: changed, summary: "Use the compact application workspace, paired mobile fields, collapsed notes and selectable 2–4 place decimal presentation." }
   - { version: 0.2.0, date: 2026-10-01, type: changed, summary: "Bank volume shown first, optional editable swell for loose volume, optional truck loads from your truck volume, yd³, converting units." }

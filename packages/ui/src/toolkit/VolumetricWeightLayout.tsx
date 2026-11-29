@@ -8,6 +8,7 @@ import styles from './volumetricWeight.module.css';
 import {
   convertLengthFromCm,
   convertLengthToCm,
+  DEFAULT_VOLUMETRIC_STANDARD_ID,
   SAMPLE_VOLUMETRIC_ITEMS,
   VOLUMETRIC_STANDARDS,
   type VolumetricItem,
@@ -138,8 +139,8 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
 export function VolumetricWeightLayout({ preset, onLaunchTour }: VolumetricWeightLayoutProps) {
   const [items, setItems] = useState<VolumetricItem[]>(SAMPLE_VOLUMETRIC_ITEMS);
   const [unit, setUnit] = useState<VolumetricUnit>('cm');
-  const [standardId, setStandardId] = useState<string>('iata');
-  const [divisor, setDivisor] = useState<number>(6000);
+  const [standardId, setStandardId] = useState<string>(DEFAULT_VOLUMETRIC_STANDARD_ID);
+  const [divisor, setDivisor] = useState<number>(5000);
   const [selectedPreviewId, setSelectedPreviewId] = useState<string>(
     SAMPLE_VOLUMETRIC_ITEMS[0]?.id || 'item-1',
   );
@@ -219,8 +220,8 @@ export function VolumetricWeightLayout({ preset, onLaunchTour }: VolumetricWeigh
     setItems(SAMPLE_VOLUMETRIC_ITEMS);
     setSelectedPreviewId(SAMPLE_VOLUMETRIC_ITEMS[0]?.id || 'item-1');
     setUnit('cm');
-    setDivisor(6000);
-    setStandardId('iata');
+    setDivisor(5000);
+    setStandardId(DEFAULT_VOLUMETRIC_STANDARD_ID);
   };
 
   const handleCopySummary = async () => {
@@ -285,7 +286,7 @@ export function VolumetricWeightLayout({ preset, onLaunchTour }: VolumetricWeigh
                     <th style={{ width: '54px' }}>L ({unit})</th>
                     <th style={{ width: '54px' }}>W ({unit})</th>
                     <th style={{ width: '54px' }}>H ({unit})</th>
-                    <th style={{ width: '58px' }}>Wt (kg)</th>
+                    <th style={{ width: '72px', whiteSpace: 'nowrap' }}>Wt/pc (kg)</th>
                     <th style={{ width: '46px' }}>Qty</th>
                     <th style={{ width: '28px' }} aria-label="Actions">
                       Act

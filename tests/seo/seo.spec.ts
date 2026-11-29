@@ -49,14 +49,14 @@ test('public identity: BeyondTheAI on https://beyandtheai.com with no parent org
 });
 
 for (const category of categories) {
-  test(`category ${category.id}: BreadcrumbList and ItemList`, async ({ page }) => {
+  test(`category ${category.id}: BreadcrumbList, FAQPage and ItemList`, async ({ page }) => {
     await page.goto(category.url);
     await expect(page).toHaveTitle(category.seo.title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `${SITE}${category.url}`,
     );
-    expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'ItemList']);
+    expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'FAQPage', 'ItemList']);
   });
 }
 
@@ -129,12 +129,12 @@ for (const tool of listed) {
   });
 }
 
-test('Round 1 contract: 9 visible categories, 41 listed tools, 52 sitemap URLs', async ({
+test('Round 1 contract: 9 visible categories, 42 listed tools, 53 sitemap URLs', async ({
   request,
 }) => {
   expect(categories).toHaveLength(9);
-  // Background Remover, PDF tools, Food Planner and Survey Leveling Calculator are listed beta tools in the generated registry.
-  expect(listed).toHaveLength(41);
+  // Background Remover, PDF tools, Food Planner, Survey Leveling Calculator and Construction Project Planner are listed beta tools in the generated registry.
+  expect(listed).toHaveLength(42);
   expect(listed.some((tool) => tool.id === 'image-background-remover')).toBe(true);
   const pages = await (await request.get('/sitemap-pages.xml')).text();
   expect([...pages.matchAll(/<loc>/g)]).toHaveLength(2 + categories.length + listed.length);

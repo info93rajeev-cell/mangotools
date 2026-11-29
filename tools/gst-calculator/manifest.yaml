@@ -4,13 +4,15 @@ id: gst-calculator
 slug: gst-calculator
 status: beta
 tier: T2
-version: 0.1.1
+version: 0.1.3
 changelog:
+  - { version: 0.1.3, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
+  - { version: 0.1.2, date: 2026-11-29, type: changed, summary: "Search title, heading and summary now lead with GST calculator." }
   - { version: 0.1.1, date: 2026-10-07, type: changed, summary: "Compact workspace with paired controls and collapsed supporting sections." }
   - { version: 0.1.0, date: 2026-09-25, type: added, summary: "First beta with add/remove GST, CGST/SGST and IGST split." }
 name: Universal Tax Calculator
 shortName: Tax Calculator
-summary: Calculate GST, VAT, sales tax, and custom tax slabs for India and other countries — right in your browser.
+summary: GST calculator to add or remove GST with CGST, SGST and IGST split, plus VAT, sales tax and custom slabs — right in your browser.
 archetype: B
 preset: estimate/gst.india
 sample: invoice-18
@@ -22,9 +24,10 @@ capabilities: { print: true, share: true }
 privacy: { dataClass: public, network: none }
 disclaimer: professional
 seo:
-  title: Universal Tax Calculator – GST, VAT, Sales Tax & Tax Slabs
-  description: Calculate GST, VAT, sales tax, and custom slabs for India, USA, UK, UAE, Canada and other countries. Accurate inclusive and exclusive tax calculator online.
-  primaryKeyword: universal tax calculator
+  title: GST Calculator – Add/Remove GST, CGST, SGST, IGST + VAT
+  h1: GST Calculator
+  description: GST calculator to add or remove GST with CGST, SGST and IGST split. Also VAT, sales tax and custom slabs for UK, UAE, USA and more. Free, in your browser.
+  primaryKeyword: gst calculator
   secondaryKeywords: [gst calculator, vat calculator, sales tax calculator, reverse tax calculator]
 graph:
   related: [profit-margin-calculator, markup-calculator]

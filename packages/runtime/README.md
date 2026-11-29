@@ -75,3 +75,13 @@ of the value. Rendering and add/remove controls are UI work (`packages/ui`).
 - Reset vs delete: resetting a form (`ToolStore.reset`) returns it to its defaults and never touches
   saved presets. Deleting one preset (`remove`) and deleting all of a tool's presets (`clear`) are
   separate, explicit actions.
+
+## Construction backup compatibility
+
+V1 projects may now include optional project overview and drawing-sheet metadata. Older metadata-only V1 files still open; missing files are never presented as complete drawing backups by `exportStoredProject`. `importProject` returns decoded drawing bytes keyed by copied IDs, and `restoreImportedProject` writes project and files through a single IndexedDB transaction. Explicit replace is distinct from normal immutable-revision saves. Copy leaves the source intact. Browser code must await restoration before announcing success.
+
+Changelog: construction backup metadata/byte fidelity and atomic restore added; no engine or dependency changes.
+
+Construction persistence integrity (#371): imports now validate member inputs and saved result shapes through the existing engine contracts, require unique revision/member/drawing IDs and an existing active revision. Invalid V1 payloads previously accepted as arbitrary records are rejected; valid V1 and metadata-only files remain supported. IndexedDB normal saves perform read/version/immutability/write in one transaction and resolve on commit, preventing simultaneous stale overwrites. No new dependencies or engine changes.
+
+Atomic normal drawing saves (#377): ProjectStore.saveProject accepts an optional Map of drawing IDs to ArrayBuffers, validates matching references and commits project metadata plus bytes together. Existing one-argument calls remain valid. Both stores preserve prior metadata and bytes on stale-version rejection; normal attachment writes no longer need a destructive rollback protocol. UI callers must use this optional argument to gain the guarantee. No engine/dependency changes.

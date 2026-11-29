@@ -1,0 +1,6 @@
+id: 006-pallets-20ft
+preset: logistics/container
+source: { type: hand-verified, citation: "Loaded pallet 120 × 80 × 150 cm = 1.44 m³; 20 ft standard inside 589.8 × 235.2 × 239.3 cm; grid: floor(589.8/120)=4, floor(235.2/80)=2, floor(239.3/150)=1 = 8 (other orientations give fewer: 80 along length 7 × 1 × 1 = 7)" }
+input: { unit: cm, length: "120", width: "80", height: "150", quantity: "8", containerType: 20gp, usablePercent: "100" }
+expected: { cartonCbm: "1.440", totalCbm: "11.520", containerCbm: "33.196", usableCbm: "33.196", volumeFillPercent: "34.703", cartonsByVolume: "23", remainingCbm: "21.676", bestOrientation: lwh, cartonsAlongLength: "4", cartonsAlongWidth: "2", cartonsAlongHeight: "1", maxCartonsByGrid: "8", gridUtilizationPercent: "34.703", cartonsLeftAfterGrid: "0", leftoverLength: "109.800", leftoverWidth: "75.200", leftoverHeight: "89.300", quantity: "8" }
+expectedWarnings: [LOGISTICS_CONTAINER_VOLUME_NOT_GUARANTEED, LOGISTICS_CONTAINER_GRID_NOT_ADVANCED_PLANNING, LOGISTICS_CONTAINER_VERIFY_PROFESSIONAL]

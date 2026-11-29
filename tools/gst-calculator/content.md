@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-30
+lastReviewed: 2026-11-29
 example: 001-add-18-intra
 ---
 
@@ -67,6 +67,14 @@ Yes. Under Card 4 (Universal Tax Setup), you can add, edit, or delete any number
 ### Is my business data uploaded to any server?
 
 No. 100% of the calculations, CSV generation, and summary copying take place entirely inside your web browser. No financial data or amounts are sent across the network.
+
+### How do I calculate reverse GST, removing GST from a total?
+
+Choose Inclusive Price, then enter the GST-inclusive amount and the rate. The price before GST is the total divided by one plus the rate as a decimal. For ₹100.00 including 18% GST, the price before GST is ₹84.75 and the GST is ₹15.25, split into CGST ₹7.63 and SGST ₹7.62 so that the two halves add up exactly.
+
+### How do I add GST and split it into CGST and SGST?
+
+Choose Exclusive Price, enter the amount and the rate. For an intra-state supply the tax is split equally: ₹1,000.00 at 18% gives CGST ₹90.00 and SGST ₹90.00. For an inter-state supply, choose that supply type and the tax is shown as IGST instead.
 
 ## References
 

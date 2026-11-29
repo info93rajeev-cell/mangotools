@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-06
+lastReviewed: 2026-11-29
 example: 001-wall-4x3-m
 ---
 
@@ -78,6 +78,10 @@ No. This is an estimation aid for planning and quantity checks, not a final bill
 certified bill of quantities. Actual plaster quantity can vary due to wall unevenness, surface
 preparation, thickness variation, site cutting, and measurement rules — verify plaster thickness, surface
 dimensions, openings, and wastage before purchase, billing, or construction.
+
+### How do I calculate plaster in square feet and square metres?
+
+In metres, a 4 × 3 m wall less a 1 × 2 m door is 10 m² net, which at 12 mm thick is 0.120 m³ (120 litres). In feet, a 12 × 10 ft wall less a 3 × 7 ft door is 99 ft² (9.20 m²), which at 12 mm thick is 0.110 m³ (110.37 litres, or 3.90 ft³).
 
 ## References
 

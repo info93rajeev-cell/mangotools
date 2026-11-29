@@ -1,0 +1,46 @@
+import { type ConstructionProject, getWorkerHost } from '@mangotools/runtime';
+import type { MemberInput } from './memberDraft.ts';
+import { memberStrings as t } from './memberStrings.ts';
+import type { PlannerSession } from './plannerSession.ts';
+
+type Output = NonNullable<ConstructionProject['revisions'][number]['calculationOutput']>;
+export async function saveMemberRevision(session: PlannerSession, members: MemberInput[]) {
+  await session.flush();
+  const project = session.project;
+  if (!project) throw new Error(t.noProject);
+  if (!project.name.trim()) throw new Error(t.nameRequired);
+  const result = await getWorkerHost().run(
+    'civil.construction.planner@1',
+    {
+      projectId: project.id,
+      projectName: project.name,
+      members,
+    },
+    {},
+  );
+  if (!result.ok) throw new Error(`${t.failure} (${result.error.code})`);
+  // The runtime worker validates the registered operation's output schema.
+  const output = result.value as Output;
+  if (output.bbsItems.some((item) => Number(item.singleBarCuttingLengthMm) <= 0))
+    throw new Error(t.invalidResult);
+  const revisionNumber = Math.max(...project.revisions.map((r) => r.revisionNumber)) + 1;
+  const revision = {
+    revisionNumber,
+    createdAt: new Date().toISOString(),
+    comment: t.saved,
+    members,
+    calculationOutput: output,
+  };
+  await session.update((current) => {
+    if (
+      current.id !== project.id ||
+      current.currentRevisionNumber !== project.currentRevisionNumber
+    )
+      throw new Error(t.changed);
+    return {
+      ...current,
+      currentRevisionNumber: revisionNumber,
+      revisions: [...current.revisions, revision],
+    };
+  });
+}

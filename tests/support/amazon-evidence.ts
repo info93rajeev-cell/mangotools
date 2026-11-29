@@ -17,6 +17,7 @@ export const FIELD_TO_ID: Record<string, string> = {
   productGstRatePercent: '#amz-product-gst',
   productGstRate: '#amz-product-gst',
   category: '#amz-category',
+  referralRatePercent: '#amz-ref-rate',
   referralAmount: '#amz-ref-fee',
   referralFee: '#amz-ref-fee',
   closingAmount: '#amz-closing-fee',

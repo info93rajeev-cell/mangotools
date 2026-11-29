@@ -4,8 +4,10 @@ id: paint-calculator
 slug: paint-calculator
 status: beta
 tier: T2
-version: 0.3.0
+version: 0.3.2
 changelog:
+  - { version: 0.3.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
+  - { version: 0.3.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention ceiling, walls, ft² and m²." }
   - { version: 0.3.0, date: 2026-10-05, type: added, summary: "Add compact workspace, Roof mode with uniform pitch, and selectable 2–4 place decimal presentation." }
   - { version: 0.2.0, date: 2026-10-01, type: changed, summary: "Room-dimension mode with optional ceiling, door/window rows, coverage in m²/L or ft²/gal, optional containers, converting units." }
   - { version: 0.1.1, date: 2026-09-30, type: changed, summary: "Describe limitations without referring to future versions." }
@@ -24,8 +26,8 @@ capabilities: { print: true, share: true }
 privacy: { dataClass: public, network: none }
 disclaimer: professional
 seo:
-  title: Paint Calculator – Room, Surface & Roof Paint
-  description: Work out paint for a room, wall, ceiling, surface or uniformly pitched roof, with openings, coats, coverage and wastage. Free and local.
+  title: Paint Calculator – Room, Wall & Ceiling (ft² or m²)
+  description: Paint calculator for a room, wall, ceiling or pitched roof in ft² or m², with doors and windows deducted, coats, coverage and wastage. Free, in your browser.
   primaryKeyword: paint calculator
   secondaryKeywords: [wall paint calculator, paint quantity calculator, how much paint do i need]
 graph:

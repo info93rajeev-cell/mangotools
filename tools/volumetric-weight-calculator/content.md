@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-07
+lastReviewed: 2026-11-29
 example: 001-volumetric-billed
 ---
 
@@ -61,6 +61,26 @@ No. It shows the result at your selected display precision without applying a ca
 ### What is the difference from CBM?
 
 CBM is the volume in cubic metres; volumetric weight turns volume into a weight with a divisor. To work out carton and shipment volume, use the [CBM Calculator](tool:cbm-calculator).
+
+### How do I calculate volumetric weight in kg?
+
+Multiply length × width × height in centimetres and divide by your carrier's divisor. A 50 × 40 × 30 cm box is 60,000 cm³, which is 12 kg at divisor 5000 and 10 kg at 6000. Enter the size, the number of packages and the actual weight above, and the calculator shows the volumetric and chargeable weight in kg.
+
+### How do I calculate volumetric weight in inches?
+
+Choose in for the dimensions. The calculator converts them to centimetres (1 in = 2.54 cm) and divides by the divisor in cm³ per kg. For example, 20 × 16 × 12 in is 62,926.33 cm³, which is 12.585 kg at divisor 5000. A 22 lb parcel weighs 9.979 kg, so it is billed on the 12.585 kg volumetric weight.
+
+### How do I convert volumetric weight to kg?
+
+With centimetres and a divisor in cm³ per kg, the result is already in kg. If you have a weight in pounds, multiply it by 0.45359237 to get kilograms.
+
+### Can I use a divisor of 139 or 166?
+
+Those divisors are quoted in cubic inches per pound, a different unit from the cm³ per kg divisor used here, so they cannot be entered. Use the divisor in cm³ per kg that your carrier states, and check the carrier's rate card.
+
+### How do I calculate courier volumetric weight with divisor 5000?
+
+Multiply length × width × height in centimetres and divide by 5000. A 50 × 40 × 30 cm parcel is 12 kg. Ten such parcels weighing 8 kg each are 80 kg on the scale but 120 kg chargeable, because the volumetric weight is higher. Courier divisors differ, so use the one on your carrier's rate card.
 
 ## References
 
