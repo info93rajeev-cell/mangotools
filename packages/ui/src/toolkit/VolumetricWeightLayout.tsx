@@ -220,8 +220,9 @@ export function VolumetricWeightLayout({ preset, onLaunchTour }: VolumetricWeigh
     setItems(SAMPLE_VOLUMETRIC_ITEMS);
     setSelectedPreviewId(SAMPLE_VOLUMETRIC_ITEMS[0]?.id || 'item-1');
     setUnit('cm');
-    setDivisor(5000);
-    setStandardId(DEFAULT_VOLUMETRIC_STANDARD_ID);
+    // The sample is the engine fixture 001 shipment, which is defined at divisor 6000 (air cargo).
+    setDivisor(6000);
+    setStandardId('iata');
   };
 
   const handleCopySummary = async () => {
