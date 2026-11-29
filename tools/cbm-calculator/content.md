@@ -71,6 +71,10 @@ One CBM is one cubic metre, which is about 35.315 cubic feet. The 6.000 CBM exam
 
 Part-container (LCL) sea freight is commonly quoted per cubic metre or per tonne, but the forwarder's quote and rules decide which applies. This calculator gives the CBM and does not know your rate or carrier terms, so use it to prepare the figure you give the forwarder.
 
+### How do I calculate the CBM for a 20 ft container?
+
+Add up the CBM of all your cartons with this calculator, then compare the total with the container's capacity. The 20 ft standard preset in the [Container Loading Calculator](tool:container-loading-calculator) is about 33.2 m³ inside, but loads never fill a container perfectly, so check its loading estimate as well.
+
 ## References
 
 - SI definition of metre and cubic metre; international yard and pound agreement (1959): inch 0.0254 m, foot 0.3048 m, pound 0.45359237 kg exactly.

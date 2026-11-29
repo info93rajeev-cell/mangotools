@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-01
+lastReviewed: 2026-11-29
 example: 001-slab-overage
 ---
 
@@ -55,6 +55,10 @@ No. One unit applies to every dimension of a member. Switching the unit converts
 ### Is this an exact quantity I can order material against?
 
 No. This is an estimation aid, not a certified bill of quantities. Local codes, site conditions, mix design, wastage and measurement rules vary by project — verify quantities before purchase or construction, and confirm the final figures with a licensed engineer, architect or professional quantity surveyor.
+
+### How do I calculate concrete in cubic feet (cft)?
+
+The calculator shows the volume in cubic metres and cubic feet, and you can enter dimensions in feet. A 5 × 4 m slab 0.15 m thick is 3 m³, which is 105.944 ft³, since 1 m³ is 35.3146667 ft³. Add the overage you want for spillage and uneven ground before you order.
 
 ## References
 
