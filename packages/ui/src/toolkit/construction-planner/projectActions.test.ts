@@ -5,6 +5,31 @@ import { projectActions } from './projectActions.ts';
 import { createEmptyProject } from './projectModel.ts';
 
 describe('Construction UI actions through durable storage', () => {
+  it('attaches without a separate drawing write or rollback step', async () => {
+    const store = createMemoryProjectStore();
+    const guarded = {
+      ...store,
+      saveDrawing: async () => {
+        throw new Error('Separate file write is not atomic');
+      },
+    };
+    const session = new PlannerSession(guarded, () => {});
+    await session.install(createEmptyProject('atomic-ui', '2026-11-29'));
+    const file = new File(['%PDF-1.7\natomic'], 'atomic.pdf', { type: 'application/pdf' });
+    await projectActions(session, async () => {}).addDrawing(
+      {
+        id: 'sheet',
+        name: 'Atomic',
+        sheetNumber: 'S1',
+        category: 'structural',
+        revision: 'R1',
+        uploadedAt: '',
+        status: 'Uploaded',
+      },
+      file,
+    );
+    expect(await store.getDrawing('atomic-ui', 'sheet')).toEqual(await file.arrayBuffer());
+  });
   it('keeps the earlier file when a conflicting replacement cannot save', async () => {
     const store = createMemoryProjectStore();
     const session = new PlannerSession(store, () => {});
