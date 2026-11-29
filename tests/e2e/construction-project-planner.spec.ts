@@ -78,8 +78,12 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await accessiblePlanner(page);
   await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
-  await page.getByLabel('Cutting-length method', { exact: true }).selectOption('is2502-method-a');
-  await page.getByLabel('Explicit bend factor k', { exact: true }).selectOption('3');
+  await page
+    .getByRole('combobox', { name: 'Cutting-length method', exact: true })
+    .selectOption('is2502-method-a');
+  await page
+    .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
+    .selectOption('3');
   const inputs = {
     'Identical member count': '1',
     'Concrete grade': 'M20',
@@ -110,11 +114,11 @@ test('confirmed footing calculation saves a durable immutable revision', async (
   await expect(
     page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
   ).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
   await page.reload();
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit F-acceptance', exact: true })).toBeVisible();
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
   await checkSavedReport(page);
 });
 
@@ -139,15 +143,15 @@ async function checkSavedReport(page: Page) {
     })
     .check();
   await page.getByRole('button', { name: 'Calculate and save new revision', exact: true }).click();
-  await expect(page.locator('dd').filter({ hasText: /^2\.4$/ })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^2\.4$/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
   ).toBeVisible();
   await accessiblePlanner(page);
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
-  await page.getByLabel('Revision', { exact: true }).selectOption('2');
-  await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
 }
 async function accessiblePlanner(page: Page) {
   const result = await new AxeBuilder({ page })
@@ -164,7 +168,9 @@ test('setup selection opens the requested member type on a narrow screen', async
   await page.setViewportSize({ width: 390, height: 844 });
   await newProject(page);
   await page.getByRole('button', { name: '3D isometric column Columns', exact: true }).click();
-  await expect(page.getByLabel('Member type', { exact: true })).toHaveValue('column');
+  await expect(page.getByRole('combobox', { name: 'Member type', exact: true })).toHaveValue(
+    'column',
+  );
   await accessiblePlanner(page);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
@@ -200,5 +206,7 @@ test('metadata-only backup can recover its missing file without duplicate sheets
   await expect(upload).toBeHidden();
   await expect(page.locator('canvas[aria-label="Page 1"]')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByLabel('Drawing sheet', { exact: true }).locator('option')).toHaveCount(1);
+  await expect(
+    page.getByRole('combobox', { name: 'Drawing sheet', exact: true }).locator('option'),
+  ).toHaveCount(1);
 });
