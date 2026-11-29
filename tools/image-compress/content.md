@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-09-30
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -81,3 +81,7 @@ JPG or WebP for photographs, where a quality setting can trade some detail for a
 ### Why did my image fail to compress?
 
 The most common reasons are a file that isn't actually a JPG, PNG, or WebP; a file or decoded image over the stated size limits; or a corrupted image that can't be read. The error message names the specific problem.
+
+### How do I compress an image to 20 KB, 50 KB or 100 KB?
+
+Select the target file size you need, choose JPG or WebP, and download. The tool searches across encoding qualities for the highest quality that still fits the target. Check the size shown against your portal's limit before you submit. If you need a hard maximum in KB with dimension limits, [Photo Size Reducer](tool:photo-size-reducer) checks the actual bytes of the result.

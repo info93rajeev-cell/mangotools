@@ -4,8 +4,9 @@ id: image-enlarger
 slug: image-enlarger
 status: beta
 tier: T3
-version: 0.1.0
+version: 0.1.1
 changelog:
+  - { version: 0.1.1, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.1.0, date: 2026-10-26, type: added, summary: "Enlarge photo resolution 2x and 4x with Photoshop-grade sharpness, contrast, exposure and 1-click auto enhancement." }
 name: Image Enlarger & Enhancer
 shortName: Enlarger

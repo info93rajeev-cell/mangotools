@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-11-02
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -58,3 +58,15 @@ Encrypted PDFs may fail to compress. Remove the password in your PDF reader firs
 ### What is the largest file it can handle?
 
 The limit is your device's memory. Very large files (hundreds of MB) can be slow or fail on phones.
+
+### Which compression preset should I choose?
+
+Light uses JPEG quality 82% with images up to 3000 px, Balanced uses 70% up to 2000 px, and Strong uses 50% up to 1400 px. Custom lets you set the image quality yourself. Start with Balanced and check the result, then try Strong if you need a smaller file.
+
+### Can I compress a PDF to a specific size, such as 1 MB?
+
+You can set a maximum size. If the first pass is too big, up to two further passes use lower quality and smaller images. If the target still cannot be reached, the page tells you instead of claiming success.
+
+### What if the compressed file is not smaller?
+
+Your original file is kept and the page says so. This can happen with a PDF that is mostly text and already compact.

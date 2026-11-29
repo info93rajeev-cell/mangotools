@@ -4,8 +4,9 @@ id: volumetric-weight-calculator
 slug: volumetric-weight-calculator
 status: beta
 tier: T2
-version: 0.2.2
+version: 0.2.3
 changelog:
+  - { version: 0.2.3, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.2.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
   - { version: 0.2.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention cm, inches, kg and lb." }
   - { version: 0.2.0, date: 2026-11-04, type: changed, summary: "All figures now come from the logistics engine in exact decimals; the divisor updates as you type." }
