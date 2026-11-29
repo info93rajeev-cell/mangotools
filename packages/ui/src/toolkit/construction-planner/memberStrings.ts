@@ -27,6 +27,7 @@ export const memberStrings = {
   tieSpacingMm: 'Tie spacing (mm)',
   tieHookAngle: 'Tie hook angle (degrees)',
   methodBStirrupHookMm: 'Explicit hook extension per end (mm)',
+  seismicHookLengthMm: 'Explicit seismic hook length (mm, optional)',
   topBarDiameterMm: 'Top bar diameter (mm)',
   topBarCount: 'Top bar count',
   topBarEndHookLengthMm: 'Top end extension (mm, optional)',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyMember, memberFromDraft } from './memberDraft.ts';
+import { draftFromMember, emptyMember, memberFromDraft } from './memberDraft.ts';
 
 describe('Confirmed member input adapter', () => {
   it('rejects unconfirmed inputs and never invents method factors', () => {
@@ -38,5 +38,37 @@ describe('Confirmed member input adapter', () => {
     expect(member.lengthMm.value).toBe(2000);
     expect(member.bendLegHeightMm).toBeUndefined();
     expect(member.lengthMm.confirmedByUser).toBe(true);
+  });
+  it('preserves a custom seismic hook length when editing an imported column', () => {
+    const draft = {
+      ...emptyMember('column'),
+      label: 'C1',
+      confirmed: true,
+      method: 'site-practice-method-b',
+      values: {
+        count: '1',
+        concreteGrade: 'M25',
+        steelGrade: 'Fe500',
+        clearCoverMm: '40',
+        widthMm: '300',
+        depthMm: '450',
+        heightMm: '3000',
+        mainBarDiameterMm: '16',
+        mainBarCount: '6',
+        tieDiameterMm: '8',
+        tieSpacingMm: '150',
+        tieHookAngle: '135',
+        methodBStirrupHookMm: '100',
+        seismicHookLengthMm: '75',
+      },
+    };
+    const imported = memberFromDraft(draft, 'C1');
+    const edited = draftFromMember(imported);
+    edited.confirmed = true;
+    edited.label = 'C1 edited';
+    const saved = memberFromDraft(edited, 'unused');
+    expect(saved.id).toBe('C1');
+    expect(saved.memberType).toBe('column');
+    if (saved.memberType === 'column') expect(saved.seismicHookLengthMm?.value).toBe(75);
   });
 });

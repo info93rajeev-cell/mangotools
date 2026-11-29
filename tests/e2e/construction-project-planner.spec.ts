@@ -5,6 +5,9 @@ import { expect, type Page, test } from '@playwright/test';
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await expect(
+    page.getByRole('combobox', { name: 'Open saved project', exact: true }),
+  ).not.toHaveValue('');
   await page
     .getByRole('textbox', { name: 'Project name', exact: true })
     .fill('Construction acceptance');
