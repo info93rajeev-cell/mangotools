@@ -6,6 +6,7 @@ import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { DrawingPackageCard } from './DrawingPackageCard.tsx';
 import { DrawingUploadModal } from './DrawingUploadModal.tsx';
+import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
@@ -167,12 +168,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
           </div>
         </div>
       ) : (
-        <div class="no-print">
-          <StageNoticeCard
-            activeTab={p.activeTab}
-            onReturnToSetup={() => p.setActiveTab('setup')}
-          />
-        </div>
+        <PlannerStage planner={p} />
       )}
 
       <ExportImportModal
@@ -245,5 +241,21 @@ function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstruc
         </div>
       )}
     </section>
+  );
+}
+
+function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
+  if (p.activeTab === 'drawings')
+    return (
+      <DrawingViewer
+        project={p.project}
+        store={p.store}
+        onAttach={() => p.setIsUploadModalOpen(true)}
+      />
+    );
+  return (
+    <div class="no-print">
+      <StageNoticeCard activeTab={p.activeTab} onReturnToSetup={() => p.setActiveTab('setup')} />
+    </div>
   );
 }
