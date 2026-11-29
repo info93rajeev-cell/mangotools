@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-09-30
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -45,6 +45,22 @@ Format adds line breaks and indentation so the structure is easy to read. Minify
 ### Why is my JSON invalid?
 
 Common causes are a trailing comma after the last item, single quotes instead of double quotes, keys without quotes, comments, and numbers with leading zeros such as 007. Standard JSON allows none of these. The error message names the problem and shows its line and column.
+
+### How do I sort the keys in my JSON?
+
+Turn on Sort keys when you choose Format. Object keys are ordered by Unicode code point, so an uppercase `B` comes before a lowercase `a`.
+
+### How do I find the error in my JSON?
+
+If the JSON is invalid, the error shows the line and column and what was expected there. Select Go to to jump to that position. Only the first problem is shown, so fix it and run Validate again.
+
+### What does a duplicate key warning mean?
+
+Standard JSON allows duplicate keys in an object, but they are usually a mistake, because most programs keep only one of the values. Each duplicate is reported with its position so you can decide which one to keep.
+
+### How large a JSON file can I format?
+
+Input up to 50 MB and nesting up to 512 levels deep. Larger or deeper input is rejected with a clear message.
 
 ## References
 
