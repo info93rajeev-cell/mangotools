@@ -2,44 +2,28 @@ import { expect, test } from '@playwright/test';
 import { control, openEvidence } from '../support/amazon-evidence.ts';
 import { primaryResult } from '../support/tool-page.ts';
 
-test('Amazon category evidence: category presets dynamically calculate referral fee', async ({
+test('Amazon referral evidence: a seller-entered percentage calculates the referral fee', async ({
   page,
 }) => {
   const d = await openEvidence(page);
   await expect(primaryResult(page)).toHaveText('₹291.19');
 
-  // Default is 'custom': referral fee is editable input with default ₹120
+  // Default is a ₹ amount: the referral fee is an editable input with default ₹120
   const refFee = control(page, 'referralFee');
   await expect(refFee).toHaveValue('120');
   await expect(refFee).not.toHaveAttribute('readonly', '');
 
-  // Select Electronics (8.5%): 8.5% of 1500 = ₹127.50
-  await d.set('category', 'electronics');
-  await expect(refFee).toHaveValue('₹127.50');
+  // No built-in category rates: the seller types their own percentage
+  await expect(page.locator('#amz-category option')).toHaveCount(2);
+  await d.set('category', 'percent');
+  await d.set('referralRatePercent', '8.5');
+  await expect(refFee).toHaveValue('₹127.50'); // 8.5% of 1500
   await expect(refFee).toHaveAttribute('readonly', '');
+  await d.set('referralRatePercent', '13');
+  await expect(refFee).toHaveValue('₹195.00'); // 13% of 1500
 
-  // Select Apparel (13%): 13% of 1500 = ₹195.00
-  await d.set('category', 'apparel');
-  await expect(refFee).toHaveValue('₹195.00');
-
-  // Select Home & Kitchen (10%): 10% of 1500 = ₹150.00
-  await d.set('category', 'home');
-  await expect(refFee).toHaveValue('₹150.00');
-
-  // Select Beauty (8%): 8% of 1500 = ₹120.00
-  await d.set('category', 'beauty');
-  await expect(refFee).toHaveValue('₹120.00');
-
-  // Select Grocery (6%): 6% of 1500 = ₹90.00
-  await d.set('category', 'grocery');
-  await expect(refFee).toHaveValue('₹90.00');
-
-  // Select Books & Media (6%): 6% of 1500 = ₹90.00
-  await d.set('category', 'books');
-  await expect(refFee).toHaveValue('₹90.00');
-
-  // Switch back to custom: user can type custom numeric amount
-  await d.set('category', 'custom');
+  // Back to a ₹ amount: the seller can type any value
+  await d.set('category', 'amount');
   await expect(refFee).not.toHaveAttribute('readonly', '');
   await refFee.fill('150');
   await expect(primaryResult(page)).not.toHaveText('…');

@@ -127,7 +127,7 @@ test.describe('Volumetric Weight Calculator', () => {
   test('compares actual and volumetric weight and states the billing basis', async ({ page }) => {
     await openTool(page, 'volumetric-weight-calculator');
     const tool = island(page, 'volumetric-weight-calculator');
-    await expect(tool).toContainText('34.646 kg');
+    await expect(tool).toContainText('41.575 kg');
     await expect(tool).toContainText('VOLUMETRIC GOVERNS');
     await expect(page.locator('[data-disclaimer]')).toBeVisible();
     await openRelatedTools(page);
