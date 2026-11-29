@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-11-02
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -64,3 +64,19 @@ No. You will see a clear message instead of an empty or broken result.
 ### Does this tool add a watermark?
 
 No. The new PDFs contain only the pages you chose.
+
+### How do I extract specific pages from a PDF?
+
+Choose Extract pages and type the pages you want, such as `1, 3, 5-10`, or click the page thumbnails. They are copied into one new PDF in the order you typed them. To get several separate files instead, use Page ranges such as `1-12, 13-42`.
+
+### What happens if I type a page that does not exist?
+
+Ranges or pages outside the document are listed as "not used" instead of causing an error, and the summary always shows how many files and pages will be created.
+
+### Will the split files change my pages?
+
+Pages are copied into the new files exactly as they are. Bookmarks, form fields, annotations and other advanced features of the original may not carry over.
+
+### What is the largest PDF I can split?
+
+Files up to 25 MB, one PDF at a time. After splitting, you can reduce a part with [Compress PDF](tool:compress-pdf) or join parts again with [PDF Merge](tool:pdf-merge).

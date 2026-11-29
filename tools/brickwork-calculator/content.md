@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-01
+lastReviewed: 2026-11-29
 example: 001-wall-5x3-m-openings
 ---
 
@@ -91,6 +91,10 @@ mason, or professional quantity surveyor.
 
 No. This calculator estimates brick count only. Mortar materials depend on mix, joint and site practice,
 and are not calculated here.
+
+### How many bricks per square foot of wall?
+
+It depends on the brick size, the mortar joint and the wall thickness, so there is no single number. A 7.625 × 2.25 in brick with 0.375 in joints covers 21 in² of wall face, which is about 6.86 bricks per square foot (548.571 bricks for an 80 ft² wall). A 190 × 90 mm brick with 10 mm joints covers 0.02 m², which is 50 bricks per m² or about 4.65 per square foot. Enter your own brick size and joint thickness; wastage is extra.
 
 ## References
 

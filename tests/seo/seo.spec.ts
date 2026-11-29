@@ -49,14 +49,14 @@ test('public identity: BeyondTheAI on https://beyandtheai.com with no parent org
 });
 
 for (const category of categories) {
-  test(`category ${category.id}: BreadcrumbList and ItemList`, async ({ page }) => {
+  test(`category ${category.id}: BreadcrumbList, FAQPage and ItemList`, async ({ page }) => {
     await page.goto(category.url);
     await expect(page).toHaveTitle(category.seo.title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `${SITE}${category.url}`,
     );
-    expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'ItemList']);
+    expect(await ldTypes(page)).toEqual(['BreadcrumbList', 'FAQPage', 'ItemList']);
   });
 }
 

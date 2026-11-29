@@ -80,6 +80,10 @@ The [CBM Calculator](tool:cbm-calculator) works out carton and shipment volume o
 
 It depends on the loaded pallet size, and this tool gives a simple estimate. Enter the loaded pallet, including the pallet itself, as one carton. A 120 × 80 × 150 cm loaded pallet in a 20 ft standard container (589.8 × 235.2 × 239.3 cm inside) fits 4 along the length, 2 across the width and 1 high, which is 8 pallets in the simple grid, while the volume estimate says 23. The gap is why the grid number is the safer planning figure. Real loads that mix pallet directions can fit more, and stacking pallets needs loads that are strong enough. Confirm with your forwarder.
 
+### What is the CBM capacity of a 20 ft container?
+
+The 20 ft standard preset uses inside dimensions of 589.8 × 235.2 × 239.3 cm, which is about 33.196 m³. These are commonly published approximate figures and vary by carrier and container, so confirm them with your carrier. Cartons never fill the space perfectly, so compare the volume estimate with the simple grid number.
+
 ## References
 
 - Estimated cartons by volume = floor(usable container volume ÷ carton volume); simple grid fit = floor(container axis ÷ carton dimension) per axis, over the 6 axis-aligned orientations (a standard first-pass method used by hand in freight planning).

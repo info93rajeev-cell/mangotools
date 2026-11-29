@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-11-03
+lastReviewed: 2026-11-29
 example: 001-diwali-feast
 ---
 
@@ -44,6 +44,22 @@ When multiple recipes call for the same ingredient (such as cumin seeds, ghee, o
 ### Are my menus and custom prices uploaded to any server?
 
 No. All calculations run entirely inside your browser on your device. Your guest lists, custom recipes, prices, and event plans remain 100% private.
+
+### How do I scale a recipe for 50 guests?
+
+Set the number of guests in Plan Setup and select your dishes. For recipes written for 4 servings, 50 guests means a scaling factor of 12.5. In the worked example above, 200 g of rice per 4 servings becomes 2.50 kg, and 62.5 g of cumin seeds is combined into one shopping line.
+
+### Does the planner flag allergens and dietary needs?
+
+Yes. The Ingredients step shows the scaled quantities with allergen alerts and dietary compatibility flags, based on the dietary policy you set in Plan Setup.
+
+### Can I use my own prices?
+
+Yes. Cost estimates start from retail and wholesale benchmark prices in INR and support your own price overrides. You can also set a target budget and account for cooking fuel, packaging and labour.
+
+### How does the cooking schedule work?
+
+It plans backwards from your target meal time, using the preparation steps of the selected dishes and your kitchen's burner capacity, so you can see when each dish needs to start.
 
 ## References
 

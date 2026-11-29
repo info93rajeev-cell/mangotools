@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-10-18
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -34,3 +34,19 @@ No. Encoder quality does not guarantee a file size. Read the output byte count a
 ### Is the photo uploaded or saved to an account?
 
 No. The tool processes one photo locally in your browser, without sign-up or a file upload. You choose where to save the downloaded copy.
+
+### Does it crop my face into the right position?
+
+No. It only resizes an existing photo. Prepare the framing first, for example with [Image Crop](tool:image-crop), and then enter the pixel width and height your application asks for.
+
+### Can I set the file size to 20 KB or 50 KB?
+
+Not with this tool, because encoder quality does not guarantee a file size. If your form has a maximum size in KB, use [Photo Size Reducer](tool:photo-size-reducer), which checks the actual bytes of the result.
+
+### Which file formats can I download?
+
+JPG, PNG or WebP. For JPG and WebP you can choose the encoder quality, and PNG ignores quality.
+
+### Does it remove the background or set the DPI?
+
+No. It does not remove backgrounds, set the physical print size or DPI, or check identity-document rules. Follow your application's published requirements and check the downloaded photo against them.
