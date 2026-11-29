@@ -1,5 +1,5 @@
 ---
-lastReviewed: 2026-11-02
+lastReviewed: 2026-11-29
 ---
 
 ## How to use
@@ -52,3 +52,19 @@ convert. You would need an OCR tool for that.
 ### Are my files stored on a server?
 
 No. Everything runs in your browser and nothing is sent anywhere.
+
+### Can I convert only some pages of a PDF to Word?
+
+Yes. Set Page range to Selected pages and type them, for example `1-5, 8`. The summary shows the pages with text, the words found and the headings detected before you convert.
+
+### What do the Visual Preview, Text View and Outline tabs show?
+
+They show what the Word file will contain: the pages, the extracted text and the headings detected. Check them before you select Convert to Word.
+
+### Why are some table cells split into separate rows?
+
+Tables are found from where the text sits on the page, so merged cells and cells that wrap onto several lines may come out as separate rows. Switch off Preserve tables to get one line per row instead.
+
+### Which programs can open the result?
+
+The result is a standard `.docx` file that you can edit in Word, Google Docs or LibreOffice.
