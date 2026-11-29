@@ -291,7 +291,7 @@
   font-weight: 500;
   color: #475569;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
