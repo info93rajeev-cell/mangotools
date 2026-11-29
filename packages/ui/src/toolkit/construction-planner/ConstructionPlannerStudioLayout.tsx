@@ -13,6 +13,7 @@ import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { MemberEditor } from './MemberEditor.tsx';
 import { PrintQuantityReport } from './PrintQuantityReport.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
@@ -142,7 +143,12 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
       {p.activeTab === 'setup' ? (
         <div class={`${styles.tabContentGrid} no-print`}>
           <div class={styles.topCardsRow}>
-            <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
+            <fieldset
+              disabled={!p.project || p.isProjectChanging}
+              style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+            >
+              <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
+            </fieldset>
             <DrawingPackageCard
               sheets={p.sheets}
               onOpenUpload={p.openDrawingUpload}
@@ -213,53 +219,6 @@ function useTabNavigation(tab: string) {
     previous.current = tab;
   }, [tab]);
   return navigation;
-}
-
-function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
-  return (
-    <section class="no-print" aria-label={t.openProject}>
-      <button type="button" disabled={!p.isStorageAvailable} onClick={p.createProject}>
-        {t.newProject}
-      </button>
-      <label>
-        {t.openProject}
-        <select
-          value={p.project?.id ?? ''}
-          onChange={(e) => void p.selectProject(e.currentTarget.value)}
-        >
-          <option value="" disabled>
-            {t.chooseProject}
-          </option>
-          {p.projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p role="status">
-        {p.saveStatus === 'saving'
-          ? t.autoSaveSaving
-          : p.saveStatus === 'saved'
-            ? t.autoSaveSaved
-            : t.autoSaveError}
-      </p>
-      {!p.project && <p>{t.emptyNotice}</p>}
-      {p.sheets.some((sheet) => sheet.status === 'Pending') && <p>{t.metadataNotice}</p>}
-      {p.project?.id.startsWith('sample-') && <p>{t.sampleNotice}</p>}
-      {p.error && (
-        <div role="alert">
-          <p>{p.error}</p>
-          <p>{t.saveFailure}</p>
-          {p.project && (
-            <button type="button" onClick={() => void p.selectProject(p.project?.id ?? '')}>
-              {t.reloadSaved}
-            </button>
-          )}
-        </div>
-      )}
-    </section>
-  );
 }
 
 function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {

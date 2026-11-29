@@ -41,6 +41,14 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     await storage.addDrawing(sheet, file);
     notify?.(t.attachmentSaved);
   };
+  const changeProject = async (action: () => Promise<unknown>) => {
+    controls.setIsProjectChanging(true);
+    try {
+      await runAction(action);
+    } finally {
+      controls.setIsProjectChanging(false);
+    }
+  };
   return {
     ...storage,
     ...controls,
@@ -50,9 +58,9 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     metrics: projectMetrics(storage.project),
     recentWork: projectRecentWork(storage.project),
     uploadSheet: projectSheets(storage.project).find((sheet) => sheet.id === controls.uploadTarget),
-    loadSample: () => runAction(storage.loadSample),
-    createProject: () => runAction(storage.newProject),
-    selectProject: (id: string) => runAction(() => storage.openProject(id)),
+    loadSample: () => changeProject(storage.loadSample),
+    createProject: () => changeProject(storage.newProject),
+    selectProject: (id: string) => changeProject(() => storage.openProject(id)),
     exportProjectFile: async (include: boolean) => {
       await storage.session.flush();
       const project = storage.session.project;

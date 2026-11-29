@@ -180,6 +180,18 @@ test('setup selection opens the requested member type on a narrow screen', async
   ).toBe(true);
 });
 
+test('project setup waits for an opened project before accepting edits', async ({ page }) => {
+  await page.goto('/construction-project-planner');
+  const name = page.getByRole('textbox', { name: 'Project name', exact: true });
+  await expect(name).toBeDisabled();
+  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await expect(name).toBeEnabled();
+  await name.fill('Immediate edit persists');
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  await page.reload();
+  await expect(name).toHaveValue('Immediate edit persists');
+});
+
 test('metadata-only backup can recover its missing file without duplicate sheets', async ({
   page,
 }) => {

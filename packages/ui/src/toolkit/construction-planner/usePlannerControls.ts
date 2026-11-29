@@ -6,7 +6,10 @@ export function usePlannerControls() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [uploadTarget, setUploadTarget] = useState<string | null>(null);
   const [selectedMemberType, setSelectedMemberType] = useState<MemberType>('footing');
+  const [isProjectChanging, setIsProjectChanging] = useState(false);
   return {
+    isProjectChanging,
+    setIsProjectChanging,
     activeTab,
     setActiveTab,
     isExportModalOpen,

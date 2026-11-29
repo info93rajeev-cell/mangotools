@@ -139,6 +139,7 @@ export const constructionPlannerStrings = {
   btnCancel: 'Cancel',
   btnClose: 'Close',
   portionLabel: 'Project portion label',
+  openingProject: 'Opening project…',
   portionNotice:
     'Totals include every member in this project. The portion label does not filter quantities.',
   reattachDrawing: 'Reattach selected drawing file',
