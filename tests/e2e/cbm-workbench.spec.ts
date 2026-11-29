@@ -274,7 +274,7 @@ test.describe('CBM workbench (#219 founder reference)', () => {
     await ready(page);
     const faq = page.locator('a[data-cbm-section-link="faq"]');
     const related = page.locator('a[data-cbm-section-link="related-tools"]');
-    await expect(faq).toHaveText(/^\?FAQ\s*\(10\)\s*$/);
+    await expect(faq).toHaveText(/^\?FAQ\s*\(11\)\s*$/);
     await expect(related).toHaveText(/^\s*Related tools\s*\(4\)\s*$/);
     await faq.click();
     await expect(page.locator('[data-secondary-information] details#faq')).toHaveAttribute('open');

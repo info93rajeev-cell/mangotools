@@ -4,8 +4,9 @@ id: brickwork-calculator
 slug: brickwork-calculator
 status: beta
 tier: T2
-version: 0.2.1
+version: 0.2.2
 changelog:
+  - { version: 0.2.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches." }
   - { version: 0.2.1, date: 2026-10-06, type: changed, summary: "Record compact workspace, typed Door/Window/Other openings, brick-based thickness, compact mobile fields, and collapsed notes/support." }
   - { version: 0.2.0, date: 2026-10-01, type: changed, summary: "Face-area count with brick skins, door/window rows, editable brick presets, whole-brick order, converting units, visible assumptions." }
   - { version: 0.1.2, date: 2026-09-30, type: changed, summary: "Describe limitations without referring to future versions; plain-language unit-constant reference." }
