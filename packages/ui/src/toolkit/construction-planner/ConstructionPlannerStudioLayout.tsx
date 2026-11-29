@@ -9,6 +9,7 @@ import { DrawingUploadModal } from './DrawingUploadModal.tsx';
 import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
+import { MemberEditor } from './MemberEditor.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
@@ -245,6 +246,7 @@ function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstruc
 }
 
 function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
+  if (p.activeTab === 'concrete-rebar') return <MemberEditor planner={p} />;
   if (p.activeTab === 'drawings')
     return (
       <DrawingViewer
