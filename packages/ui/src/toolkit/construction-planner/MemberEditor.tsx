@@ -5,18 +5,25 @@ import { draftFromMember, emptyMember, memberFromDraft } from './memberDraft.ts'
 import styles from './memberEditor.module.css';
 import { memberStrings as t } from './memberStrings.ts';
 import { currentRevision } from './projectModel.ts';
+import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
-export function MemberEditor({ planner: p }: { planner: Planner }) {
-  const [draft, setDraft] = useState(emptyMember());
+export function MemberEditor({
+  planner: p,
+  initialType = 'footing',
+}: {
+  planner: Planner;
+  initialType?: MemberType;
+}) {
+  const [draft, setDraft] = useState(emptyMember(initialType));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const revision = currentRevision(p.project);
   useEffect(() => {
-    setDraft(emptyMember());
+    setDraft(emptyMember(initialType));
     setMessage('');
-  }, [p.project?.id]);
+  }, [p.project?.id, initialType]);
   const run = async (removeId?: string) => {
     setBusy(true);
     setMessage('');

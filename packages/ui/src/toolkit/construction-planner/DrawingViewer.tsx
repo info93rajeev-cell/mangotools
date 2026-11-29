@@ -9,19 +9,13 @@ interface Props {
   project: ConstructionProject | null;
   store: ProjectStore;
   onAttach: () => void;
+  onReattach: (id: string) => void;
 }
-export function DrawingViewer({ project, store, onAttach }: Props) {
-  const [selectedId, setSelectedId] = useState('');
-  const [page, setPage] = useState(1);
-  const [zoom, setZoom] = useState(1);
+export function DrawingViewer({ project, store, onAttach, onReattach }: Props) {
+  const { selectedId, page, zoom, setPage, setZoom, select } = useDrawingNavigation();
   const drawings = project?.drawings ?? [];
   const drawing = drawings.find((d) => d.id === selectedId) ?? drawings[0];
   const source = useDrawingSource(project, drawing, store);
-  const select = (id: string) => {
-    setSelectedId(id);
-    setPage(1);
-    setZoom(1);
-  };
   return (
     <section class={css.viewer} aria-labelledby="drawing-viewer-title">
       <h2 id="drawing-viewer-title">{t.tabDrawings}</h2>
@@ -33,19 +27,15 @@ export function DrawingViewer({ project, store, onAttach }: Props) {
         <p>{t.noDrawingFiles}</p>
       ) : (
         <>
-          <label>
-            {t.selectSheet}
-            <select value={drawing?.id ?? ''} onChange={(e) => select(e.currentTarget.value)}>
-              {drawings.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.sheetNumber} {d.title ?? d.fileName} · {d.revision}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SheetSelect drawings={drawings} selected={drawing?.id ?? ''} onSelect={select} />
           <p>
             {drawing?.fileName} · {project?.overview?.sitePortion}
           </p>
+          {drawing && (
+            <button type="button" onClick={() => onReattach(drawing.id)}>
+              {t.reattachDrawing}
+            </button>
+          )}
           <div class={css.controls}>
             <button
               type="button"
@@ -90,7 +80,12 @@ export function DrawingViewer({ project, store, onAttach }: Props) {
           </div>
           {source.loading && <p role="status">{t.loadingDrawing}</p>}
           {source.error && <p role="alert">{source.error}</p>}
-          <section class={css.canvas} aria-label={t.drawingViewport}>
+          <section
+            class={css.canvas}
+            aria-label={t.drawingViewport}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to pan the drawing viewport.
+            tabIndex={0}
+          >
             {source.pdf && (
               <DrawingPdfCanvas
                 doc={source.pdf}
@@ -111,5 +106,44 @@ export function DrawingViewer({ project, store, onAttach }: Props) {
         </>
       )}
     </section>
+  );
+}
+function useDrawingNavigation() {
+  const [selectedId, setSelectedId] = useState('');
+  const [page, setPage] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  return {
+    selectedId,
+    page,
+    zoom,
+    setPage,
+    setZoom,
+    select: (id: string) => {
+      setSelectedId(id);
+      setPage(1);
+      setZoom(1);
+    },
+  };
+}
+function SheetSelect({
+  drawings,
+  selected,
+  onSelect,
+}: {
+  drawings: ConstructionProject['drawings'];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <label>
+      {t.selectSheet}
+      <select value={selected} onChange={(e) => onSelect(e.currentTarget.value)}>
+        {drawings.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.sheetNumber} {d.title ?? d.fileName} · {d.revision}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

@@ -9,12 +9,13 @@ async function attachDrawing(session: PlannerSession, sheet: SheetMetadata, file
   await session.flush();
   const project = session.project;
   if (!project) throw new Error(t.createFirst);
+  const previous = await session.store.getDrawing(project.id, sheet.id);
   await session.store.saveDrawing(project.id, sheet.id, await file.arrayBuffer());
   try {
     await session.update((p) => ({
       ...p,
       drawings: [
-        ...p.drawings,
+        ...p.drawings.filter((drawing) => drawing.id !== sheet.id),
         {
           id: sheet.id,
           fileName: file.name,
@@ -30,7 +31,8 @@ async function attachDrawing(session: PlannerSession, sheet: SheetMetadata, file
       ],
     }));
   } catch (error) {
-    await session.store.deleteDrawing(project.id, sheet.id);
+    if (previous) await session.store.saveDrawing(project.id, sheet.id, previous);
+    else await session.store.deleteDrawing(project.id, sheet.id);
     throw error;
   }
 }

@@ -1,5 +1,5 @@
 import { createPortal } from 'preact/compat';
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BbsPanel } from './BbsPanel.tsx';
@@ -13,6 +13,7 @@ import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { MemberEditor } from './MemberEditor.tsx';
 import { PrintQuantityReport } from './PrintQuantityReport.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
@@ -102,6 +103,7 @@ function useHeaderBadgesSlot(): HTMLElement | null {
 export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerStudioLayoutProps) {
   const p = useConstructionPlanner(notify);
   const headerSlot = useHeaderBadgesSlot();
+  const navigation = useTabNavigation(p.activeTab);
 
   const actionsProps: HeaderActionsProps = {
     saveStatus: p.saveStatus,
@@ -133,7 +135,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         </div>
       )}
 
-      <div class="no-print">
+      <div class="no-print" ref={navigation} style={{ scrollMarginTop: '80px' }}>
         <ProjectActions planner={p} />
         <TabNavigation activeTab={p.activeTab} onSelectTab={p.setActiveTab} />
       </div>
@@ -141,10 +143,15 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
       {p.activeTab === 'setup' ? (
         <div class={`${styles.tabContentGrid} no-print`}>
           <div class={styles.topCardsRow}>
-            <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
+            <fieldset
+              disabled={!p.project || p.isProjectChanging}
+              style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+            >
+              <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
+            </fieldset>
             <DrawingPackageCard
               sheets={p.sheets}
-              onOpenUpload={() => p.setIsUploadModalOpen(true)}
+              onOpenUpload={p.openDrawingUpload}
               onViewCategory={() => p.setActiveTab('drawings')}
             />
             <ProjectSummaryCard
@@ -166,8 +173,8 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
             <GettingStartedCard
               sitePortion={p.overview.sitePortion}
               onChangePortion={(val) => p.setOverviewField('sitePortion', val)}
-              onAttachDrawings={() => p.setIsUploadModalOpen(true)}
-              onSelectMemberType={() => p.setActiveTab('concrete-rebar')}
+              onAttachDrawings={p.openDrawingUpload}
+              onSelectMemberType={p.chooseMemberType}
             />
           </div>
         </div>
@@ -187,6 +194,8 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         existingProjectIds={p.projects.map((project) => project.id)}
       />
       <DrawingUploadModal
+        key={`${p.isUploadModalOpen}-${p.uploadSheet?.id ?? 'new'}`}
+        existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheet={p.addSheet}
@@ -202,64 +211,35 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
   );
 }
 
-function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
-  return (
-    <section class="no-print" aria-label={t.openProject}>
-      <button type="button" disabled={!p.isStorageAvailable} onClick={p.createProject}>
-        {t.newProject}
-      </button>
-      <label>
-        {t.openProject}
-        <select
-          value={p.project?.id ?? ''}
-          onChange={(e) => void p.selectProject(e.currentTarget.value)}
-        >
-          <option value="" disabled>
-            {t.chooseProject}
-          </option>
-          {p.projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p role="status">
-        {p.saveStatus === 'saving'
-          ? t.autoSaveSaving
-          : p.saveStatus === 'saved'
-            ? t.autoSaveSaved
-            : t.autoSaveError}
-      </p>
-      {!p.project && <p>{t.emptyNotice}</p>}
-      {p.sheets.some((sheet) => sheet.status === 'Pending') && <p>{t.metadataNotice}</p>}
-      {p.project?.id.startsWith('sample-') && <p>{t.sampleNotice}</p>}
-      {p.error && (
-        <div role="alert">
-          <p>{p.error}</p>
-          <p>{t.saveFailure}</p>
-          {p.project && (
-            <button type="button" onClick={() => void p.selectProject(p.project?.id ?? '')}>
-              {t.reloadSaved}
-            </button>
-          )}
-        </div>
-      )}
-    </section>
-  );
+function useTabNavigation(tab: string) {
+  const navigation = useRef<HTMLDivElement>(null);
+  const previous = useRef(tab);
+  useLayoutEffect(() => {
+    if (previous.current !== tab) navigation.current?.scrollIntoView({ block: 'start' });
+    previous.current = tab;
+  }, [tab]);
+  return navigation;
 }
 
 function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
   if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
-  if (p.activeTab === 'concrete-rebar') return <MemberEditor planner={p} />;
+  if (p.activeTab === 'concrete-rebar')
+    return (
+      <MemberEditor
+        key={`${p.project?.id}-${p.selectedMemberType}`}
+        planner={p}
+        initialType={p.selectedMemberType}
+      />
+    );
   if (p.activeTab === 'drawings')
     return (
       <DrawingViewer
         project={p.project}
         store={p.store}
-        onAttach={() => p.setIsUploadModalOpen(true)}
+        onAttach={p.openDrawingUpload}
+        onReattach={p.reattachDrawing}
       />
     );
   return (

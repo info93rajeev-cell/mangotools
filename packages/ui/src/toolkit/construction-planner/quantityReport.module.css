@@ -1,4 +1,6 @@
 .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 1.25rem;
   border: 1px solid #8797a7;
   border-radius: 0.75rem;
@@ -46,6 +48,10 @@
   color: #edf3fa;
 }
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
   .print {
     display: block;
     color: #000;

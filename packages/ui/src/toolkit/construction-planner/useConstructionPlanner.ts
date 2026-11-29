@@ -1,5 +1,4 @@
 import { exportStoredProject } from '@mangotools/runtime';
-import { useState } from 'preact/hooks';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import {
   projectMetrics,
@@ -7,14 +6,12 @@ import {
   projectRecentWork,
   projectSheets,
 } from './projectModel.ts';
-import type { DrawingCategory, PlannerTab, ProjectOverviewState, SheetMetadata } from './types.ts';
+import type { ProjectOverviewState, SheetMetadata } from './types.ts';
+import { usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
 export function useConstructionPlanner(notify?: (message: string) => void) {
-  const [activeTab, setActiveTab] = useState<PlannerTab>('setup');
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [selectedSheetCategory, setSelectedSheetCategory] = useState<DrawingCategory | null>(null);
+  const controls = usePlannerControls();
   const storage = usePlannerStorage();
   const overview: ProjectOverviewState = {
     ...projectOverview(storage.project),
@@ -44,24 +41,26 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     await storage.addDrawing(sheet, file);
     notify?.(t.attachmentSaved);
   };
+  const changeProject = async (action: () => Promise<unknown>) => {
+    controls.setIsProjectChanging(true);
+    try {
+      await runAction(action);
+    } finally {
+      controls.setIsProjectChanging(false);
+    }
+  };
   return {
     ...storage,
+    ...controls,
     overview,
     setOverviewField,
-    activeTab,
-    setActiveTab,
     sheets: projectSheets(storage.project),
     metrics: projectMetrics(storage.project),
     recentWork: projectRecentWork(storage.project),
-    selectedSheetCategory,
-    setSelectedSheetCategory,
-    isExportModalOpen,
-    setIsExportModalOpen,
-    isUploadModalOpen,
-    setIsUploadModalOpen,
-    loadSample: () => runAction(storage.loadSample),
-    createProject: () => runAction(storage.newProject),
-    selectProject: (id: string) => runAction(() => storage.openProject(id)),
+    uploadSheet: projectSheets(storage.project).find((sheet) => sheet.id === controls.uploadTarget),
+    loadSample: () => changeProject(storage.loadSample),
+    createProject: () => changeProject(storage.newProject),
+    selectProject: (id: string) => changeProject(() => storage.openProject(id)),
     exportProjectFile: async (include: boolean) => {
       await storage.session.flush();
       const project = storage.session.project;

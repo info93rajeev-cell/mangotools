@@ -51,5 +51,5 @@ export const reportStrings = {
   projectId: 'Project ID',
   projectName: 'Project name',
   snapshot:
-    'Read-only saved revision. Changes create a new revision; earlier snapshots remain unchanged.',
+    'Read-only saved revision. Changes create a new revision; earlier snapshots remain unchanged. CSV uses the selected revision; header Print uses the current saved revision.',
 } as const;

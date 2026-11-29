@@ -389,3 +389,5 @@ Construction member inputs (#365): manual footing/column/beam/slab forms call th
 
 
 Construction saved reports (#368): all supported BBS fields and shape dimensions, diameter/member/grade totals, quoted CSV with formula protection, current saved quantities in print output, and immutable revision input/quantity comparison. Results are planning quantities requiring engineer review. No new engine math or dependencies.
+
+Construction user acceptance (#373): existing sheet identities can receive reattached PDF/image bytes; failed metadata saves restore prior bytes. Setup shortcuts choose the requested member type. Portion labels explicitly do not filter project quantities; planner UI no longer promises structural design, DWG import or approval. Drawing preview is keyboard-scrollable. Browser scenarios now cover serious accessibility checks on functional tabs and narrow-screen selection.

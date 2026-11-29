@@ -146,7 +146,7 @@ export function ProjectSummaryCard({
               class={styles.formSelectCompact}
               value={sitePortion}
               onChange={(e) => onChangePortion((e.target as HTMLSelectElement).value)}
-              aria-label="Filter summary by portion"
+              aria-label={t.portionLabel}
             >
               <option value="">-- Select portion --</option>
               <option value="Site A / Block 1">Site A / Block 1</option>
@@ -170,6 +170,7 @@ export function ProjectSummaryCard({
       </div>
 
       <MemberCardsGrid2x2 metrics={metrics} />
+      <p>{t.portionNotice}</p>
     </section>
   );
 }
