@@ -9,32 +9,31 @@ async function attachDrawing(session: PlannerSession, sheet: SheetMetadata, file
   await session.flush();
   const project = session.project;
   if (!project) throw new Error(t.createFirst);
-  const previous = await session.store.getDrawing(project.id, sheet.id);
-  await session.store.saveDrawing(project.id, sheet.id, await file.arrayBuffer());
-  try {
-    await session.update((p) => ({
-      ...p,
-      drawings: [
-        ...p.drawings.filter((drawing) => drawing.id !== sheet.id),
-        {
-          id: sheet.id,
-          fileName: file.name,
-          fileSizeBytes: file.size,
-          mimeType: file.type,
-          uploadedAt: sheet.uploadedAt,
-          category: sheet.category,
-          sheetNumber: sheet.sheetNumber,
-          title: sheet.name,
-          revision: sheet.revision,
-          status: 'Uploaded',
-        },
-      ],
-    }));
-  } catch (error) {
-    if (previous) await session.store.saveDrawing(project.id, sheet.id, previous);
-    else await session.store.deleteDrawing(project.id, sheet.id);
-    throw error;
-  }
+  const bytes = await file.arrayBuffer();
+  await session.update(
+    (p) => {
+      if (p.id !== project.id) throw new Error(t.drawingProjectChanged);
+      return {
+        ...p,
+        drawings: [
+          ...p.drawings.filter((drawing) => drawing.id !== sheet.id),
+          {
+            id: sheet.id,
+            fileName: file.name,
+            fileSizeBytes: file.size,
+            mimeType: file.type,
+            uploadedAt: sheet.uploadedAt,
+            category: sheet.category,
+            sheetNumber: sheet.sheetNumber,
+            title: sheet.name,
+            revision: sheet.revision,
+            status: 'Uploaded',
+          },
+        ],
+      };
+    },
+    new Map([[sheet.id, bytes]]),
+  );
 }
 
 function freshSample() {

@@ -36,7 +36,7 @@ export class PlannerSession {
     await this.store.restoreProject(project, drawings, replace);
     await this.open(project.id);
   }
-  update(change: Update): Promise<void> {
+  update(change: Update, drawings?: Map<string, ArrayBuffer>): Promise<void> {
     if (!this.project) return Promise.reject(new Error(t.createFirst));
     const generation = ++this.generation;
     this.project = change(this.project);
@@ -45,7 +45,7 @@ export class PlannerSession {
       if (this.failure) throw this.failure;
       if (!this.committed) throw new Error(t.notLoaded);
       const next = { ...change(this.committed), updatedAt: new Date().toISOString() };
-      await this.store.saveProject(next);
+      await this.store.saveProject(next, drawings);
       const saved = await this.store.getProject(next.id);
       if (!saved) throw new Error(t.reopenFailed);
       this.committed = saved;

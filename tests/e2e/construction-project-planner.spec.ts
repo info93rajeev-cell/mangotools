@@ -14,6 +14,48 @@ async function newProject(page: Page) {
   await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
+
+test('a stale second tab cannot replace a committed drawing or its metadata', async ({ page }) => {
+  await newProject(page);
+  await attachPdf(page);
+  const other = await page.context().newPage();
+  await other.goto('/construction-project-planner');
+  await expect(other.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
+    'Construction acceptance',
+  );
+  const staleDialog = await replacementDialog(other);
+  const original = await readFile('apps/web/public/sample-structural-drawing.pdf');
+  const committed = Buffer.concat([original, Buffer.from('\n% committed replacement\n')]);
+  const currentDialog = await replacementDialog(page);
+  await currentDialog
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'committed.pdf', mimeType: 'application/pdf', buffer: committed });
+  await currentDialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
+  await expect(currentDialog).toBeHidden();
+  await staleDialog
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'stale.pdf', mimeType: 'application/pdf', buffer: original });
+  await staleDialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
+  await expect(staleDialog.getByRole('alert')).toContainText('another tab');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const backupDialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+  await backupDialog.getByRole('checkbox').check();
+  const download = page.waitForEvent('download');
+  await backupDialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
+  const path = await (await download).path();
+  if (!path) throw new Error('Committed backup did not download');
+  const backup = JSON.parse(await readFile(path, 'utf8')) as {
+    project: { drawings: { fileName: string; base64Data: string }[] };
+  };
+  expect(backup.project.drawings[0]?.fileName).toBe('committed.pdf');
+  expect(backup.project.drawings[0]?.base64Data).toBe(committed.toString('base64'));
+  await other.close();
+});
+async function replacementDialog(page: Page) {
+  await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+  await page.getByRole('button', { name: 'Reattach selected drawing file', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
+}
 async function attachPdf(page: Page) {
   await page.getByRole('button', { name: 'Upload Drawings', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
@@ -233,6 +275,20 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(
         page.getByRole('combobox', { name: 'Drawing sheet', exact: true }).locator('option'),
       ).toHaveCount(1);
+    });
+    test('member inputs remain while consulting the drawing tab', async ({ page }) => {
+      await newProject(page);
+      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Member label', exact: true }).fill('Unsaved F1');
+      await page.getByRole('spinbutton', { name: 'Length (mm)', exact: true }).fill('2350');
+      await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+      await expect(page.getByRole('textbox', { name: 'Member label', exact: true })).toHaveValue(
+        'Unsaved F1',
+      );
+      await expect(page.getByRole('spinbutton', { name: 'Length (mm)', exact: true })).toHaveValue(
+        '2350',
+      );
     });
   });
 }
