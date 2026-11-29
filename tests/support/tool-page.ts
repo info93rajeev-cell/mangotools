@@ -17,7 +17,7 @@ export const SAMPLES = {
   'paint-calculator': { archetype: 'B', resultPattern: /^70\.67 m²$/ },
   'export-commercial-invoice-generator': { archetype: 'B', result: '1,750.00' },
   'export-packing-list-generator': { archetype: 'B', result: '10' },
-  'volumetric-weight-calculator': { archetype: 'B', resultPattern: /^34\.646(?: kg)?$/ },
+  'volumetric-weight-calculator': { archetype: 'B', resultPattern: /^41\.575(?: kg)?$/ },
   'container-loading-calculator': { archetype: 'B', result: '200' },
   'pallet-loading-calculator': { archetype: 'B', result: '36' },
   'json-formatter': { archetype: 'A', result: '"id": 12345' },
