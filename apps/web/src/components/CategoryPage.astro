@@ -7,7 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PdfCategoryGuide from './PdfCategoryGuide.astro';
 import { COPY, fill } from '../lib/copy.ts';
 import { toolById, toolLinks } from '../lib/site.ts';
-import { breadcrumbList, itemList } from '../lib/structured-data.ts';
+import { breadcrumbList, faqPage, itemList } from '../lib/structured-data.ts';
 
 interface Props {
   category: RegistryCategory;
@@ -28,7 +28,13 @@ const count = tools.length === 1 ? copy.one : fill(copy.count, { count: tools.le
   description={category.seo.description}
   path={category.url}
   template="category"
-  jsonLd={[breadcrumbList(crumbs), itemList(category, registryTools)]}
+  jsonLd={[
+    breadcrumbList(crumbs),
+    ...(category.faq && category.faq.length > 0
+      ? [faqPage(category.faq.map((item) => ({ question: item.q, answerText: item.a })))]
+      : []),
+    itemList(category, registryTools),
+  ]}
 >
   <PageContainer>
     <div class="page">
