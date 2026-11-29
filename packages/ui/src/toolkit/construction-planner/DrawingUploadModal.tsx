@@ -10,11 +10,14 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   onAddSheet: (sheet: SheetMetadata, file: File) => Promise<void>;
+  existingSheet?: SheetMetadata;
 }
-export function DrawingUploadModal({ isOpen, onClose, onAddSheet }: Props) {
-  const [category, setCategory] = useState<DrawingCategory>('structural');
-  const [sheetNumber, setNumber] = useState('');
-  const [name, setName] = useState('');
+export function DrawingUploadModal({ isOpen, onClose, onAddSheet, existingSheet }: Props) {
+  const [category, setCategory] = useState<DrawingCategory>(
+    existingSheet?.category ?? 'structural',
+  );
+  const [sheetNumber, setNumber] = useState(existingSheet?.sheetNumber ?? '');
+  const [name, setName] = useState(existingSheet?.name ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -39,11 +42,11 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheet }: Props) {
       const drawing = await checkedDrawing(file);
       await onAddSheet(
         {
-          id: crypto.randomUUID(),
+          id: existingSheet?.id ?? crypto.randomUUID(),
           category,
           sheetNumber: sheetNumber.trim(),
           name: name.trim(),
-          revision: 'R1',
+          revision: existingSheet?.revision ?? 'R1',
           sizeBytes: drawing.size,
           uploadedAt: new Date().toISOString(),
           status: 'Uploaded',
@@ -77,6 +80,7 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheet }: Props) {
         </div>
         <form onSubmit={submit} class={styles.modalForm}>
           <p>{t.dwgNotSupportedNotice}</p>
+          {existingSheet && <p>{t.reattachNotice}</p>}
           <label>
             {t.drawingCategory}
             <select

@@ -1,5 +1,5 @@
 import { createPortal } from 'preact/compat';
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BbsPanel } from './BbsPanel.tsx';
@@ -102,6 +102,7 @@ function useHeaderBadgesSlot(): HTMLElement | null {
 export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerStudioLayoutProps) {
   const p = useConstructionPlanner(notify);
   const headerSlot = useHeaderBadgesSlot();
+  const navigation = useTabNavigation(p.activeTab);
 
   const actionsProps: HeaderActionsProps = {
     saveStatus: p.saveStatus,
@@ -133,7 +134,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         </div>
       )}
 
-      <div class="no-print">
+      <div class="no-print" ref={navigation} style={{ scrollMarginTop: '80px' }}>
         <ProjectActions planner={p} />
         <TabNavigation activeTab={p.activeTab} onSelectTab={p.setActiveTab} />
       </div>
@@ -144,7 +145,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
             <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
             <DrawingPackageCard
               sheets={p.sheets}
-              onOpenUpload={() => p.setIsUploadModalOpen(true)}
+              onOpenUpload={p.openDrawingUpload}
               onViewCategory={() => p.setActiveTab('drawings')}
             />
             <ProjectSummaryCard
@@ -166,8 +167,8 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
             <GettingStartedCard
               sitePortion={p.overview.sitePortion}
               onChangePortion={(val) => p.setOverviewField('sitePortion', val)}
-              onAttachDrawings={() => p.setIsUploadModalOpen(true)}
-              onSelectMemberType={() => p.setActiveTab('concrete-rebar')}
+              onAttachDrawings={p.openDrawingUpload}
+              onSelectMemberType={p.chooseMemberType}
             />
           </div>
         </div>
@@ -187,6 +188,8 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         existingProjectIds={p.projects.map((project) => project.id)}
       />
       <DrawingUploadModal
+        key={`${p.isUploadModalOpen}-${p.uploadSheet?.id ?? 'new'}`}
+        existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheet={p.addSheet}
@@ -200,6 +203,16 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
       <PrintQuantityReport project={p.project} />
     </div>
   );
+}
+
+function useTabNavigation(tab: string) {
+  const navigation = useRef<HTMLDivElement>(null);
+  const previous = useRef(tab);
+  useLayoutEffect(() => {
+    if (previous.current !== tab) navigation.current?.scrollIntoView({ block: 'start' });
+    previous.current = tab;
+  }, [tab]);
+  return navigation;
 }
 
 function ProjectActions({ planner: p }: { planner: ReturnType<typeof useConstructionPlanner> }) {
@@ -253,13 +266,21 @@ function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructi
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
   if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
-  if (p.activeTab === 'concrete-rebar') return <MemberEditor planner={p} />;
+  if (p.activeTab === 'concrete-rebar')
+    return (
+      <MemberEditor
+        key={`${p.project?.id}-${p.selectedMemberType}`}
+        planner={p}
+        initialType={p.selectedMemberType}
+      />
+    );
   if (p.activeTab === 'drawings')
     return (
       <DrawingViewer
         project={p.project}
         store={p.store}
-        onAttach={() => p.setIsUploadModalOpen(true)}
+        onAttach={p.openDrawingUpload}
+        onReattach={p.reattachDrawing}
       />
     );
   return (

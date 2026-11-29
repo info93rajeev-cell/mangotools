@@ -105,7 +105,7 @@ export const constructionPlannerStrings = {
   step4Title: 'BBS',
   step4Desc: 'Bar bending schedule (IS)',
   step5Title: 'Revision Check',
-  step5Desc: 'Update, compare & approve',
+  step5Desc: 'Save and compare revisions',
   step6Title: 'Report',
   step6Desc: 'Quantities, BBS, summaries',
   recentWorkTitle: 'Recent Work',
@@ -120,12 +120,14 @@ export const constructionPlannerStrings = {
   gettingStartedTitle: 'Getting Started',
   gettingStartedSubtitle: 'A quick path to set up and run your structural project.',
   gsStep1Title: 'Select site or portion',
-  gsStep1Desc: 'Work on the whole project or a specific site/block (e.g., Site A, Block 1).',
+  gsStep1Desc:
+    'Label this project with its site or portion. Use separate projects for separate quantity scopes.',
   gsStep2Title: 'Attach structural sheets',
-  gsStep2Desc: 'Upload architectural, structural, section and member detail drawings (PDF/DWG).',
+  gsStep2Desc:
+    'Attach architectural, structural, section and member detail drawings (PDF or image).',
   gsStep3Title: 'Choose member to calculate',
   gsStep3Desc:
-    'Pick a footing, column, beam or slab, enter inputs and run concrete & rebar design.',
+    'Pick a footing, column, beam or slab, confirm drawing inputs and estimate concrete and rebar quantities.',
   sampleLoadedMsg: 'Sample project loaded into local browser storage.',
   exportSuccessMsg: 'Project file exported successfully.',
   importSuccessMsg: 'Project imported successfully.',
@@ -136,4 +138,10 @@ export const constructionPlannerStrings = {
   btnCopy: 'Import as Copy',
   btnCancel: 'Cancel',
   btnClose: 'Close',
+  portionLabel: 'Project portion label',
+  portionNotice:
+    'Totals include every member in this project. The portion label does not filter quantities.',
+  reattachDrawing: 'Reattach selected drawing file',
+  reattachNotice:
+    'This replaces the file for the selected sheet and keeps its identity and sheet metadata.',
 } as const;

@@ -5,6 +5,72 @@ import { projectActions } from './projectActions.ts';
 import { createEmptyProject } from './projectModel.ts';
 
 describe('Construction UI actions through durable storage', () => {
+  it('keeps the earlier file when a conflicting replacement cannot save', async () => {
+    const store = createMemoryProjectStore();
+    const session = new PlannerSession(store, () => {});
+    const project = createEmptyProject('conflicting-file', '2026-11-29');
+    project.drawings = [
+      {
+        id: 'same',
+        fileName: 'original.pdf',
+        fileSizeBytes: 3,
+        mimeType: 'application/pdf',
+        uploadedAt: '',
+        status: 'Uploaded',
+      },
+    ];
+    await session.install(project);
+    const oldBytes = new Uint8Array([1, 2, 3]).buffer;
+    await store.saveDrawing(project.id, 'same', oldBytes);
+    await store.saveProject({ ...project, name: 'Saved by another tab' });
+    const sheet = {
+      id: 'same',
+      name: 'Replacement',
+      sheetNumber: 'S1',
+      category: 'structural' as const,
+      revision: 'R2',
+      uploadedAt: '',
+      status: 'Uploaded' as const,
+    };
+    await expect(
+      projectActions(session, async () => {}).addDrawing(
+        sheet,
+        new File(['new'], 'new.pdf', { type: 'application/pdf' }),
+      ),
+    ).rejects.toThrow('another tab');
+    expect(await store.getDrawing(project.id, 'same')).toEqual(oldBytes);
+    expect((await store.getProject(project.id))?.drawings[0]?.fileName).toBe('original.pdf');
+  });
+  it('reattaches an existing pending sheet without duplicating its identity', async () => {
+    const store = createMemoryProjectStore();
+    const session = new PlannerSession(store, () => {});
+    const project = createEmptyProject('reattach', '2026-11-29');
+    project.drawings = [
+      {
+        id: 'same',
+        fileName: 'missing.pdf',
+        fileSizeBytes: 1,
+        mimeType: 'application/pdf',
+        uploadedAt: '',
+        status: 'Pending',
+      },
+    ];
+    await session.install(project);
+    const sheet = {
+      id: 'same',
+      name: 'Reattached',
+      sheetNumber: 'S1',
+      category: 'structural' as const,
+      revision: 'R2',
+      uploadedAt: '2026-11-29',
+      status: 'Uploaded' as const,
+    };
+    const file = new File(['%PDF-1.7\nrestored'], 'restored.pdf', { type: 'application/pdf' });
+    await projectActions(session, async () => {}).addDrawing(sheet, file);
+    expect(session.project?.drawings).toHaveLength(1);
+    expect(session.project?.drawings[0]?.fileName).toBe('restored.pdf');
+    expect(await store.getDrawing(project.id, 'same')).toEqual(await file.arrayBuffer());
+  });
   it('attaches actual bytes, exports and restores them as a separate active project', async () => {
     const store = createMemoryProjectStore();
     const session = new PlannerSession(store, () => {});

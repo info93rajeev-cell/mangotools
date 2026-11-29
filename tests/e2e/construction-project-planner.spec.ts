@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 async function newProject(page: Page) {
@@ -44,6 +45,7 @@ test('construction project and real PDF survive reload, view and backup-copy res
     .poll(async () => Number(await canvas.getAttribute('width')) || 0)
     .toBeGreaterThan(800);
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await accessiblePlanner(page);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
@@ -74,6 +76,7 @@ test('construction project and real PDF survive reload, view and backup-copy res
 test('confirmed footing calculation saves a durable immutable revision', async ({ page }) => {
   await newProject(page);
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await accessiblePlanner(page);
   await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
   await page.getByLabel('Cutting-length method', { exact: true }).selectOption('is2502-method-a');
   await page.getByLabel('Explicit bend factor k', { exact: true }).selectOption('3');
@@ -118,6 +121,7 @@ test('confirmed footing calculation saves a durable immutable revision', async (
 async function checkSavedReport(page: Page) {
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'F-acceptance', exact: true })).toHaveCount(2);
+  await accessiblePlanner(page);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download BBS CSV', exact: true }).click();
   const path = await (await download).path();
@@ -140,7 +144,61 @@ async function checkSavedReport(page: Page) {
   await expect(
     page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
   ).toBeVisible();
+  await accessiblePlanner(page);
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await page.getByLabel('Revision', { exact: true }).selectOption('2');
   await expect(page.locator('dd').filter({ hasText: /^1\.2$/ })).toBeVisible();
 }
+async function accessiblePlanner(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(
+    result.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
+}
+
+test('setup selection opens the requested member type on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await newProject(page);
+  await page.getByRole('button', { name: '3D isometric column Columns', exact: true }).click();
+  await expect(page.getByLabel('Member type', { exact: true })).toHaveValue('column');
+  await accessiblePlanner(page);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+});
+
+test('metadata-only backup can recover its missing file without duplicate sheets', async ({
+  page,
+}) => {
+  await newProject(page);
+  await attachPdf(page);
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+  await dialog.getByRole('checkbox').uncheck();
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
+  const path = await (await download).path();
+  if (!path) throw new Error('Metadata backup did not download');
+  await dialog.locator('input[type="file"]').setInputFiles(path);
+  await dialog.getByRole('button', { name: 'Import as Copy', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('its file is missing');
+  await page.getByRole('button', { name: 'Reattach selected drawing file', exact: true }).click();
+  const upload = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
+  await expect(upload.getByRole('textbox', { name: 'Sheet Number', exact: true })).toHaveValue(
+    'S-ACCEPT',
+  );
+  await upload
+    .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
+    .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
+  await upload.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
+  await expect(upload).toBeHidden();
+  await expect(page.locator('canvas[aria-label="Page 1"]')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByLabel('Drawing sheet', { exact: true }).locator('option')).toHaveCount(1);
+});
