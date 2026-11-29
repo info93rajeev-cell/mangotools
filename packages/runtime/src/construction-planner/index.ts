@@ -14,6 +14,7 @@ export {
   type RevisionDiff,
   type SteelWeightByDiameterDiff,
 } from '@mangotools/engine-civil';
+export * from './backup.ts';
 export * from './export.ts';
 export * from './schemas.ts';
 export * from './storage.ts';

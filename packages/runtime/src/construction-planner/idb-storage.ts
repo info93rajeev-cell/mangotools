@@ -35,6 +35,7 @@ function createUnavailableStore(reason: string): ProjectStore {
     saveDrawing: reject,
     getDrawing: reject,
     deleteDrawing: reject,
+    restoreProject: reject,
     close: () => {},
   };
 }
@@ -139,6 +140,36 @@ function idbGetDrawing(
   });
 }
 
+function restoreTransaction(
+  db: IDBDatabase,
+  project: ConstructionProject,
+  drawings: Map<string, ArrayBuffer>,
+  replace: boolean,
+): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_PROJECTS, STORE_DRAWINGS], 'readwrite');
+    const projects = tx.objectStore(STORE_PROJECTS);
+    const binaries = tx.objectStore(STORE_DRAWINGS);
+    const request = projects.get(project.id);
+    let failure: Error | undefined;
+    request.onsuccess = () => {
+      const previous = request.result as ConstructionProject | undefined;
+      if (previous && !replace) {
+        failure = new Error('Project already exists; choose copy or replace.');
+        tx.abort();
+        return;
+      }
+      for (const drawing of previous?.drawings ?? []) binaries.delete([project.id, drawing.id]);
+      projects.put(cloneVal(project));
+      for (const [id, data] of drawings)
+        binaries.put({ projectId: project.id, drawingId: id, data });
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () =>
+      reject(failure ?? tx.error ?? new Error('Project restoration failed.'));
+  });
+}
+
 /**
  * Creates a browser IndexedDB-backed project store with two object stores:
  * 'projects' and 'drawing_binaries'.
@@ -199,6 +230,9 @@ export function createIndexedDbProjectStore(idb?: IDBFactory): ProjectStore {
         req.onsuccess = () => resolve(true);
         req.onerror = () => reject(req.error ?? new Error('Failed to delete drawing binary'));
       });
+    },
+    async restoreProject(project, drawings, replace) {
+      return restoreTransaction(await getDb(), project, drawings, replace);
     },
     close(): void {
       if (dbPromise) {

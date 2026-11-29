@@ -47,13 +47,8 @@ export function exportProject(
 
   const exportDrawings: DrawingAttachment[] = project.drawings.map((ref) => {
     if (!includeDrawings) {
-      return {
-        id: ref.id,
-        fileName: ref.fileName,
-        fileSizeBytes: ref.fileSizeBytes,
-        mimeType: ref.mimeType,
-        uploadedAt: ref.uploadedAt,
-      };
+      const { base64Data: _omitted, ...metadata } = ref as DrawingAttachment;
+      return metadata;
     }
 
     let b64: string | undefined = (ref as DrawingAttachment).base64Data;
@@ -65,14 +60,7 @@ export function exportProject(
       }
     }
 
-    return {
-      id: ref.id,
-      fileName: ref.fileName,
-      fileSizeBytes: ref.fileSizeBytes,
-      mimeType: ref.mimeType,
-      uploadedAt: ref.uploadedAt,
-      base64Data: b64,
-    };
+    return { ...ref, base64Data: b64 };
   });
 
   const bundle: ProjectExportBundle = {
@@ -142,7 +130,7 @@ export function importProject(
 
   if (isExisting) {
     if (options?.onConflict === 'replace') {
-      return { status: 'success', action: 'replaced', project };
+      return importedResult(project, 'replaced');
     }
     if (options?.onConflict === 'copy') {
       const copyId = `proj-copy-${Date.now()}`;
@@ -157,7 +145,7 @@ export function importProject(
           id: `dwg-${copyId}-${d.id}`,
         })),
       };
-      return { status: 'success', action: 'copied', project: copiedProject };
+      return importedResult(copiedProject, 'copied');
     }
     // Default is conflict (never silently replace)
     return {
@@ -168,5 +156,24 @@ export function importProject(
     };
   }
 
-  return { status: 'success', action: 'created', project };
+  return importedResult(project, 'created');
+}
+
+function importedResult(
+  project: ConstructionProject,
+  action: 'created' | 'copied' | 'replaced',
+): ImportProjectResult {
+  const drawingBinaries = new Map<string, ArrayBuffer>();
+  for (const drawing of project.drawings) {
+    const encoded = (drawing as DrawingAttachment).base64Data;
+    // Legacy V1 files can contain metadata-only placeholder references.
+    if (
+      !encoded ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)
+    )
+      continue;
+    const binary = atob(encoded);
+    drawingBinaries.set(drawing.id, Uint8Array.from(binary, (char) => char.charCodeAt(0)).buffer);
+  }
+  return { status: 'success', action, project, drawingBinaries };
 }
