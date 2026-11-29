@@ -4,6 +4,9 @@ import { expect, type Page, test } from '@playwright/test';
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await expect(
+    page.getByRole('combobox', { name: 'Open saved project', exact: true }),
+  ).not.toHaveValue('');
   await page
     .getByRole('textbox', { name: 'Project name', exact: true })
     .fill('Construction acceptance');
@@ -69,4 +72,51 @@ test('construction project and real PDF survive reload, view and backup-copy res
   await expect(page.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
     'Construction acceptance (Copy)',
   );
+});
+
+test('confirmed footing calculation saves a durable immutable revision', async ({ page }) => {
+  await newProject(page);
+  await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
+  await page
+    .getByRole('combobox', { name: 'Cutting-length method', exact: true })
+    .selectOption('is2502-method-a');
+  await page
+    .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
+    .selectOption('3');
+  const inputs = {
+    'Identical member count': '1',
+    'Concrete grade': 'M20',
+    'Steel grade': 'Fe500',
+    'Clear cover (mm)': '50',
+    'Length (mm)': '2000',
+    'Width (mm)': '1500',
+    'Depth (mm)': '400',
+    'Bottom mesh X diameter (mm)': '12',
+    'Bottom mesh X spacing (mm)': '150',
+    'Bottom mesh Y diameter (mm)': '12',
+    'Bottom mesh Y spacing (mm)': '150',
+  };
+  for (const [label, value] of Object.entries(inputs))
+    await page.getByLabel(label, { exact: true }).fill(value);
+  const calculate = page.getByRole('button', {
+    name: 'Calculate and save new revision',
+    exact: true,
+  });
+  await expect(calculate).toBeDisabled();
+  await page
+    .getByRole('checkbox', {
+      name: 'I checked all member inputs and the selected method against the approved drawing.',
+      exact: true,
+    })
+    .check();
+  await calculate.click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Edit F-acceptance', exact: true })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
 });
