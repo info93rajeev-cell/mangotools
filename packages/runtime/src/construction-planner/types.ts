@@ -110,7 +110,7 @@ export interface ProjectStore {
   readonly unavailableReason?: string;
   getProject(id: string): Promise<ConstructionProject | null>;
   listProjects(): Promise<ConstructionProjectSummary[]>;
-  saveProject(project: ConstructionProject): Promise<void>;
+  saveProject(project: ConstructionProject, drawings?: Map<string, ArrayBuffer>): Promise<void>;
   deleteProject(id: string): Promise<boolean>;
   saveDrawing(projectId: string, drawingId: string, data: Blob | ArrayBuffer): Promise<void>;
   getDrawing(projectId: string, drawingId: string): Promise<Blob | ArrayBuffer | null>;

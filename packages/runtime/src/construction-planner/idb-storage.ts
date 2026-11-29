@@ -2,9 +2,8 @@
  * IndexedDB operations and store implementation for Construction Project Planner.
  */
 
-import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
+import { saveProjectTransaction } from './project-transaction.ts';
 import {
-  assertRevisionsImmutable,
   cloneVal,
   DB_NAME,
   DB_VERSION,
@@ -81,39 +80,6 @@ function idbListProjects(db: IDBDatabase): Promise<ConstructionProjectSummary[]>
       resolve(list.map(toProjectSummary).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
     };
     req.onerror = () => reject(req.error ?? new Error('Failed to list projects'));
-  });
-}
-
-function nextSavedProject(project: ConstructionProject, existing?: ConstructionProject) {
-  if (existing && project.version !== existing.version)
-    throw new Error(
-      'Project was modified by another tab or session. Reload to see the latest changes.',
-    );
-  if (existing) assertRevisionsImmutable(existing, project);
-  return {
-    ...cloneVal(project),
-    schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
-    version: existing ? existing.version + 1 : (project.version ?? 1),
-  };
-}
-function idbPutProject(db: IDBDatabase, project: ConstructionProject): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_PROJECTS, 'readwrite');
-    const store = tx.objectStore(STORE_PROJECTS);
-    const req = store.get(project.id);
-    let failure: Error | undefined;
-    req.onsuccess = () => {
-      try {
-        const existing = req.result as ConstructionProject | undefined;
-        store.put(nextSavedProject(project, existing));
-      } catch (error) {
-        failure = error instanceof Error ? error : new Error('Project save failed.');
-        tx.abort();
-      }
-    };
-    tx.oncomplete = () => resolve();
-    tx.onabort = tx.onerror = () =>
-      reject(failure ?? tx.error ?? new Error('Project save failed.'));
   });
 }
 
@@ -218,8 +184,11 @@ export function createIndexedDbProjectStore(idb?: IDBFactory): ProjectStore {
     async listProjects(): Promise<ConstructionProjectSummary[]> {
       return idbListProjects(await getDb());
     },
-    async saveProject(project: ConstructionProject): Promise<void> {
-      return idbPutProject(await getDb(), project);
+    async saveProject(
+      project: ConstructionProject,
+      drawings?: Map<string, ArrayBuffer>,
+    ): Promise<void> {
+      return saveProjectTransaction(await getDb(), project, drawings);
     },
     async deleteProject(id: string): Promise<boolean> {
       const existing = await this.getProject(id);

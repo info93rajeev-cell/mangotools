@@ -1,6 +1,6 @@
 /** Minimal serial transaction model: request success may enqueue writes before commit. */
 export function serialIdbFactory(): IDBFactory {
-  const data = new Map<string, unknown>();
+  const stores = new Map<string, Map<string, unknown>>();
   const db = {
     transaction() {
       const tasks: (() => void)[] = [];
@@ -13,7 +13,9 @@ export function serialIdbFactory(): IDBFactory {
         abort() {
           aborted = true;
         },
-        objectStore() {
+        objectStore(name: string) {
+          if (!stores.has(name)) stores.set(name, new Map());
+          const data = stores.get(name) as Map<string, unknown>;
           const request = (action: () => unknown) => {
             const req = {
               result: undefined as unknown,
@@ -27,10 +29,13 @@ export function serialIdbFactory(): IDBFactory {
             return req;
           };
           return {
-            get: (id: string) => request(() => structuredClone(data.get(id))),
-            put: (value: { id: string }) =>
+            get: (id: unknown) => request(() => structuredClone(data.get(JSON.stringify(id)))),
+            put: (value: { id?: string; projectId?: string; drawingId?: string }) =>
               request(() => {
-                data.set(value.id, structuredClone(value));
+                data.set(
+                  JSON.stringify(value.id ?? [value.projectId, value.drawingId]),
+                  structuredClone(value),
+                );
                 return value.id;
               }),
           };
