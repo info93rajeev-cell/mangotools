@@ -1,0 +1,16 @@
+.heading {
+  display: grid;
+  gap: var(--space-2);
+  align-items: start;
+  margin-bottom: var(--space-3);
+  min-width: 0;
+}
+.status {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  line-height: var(--leading-caption);
+  font-size: var(--text-caption);
+  overflow-wrap: normal;
+  text-align: left;
+}
