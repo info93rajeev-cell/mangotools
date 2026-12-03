@@ -21,6 +21,7 @@ export function MemberFieldInput({ field, value, onChange, errors, warnings }: P
   const common = {
     id: `member-${field.key}`,
     required: !field.optional,
+    'aria-label': t[field.key],
     'aria-invalid': error ? true : undefined,
     'aria-describedby': described,
   };
