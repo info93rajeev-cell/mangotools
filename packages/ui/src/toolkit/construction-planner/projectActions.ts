@@ -1,5 +1,6 @@
 import { type ImportProjectResult, restoreImportedProject } from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { saveMemberRevision } from './memberCalculation.ts';
 import type { PlannerSession } from './plannerSession.ts';
 import { createEmptyProject } from './projectModel.ts';
 import { createSampleProject, SAMPLE_PROJECT_OVERVIEW } from './sampleData.ts';
@@ -54,6 +55,7 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
   const loadSample = async () => {
     const sample = freshSample();
     await session.install(sample);
+    await saveMemberRevision(session, sample.revisions[0].members);
     await refresh();
   };
   const restore = async (result: ImportProjectResult) => {
