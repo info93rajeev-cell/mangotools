@@ -46,6 +46,7 @@ export function bbsDecimals(key: string): number | undefined {
 }
 
 export function formatBbsValue(key: string, raw: string): string {
+  if (key === 'memberType') return raw.charAt(0).toUpperCase() + raw.slice(1);
   const decimals = bbsDecimals(key);
   return decimals === undefined ? raw : formatQuantity(raw, decimals);
 }

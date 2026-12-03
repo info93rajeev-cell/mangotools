@@ -397,3 +397,5 @@ Atomic drawing integration (#378): PlannerSession passes optional drawing bytes 
 Member draft continuity (#378, refined size M): the unsaved member form remains mounted while the user consults Drawings or another planner tab. Switching project/explicit member shortcut resets the draft. The form clearly states it is saved only after calculation; no new persisted draft shape was introduced. Both-theme regression first reproduced the previous loss.
 
 Construction display (#383): quantities use string-only half-up presentation rounding (three decimals, whole millimetres), with original values retained in data-value/title. BBS CSV uses the same display precision. Dates use en-IN in the current browser timezone. Persisted engine outputs and fixtures are unchanged.
+
+Construction BBS readability (#392): screen tables omit internal IDs, preserve full CSV identities and use sticky bar marks with horizontal scrolling. Phones use labelled cards. Revision comments name additions, edits, removals and count changes.

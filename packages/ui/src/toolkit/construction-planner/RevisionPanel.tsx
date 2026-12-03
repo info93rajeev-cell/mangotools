@@ -126,7 +126,7 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
         <caption>{t.delta}</caption>
         <thead>
           <tr>
-            <th>{t.type}</th>
+            <th>{t.quantity}</th>
             <th>{t.before}</th>
             <th>{t.after}</th>
             <th>{t.delta}</th>
