@@ -395,3 +395,5 @@ Construction user acceptance (#373): existing sheet identities can receive reatt
 Atomic drawing integration (#378): PlannerSession passes optional drawing bytes through its serialized version-aware project save. Attach/reattach now commit metadata and files together, without separate writes or destructive rollbacks. File reads also guard against an active-project switch. Existing stale-conflict and exact-byte recovery tests remain in force.
 
 Member draft continuity (#378, refined size M): the unsaved member form remains mounted while the user consults Drawings or another planner tab. Switching project/explicit member shortcut resets the draft. The form clearly states it is saved only after calculation; no new persisted draft shape was introduced. Both-theme regression first reproduced the previous loss.
+
+Construction display (#383): quantities use string-only half-up presentation rounding (three decimals, whole millimetres), with original values retained in data-value/title. BBS CSV uses the same display precision. Dates use en-IN in the current browser timezone. Persisted engine outputs and fixtures are unchanged.

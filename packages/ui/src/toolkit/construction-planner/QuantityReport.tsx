@@ -1,5 +1,7 @@
 import type { SavedOutput } from './bbsReport.ts';
 import { BBS_COLUMNS } from './bbsReport.ts';
+import { QuantityValue } from './QuantityValue.tsx';
+import { formatBbsValue } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
@@ -9,11 +11,17 @@ export function QuantityReport({ output }: { output: SavedOutput }) {
       <h3>{t.totals}</h3>
       <dl>
         <dt>{t.volume}</dt>
-        <dd>{output.totalConcreteVolumeM3}</dd>
+        <dd>
+          <QuantityValue value={output.totalConcreteVolumeM3} />
+        </dd>
         <dt>{t.weight}</dt>
-        <dd>{output.totalRebarWeightKg}</dd>
+        <dd>
+          <QuantityValue value={output.totalRebarWeightKg} />
+        </dd>
         <dt>{t.tonnes}</dt>
-        <dd>{output.totalRebarWeightTonnes}</dd>
+        <dd>
+          <QuantityValue value={output.totalRebarWeightTonnes} />
+        </dd>
       </dl>
       <Summary
         title={t.byDiameter}
@@ -63,7 +71,9 @@ function Summary({ title, headers, rows }: { title: string; headers: string[]; r
           {rows.map((row) => (
             <tr key={row[0]}>
               {row.map((cell, i) => (
-                <td key={`${headers[i]}-${i}`}>{cell}</td>
+                <td key={`${headers[i]}-${i}`}>
+                  <QuantityValue value={cell} decimals={i === 0 ? 0 : 3} />
+                </td>
               ))}
             </tr>
           ))}
@@ -97,13 +107,15 @@ function BbsTable({ output }: { output: SavedOutput }) {
           {output.bbsItems.map((item) => (
             <tr key={`${item.memberId}-${item.barMark}`}>
               {BBS_COLUMNS.map(([key]) => (
-                <td key={key}>{item[key]}</td>
+                <td key={key} data-value={item[key]} title={item[key]}>
+                  {formatBbsValue(key, item[key])}
+                </td>
               ))}
               <td>{item.shapeDetails.shapeType}</td>
               <td>
                 {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
                   <div key={key}>
-                    {key}: {value}
+                    {key}: <QuantityValue value={value} decimals={0} />
                   </div>
                 ))}
               </td>
