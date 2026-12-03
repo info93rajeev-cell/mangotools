@@ -4,8 +4,9 @@ id: construction-project-planner
 slug: construction-project-planner
 status: beta
 tier: T2
-version: 0.2.2
+version: 0.2.3
 changelog:
+  - { version: 0.2.3, date: 2026-12-03, type: fixed, summary: "Readable BBS tables and mobile cards, named revision changes and clear quantity headings." }
   - { version: 0.2.2, date: 2026-12-03, type: fixed, summary: "Member grade and bar-size choices, field validation and review warnings, stable edits and retained input mode." }
   - { version: 0.2.1, date: 2026-12-03, type: fixed, summary: "Readable quantity precision and local Indian date display; full calculation values preserved." }
   - { version: 0.2.0, date: 2026-11-29, type: changed, summary: "Local projects, PDF/image viewing, manual member quantities, saved BBS/CSV, revision comparison and drawing backup recovery." }

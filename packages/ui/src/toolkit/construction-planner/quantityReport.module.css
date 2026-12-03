@@ -15,6 +15,7 @@
 }
 .report table {
   border-collapse: collapse;
+  min-width: 540px;
   width: 100%;
   margin-block: 1rem;
   font-size: 0.875rem;
@@ -24,6 +25,9 @@
   border: 1px solid #8797a7;
   padding: 0.5rem;
   text-align: left;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 .report caption {
   text-align: left;
@@ -39,6 +43,57 @@
   overflow-x: auto;
   max-width: 100%;
   margin-block: 1rem;
+}
+.schedule table {
+  min-width: 1900px;
+}
+.schedule th,
+.schedule td {
+  min-width: 80px;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.schedule th:first-child,
+.schedule td:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 1;
+  min-width: 100px;
+}
+.cards {
+  display: none;
+}
+@media screen and (max-width: 767px) {
+  .schedule {
+    display: none;
+  }
+  .cards {
+    display: grid;
+    gap: 1rem;
+  }
+  .cards article {
+    border: 1px solid #8797a7;
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+  .cards dl {
+    display: block;
+  }
+  .cards dl > div {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(80px, 1fr);
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+  }
+  .cards dd {
+    margin: 0;
+  }
+}
+:global([data-theme="dark"]) .schedule th:first-child,
+:global([data-theme="dark"]) .schedule td:first-child {
+  background: #152436;
 }
 .print {
   display: none;

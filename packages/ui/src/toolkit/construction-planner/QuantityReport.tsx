@@ -1,7 +1,6 @@
+import { BbsSchedule } from './BbsSchedule.tsx';
 import type { SavedOutput } from './bbsReport.ts';
-import { BBS_COLUMNS } from './bbsReport.ts';
 import { QuantityValue } from './QuantityValue.tsx';
-import { formatBbsValue } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
@@ -37,7 +36,7 @@ export function QuantityReport({ output }: { output: SavedOutput }) {
         title={t.byType}
         headers={[t.type, t.volume, t.weight, t.tonnes]}
         rows={output.summaryByMemberType.map((s) => [
-          s.memberType,
+          s.memberType.charAt(0).toUpperCase() + s.memberType.slice(1),
           s.concreteVolumeM3,
           s.totalRebarWeightKg,
           s.totalRebarWeightTonnes,
@@ -48,14 +47,13 @@ export function QuantityReport({ output }: { output: SavedOutput }) {
         headers={[t.grade, t.volume]}
         rows={output.summaryByConcreteGrade.map((s) => [s.concreteGrade, s.volumeM3])}
       />
-      <BbsTable output={output} />
+      <BbsSchedule output={output} />
     </div>
   );
 }
 function Summary({ title, headers, rows }: { title: string; headers: string[]; rows: string[][] }) {
   return (
-    <section>
-      <h3>{title}</h3>
+    <section class={styles.scroll}>
       <table>
         <caption>{title}</caption>
         <thead>
@@ -75,50 +73,6 @@ function Summary({ title, headers, rows }: { title: string; headers: string[]; r
                   <QuantityValue value={cell} decimals={i === 0 ? 0 : 3} />
                 </td>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-function BbsTable({ output }: { output: SavedOutput }) {
-  return (
-    <section
-      aria-label={t.bbs}
-      class={styles.scroll}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need access to the horizontal schedule.
-      tabIndex={0}
-    >
-      <table>
-        <caption>{t.bbs}</caption>
-        <thead>
-          <tr>
-            {BBS_COLUMNS.map(([key, label]) => (
-              <th key={key} scope="col">
-                {label}
-              </th>
-            ))}
-            <th scope="col">{t.shape}</th>
-            <th scope="col">{t.dimensions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {output.bbsItems.map((item) => (
-            <tr key={`${item.memberId}-${item.barMark}`}>
-              {BBS_COLUMNS.map(([key]) => (
-                <td key={key} data-value={item[key]} title={item[key]}>
-                  {formatBbsValue(key, item[key])}
-                </td>
-              ))}
-              <td>{item.shapeDetails.shapeType}</td>
-              <td>
-                {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
-                  <div key={key}>
-                    {key}: <QuantityValue value={value} decimals={0} />
-                  </div>
-                ))}
-              </td>
             </tr>
           ))}
         </tbody>

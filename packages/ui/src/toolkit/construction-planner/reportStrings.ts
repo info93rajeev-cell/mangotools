@@ -1,4 +1,10 @@
 export const reportStrings = {
+  quantity: 'Quantity',
+  addedAction: 'Added',
+  editedAction: 'Edited',
+  removedAction: 'Removed',
+  countChange: 'count',
+  recalculated: 'Recalculated saved members',
   bbs: 'BBS & Quantities',
   revisions: 'Revisions & Reports',
   empty: 'Calculate and save members first to produce quantities and BBS.',
