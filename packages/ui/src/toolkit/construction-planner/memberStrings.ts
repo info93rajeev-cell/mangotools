@@ -1,4 +1,13 @@
 export const memberStrings = {
+  editing: 'Editing',
+  other: 'Other:',
+  legacyWarning: 'Saved value is outside the current selection list. Review it before confirming.',
+  fieldRequired: 'Complete this field.',
+  coverWarning: 'Cover is outside the review range of 15–75 mm. Verify against the drawing.',
+  countWarning: 'More than 500 identical members. Verify the scope and count.',
+  spacingWarning: 'Spacing exceeds the member dimension after twice the cover. Verify the drawing.',
+  warningSummary: 'Review these warnings before confirming the inputs.',
+
   title: 'Concrete & Rebar',
   label: 'Member label',
   type: 'Member type',
@@ -75,3 +84,19 @@ export const memberStrings = {
   steel: 'Rebar weight (kg)',
   revision: 'Saved revision',
 } as const;
+
+export const CONCRETE_GRADES = [
+  'M10',
+  'M15',
+  'M20',
+  'M25',
+  'M30',
+  'M35',
+  'M40',
+  'M45',
+  'M50',
+  'M55',
+  'M60',
+];
+export const STEEL_GRADES = ['Fe415', 'Fe415D', 'Fe500', 'Fe500D', 'Fe550', 'Fe550D', 'Fe600'];
+export const DIAMETERS = ['6', '8', '10', '12', '16', '20', '25', '28', '32', '36', '40'];

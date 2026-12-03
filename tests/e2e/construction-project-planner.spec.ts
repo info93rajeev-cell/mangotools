@@ -2,19 +2,19 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+async function confirmMember(page: Page) {
+  await page.getByRole('checkbox', { name: /I checked all member inputs/ }).check();
+}
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await expect(
     page.getByRole('combobox', { name: 'Open saved project', exact: true }),
   ).not.toHaveValue('');
-  await page
-    .getByRole('textbox', { name: 'Project name', exact: true })
-    .fill('Construction acceptance');
+  await page.getByLabel('Project name', { exact: true }).fill('Construction acceptance');
   await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
-
 test('a stale second tab cannot replace a committed drawing or its metadata', async ({ page }) => {
   await newProject(page);
   await attachPdf(page);
@@ -61,16 +61,13 @@ async function attachPdf(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
   await expect(dialog.getByRole('button', { name: 'Attach Sheet', exact: true })).toBeDisabled();
   await dialog.getByRole('textbox', { name: 'Sheet Number', exact: true }).fill('S-ACCEPT');
-  await dialog
-    .getByRole('textbox', { name: 'Sheet Title', exact: true })
-    .fill('Acceptance drawing');
+  await dialog.getByLabel('Sheet Title', { exact: true }).fill('Acceptance drawing');
   await dialog
     .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
     .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
   await dialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
-
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`construction acceptance: ${scheme}`, () => {
     test.use({ colorScheme: scheme });
@@ -120,7 +117,6 @@ for (const scheme of ['light', 'dark'] as const) {
         'Construction acceptance (Copy)',
       );
     });
-
     test('confirmed footing calculation saves a durable immutable revision', async ({ page }) => {
       await newProject(page);
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
@@ -132,6 +128,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await page
         .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
         .selectOption('3');
+      const grade = page.getByRole('combobox', { name: 'Concrete grade', exact: true });
+      await expect(grade).toHaveCount(1);
+      await expect(grade.locator('option[value="banana"]')).toHaveCount(0);
+      await expect(
+        page
+          .getByRole('combobox', { name: 'Bottom mesh X diameter (mm)', exact: true })
+          .locator('option[value="13"]'),
+      ).toHaveCount(0);
       const inputs = {
         'Identical member count': '1',
         'Concrete grade': 'M20',
@@ -145,19 +149,30 @@ for (const scheme of ['light', 'dark'] as const) {
         'Bottom mesh Y diameter (mm)': '12',
         'Bottom mesh Y spacing (mm)': '150',
       };
-      for (const [label, value] of Object.entries(inputs))
-        await page.getByLabel(label, { exact: true }).fill(value);
+      for (const [label, value] of Object.entries(inputs)) {
+        const choice = page.getByRole('combobox', { name: label, exact: true });
+        if (await choice.count()) await choice.selectOption(value);
+        else await page.getByLabel(label, { exact: true }).fill(value);
+      }
+      await page.getByLabel('Length (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('5000');
+      await expect(
+        page
+          .getByText(
+            'Spacing exceeds the member dimension after twice the cover. Verify the drawing.',
+          )
+          .first(),
+      ).toBeVisible();
+      await page.getByLabel('Length (mm)', { exact: true }).fill('2000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1500');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('150');
       const calculate = page.getByRole('button', {
         name: 'Calculate and save new revision',
         exact: true,
       });
       await expect(calculate).toBeDisabled();
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
+      await confirmMember(page);
       await calculate.click();
       await expect(
         page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
@@ -171,7 +186,6 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
       await checkSavedReport(page);
     });
-
     async function checkSavedReport(page: Page) {
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await expect(page.getByRole('cell', { name: 'F-acceptance', exact: true })).toHaveCount(2);
@@ -186,12 +200,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
       await page.getByRole('button', { name: 'Edit F-acceptance', exact: true }).click();
       await page.getByLabel('Identical member count', { exact: true }).fill('2');
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
+      await confirmMember(page);
       await page
         .getByRole('button', { name: 'Calculate and save new revision', exact: true })
         .click();
@@ -215,7 +224,6 @@ for (const scheme of ['light', 'dark'] as const) {
           .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
       ).toEqual([]);
     }
-
     test('setup selection opens the requested member type on a narrow screen', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await newProject(page);
@@ -228,7 +236,6 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
     });
-
     test('project setup waits for an opened project before accepting edits', async ({ page }) => {
       await page.goto('/construction-project-planner');
       const name = page.getByRole('textbox', { name: 'Project name', exact: true });
@@ -240,7 +247,6 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.reload();
       await expect(name).toHaveValue('Immediate edit persists');
     });
-
     test('metadata-only backup can recover its missing file without duplicate sheets', async ({
       page,
     }) => {

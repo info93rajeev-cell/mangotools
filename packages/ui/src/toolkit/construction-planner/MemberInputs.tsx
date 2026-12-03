@@ -1,15 +1,19 @@
+import { MemberFieldInput } from './MemberFieldInput.tsx';
 import type { MemberDraft } from './memberDraft.ts';
 import styles from './memberEditor.module.css';
 import { memberFields } from './memberFields.ts';
 import { memberStrings as t } from './memberStrings.ts';
+import type { MemberNotice } from './memberValidation.ts';
 import type { MemberType } from './types.ts';
 
 interface Props {
   draft: MemberDraft;
   setDraft: (draft: MemberDraft) => void;
   disabled: boolean;
+  errors: MemberNotice[];
+  warnings: MemberNotice[];
 }
-export function MemberInputs({ draft, setDraft, disabled }: Props) {
+export function MemberInputs({ draft, setDraft, disabled, errors, warnings }: Props) {
   const change = (patch: Partial<MemberDraft>) =>
     setDraft({ ...draft, ...patch, confirmed: false });
   return (
@@ -17,11 +21,23 @@ export function MemberInputs({ draft, setDraft, disabled }: Props) {
       <label>
         {t.label}
         <input
+          id="member-label"
+          aria-invalid={errors.some((e) => e.key === 'label') || undefined}
+          aria-describedby={
+            errors.some((e) => e.key === 'label') ? 'member-label-error' : undefined
+          }
           required
           value={draft.label}
           onInput={(e) => change({ label: e.currentTarget.value })}
         />
       </label>
+      {errors
+        .filter((e) => e.key === 'label')
+        .map((e) => (
+          <small id="member-label-error" key={e.key}>
+            {e.message}
+          </small>
+        ))}
       <label>
         {t.type}
         <select
@@ -38,6 +54,11 @@ export function MemberInputs({ draft, setDraft, disabled }: Props) {
       <label>
         {t.method}
         <select
+          id="member-method"
+          aria-invalid={errors.some((e) => e.key === 'method') || undefined}
+          aria-describedby={
+            errors.some((e) => e.key === 'method') ? 'member-method-error' : undefined
+          }
           required
           value={draft.method}
           onChange={(e) => change({ method: e.currentTarget.value })}
@@ -47,10 +68,22 @@ export function MemberInputs({ draft, setDraft, disabled }: Props) {
           <option value="site-practice-method-b">{t.methodB}</option>
         </select>
       </label>
+      {errors
+        .filter((e) => e.key === 'method')
+        .map((e) => (
+          <small id="member-method-error" key={e.key}>
+            {e.message}
+          </small>
+        ))}
       {draft.method === 'is2502-method-a' && (
         <label>
           {t.factor}
           <select
+            id="member-factor"
+            aria-invalid={errors.some((e) => e.key === 'factor') || undefined}
+            aria-describedby={
+              errors.some((e) => e.key === 'factor') ? 'member-factor-error' : undefined
+            }
             required
             value={draft.factor}
             onChange={(e) => change({ factor: e.currentTarget.value })}
@@ -62,36 +95,22 @@ export function MemberInputs({ draft, setDraft, disabled }: Props) {
           </select>
         </label>
       )}
+      {errors
+        .filter((e) => e.key === 'factor')
+        .map((e) => (
+          <small id="member-factor-error" key={e.key}>
+            {e.message}
+          </small>
+        ))}
       {memberFields(draft.type, draft.method).map((field) => (
-        <label key={field.key} htmlFor={`member-${field.key}`}>
-          {t[field.key]}
-          {field.kind === 'angle' ? (
-            <select
-              id={`member-${field.key}`}
-              required
-              value={draft.values[field.key] ?? ''}
-              onChange={(e) =>
-                change({ values: { ...draft.values, [field.key]: e.currentTarget.value } })
-              }
-            >
-              <option value="">{t.choose}</option>
-              {['90', '135', '180'].map((angle) => (
-                <option key={angle}>{angle}</option>
-              ))}
-            </select>
-          ) : (
-            <input
-              id={`member-${field.key}`}
-              required={!field.optional}
-              type={field.kind === 'text' ? 'text' : 'number'}
-              step="any"
-              value={draft.values[field.key] ?? ''}
-              onInput={(e) =>
-                change({ values: { ...draft.values, [field.key]: e.currentTarget.value } })
-              }
-            />
-          )}
-        </label>
+        <MemberFieldInput
+          key={field.key}
+          field={field}
+          value={draft.values[field.key] ?? ''}
+          errors={errors}
+          warnings={warnings}
+          onChange={(value) => change({ values: { ...draft.values, [field.key]: value } })}
+        />
       ))}
     </fieldset>
   );

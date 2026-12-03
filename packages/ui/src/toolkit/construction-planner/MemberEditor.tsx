@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'preact/hooks';
 import { MemberInputs } from './MemberInputs.tsx';
-import { saveMemberRevision } from './memberCalculation.ts';
-import { draftFromMember, emptyMember, memberFromDraft } from './memberDraft.ts';
+import { draftFromMember } from './memberDraft.ts';
 import styles from './memberEditor.module.css';
 import { memberStrings as t } from './memberStrings.ts';
 import { currentRevision } from './projectModel.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
+import { useMemberForm } from './useMemberForm.ts';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 export function MemberEditor({
@@ -16,30 +15,9 @@ export function MemberEditor({
   planner: Planner;
   initialType?: MemberType;
 }) {
-  const [draft, setDraft] = useState(emptyMember(initialType));
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const { draft, busy, message, errors, warnings, resetDraft, updateDraft, run, setDraft } =
+    useMemberForm(p, initialType);
   const revision = currentRevision(p.project);
-  useEffect(() => {
-    setDraft(emptyMember(initialType));
-    setMessage('');
-  }, [p.project?.id, initialType]);
-  const run = async (removeId?: string) => {
-    setBusy(true);
-    setMessage('');
-    try {
-      const existing = currentRevision(p.session.project)?.members ?? [];
-      const member = removeId ? null : memberFromDraft(draft, crypto.randomUUID());
-      const members = existing.filter((item) => item.id !== (removeId ?? member?.id));
-      await saveMemberRevision(p.session, member ? [...members, member] : members);
-      setDraft(emptyMember());
-      setMessage(t.saved);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : t.failure);
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
     <section class={`${styles.editor} no-print`} aria-label={t.title}>
       <h2>{t.title}</h2>
@@ -50,13 +28,25 @@ export function MemberEditor({
         <p>{t.noProject}</p>
       ) : (
         <>
+          {draft.id && (
+            <h3>
+              {t.editing} {draft.label}
+            </h3>
+          )}
           <form
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void run();
             }}
           >
-            <MemberInputs draft={draft} setDraft={setDraft} disabled={busy} />
+            <MemberInputs
+              draft={draft}
+              setDraft={updateDraft}
+              disabled={busy}
+              errors={errors}
+              warnings={warnings}
+            />
             <label class={styles.confirm}>
               <input
                 type="checkbox"
@@ -66,11 +56,23 @@ export function MemberEditor({
               />
               {t.confirm}
             </label>
+            {warnings.length > 0 && (
+              <section aria-label={t.warningSummary}>
+                <p>{t.warningSummary}</p>
+                <ul>
+                  {warnings.map((warning) => (
+                    <li key={warning.key}>
+                      {t[warning.key as keyof typeof t]}: {warning.message}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div class={styles.actions}>
               <button type="submit" disabled={busy || !draft.confirmed}>
                 {busy ? t.calculating : t.calculate}
               </button>
-              <button type="button" disabled={busy} onClick={() => setDraft(emptyMember())}>
+              <button type="button" disabled={busy} onClick={() => updateDraft(resetDraft())}>
                 {t.newMember}
               </button>
             </div>
@@ -85,7 +87,7 @@ export function MemberEditor({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => setDraft(draftFromMember(member))}
+                  onClick={() => updateDraft(draftFromMember(member))}
                 >
                   {t.edit} {member.label}
                 </button>
