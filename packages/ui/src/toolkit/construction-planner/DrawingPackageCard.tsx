@@ -9,6 +9,7 @@ import {
   StructBlueprint,
 } from './DrawingBlueprints.tsx';
 import { drawingGroupStatus } from './drawingGroupStatus.ts';
+import css from './drawingPackage.module.css';
 import type { DrawingCategory, SheetMetadata } from './types.ts';
 
 interface DrawingPackageCardProps {
@@ -25,22 +26,25 @@ interface GroupBoxProps {
   children: preact.JSX.Element;
 }
 
-function DrawingGroupBox({ title, sheets, onView, children }: GroupBoxProps) {
+function DrawingGroupBox({ id, title, sheets, onView, children }: GroupBoxProps) {
   const hasSheets = sheets.length > 0;
   const isUploaded = hasSheets && sheets.every((sheet) => sheet.status === 'Uploaded');
   const preview = sheets.slice(0, 4);
   const extra = sheets.length - preview.length;
 
   return (
-    <div class={styles.drawingBox}>
-      <div class={styles.drawingBoxTop}>
+    <div class={styles.drawingBox} data-drawing-category={id}>
+      <div class={css.heading}>
         <div class={styles.drawingBoxTitleRow}>
           <span class={isUploaded ? styles.checkIconGreen : styles.pendingIconGray}>
             <Icon name={isUploaded ? 'circle-check' : 'circle-dashed'} />
           </span>
           <h3 class={styles.drawingBoxTitle}>{title}</h3>
         </div>
-        <span class={isUploaded ? styles.sheetCountBadge : styles.sheetCountPending}>
+        <span
+          data-drawing-status=""
+          class={`${isUploaded ? styles.sheetCountBadge : styles.sheetCountPending} ${css.status}`}
+        >
           {drawingGroupStatus(sheets)}
         </span>
       </div>
