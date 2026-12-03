@@ -399,3 +399,5 @@ Member draft continuity (#378, refined size M): the unsaved member form remains 
 Construction member correction (#390): constrained grade/bar-size choices retain legacy values with review notices. Required fields identify/focus errors; spacing, cover and high-count review warnings do not invent values or change engine rejection rules. Editing preserves member order, clears stale messages and retains the chosen type/method for the next entry.
 
 Construction display (#383): quantities use string-only half-up presentation rounding (three decimals, whole millimetres), with original values retained in data-value/title. BBS CSV uses the same display precision. Dates use en-IN in the current browser timezone. Persisted engine outputs and fixtures are unchanged.
+
+Construction BBS readability (#392): screen tables omit internal IDs, preserve full CSV identities and use sticky bar marks with horizontal scrolling. Phones use labelled cards. Revision comments name additions, edits, removals and count changes.

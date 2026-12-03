@@ -3,6 +3,9 @@ import type { MemberInput } from './memberDraft.ts';
 import { memberStrings as t } from './memberStrings.ts';
 import type { PlannerSession } from './plannerSession.ts';
 
+import { currentRevision } from './projectModel.ts';
+import { revisionComment } from './revisionComment.ts';
+
 type Output = NonNullable<ConstructionProject['revisions'][number]['calculationOutput']>;
 export async function saveMemberRevision(session: PlannerSession, members: MemberInput[]) {
   await session.flush();
@@ -27,7 +30,7 @@ export async function saveMemberRevision(session: PlannerSession, members: Membe
   const revision = {
     revisionNumber,
     createdAt: new Date().toISOString(),
-    comment: t.saved,
+    comment: revisionComment(currentRevision(project)?.members ?? [], members),
     members,
     calculationOutput: output,
   };
