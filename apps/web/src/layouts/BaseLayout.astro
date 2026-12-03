@@ -35,7 +35,7 @@ const ogImage = absolute(pageImage ?? ogImageUrl);
 ---
 
 <!doctype html>
-<html lang="en" data-template={template} data-analytics={isDevelopment ? 'debug' : undefined}>
+<html lang="en" data-template={template} data-local-events={isDevelopment ? 'debug' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,7 +70,7 @@ const ogImage = absolute(pageImage ?? ogImageUrl);
     </main>
     <SiteFooter brand={brand.name} tagline={brand.tagline} categories={navCategories} pages={pageLinks} />
     <script>
-      import '../scripts/page-analytics.ts';
+      import '../scripts/page-local-events.ts';
     </script>
   </body>
 </html>

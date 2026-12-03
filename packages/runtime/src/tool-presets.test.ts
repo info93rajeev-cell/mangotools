@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setAnalyticsSink } from './analytics.ts';
+import { setAnalyticsSink } from './local-events.ts';
 import { RECENT_KEY, type StorageLike, THEME_KEY } from './preferences.ts';
 import {
   createToolPresetStore,
@@ -236,6 +236,6 @@ describe('tool presets', () => {
     expect(sink).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
     const source = readFileSync(new URL('./tool-presets.ts', import.meta.url), 'utf8');
-    expect(source).not.toMatch(/\bfetch\s*\(|XMLHttpRequest\(|sendBeacon\(|from '\.\/analytics/);
+    expect(source).not.toMatch(/\bfetch\s*\(|XMLHttpRequest\(|sendBeacon\(|from '\.\/local-events/);
   });
 });

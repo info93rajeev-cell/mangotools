@@ -5,8 +5,8 @@
 import { setAnalyticsSink, track } from '@mangotools/runtime';
 
 const root = document.documentElement;
-if (root.dataset.analytics === 'debug') {
-  setAnalyticsSink((name, props) => console.debug('[analytics]', name, props));
+if (root.dataset.localEvents === 'debug') {
+  setAnalyticsSink((name, props) => console.debug('[local events]', name, props));
 }
 const template = root.dataset.template;
 if (
