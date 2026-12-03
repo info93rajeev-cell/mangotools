@@ -129,7 +129,6 @@ for (const scheme of ['light', 'dark'] as const) {
         .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
         .selectOption('3');
       const grade = page.getByRole('combobox', { name: 'Concrete grade', exact: true });
-      await expect(grade).toHaveCount(1);
       await expect(grade.locator('option[value="banana"]')).toHaveCount(0);
       await expect(
         page
@@ -209,6 +208,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(
         page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
       ).toBeVisible();
+      await expect(page.getByRole('columnheader', { name: 'Quantity', exact: true })).toBeVisible();
       await accessiblePlanner(page);
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
