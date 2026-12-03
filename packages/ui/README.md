@@ -401,3 +401,5 @@ Construction member correction (#390): constrained grade/bar-size choices retain
 Construction display (#383): quantities use string-only half-up presentation rounding (three decimals, whole millimetres), with original values retained in data-value/title. BBS CSV uses the same display precision. Dates use en-IN in the current browser timezone. Persisted engine outputs and fixtures are unchanged.
 
 Construction BBS readability (#392): screen tables omit internal IDs, preserve full CSV identities and use sticky bar marks with horizontal scrolling. Phones use labelled cards. Revision comments name additions, edits, removals and count changes.
+
+Construction print report (#394): isolated A4 landscape output with at least 8pt BBS, repeated headings, unsplit rows, page counters, saved revision/method context and blank review signatures. Unstored engine/reference versions are explicitly tracked as TODO #384.

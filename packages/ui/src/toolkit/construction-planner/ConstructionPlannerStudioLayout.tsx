@@ -11,8 +11,7 @@ import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { MemberEditor } from './MemberEditor.tsx';
-import { PrintQuantityReport } from './PrintQuantityReport.tsx';
-import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { PlannerPrintReports } from './PlannerPrintReports.tsx';
 import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
@@ -201,13 +200,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheet={p.addSheet}
       />
-      <PrintSummaryView
-        overview={p.overview}
-        metrics={p.metrics}
-        sheets={p.sheets}
-        recentWork={p.recentWork}
-      />
-      <PrintQuantityReport project={p.project} />
+      <PlannerPrintReports planner={p} />
     </div>
   );
 }

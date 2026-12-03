@@ -1,20 +1,60 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import css from './printReport.module.css';
 import { currentRevision } from './projectModel.ts';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
-import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
+
 export function PrintQuantityReport({ project }: { project: ConstructionProject | null }) {
   const revision = currentRevision(project);
   if (!project || !revision?.calculationOutput) return null;
   return (
-    <section class={styles.print} aria-hidden="true">
+    <section class={css.paper} data-construction-report="" aria-hidden="true">
+      <PrintRevisionHeader project={project} />
+      <p>{t.review}</p>
+      <p>
+        <a href="https://github.com/info93rajeev-cell/mangotools/issues/384">{t.provenance}</a>
+      </p>
+      <QuantityReport output={revision.calculationOutput} />
+      <footer class={css.signatures}>
+        {[t.prepared, t.checked, t.approved].map((label) => (
+          <div key={label}>
+            <strong>{label}</strong>
+            <div class={css.signatureLine} />
+            <span>{t.signature}</span>
+          </div>
+        ))}
+      </footer>
+    </section>
+  );
+}
+
+function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
+  const revision = currentRevision(project);
+  if (!revision?.calculationOutput) return null;
+  const methods = [
+    ...new Set(revision.calculationOutput.bbsItems.map((item) => item.cuttingMethodLabel)),
+  ];
+  return (
+    <header>
       <h2>
         {project.name} · {t.revision} {revision.revisionNumber}
       </h2>
       <p>{formatPlannerDate(revision.createdAt)}</p>
-      <p>{t.review}</p>
-      <QuantityReport output={revision.calculationOutput} />
-    </section>
+      {project.overview?.location && (
+        <p>
+          {t.location}: {project.overview.location}
+        </p>
+      )}
+      <p>
+        {t.standards}:{' '}
+        {[project.overview?.concreteStandard, project.overview?.rebarStandard]
+          .filter(Boolean)
+          .join(', ')}
+      </p>
+      <p>
+        {t.method}: {methods.join('; ')}
+      </p>
+    </header>
   );
 }
