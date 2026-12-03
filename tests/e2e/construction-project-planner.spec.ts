@@ -157,13 +157,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByLabel('Length (mm)', { exact: true }).fill('1000');
       await page.getByLabel('Width (mm)', { exact: true }).fill('1000');
       await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('5000');
-      await expect(
-        page
-          .getByText(
-            'Spacing exceeds the member dimension after twice the cover. Verify the drawing.',
-          )
-          .first(),
-      ).toBeVisible();
+      await expect(page.locator('#bottomMeshXSpacingMm-review')).toContainText('Spacing exceeds');
       await page.getByLabel('Length (mm)', { exact: true }).fill('2000');
       await page.getByLabel('Width (mm)', { exact: true }).fill('1500');
       await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('150');
