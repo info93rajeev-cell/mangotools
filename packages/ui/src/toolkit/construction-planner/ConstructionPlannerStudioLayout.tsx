@@ -5,17 +5,17 @@ import { Icon } from '../../primitives/Icon.tsx';
 import { BbsPanel } from './BbsPanel.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { DrawingMemberWorkspace } from './DrawingMemberWorkspace.tsx';
 import { DrawingPackageCard } from './DrawingPackageCard.tsx';
 import { DrawingUploadModal } from './DrawingUploadModal.tsx';
 import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
-import { MemberEditor } from './MemberEditor.tsx';
-import { PrintQuantityReport } from './PrintQuantityReport.tsx';
-import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { PlannerPrintReports } from './PlannerPrintReports.tsx';
 import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
+import controls from './plannerControls.module.css';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
@@ -75,7 +75,7 @@ function HeaderBadgesActions({
         type="button"
         class={styles.headerBtnShare}
         onClick={onOpenExport}
-        title="Export or share project file"
+        title={t.backupHint}
       >
         <Icon name="share-2" />
         <span>{t.share}</span>
@@ -142,9 +142,12 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
 
       {p.activeTab === 'setup' ? (
         <div class={`${styles.tabContentGrid} no-print`}>
+          {!p.project && <p id="setup-disabled-hint">{t.disabledSetup}</p>}
           <div class={styles.topCardsRow}>
             <fieldset
               disabled={!p.project || p.isProjectChanging}
+              class={!p.project ? controls.disabled : undefined}
+              aria-describedby={!p.project ? 'setup-disabled-hint' : undefined}
               style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
             >
               <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
@@ -182,7 +185,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         <PlannerStage planner={p} />
       )}
 
-      <PersistentMemberEditor planner={p} />
+      <DrawingMemberWorkspace planner={p} />
       <ExportImportModal
         isOpen={p.isExportModalOpen}
         onClose={() => p.setIsExportModalOpen(false)}
@@ -199,15 +202,9 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
         onClose={() => p.setIsUploadModalOpen(false)}
-        onAddSheet={p.addSheet}
+        onAddSheets={p.addSheets}
       />
-      <PrintSummaryView
-        overview={p.overview}
-        metrics={p.metrics}
-        sheets={p.sheets}
-        recentWork={p.recentWork}
-      />
-      <PrintQuantityReport project={p.project} />
+      <PlannerPrintReports planner={p} />
     </div>
   );
 }
@@ -239,22 +236,6 @@ function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructi
   return (
     <div class="no-print">
       <StageNoticeCard activeTab={p.activeTab} onReturnToSetup={() => p.setActiveTab('setup')} />
-    </div>
-  );
-}
-
-function PersistentMemberEditor({
-  planner: p,
-}: {
-  planner: ReturnType<typeof useConstructionPlanner>;
-}) {
-  return (
-    <div class="no-print" hidden={p.activeTab !== 'concrete-rebar'}>
-      <MemberEditor
-        key={`${p.project?.id}-${p.selectedMemberType}`}
-        planner={p}
-        initialType={p.selectedMemberType}
-      />
     </div>
   );
 }

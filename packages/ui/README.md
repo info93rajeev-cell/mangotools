@@ -395,3 +395,19 @@ Construction user acceptance (#373): existing sheet identities can receive reatt
 Atomic drawing integration (#378): PlannerSession passes optional drawing bytes through its serialized version-aware project save. Attach/reattach now commit metadata and files together, without separate writes or destructive rollbacks. File reads also guard against an active-project switch. Existing stale-conflict and exact-byte recovery tests remain in force.
 
 Member draft continuity (#378, refined size M): the unsaved member form remains mounted while the user consults Drawings or another planner tab. Switching project/explicit member shortcut resets the draft. The form clearly states it is saved only after calculation; no new persisted draft shape was introduced. Both-theme regression first reproduced the previous loss.
+
+Construction member correction (#390): constrained grade/bar-size choices retain legacy values with review notices. Required fields identify/focus errors; spacing, cover and high-count review warnings do not invent values or change engine rejection rules. Editing preserves member order, clears stale messages and retains the chosen type/method for the next entry.
+
+Construction display (#383): quantities use string-only half-up presentation rounding (three decimals, whole millimetres), with original values retained in data-value/title. BBS CSV uses the same display precision. Dates use en-IN in the current browser timezone. Persisted engine outputs and fixtures are unchanged.
+
+Construction BBS readability (#392): screen tables omit internal IDs, preserve full CSV identities and use sticky bar marks with horizontal scrolling. Phones use labelled cards. Revision comments name additions, edits, removals and count changes.
+
+Construction print report (#394): isolated A4 landscape output with at least 8pt BBS, repeated headings, unsplit rows, page counters, saved revision/method context and blank review signatures. Unstored engine/reference versions are explicitly tracked as TODO #384.
+
+Construction sample integrity (#396): samples calculate through the normal worker/save path before loading finishes. Drawing categories retain sample metadata; Uploaded is shown only after stored bytes are confirmed, while missing files remain explicit references.
+
+Construction project/backup presentation (#398): explicit create/open-backup start state, disabled setup hint and saved status only for an active project. Backup / Restore defaults to including drawings, shows serialized backup size and exports dated filenames that identify drawing content. Existing design tokens/primitives style working controls.
+
+Construction drawing workflow (#400): 500% visual zoom with bounded raster memory, fit controls, Ctrl-wheel and pointer panning. Wide screens can show drawings beside the existing mounted member draft. Multiple files retain individual sheet fields and commit atomically; the existing 15MB/file and 25MB serialized-bundle limits are checked before saving.
+
+Construction responsiveness (#402): regression covers Backup / Restore → Escape → Sample Project five times with an existing sample and five times in a fresh profile. On the deployed correction-7 preview all ten responded within three seconds; the reported freeze was not reproduced, so no speculative UI fix was applied. Timing attachments distinguish responsiveness from background calculation completion.

@@ -7,6 +7,7 @@ import {
   FootingIsoGraphic,
   SlabIsoGraphic,
 } from './isometricGraphics.tsx';
+import { formatPlannerDate } from './quantityFormat.ts';
 import type { RecentWorkItem } from './types.ts';
 
 interface RecentWorkCardProps {
@@ -49,7 +50,7 @@ function RecentTableRow({
         </span>
       </td>
       <td class={styles.rowPortion}>{row.portion}</td>
-      <td class={styles.rowDate}>{row.lastUpdated}</td>
+      <td class={styles.rowDate}>{formatPlannerDate(row.lastUpdated)}</td>
       <td>
         <span class={isCalc ? styles.statusBadgeGreen : styles.statusBadgeBlue}>{row.status}</span>
       </td>

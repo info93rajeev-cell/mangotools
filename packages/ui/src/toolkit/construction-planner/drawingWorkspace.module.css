@@ -1,0 +1,29 @@
+.workspace {
+  min-width: 0;
+}
+.workspace[hidden] {
+  display: none;
+}
+.toggle,
+.drawing {
+  display: none;
+}
+.columns {
+  min-width: 0;
+}
+@media (min-width: 1280px) {
+  .toggle {
+    display: block;
+    margin-bottom: var(--space-3);
+  }
+  .workspace[data-split="true"] .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .drawing {
+    display: block;
+    min-width: 0;
+  }
+}

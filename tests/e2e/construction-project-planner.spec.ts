@@ -2,19 +2,20 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+const named = (page: Page, role: Parameters<Page['getByRole']>[0], name: string) =>
+  page.getByRole(role, { name, exact: true });
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+async function confirmMember(page: Page) {
+  await page.getByRole('checkbox', { name: /I checked all member inputs/ }).check();
+}
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
-  await expect(
-    page.getByRole('combobox', { name: 'Open saved project', exact: true }),
-  ).not.toHaveValue('');
-  await page
-    .getByRole('textbox', { name: 'Project name', exact: true })
-    .fill('Construction acceptance');
-  await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Acceptance site');
+  await button(page, 'New project').click();
+  await expect(named(page, 'combobox', 'Open saved project')).not.toHaveValue('');
+  await page.getByLabel('Project name', { exact: true }).fill('Construction acceptance');
+  await named(page, 'textbox', 'Location').fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
-
 test('a stale second tab cannot replace a committed drawing or its metadata', async ({ page }) => {
   await newProject(page);
   await attachPdf(page);
@@ -37,8 +38,8 @@ test('a stale second tab cannot replace a committed drawing or its metadata', as
     .setInputFiles({ name: 'stale.pdf', mimeType: 'application/pdf', buffer: original });
   await staleDialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(staleDialog.getByRole('alert')).toContainText('another tab');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  const backupDialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+  await button(page, 'Backup / Restore').click();
+  const backupDialog = named(page, 'dialog', 'Backup / Restore');
   await backupDialog.getByRole('checkbox').check();
   const download = page.waitForEvent('download');
   await backupDialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
@@ -52,51 +53,42 @@ test('a stale second tab cannot replace a committed drawing or its metadata', as
   await other.close();
 });
 async function replacementDialog(page: Page) {
-  await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
-  await page.getByRole('button', { name: 'Reattach selected drawing file', exact: true }).click();
-  return page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
+  await named(page, 'tab', 'Drawings & Scope').click();
+  await button(page, 'Reattach selected drawing file').click();
+  return named(page, 'dialog', 'Upload Drawings');
 }
 async function attachPdf(page: Page) {
-  await page.getByRole('button', { name: 'Upload Drawings', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
+  await button(page, 'Upload Drawings').click();
+  const dialog = named(page, 'dialog', 'Upload Drawings');
   await expect(dialog.getByRole('button', { name: 'Attach Sheet', exact: true })).toBeDisabled();
   await dialog.getByRole('textbox', { name: 'Sheet Number', exact: true }).fill('S-ACCEPT');
-  await dialog
-    .getByRole('textbox', { name: 'Sheet Title', exact: true })
-    .fill('Acceptance drawing');
+  await dialog.getByLabel('Sheet Title', { exact: true }).fill('Acceptance drawing');
   await dialog
     .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
     .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
   await dialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
-
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`construction acceptance: ${scheme}`, () => {
     test.use({ colorScheme: scheme });
-    test('construction project and real PDF survive reload, view and backup-copy restoration', async ({
-      page,
-    }) => {
+    test('project PDF reload and backup-copy preserve bytes', async ({ page }) => {
       await newProject(page);
       await attachPdf(page);
       await page.reload();
-      await expect(page.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
-        'Construction acceptance',
-      );
-      await expect(page.getByRole('textbox', { name: 'Location', exact: true })).toHaveValue(
-        'Acceptance site',
-      );
-      await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+      await expect(named(page, 'textbox', 'Project name')).toHaveValue('Construction acceptance');
+      await expect(named(page, 'textbox', 'Location')).toHaveValue('Acceptance site');
+      await named(page, 'tab', 'Drawings & Scope').click();
       const canvas = page.locator('canvas[aria-label="Page 1"]');
       await expect(canvas).toBeVisible();
       await expect
         .poll(async () => Number(await canvas.getAttribute('width')) || 0)
         .toBeGreaterThan(800);
-      await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+      await button(page, 'Zoom in').click();
       await accessiblePlanner(page);
       await expect(page.getByRole('alert')).toHaveCount(0);
-      await page.getByRole('button', { name: 'Share', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+      await button(page, 'Backup / Restore').click();
+      const dialog = named(page, 'dialog', 'Backup / Restore');
       await dialog.getByRole('checkbox').check();
       const downloadPromise = page.waitForEvent('download');
       await dialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
@@ -111,27 +103,27 @@ for (const scheme of ['light', 'dark'] as const) {
       await dialog.locator('input[type="file"]').setInputFiles(path);
       await dialog.getByRole('button', { name: 'Import as Copy', exact: true }).click();
       await expect(dialog).toBeHidden();
-      await page.getByRole('tab', { name: 'Project Setup', exact: true }).click();
-      await expect(page.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
+      await named(page, 'tab', 'Project Setup').click();
+      await expect(named(page, 'textbox', 'Project name')).toHaveValue(
         'Construction acceptance (Copy)',
       );
       await page.reload();
-      await expect(page.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
+      await expect(named(page, 'textbox', 'Project name')).toHaveValue(
         'Construction acceptance (Copy)',
       );
     });
-
     test('confirmed footing calculation saves a durable immutable revision', async ({ page }) => {
       await newProject(page);
-      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+      await named(page, 'tab', 'Concrete & Rebar').click();
       await accessiblePlanner(page);
       await page.getByLabel('Member label', { exact: true }).fill('F-acceptance');
-      await page
-        .getByRole('combobox', { name: 'Cutting-length method', exact: true })
-        .selectOption('is2502-method-a');
-      await page
-        .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
-        .selectOption('3');
+      await named(page, 'combobox', 'Cutting-length method').selectOption('is2502-method-a');
+      await named(page, 'combobox', 'Explicit bend factor k').selectOption('3');
+      const grade = named(page, 'combobox', 'Concrete grade');
+      await expect(grade.locator('option[value="banana"]')).toHaveCount(0);
+      await expect(
+        named(page, 'combobox', 'Bottom mesh X diameter (mm)').locator('option[value="13"]'),
+      ).toHaveCount(0);
       const inputs = {
         'Identical member count': '1',
         'Concrete grade': 'M20',
@@ -145,109 +137,95 @@ for (const scheme of ['light', 'dark'] as const) {
         'Bottom mesh Y diameter (mm)': '12',
         'Bottom mesh Y spacing (mm)': '150',
       };
-      for (const [label, value] of Object.entries(inputs))
-        await page.getByLabel(label, { exact: true }).fill(value);
-      const calculate = page.getByRole('button', {
-        name: 'Calculate and save new revision',
-        exact: true,
-      });
+      for (const [label, value] of Object.entries(inputs)) {
+        const choice = page.getByRole('combobox', { name: label, exact: true });
+        if (await choice.count()) await choice.selectOption(value);
+        else await page.getByLabel(label, { exact: true }).fill(value);
+      }
+      await page.getByLabel('Length (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('5000');
+      await expect(page.locator('#bottomMeshXSpacingMm-review')).toContainText('Spacing exceeds');
+      await page.getByLabel('Length (mm)', { exact: true }).fill('2000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1500');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('150');
+      const calculate = button(page, 'Calculate and save new revision');
       await expect(calculate).toBeDisabled();
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
+      await confirmMember(page);
       await calculate.click();
       await expect(
         page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
       ).toBeVisible();
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await page.reload();
-      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
-      await expect(
-        page.getByRole('button', { name: 'Edit F-acceptance', exact: true }),
-      ).toBeVisible();
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await named(page, 'tab', 'Concrete & Rebar').click();
+      await expect(button(page, 'Edit F-acceptance')).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await checkSavedReport(page);
     });
-
     async function checkSavedReport(page: Page) {
-      await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
-      await expect(page.getByRole('cell', { name: 'F-acceptance', exact: true })).toHaveCount(2);
+      await named(page, 'tab', 'BBS & Quantities').click();
+      await expect(named(page, 'cell', 'F-acceptance')).toHaveCount(2);
+      expect(await named(page, 'region', 'BBS & Quantities').first().innerText()).not.toMatch(
+        /\d\.\d{4,}/,
+      );
       await accessiblePlanner(page);
       const download = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Download BBS CSV', exact: true }).click();
+      await button(page, 'Download BBS CSV').click();
       const path = await (await download).path();
       if (!path) throw new Error('BBS did not download');
       const csv = await readFile(path, 'utf8');
       expect(csv).toContain('F-acceptance');
       expect(csv).toContain('Cutting length (mm)');
-      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
-      await page.getByRole('button', { name: 'Edit F-acceptance', exact: true }).click();
+      await named(page, 'tab', 'Concrete & Rebar').click();
+      await button(page, 'Edit F-acceptance').click();
       await page.getByLabel('Identical member count', { exact: true }).fill('2');
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('button', { name: 'Calculate and save new revision', exact: true })
-        .click();
-      await expect(page.getByRole('definition').filter({ hasText: /^2\.4$/ })).toBeVisible();
-      await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
-      await expect(
-        page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
-      ).toBeVisible();
+      await confirmMember(page);
+      await button(page, 'Calculate and save new revision').click();
+      await expect(page.locator('dd [data-value="2.4"]:visible')).toBeVisible();
+      await named(page, 'tab', 'Revisions & Reports').click();
+      await expect(named(page, 'heading', 'Changed members (1)')).toBeVisible();
+      await expect(named(page, 'columnheader', 'Quantity')).toBeVisible();
       await accessiblePlanner(page);
-      await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
-      await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await named(page, 'tab', 'BBS & Quantities').click();
+      await named(page, 'combobox', 'Revision').selectOption('2');
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
     }
     async function accessiblePlanner(page: Page) {
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
-      expect(
-        result.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-      ).toEqual([]);
+      const serious = result.violations.filter(
+        (v) => v.impact === 'serious' || v.impact === 'critical',
+      );
+      expect(serious).toEqual([]);
     }
-
     test('setup selection opens the requested member type on a narrow screen', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await newProject(page);
-      await page.getByRole('button', { name: '3D isometric column Columns', exact: true }).click();
-      await expect(page.getByRole('combobox', { name: 'Member type', exact: true })).toHaveValue(
-        'column',
-      );
+      await button(page, '3D isometric column Columns').click();
+      await expect(named(page, 'combobox', 'Member type')).toHaveValue('column');
       await accessiblePlanner(page);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
     });
-
     test('project setup waits for an opened project before accepting edits', async ({ page }) => {
       await page.goto('/construction-project-planner');
-      const name = page.getByRole('textbox', { name: 'Project name', exact: true });
+      const name = named(page, 'textbox', 'Project name');
       await expect(name).toBeDisabled();
-      await page.getByRole('button', { name: 'New project', exact: true }).click();
+      await button(page, 'New project').click();
       await expect(name).toBeEnabled();
       await name.fill('Immediate edit persists');
       await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
       await page.reload();
       await expect(name).toHaveValue('Immediate edit persists');
     });
-
-    test('metadata-only backup can recover its missing file without duplicate sheets', async ({
-      page,
-    }) => {
+    test('metadata backup reattaches without duplicate sheets', async ({ page }) => {
       await newProject(page);
       await attachPdf(page);
-      await page.getByRole('button', { name: 'Share', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+      await button(page, 'Backup / Restore').click();
+      const dialog = named(page, 'dialog', 'Backup / Restore');
       await dialog.getByRole('checkbox').uncheck();
       const download = page.waitForEvent('download');
       await dialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
@@ -256,12 +234,10 @@ for (const scheme of ['light', 'dark'] as const) {
       await dialog.locator('input[type="file"]').setInputFiles(path);
       await dialog.getByRole('button', { name: 'Import as Copy', exact: true }).click();
       await expect(dialog).toBeHidden();
-      await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
+      await named(page, 'tab', 'Drawings & Scope').click();
       await expect(page.getByRole('alert')).toContainText('its file is missing');
-      await page
-        .getByRole('button', { name: 'Reattach selected drawing file', exact: true })
-        .click();
-      const upload = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
+      await button(page, 'Reattach selected drawing file').click();
+      const upload = named(page, 'dialog', 'Upload Drawings');
       await expect(upload.getByRole('textbox', { name: 'Sheet Number', exact: true })).toHaveValue(
         'S-ACCEPT',
       );
@@ -272,23 +248,53 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(upload).toBeHidden();
       await expect(page.locator('canvas[aria-label="Page 1"]')).toBeVisible();
       await expect(page.getByRole('alert')).toHaveCount(0);
-      await expect(
-        page.getByRole('combobox', { name: 'Drawing sheet', exact: true }).locator('option'),
-      ).toHaveCount(1);
+      await expect(named(page, 'combobox', 'Drawing sheet').locator('option')).toHaveCount(1);
     });
     test('member inputs remain while consulting the drawing tab', async ({ page }) => {
       await newProject(page);
-      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
-      await page.getByRole('textbox', { name: 'Member label', exact: true }).fill('Unsaved F1');
-      await page.getByRole('spinbutton', { name: 'Length (mm)', exact: true }).fill('2350');
-      await page.getByRole('tab', { name: 'Drawings & Scope', exact: true }).click();
-      await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
-      await expect(page.getByRole('textbox', { name: 'Member label', exact: true })).toHaveValue(
-        'Unsaved F1',
-      );
-      await expect(page.getByRole('spinbutton', { name: 'Length (mm)', exact: true })).toHaveValue(
-        '2350',
-      );
+      await named(page, 'tab', 'Concrete & Rebar').click();
+      await named(page, 'textbox', 'Member label').fill('Unsaved F1');
+      await named(page, 'spinbutton', 'Length (mm)').fill('2350');
+      await named(page, 'tab', 'Drawings & Scope').click();
+      await named(page, 'tab', 'Concrete & Rebar').click();
+      await expect(named(page, 'textbox', 'Member label')).toHaveValue('Unsaved F1');
+      await expect(named(page, 'spinbutton', 'Length (mm)')).toHaveValue('2350');
     });
   });
+}
+test('backup Escape sample responds within 3s in both profiles', async ({ page, browser }) => {
+  test.setTimeout(90000);
+  await page.goto('/construction-project-planner');
+  await button(page, 'Sample Project').click();
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  const times = await sampleRecoveryTimes(page);
+  const fresh = await browser.newContext();
+  try {
+    const clean = await fresh.newPage();
+    await clean.goto('/construction-project-planner');
+    times.push(...(await sampleRecoveryTimes(clean)));
+  } finally {
+    await fresh.close();
+  }
+  await test.info().attach('response-ms', { body: times.join(',') });
+});
+async function sampleRecoveryTimes(page: Page) {
+  const times: number[] = [];
+  const project = named(page, 'combobox', 'Open saved project');
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await button(page, 'Backup / Restore').click();
+    await expect(named(page, 'dialog', 'Backup / Restore')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    const previous = await project.inputValue();
+    const started = Date.now();
+    await button(page, 'Sample Project').click();
+    await expect(project).not.toHaveValue(previous, { timeout: 3000 });
+    await named(page, 'tab', 'Project Setup').click();
+    const elapsed = Date.now() - started;
+    times.push(elapsed);
+    expect(elapsed).toBeLessThan(3000);
+    await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  }
+  return times;
 }

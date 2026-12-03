@@ -4,6 +4,9 @@ import {
   type RevisionDiff,
 } from '@mangotools/runtime';
 import { useMemo, useState } from 'preact/hooks';
+import controls from './plannerControls.module.css';
+import { QuantityValue } from './QuantityValue.tsx';
+import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
@@ -25,22 +28,22 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
     }
   }, [revisions, from, to]);
   return (
-    <section class={`${styles.panel} no-print`} aria-label={t.revisions}>
+    <section class={`${styles.panel} ${controls.panel} no-print`} aria-label={t.revisions}>
       <h2>{t.revisions}</h2>
       <p>{t.snapshot}</p>
       <table>
         <thead>
           <tr>
-            <th>{t.revision}</th>
-            <th>{t.created}</th>
-            <th>{t.comment}</th>
+            <th scope="col">{t.revision}</th>
+            <th scope="col">{t.created}</th>
+            <th scope="col">{t.comment}</th>
           </tr>
         </thead>
         <tbody>
           {revisions.map((r) => (
             <tr key={r.revisionNumber}>
               <td>{r.revisionNumber}</td>
-              <td>{r.createdAt}</td>
+              <td title={r.createdAt}>{formatPlannerDate(r.createdAt)}</td>
               <td>{r.comment}</td>
             </tr>
           ))}
@@ -100,9 +103,9 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
           <table>
             <thead>
               <tr>
-                <th>{t.property}</th>
-                <th>{t.before}</th>
-                <th>{t.after}</th>
+                <th scope="col">{t.property}</th>
+                <th scope="col">{t.before}</th>
+                <th scope="col">{t.after}</th>
               </tr>
             </thead>
             <tbody>
@@ -124,10 +127,10 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
         <caption>{t.delta}</caption>
         <thead>
           <tr>
-            <th>{t.type}</th>
-            <th>{t.before}</th>
-            <th>{t.after}</th>
-            <th>{t.delta}</th>
+            <th scope="col">{t.quantity}</th>
+            <th scope="col">{t.before}</th>
+            <th scope="col">{t.after}</th>
+            <th scope="col">{t.delta}</th>
           </tr>
         </thead>
         <tbody>
@@ -135,13 +138,13 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
             <tr key={q.unit}>
               <td>{i === 0 ? t.volume : t.weight}</td>
               <td>
-                {q.oldValue} {q.unit}
+                <QuantityValue value={q.oldValue} /> {q.unit}
               </td>
               <td>
-                {q.newValue} {q.unit}
+                <QuantityValue value={q.newValue} /> {q.unit}
               </td>
               <td>
-                {q.delta} {q.unit}
+                <QuantityValue value={q.delta} /> {q.unit}
               </td>
             </tr>
           ))}

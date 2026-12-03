@@ -1,5 +1,6 @@
 import type { ConstructionProject, ProjectOverview } from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { formatPlannerDate } from './quantityFormat.ts';
 import type { ProjectSummaryMetrics, RecentWorkItem, SheetMetadata } from './types.ts';
 
 export function projectOverview(project: ConstructionProject | null): ProjectOverview {
@@ -46,7 +47,9 @@ export function projectMetrics(project: ConstructionProject | null): ProjectSumm
     totalMembers: Object.values(counts).reduce((sum, count) => sum + count, 0),
     pendingDrawings:
       project?.drawings.filter((drawing) => drawing.status !== 'Uploaded').length ?? 0,
-    lastRevision: rev ? `${rev.revisionNumber} · ${rev.createdAt}` : t.noRevision,
+    lastRevision: rev
+      ? `${rev.revisionNumber} · ${formatPlannerDate(rev.createdAt)}`
+      : t.noRevision,
     status: rev?.calculationOutput ? 'In Progress' : 'Draft',
     footingsCount: counts.footing,
     columnsCount: counts.column,
@@ -54,7 +57,10 @@ export function projectMetrics(project: ConstructionProject | null): ProjectSumm
     slabsCount: counts.slab,
   };
 }
-export function projectSheets(project: ConstructionProject | null): SheetMetadata[] {
+export function projectSheets(
+  project: ConstructionProject | null,
+  attached = new Set<string>(),
+): SheetMetadata[] {
   return (
     project?.drawings.map((d) => ({
       id: d.id,
@@ -64,7 +70,7 @@ export function projectSheets(project: ConstructionProject | null): SheetMetadat
       revision: d.revision ?? '',
       sizeBytes: d.fileSizeBytes,
       uploadedAt: d.uploadedAt,
-      status: d.status ?? 'Pending',
+      status: attached.has(d.id) ? 'Uploaded' : 'Pending',
     })) ?? []
   );
 }

@@ -2,6 +2,7 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { downloadBbs } from './bbsReport.ts';
 import { QuantityReport } from './QuantityReport.tsx';
+import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
@@ -17,7 +18,7 @@ export function BbsPanel({ project }: { project: ConstructionProject | null }) {
         <select value={selected} onChange={(e) => setSelected(Number(e.currentTarget.value))}>
           {project?.revisions.map((r) => (
             <option key={r.revisionNumber} value={r.revisionNumber}>
-              {r.revisionNumber} · {r.createdAt}
+              {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
             </option>
           ))}
         </select>
