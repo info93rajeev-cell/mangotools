@@ -48,6 +48,8 @@
 .canvas canvas,
 .canvas img {
   display: block;
+  max-width: none;
+  flex-shrink: 0;
 }
 @media (max-width: 600px) {
   .viewer {

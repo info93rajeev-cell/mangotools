@@ -26,6 +26,7 @@
     font: 9.5pt / 1.35 sans-serif;
   }
   .paper header {
+    display: block !important;
     border-bottom: 1pt solid #000;
     padding-bottom: 4mm;
     margin-bottom: 4mm;
