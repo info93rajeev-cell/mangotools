@@ -90,6 +90,23 @@
   .counts dd {
     margin: 0;
   }
+  .paper tbody[data-bbs-group] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 4mm;
+    margin: 0;
+  }
+  .details > div {
+    display: flex;
+    gap: 1mm;
+  }
+  .details dd {
+    margin: 0;
+  }
   .signatures {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
