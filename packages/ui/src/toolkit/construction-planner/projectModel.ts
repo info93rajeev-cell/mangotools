@@ -57,7 +57,10 @@ export function projectMetrics(project: ConstructionProject | null): ProjectSumm
     slabsCount: counts.slab,
   };
 }
-export function projectSheets(project: ConstructionProject | null): SheetMetadata[] {
+export function projectSheets(
+  project: ConstructionProject | null,
+  attached = new Set<string>(),
+): SheetMetadata[] {
   return (
     project?.drawings.map((d) => ({
       id: d.id,
@@ -67,7 +70,7 @@ export function projectSheets(project: ConstructionProject | null): SheetMetadat
       revision: d.revision ?? '',
       sizeBytes: d.fileSizeBytes,
       uploadedAt: d.uploadedAt,
-      status: d.status ?? 'Pending',
+      status: attached.has(d.id) ? 'Uploaded' : 'Pending',
     })) ?? []
   );
 }

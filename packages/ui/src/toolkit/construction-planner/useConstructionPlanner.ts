@@ -7,12 +7,15 @@ import {
   projectSheets,
 } from './projectModel.ts';
 import type { ProjectOverviewState, SheetMetadata } from './types.ts';
+import { useDrawingAvailability } from './useDrawingAvailability.ts';
 import { usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
 export function useConstructionPlanner(notify?: (message: string) => void) {
   const controls = usePlannerControls();
   const storage = usePlannerStorage();
+  const attached = useDrawingAvailability(storage.project, storage.store);
+  const sheets = projectSheets(storage.project, attached);
   const overview: ProjectOverviewState = {
     ...projectOverview(storage.project),
     projectName: storage.project?.name ?? '',
@@ -54,10 +57,13 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     ...controls,
     overview,
     setOverviewField,
-    sheets: projectSheets(storage.project),
-    metrics: projectMetrics(storage.project),
+    sheets,
+    metrics: {
+      ...projectMetrics(storage.project),
+      pendingDrawings: sheets.filter((sheet) => sheet.status !== 'Uploaded').length,
+    },
     recentWork: projectRecentWork(storage.project),
-    uploadSheet: projectSheets(storage.project).find((sheet) => sheet.id === controls.uploadTarget),
+    uploadSheet: sheets.find((sheet) => sheet.id === controls.uploadTarget),
     loadSample: () => changeProject(storage.loadSample),
     createProject: () => changeProject(storage.newProject),
     selectProject: (id: string) => changeProject(() => storage.openProject(id)),

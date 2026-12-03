@@ -1,4 +1,11 @@
 export const constructionPlannerStrings = {
+  sheetSingular: 'sheet',
+  sheetPlural: 'sheets',
+  referenceOnly: 'Reference only — file not attached',
+  noSheets: 'No sheets attached yet',
+  moreSheets: 'more',
+  pendingSheets: 'Pending',
+
   metadataNotice:
     'Some drawing references have no attached file. Reattach them before exporting with drawing content.',
   noProjectFound: 'Project not found.',
