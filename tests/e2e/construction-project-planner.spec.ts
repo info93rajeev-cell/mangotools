@@ -159,13 +159,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(
         page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
       ).toBeVisible();
-      await expect(page.locator('dd [data-value="1.2"]')).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await page.reload();
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
       await expect(
         page.getByRole('button', { name: 'Edit F-acceptance', exact: true }),
       ).toBeVisible();
-      await expect(page.locator('dd [data-value="1.2"]')).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await checkSavedReport(page);
     });
     async function checkSavedReport(page: Page) {
@@ -197,7 +197,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page
         .getByRole('button', { name: 'Calculate and save new revision', exact: true })
         .click();
-      await expect(page.locator('dd [data-value="2.4"]')).toBeVisible();
+      await expect(page.locator('dd [data-value="2.4"]:visible')).toBeVisible();
       await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
       await expect(
         page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
@@ -205,7 +205,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await accessiblePlanner(page);
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
-      await expect(page.locator('dd [data-value="1.2"]')).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
     }
     async function accessiblePlanner(page: Page) {
       const result = await new AxeBuilder({ page })
