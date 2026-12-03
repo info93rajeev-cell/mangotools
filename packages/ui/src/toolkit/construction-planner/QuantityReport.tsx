@@ -4,7 +4,13 @@ import { QuantityValue } from './QuantityValue.tsx';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
-export function QuantityReport({ output }: { output: SavedOutput }) {
+export function QuantityReport({
+  output,
+  includeSchedule = true,
+}: {
+  output: SavedOutput;
+  includeSchedule?: boolean;
+}) {
   return (
     <div class={styles.report}>
       <h3>{t.totals}</h3>
@@ -47,7 +53,7 @@ export function QuantityReport({ output }: { output: SavedOutput }) {
         headers={[t.grade, t.volume]}
         rows={output.summaryByConcreteGrade.map((s) => [s.concreteGrade, s.volumeM3])}
       />
-      <BbsSchedule output={output} />
+      {includeSchedule && <BbsSchedule output={output} />}
     </div>
   );
 }
