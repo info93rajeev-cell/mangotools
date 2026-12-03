@@ -1,4 +1,5 @@
 import styles from './constructionPlanner.module.css';
+import { formatPlannerDate } from './quantityFormat.ts';
 import type {
   ProjectOverviewState,
   ProjectSummaryMetrics,
@@ -19,7 +20,7 @@ export function PrintSummaryView({ overview, metrics, sheets, recentWork }: Prin
       <header class={styles.printHeader}>
         <div class={styles.printTitleRow}>
           <h2 class={styles.printMainTitle}>{overview.projectName}</h2>
-          <span class={styles.printDate}>{new Date().toLocaleDateString()}</span>
+          <span class={styles.printDate}>{formatPlannerDate(new Date().toISOString(), false)}</span>
         </div>
         <p class={styles.printMeta}>
           Location: {overview.location} | Type: {overview.projectType} | Floors: {overview.floors} |
@@ -94,7 +95,7 @@ export function PrintSummaryView({ overview, metrics, sheets, recentWork }: Prin
                 <td>{item.memberType}</td>
                 <td>{item.portion}</td>
                 <td>{item.status}</td>
-                <td>{item.lastUpdated}</td>
+                <td>{formatPlannerDate(item.lastUpdated)}</td>
               </tr>
             ))}
           </tbody>

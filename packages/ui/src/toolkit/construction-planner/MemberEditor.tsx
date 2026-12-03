@@ -3,6 +3,7 @@ import { draftFromMember } from './memberDraft.ts';
 import styles from './memberEditor.module.css';
 import { memberStrings as t } from './memberStrings.ts';
 import { currentRevision } from './projectModel.ts';
+import { QuantityValue } from './QuantityValue.tsx';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 import { useMemberForm } from './useMemberForm.ts';
@@ -102,9 +103,13 @@ export function MemberEditor({
               <dt>{t.revision}</dt>
               <dd>{revision.revisionNumber}</dd>
               <dt>{t.volume}</dt>
-              <dd>{revision.calculationOutput.totalConcreteVolumeM3}</dd>
+              <dd>
+                <QuantityValue value={revision.calculationOutput.totalConcreteVolumeM3} />
+              </dd>
               <dt>{t.steel}</dt>
-              <dd>{revision.calculationOutput.totalRebarWeightKg}</dd>
+              <dd>
+                <QuantityValue value={revision.calculationOutput.totalRebarWeightKg} />
+              </dd>
             </dl>
           )}
           <p>{t.review}</p>

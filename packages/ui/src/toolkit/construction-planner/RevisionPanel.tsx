@@ -4,6 +4,8 @@ import {
   type RevisionDiff,
 } from '@mangotools/runtime';
 import { useMemo, useState } from 'preact/hooks';
+import { QuantityValue } from './QuantityValue.tsx';
+import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { reportStrings as t } from './reportStrings.ts';
 
@@ -40,7 +42,7 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
           {revisions.map((r) => (
             <tr key={r.revisionNumber}>
               <td>{r.revisionNumber}</td>
-              <td>{r.createdAt}</td>
+              <td title={r.createdAt}>{formatPlannerDate(r.createdAt)}</td>
               <td>{r.comment}</td>
             </tr>
           ))}
@@ -135,13 +137,13 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
             <tr key={q.unit}>
               <td>{i === 0 ? t.volume : t.weight}</td>
               <td>
-                {q.oldValue} {q.unit}
+                <QuantityValue value={q.oldValue} /> {q.unit}
               </td>
               <td>
-                {q.newValue} {q.unit}
+                <QuantityValue value={q.newValue} /> {q.unit}
               </td>
               <td>
-                {q.delta} {q.unit}
+                <QuantityValue value={q.delta} /> {q.unit}
               </td>
             </tr>
           ))}
