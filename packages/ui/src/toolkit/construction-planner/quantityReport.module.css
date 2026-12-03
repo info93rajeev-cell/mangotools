@@ -15,6 +15,7 @@
 }
 .report table {
   border-collapse: collapse;
+  min-width: 540px;
   width: 100%;
   margin-block: 1rem;
   font-size: 0.875rem;
@@ -24,6 +25,9 @@
   border: 1px solid #8797a7;
   padding: 0.5rem;
   text-align: left;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 .report caption {
   text-align: left;

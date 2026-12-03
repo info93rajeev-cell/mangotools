@@ -53,7 +53,7 @@ export function QuantityReport({ output }: { output: SavedOutput }) {
 }
 function Summary({ title, headers, rows }: { title: string; headers: string[]; rows: string[][] }) {
   return (
-    <section>
+    <section class={styles.scroll}>
       <table>
         <caption>{title}</caption>
         <thead>
