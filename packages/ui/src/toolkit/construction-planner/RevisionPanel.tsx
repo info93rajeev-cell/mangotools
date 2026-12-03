@@ -33,9 +33,9 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
       <table>
         <thead>
           <tr>
-            <th>{t.revision}</th>
-            <th>{t.created}</th>
-            <th>{t.comment}</th>
+            <th scope="col">{t.revision}</th>
+            <th scope="col">{t.created}</th>
+            <th scope="col">{t.comment}</th>
           </tr>
         </thead>
         <tbody>
@@ -102,9 +102,9 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
           <table>
             <thead>
               <tr>
-                <th>{t.property}</th>
-                <th>{t.before}</th>
-                <th>{t.after}</th>
+                <th scope="col">{t.property}</th>
+                <th scope="col">{t.before}</th>
+                <th scope="col">{t.after}</th>
               </tr>
             </thead>
             <tbody>
@@ -126,10 +126,10 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
         <caption>{t.delta}</caption>
         <thead>
           <tr>
-            <th>{t.quantity}</th>
-            <th>{t.before}</th>
-            <th>{t.after}</th>
-            <th>{t.delta}</th>
+            <th scope="col">{t.quantity}</th>
+            <th scope="col">{t.before}</th>
+            <th scope="col">{t.after}</th>
+            <th scope="col">{t.delta}</th>
           </tr>
         </thead>
         <tbody>
