@@ -1,7 +1,9 @@
+import { Button } from '../../primitives/Button.tsx';
 import { MemberInputs } from './MemberInputs.tsx';
 import { draftFromMember } from './memberDraft.ts';
 import styles from './memberEditor.module.css';
 import { memberStrings as t } from './memberStrings.ts';
+import controls from './plannerControls.module.css';
 import { currentRevision } from './projectModel.ts';
 import { QuantityValue } from './QuantityValue.tsx';
 import type { MemberType } from './types.ts';
@@ -20,7 +22,7 @@ export function MemberEditor({
     useMemberForm(p, initialType);
   const revision = currentRevision(p.project);
   return (
-    <section class={`${styles.editor} no-print`} aria-label={t.title}>
+    <section class={`${styles.editor} ${controls.form} no-print`} aria-label={t.title}>
       <h2>{t.title}</h2>
       <p>{t.notice}</p>
       <p>{t.unsupported}</p>
@@ -70,12 +72,12 @@ export function MemberEditor({
               </section>
             )}
             <div class={styles.actions}>
-              <button type="submit" disabled={busy || !draft.confirmed}>
+              <Button variant="primary" type="submit" disabled={busy || !draft.confirmed}>
                 {busy ? t.calculating : t.calculate}
-              </button>
-              <button type="button" disabled={busy} onClick={() => updateDraft(resetDraft())}>
+              </Button>
+              <Button type="button" disabled={busy} onClick={() => updateDraft(resetDraft())}>
                 {t.newMember}
-              </button>
+              </Button>
             </div>
           </form>
           <p role="status">{message}</p>
@@ -85,16 +87,16 @@ export function MemberEditor({
             {revision?.members.map((member) => (
               <li key={member.id}>
                 {member.label} · {t[member.memberType]}
-                <button
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => updateDraft(draftFromMember(member))}
                 >
                   {t.edit} {member.label}
-                </button>
-                <button type="button" disabled={busy} onClick={() => void run(member.id)}>
+                </Button>
+                <Button type="button" disabled={busy} onClick={() => void run(member.id)}>
                   {t.remove} {member.label}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

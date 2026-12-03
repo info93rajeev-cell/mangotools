@@ -6,8 +6,10 @@ import {
 import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { backupFileName } from './backupPresentation.ts';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { useBackupSize } from './useBackupSize.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
 
 interface ExportImportModalProps {
@@ -71,6 +73,7 @@ interface ExportImportSectionsProps {
   includeDrawings: boolean;
   onToggleDrawings: (val: boolean) => void;
   onExport: () => void;
+  sizeLabel: string;
   onFileSelected: (e: preact.JSX.TargetedEvent<HTMLInputElement>) => void;
 }
 
@@ -80,35 +83,32 @@ function ExportImportSections({
   onToggleDrawings,
   onExport,
   onFileSelected,
+  sizeLabel,
 }: ExportImportSectionsProps) {
   return (
     <div class={styles.exportImportBody}>
       <section class={styles.modalSection}>
-        <h3 class={styles.sectionSubtitle}>Export Project File</h3>
-        <p class={styles.sectionHelp}>
-          Download your project calculations, members, and revision snapshots as a local .json file.
-        </p>
+        <h3 class={styles.sectionSubtitle}>{t.exportSection}</h3>
+        <p class={styles.sectionHelp}>{t.exportHelp}</p>
         <label class={styles.checkboxLabel}>
           <input
             type="checkbox"
             checked={includeDrawings}
             onChange={(e) => onToggleDrawings((e.target as HTMLInputElement).checked)}
           />
-          <span>Include uploaded drawing sheets (max 25 MB)</span>
+          <span>{t.includeDrawings}</span>
         </label>
+        {project && <p role="status">{sizeLabel}</p>}
         <Button variant="primary" icon="download" onClick={onExport} disabled={!project}>
-          Export Project (.json)
+          {t.exportButton}
         </Button>
       </section>
 
       <hr class={styles.modalDivider} />
 
       <section class={styles.modalSection}>
-        <h3 class={styles.sectionSubtitle}>Import Project File</h3>
-        <p class={styles.sectionHelp}>
-          Load an exported project backup (.json). If a project with the same ID exists, you will be
-          prompted to replace or copy.
-        </p>
+        <h3 class={styles.sectionSubtitle}>{t.importSection}</h3>
+        <p class={styles.sectionHelp}>{t.importHelp}</p>
         <input type="file" accept=".json" class={styles.fileInput} onChange={onFileSelected} />
       </section>
     </div>
@@ -122,7 +122,7 @@ function useExportImportState(
   onClose: () => void,
   onExportProject: (includeDrawings: boolean) => Promise<string>,
 ) {
-  const [includeDrawings, setIncludeDrawings] = useState(false);
+  const [includeDrawings, setIncludeDrawings] = useState(true);
   const [conflict, setConflict] = useState<ImportConflict | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -132,12 +132,9 @@ function useExportImportState(
     try {
       const jsonStr = await onExportProject(includeDrawings);
       const blob = new Blob([jsonStr], { type: 'application/json' });
-      triggerDownload(
-        blob,
-        `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-export.json`,
-      );
+      triggerDownload(blob, backupFileName(project.name, includeDrawings));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Export failed.');
+      setErrorMsg(err instanceof Error ? err.message : t.exportFailure);
     }
   };
 
@@ -156,7 +153,7 @@ function useExportImportState(
         onClose();
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Invalid project JSON file.');
+      setErrorMsg(err instanceof Error ? err.message : t.importFailure);
     }
   };
 
@@ -204,6 +201,7 @@ export function ExportImportModal({
     onClose,
     onExportProject,
   );
+  const sizeLabel = useBackupSize(isOpen, state.includeDrawings, project, onExportProject);
   const dialogRef = usePlannerDialog(isOpen, onClose);
   if (!isOpen) return null;
 
@@ -235,7 +233,7 @@ export function ExportImportModal({
           </button>
         </div>
         {state.errorMsg && (
-          <div class={styles.noticeAlertRed}>
+          <div class={styles.noticeAlertRed} role="alert">
             <span class={styles.noticeIcon}>
               <Icon name="circle-alert" />
             </span>
@@ -251,6 +249,7 @@ export function ExportImportModal({
         ) : (
           <ExportImportSections
             project={project}
+            sizeLabel={sizeLabel}
             includeDrawings={state.includeDrawings}
             onToggleDrawings={state.setIncludeDrawings}
             onExport={state.handleExport}

@@ -1,0 +1,70 @@
+.panel,
+.form {
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.actions label {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 180px;
+}
+.panel select,
+.form input:not([type="checkbox"]),
+.form select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+.form label {
+  color: var(--color-text);
+}
+.panel table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.panel th,
+.panel td {
+  border-bottom: 1px solid var(--color-border-input);
+  padding: var(--space-3);
+  text-align: left;
+}
+.panel input:focus-visible,
+.panel select:focus-visible,
+.form input:focus-visible,
+.form select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.empty {
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.disabled {
+  opacity: 0.55;
+}
+.disabled input,
+.disabled select {
+  cursor: not-allowed;
+  background: var(--color-surface-subtle);
+}

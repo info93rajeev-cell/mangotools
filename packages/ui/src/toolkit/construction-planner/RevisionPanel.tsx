@@ -4,6 +4,7 @@ import {
   type RevisionDiff,
 } from '@mangotools/runtime';
 import { useMemo, useState } from 'preact/hooks';
+import controls from './plannerControls.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
@@ -27,7 +28,7 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
     }
   }, [revisions, from, to]);
   return (
-    <section class={`${styles.panel} no-print`} aria-label={t.revisions}>
+    <section class={`${styles.panel} ${controls.panel} no-print`} aria-label={t.revisions}>
       <h2>{t.revisions}</h2>
       <p>{t.snapshot}</p>
       <table>

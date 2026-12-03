@@ -3,6 +3,7 @@ import { Button } from '../../primitives/Button.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { checkedDrawing } from './drawingFiles.ts';
+import controls from './plannerControls.module.css';
 import type { DrawingCategory, SheetMetadata } from './types.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
 
@@ -78,7 +79,7 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheet, existingSheet 
             ×
           </button>
         </div>
-        <form onSubmit={submit} class={styles.modalForm}>
+        <form onSubmit={submit} class={`${styles.modalForm} ${controls.form}`}>
           <p>{t.dwgNotSupportedNotice}</p>
           {existingSheet && <p>{t.reattachNotice}</p>}
           <label>
@@ -115,9 +116,13 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheet, existingSheet 
             <Button variant="secondary" disabled={busy} onClick={onClose}>
               {t.btnCancel}
             </Button>
-            <button type="submit" disabled={busy || !file || !sheetNumber.trim() || !name.trim()}>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={busy || !file || !sheetNumber.trim() || !name.trim()}
+            >
               {busy ? t.autoSaveSaving : t.attachSheet}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
