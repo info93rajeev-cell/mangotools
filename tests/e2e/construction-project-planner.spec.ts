@@ -2,15 +2,16 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+async function confirmMember(page: Page) {
+  await page.getByRole('checkbox', { name: /I checked all member inputs/ }).check();
+}
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await expect(
     page.getByRole('combobox', { name: 'Open saved project', exact: true }),
   ).not.toHaveValue('');
-  await page
-    .getByRole('textbox', { name: 'Project name', exact: true })
-    .fill('Construction acceptance');
+  await page.getByLabel('Project name', { exact: true }).fill('Construction acceptance');
   await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
@@ -60,9 +61,7 @@ async function attachPdf(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Upload Drawings', exact: true });
   await expect(dialog.getByRole('button', { name: 'Attach Sheet', exact: true })).toBeDisabled();
   await dialog.getByRole('textbox', { name: 'Sheet Number', exact: true }).fill('S-ACCEPT');
-  await dialog
-    .getByRole('textbox', { name: 'Sheet Title', exact: true })
-    .fill('Acceptance drawing');
+  await dialog.getByLabel('Sheet Title', { exact: true }).fill('Acceptance drawing');
   await dialog
     .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
     .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
@@ -129,6 +128,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await page
         .getByRole('combobox', { name: 'Explicit bend factor k', exact: true })
         .selectOption('3');
+      const grade = page.getByRole('combobox', { name: 'Concrete grade', exact: true });
+      await expect(grade.locator('option[value="banana"]')).toHaveCount(0);
+      await expect(
+        page
+          .getByRole('combobox', { name: 'Bottom mesh X diameter (mm)', exact: true })
+          .locator('option[value="13"]'),
+      ).toHaveCount(0);
       const inputs = {
         'Identical member count': '1',
         'Concrete grade': 'M20',
@@ -142,19 +148,24 @@ for (const scheme of ['light', 'dark'] as const) {
         'Bottom mesh Y diameter (mm)': '12',
         'Bottom mesh Y spacing (mm)': '150',
       };
-      for (const [label, value] of Object.entries(inputs))
-        await page.getByLabel(label, { exact: true }).fill(value);
+      for (const [label, value] of Object.entries(inputs)) {
+        const choice = page.getByRole('combobox', { name: label, exact: true });
+        if (await choice.count()) await choice.selectOption(value);
+        else await page.getByLabel(label, { exact: true }).fill(value);
+      }
+      await page.getByLabel('Length (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1000');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('5000');
+      await expect(page.locator('#bottomMeshXSpacingMm-review')).toContainText('Spacing exceeds');
+      await page.getByLabel('Length (mm)', { exact: true }).fill('2000');
+      await page.getByLabel('Width (mm)', { exact: true }).fill('1500');
+      await page.getByLabel('Bottom mesh X spacing (mm)', { exact: true }).fill('150');
       const calculate = page.getByRole('button', {
         name: 'Calculate and save new revision',
         exact: true,
       });
       await expect(calculate).toBeDisabled();
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
+      await confirmMember(page);
       await calculate.click();
       await expect(
         page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
@@ -188,12 +199,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
       await page.getByRole('button', { name: 'Edit F-acceptance', exact: true }).click();
       await page.getByLabel('Identical member count', { exact: true }).fill('2');
-      await page
-        .getByRole('checkbox', {
-          name: 'I checked all member inputs and the selected method against the approved drawing.',
-          exact: true,
-        })
-        .check();
+      await confirmMember(page);
       await page
         .getByRole('button', { name: 'Calculate and save new revision', exact: true })
         .click();
@@ -202,6 +208,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(
         page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
       ).toBeVisible();
+      await expect(page.getByRole('columnheader', { name: 'Quantity', exact: true })).toBeVisible();
       await accessiblePlanner(page);
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
