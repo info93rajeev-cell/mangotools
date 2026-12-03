@@ -1,4 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
 import { reportStrings as t } from './reportStrings.ts';
 export type SavedOutput = NonNullable<
   ConstructionProject['revisions'][number]['calculationOutput']
@@ -43,10 +44,10 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     project.id,
     project.name,
     String(revisionNumber),
-    ...BBS_COLUMNS.map(([key]) => item[key]),
+    ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
     item.shapeDetails.shapeType,
     Object.entries(item.shapeDetails.dimensionsMm)
-      .map(([key, value]) => `${key}: ${value}`)
+      .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
       .join('; '),
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');

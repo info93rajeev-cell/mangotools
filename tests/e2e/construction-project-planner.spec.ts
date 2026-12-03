@@ -14,7 +14,6 @@ async function newProject(page: Page) {
   await page.getByRole('textbox', { name: 'Location', exact: true }).fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
-
 test('a stale second tab cannot replace a committed drawing or its metadata', async ({ page }) => {
   await newProject(page);
   await attachPdf(page);
@@ -70,7 +69,6 @@ async function attachPdf(page: Page) {
   await dialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
-
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`construction acceptance: ${scheme}`, () => {
     test.use({ colorScheme: scheme });
@@ -120,7 +118,6 @@ for (const scheme of ['light', 'dark'] as const) {
         'Construction acceptance (Copy)',
       );
     });
-
     test('confirmed footing calculation saves a durable immutable revision', async ({ page }) => {
       await newProject(page);
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
@@ -162,19 +159,24 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(
         page.getByRole('status').filter({ hasText: 'Calculation saved as a new revision.' }),
       ).toBeVisible();
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await page.reload();
       await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
       await expect(
         page.getByRole('button', { name: 'Edit F-acceptance', exact: true }),
       ).toBeVisible();
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await checkSavedReport(page);
     });
-
     async function checkSavedReport(page: Page) {
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await expect(page.getByRole('cell', { name: 'F-acceptance', exact: true })).toHaveCount(2);
+      expect(
+        await page
+          .getByRole('region', { name: 'BBS & Quantities', exact: true })
+          .first()
+          .innerText(),
+      ).not.toMatch(/\d\.\d{4,}/);
       await accessiblePlanner(page);
       const download = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Download BBS CSV', exact: true }).click();
@@ -195,7 +197,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page
         .getByRole('button', { name: 'Calculate and save new revision', exact: true })
         .click();
-      await expect(page.getByRole('definition').filter({ hasText: /^2\.4$/ })).toBeVisible();
+      await expect(page.locator('dd [data-value="2.4"]:visible')).toBeVisible();
       await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
       await expect(
         page.getByRole('heading', { name: 'Changed members (1)', exact: true }),
@@ -203,7 +205,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await accessiblePlanner(page);
       await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
       await page.getByRole('combobox', { name: 'Revision', exact: true }).selectOption('2');
-      await expect(page.getByRole('definition').filter({ hasText: /^1\.2$/ })).toBeVisible();
+      await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
     }
     async function accessiblePlanner(page: Page) {
       const result = await new AxeBuilder({ page })
@@ -215,7 +217,6 @@ for (const scheme of ['light', 'dark'] as const) {
           .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
       ).toEqual([]);
     }
-
     test('setup selection opens the requested member type on a narrow screen', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await newProject(page);
@@ -228,7 +229,6 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
     });
-
     test('project setup waits for an opened project before accepting edits', async ({ page }) => {
       await page.goto('/construction-project-planner');
       const name = page.getByRole('textbox', { name: 'Project name', exact: true });
@@ -240,7 +240,6 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.reload();
       await expect(name).toHaveValue('Immediate edit persists');
     });
-
     test('metadata-only backup can recover its missing file without duplicate sheets', async ({
       page,
     }) => {
