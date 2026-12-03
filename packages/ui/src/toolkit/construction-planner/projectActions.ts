@@ -1,41 +1,10 @@
 import { type ImportProjectResult, restoreImportedProject } from '@mangotools/runtime';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { attachDrawingBatch, type DrawingEntry } from './drawingBatch.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
 import type { PlannerSession } from './plannerSession.ts';
 import { createEmptyProject } from './projectModel.ts';
 import { createSampleProject, SAMPLE_PROJECT_OVERVIEW } from './sampleData.ts';
 import type { SheetMetadata } from './types.ts';
-
-async function attachDrawing(session: PlannerSession, sheet: SheetMetadata, file: File) {
-  await session.flush();
-  const project = session.project;
-  if (!project) throw new Error(t.createFirst);
-  const bytes = await file.arrayBuffer();
-  await session.update(
-    (p) => {
-      if (p.id !== project.id) throw new Error(t.drawingProjectChanged);
-      return {
-        ...p,
-        drawings: [
-          ...p.drawings.filter((drawing) => drawing.id !== sheet.id),
-          {
-            id: sheet.id,
-            fileName: file.name,
-            fileSizeBytes: file.size,
-            mimeType: file.type,
-            uploadedAt: sheet.uploadedAt,
-            category: sheet.category,
-            sheetNumber: sheet.sheetNumber,
-            title: sheet.name,
-            revision: sheet.revision,
-            status: 'Uploaded',
-          },
-        ],
-      };
-    },
-    new Map([[sheet.id, bytes]]),
-  );
-}
 
 function freshSample() {
   const sample = createSampleProject();
@@ -88,6 +57,8 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
       await session.open(id);
       await refresh();
     },
-    addDrawing: (sheet: SheetMetadata, file: File) => attachDrawing(session, sheet, file),
+    addDrawings: (entries: DrawingEntry[]) => attachDrawingBatch(session, entries),
+    addDrawing: (sheet: SheetMetadata, file: File) =>
+      attachDrawingBatch(session, [{ sheet, file }]),
   };
 }

@@ -1,5 +1,6 @@
 import { exportStoredProject } from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import type { DrawingEntry } from './drawingBatch.ts';
 import {
   projectMetrics,
   projectOverview,
@@ -74,6 +75,10 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
       return exportStoredProject(storage.store, project, include);
     },
     addSheet,
+    addSheets: async (entries: DrawingEntry[]) => {
+      await storage.addDrawings(entries);
+      notify?.(t.attachmentSaved);
+    },
     handlePrint: () =>
       runAction(async () => {
         await storage.session.flush();

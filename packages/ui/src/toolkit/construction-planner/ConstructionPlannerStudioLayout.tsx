@@ -5,12 +5,12 @@ import { Icon } from '../../primitives/Icon.tsx';
 import { BbsPanel } from './BbsPanel.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { DrawingMemberWorkspace } from './DrawingMemberWorkspace.tsx';
 import { DrawingPackageCard } from './DrawingPackageCard.tsx';
 import { DrawingUploadModal } from './DrawingUploadModal.tsx';
 import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
-import { MemberEditor } from './MemberEditor.tsx';
 import { PlannerPrintReports } from './PlannerPrintReports.tsx';
 import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
@@ -185,7 +185,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         <PlannerStage planner={p} />
       )}
 
-      <PersistentMemberEditor planner={p} />
+      <DrawingMemberWorkspace planner={p} />
       <ExportImportModal
         isOpen={p.isExportModalOpen}
         onClose={() => p.setIsExportModalOpen(false)}
@@ -202,7 +202,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
         onClose={() => p.setIsUploadModalOpen(false)}
-        onAddSheet={p.addSheet}
+        onAddSheets={p.addSheets}
       />
       <PlannerPrintReports planner={p} />
     </div>
@@ -236,22 +236,6 @@ function PlannerStage({ planner: p }: { planner: ReturnType<typeof useConstructi
   return (
     <div class="no-print">
       <StageNoticeCard activeTab={p.activeTab} onReturnToSetup={() => p.setActiveTab('setup')} />
-    </div>
-  );
-}
-
-function PersistentMemberEditor({
-  planner: p,
-}: {
-  planner: ReturnType<typeof useConstructionPlanner>;
-}) {
-  return (
-    <div class="no-print" hidden={p.activeTab !== 'concrete-rebar'}>
-      <MemberEditor
-        key={`${p.project?.id}-${p.selectedMemberType}`}
-        planner={p}
-        initialType={p.selectedMemberType}
-      />
     </div>
   );
 }

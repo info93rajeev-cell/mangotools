@@ -407,3 +407,5 @@ Construction print report (#394): isolated A4 landscape output with at least 8pt
 Construction sample integrity (#396): samples calculate through the normal worker/save path before loading finishes. Drawing categories retain sample metadata; Uploaded is shown only after stored bytes are confirmed, while missing files remain explicit references.
 
 Construction project/backup presentation (#398): explicit create/open-backup start state, disabled setup hint and saved status only for an active project. Backup / Restore defaults to including drawings, shows serialized backup size and exports dated filenames that identify drawing content. Existing design tokens/primitives style working controls.
+
+Construction drawing workflow (#400): 500% visual zoom with bounded raster memory, fit controls, Ctrl-wheel and pointer panning. Wide screens can show drawings beside the existing mounted member draft. Multiple files retain individual sheet fields and commit atomically; the existing 15MB/file and 25MB serialized-bundle limits are checked before saving.
