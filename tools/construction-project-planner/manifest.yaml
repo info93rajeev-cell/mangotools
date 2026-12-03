@@ -4,8 +4,9 @@ id: construction-project-planner
 slug: construction-project-planner
 status: beta
 tier: T2
-version: 0.2.6
+version: 0.2.7
 changelog:
+  - { version: 0.2.7, date: 2026-12-03, type: fixed, summary: "500 percent drawing zoom, fit/pan controls, persistent split member entry and atomic multiple-file intake." }
   - { version: 0.2.6, date: 2026-12-03, type: fixed, summary: "Clear project start state, recognizable dated backups with drawing size and consistent controls." }
   - { version: 0.2.5, date: 2026-12-03, type: fixed, summary: "Calculated sample results and accurate drawing categories, attachment states and sheet counts." }
   - { version: 0.2.4, date: 2026-12-03, type: fixed, summary: "Readable printable report, page counters, saved revision context and blank review signatures." }

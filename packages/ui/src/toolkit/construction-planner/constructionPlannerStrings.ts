@@ -1,4 +1,14 @@
 export const constructionPlannerStrings = {
+  drawingStaleProject: 'Project changed in another tab. Reopen it before attaching files.',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit page',
+  drawingGestures: 'Ctrl + mouse wheel to zoom. Drag to pan; arrow keys also scroll the drawing.',
+  showDrawingSplit: 'Show drawing beside member form',
+  hideDrawingSplit: 'Hide drawing beside member form',
+  attachSheets: 'Attach Sheets',
+  drawingBundleTooLarge:
+    'These drawing files would exceed the 25 MB backup bundle limit. Select fewer or smaller files.',
+
   createProject: 'Create project',
   openBackup: 'Open backup',
   emptyTitle: 'Start your construction project',
