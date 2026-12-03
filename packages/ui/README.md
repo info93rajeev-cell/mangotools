@@ -405,3 +405,5 @@ Construction BBS readability (#392): screen tables omit internal IDs, preserve f
 Construction print report (#394): isolated A4 landscape output with at least 8pt BBS, repeated headings, unsplit rows, page counters, saved revision/method context and blank review signatures. Unstored engine/reference versions are explicitly tracked as TODO #384.
 
 Construction sample integrity (#396): samples calculate through the normal worker/save path before loading finishes. Drawing categories retain sample metadata; Uploaded is shown only after stored bytes are confirmed, while missing files remain explicit references.
+
+Construction project/backup presentation (#398): explicit create/open-backup start state, disabled setup hint and saved status only for an active project. Backup / Restore defaults to including drawings, shows serialized backup size and exports dated filenames that identify drawing content. Existing design tokens/primitives style working controls.

@@ -37,8 +37,8 @@ test('a stale second tab cannot replace a committed drawing or its metadata', as
     .setInputFiles({ name: 'stale.pdf', mimeType: 'application/pdf', buffer: original });
   await staleDialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(staleDialog.getByRole('alert')).toContainText('another tab');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  const backupDialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+  await page.getByRole('button', { name: 'Backup / Restore', exact: true }).click();
+  const backupDialog = page.getByRole('dialog', { name: 'Backup / Restore', exact: true });
   await backupDialog.getByRole('checkbox').check();
   const download = page.waitForEvent('download');
   await backupDialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
@@ -92,8 +92,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
       await accessiblePlanner(page);
       await expect(page.getByRole('alert')).toHaveCount(0);
-      await page.getByRole('button', { name: 'Share', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+      await page.getByRole('button', { name: 'Backup / Restore', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Backup / Restore', exact: true });
       await dialog.getByRole('checkbox').check();
       const downloadPromise = page.waitForEvent('download');
       await dialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
@@ -252,8 +252,8 @@ for (const scheme of ['light', 'dark'] as const) {
     }) => {
       await newProject(page);
       await attachPdf(page);
-      await page.getByRole('button', { name: 'Share', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Export / Import', exact: true });
+      await page.getByRole('button', { name: 'Backup / Restore', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Backup / Restore', exact: true });
       await dialog.getByRole('checkbox').uncheck();
       const download = page.waitForEvent('download');
       await dialog.getByRole('button', { name: 'Export Project (.json)', exact: true }).click();
