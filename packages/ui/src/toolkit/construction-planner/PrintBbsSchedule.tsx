@@ -49,30 +49,36 @@ function PrintBar({ item }: { item: BbsItem }) {
       </tr>
       <tr>
         <td colSpan={MAIN_COLUMNS.length}>
-          <dl class={css.details}>
-            {DETAILS.map(([key, label]) => (
-              <div key={key}>
-                <dt>{label}:</dt>
-                <dd data-value={item[key]} title={item[key]}>
-                  {formatBbsValue(key, item[key])}
-                </dd>
-              </div>
-            ))}
-            <div>
-              <dt>{t.shape}:</dt>
-              <dd>{item.shapeDetails.shapeType}</dd>
-            </div>
-            {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}:</dt>
-                <dd>
-                  <QuantityValue value={value} decimals={0} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <PrintBarDetails item={item} />
         </td>
       </tr>
     </tbody>
+  );
+}
+
+function PrintBarDetails({ item }: { item: BbsItem }) {
+  return (
+    <dl class={css.details}>
+      {DETAILS.map(([key, label]) => (
+        <div key={key}>
+          <dt>{label}:</dt>
+          <dd data-value={item[key]} title={item[key]}>
+            {formatBbsValue(key, item[key])}
+          </dd>
+        </div>
+      ))}
+      <div>
+        <dt>{t.shape}:</dt>
+        <dd>{item.shapeDetails.shapeType}</dd>
+      </div>
+      {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
+        <div key={key}>
+          <dt>{key}:</dt>
+          <dd>
+            <QuantityValue value={value} decimals={0} />
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
