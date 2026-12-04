@@ -5,6 +5,7 @@ import { printProvenance } from './printReport.ts';
 import { currentRevision } from './projectModel.ts';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
+import { cuttingMethodName } from './reportLabels.ts';
 import { reportStrings as t } from './reportStrings.ts';
 
 export function PrintQuantityReport({ project }: { project: ConstructionProject | null }) {
@@ -33,7 +34,9 @@ function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
   const revision = currentRevision(project);
   if (!revision?.calculationOutput) return null;
   const methods = [
-    ...new Set(revision.calculationOutput.bbsItems.map((item) => item.cuttingMethodLabel)),
+    ...new Set(
+      revision.calculationOutput.bbsItems.map((item) => cuttingMethodName(item.cuttingMethodLabel)),
+    ),
   ];
   return (
     <header>

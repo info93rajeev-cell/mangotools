@@ -8,6 +8,7 @@ import controls from './plannerControls.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
+import { memberInputLabel } from './reportLabels.ts';
 import { reportStrings as t } from './reportStrings.ts';
 
 export function RevisionPanel({ project }: { project: ConstructionProject | null }) {
@@ -111,7 +112,7 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
             <tbody>
               {member.changes.map((c) => (
                 <tr key={c.property}>
-                  <td>{c.property}</td>
+                  <td>{memberInputLabel(c.property)}</td>
                   <td>{String(c.oldValue ?? '')}</td>
                   <td>{String(c.newValue ?? '')}</td>
                 </tr>
@@ -138,13 +139,13 @@ function RevisionChanges({ diff }: { diff: RevisionDiff }) {
             <tr key={q.unit}>
               <td>{i === 0 ? t.volume : t.weight}</td>
               <td>
-                <QuantityValue value={q.oldValue} /> {q.unit}
+                <QuantityValue value={q.oldValue} />
               </td>
               <td>
-                <QuantityValue value={q.newValue} /> {q.unit}
+                <QuantityValue value={q.newValue} />
               </td>
               <td>
-                <QuantityValue value={q.delta} /> {q.unit}
+                <QuantityValue value={q.delta} />
               </td>
             </tr>
           ))}

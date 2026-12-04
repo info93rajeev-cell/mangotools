@@ -2,12 +2,12 @@ import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatBbsValue } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
+import { shapeDimensionLabel } from './reportLabels.ts';
 import { reportStrings as t } from './reportStrings.ts';
 
 export const SCREEN_BBS_COLUMNS = BBS_COLUMNS.filter(([key]) => key !== 'memberId');
 const CARD_COLUMNS = SCREEN_BBS_COLUMNS.filter(([key]) =>
   [
-    'barMark',
     'memberLabel',
     'diameterMm',
     'singleBarCuttingLengthMm',
@@ -101,7 +101,7 @@ function ShapeDimensions({ item }: { item: BbsItem }) {
     <div>
       {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
         <div key={key}>
-          {key}: <QuantityValue value={value} decimals={0} />
+          {shapeDimensionLabel(key)}: <QuantityValue value={value} decimals={0} />
         </div>
       ))}
     </div>
