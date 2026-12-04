@@ -8,18 +8,21 @@ test('construction schedules and reports show readable labels', async ({ page },
   await bbs.click();
   const desktop = page.getByRole('table', { name: 'BBS & Quantities', exact: true });
   await expect(desktop).toContainText('Span (mm)');
-  await expect(desktop).not.toContainText(camelCaseKey);
+  expect(await desktop.innerText()).not.toMatch(camelCaseKey);
 
   const print = page.locator('section[data-construction-report]');
   await expect(print).toContainText('Span (mm)');
-  await expect(print).not.toContainText(camelCaseKey);
-  await expect(print).not.toContainText('Cutting method: Method:');
+  await page.emulateMedia({ media: 'print' });
+  const printText = await print.innerText();
+  expect(printText).not.toMatch(camelCaseKey);
+  expect(printText).not.toContain('Cutting method: Method:');
+  await page.emulateMedia({ media: 'screen' });
 
   await page.setViewportSize({ width: 375, height: 812 });
   const card = page.getByRole('region', { name: 'BBS & Quantities' }).locator('article').first();
   await expect(card).toBeVisible();
   await expect(card).toContainText('Span (mm)');
-  await expect(card).not.toContainText(camelCaseKey);
+  expect(await card.innerText()).not.toMatch(camelCaseKey);
   await expect(card).not.toContainText('Bar mark');
   await info.attach('bbs-card-375px', { body: await card.screenshot(), contentType: 'image/png' });
 });
@@ -36,7 +39,7 @@ test('revision comparison uses the member form label and a single unit', async (
   await page.getByRole('tab', { name: 'Revisions & Reports', exact: true }).click();
   const report = page.getByRole('region', { name: 'Revisions & Reports', exact: true });
   await expect(report.getByRole('cell', { name: 'Identical member count' })).toBeVisible();
-  await expect(report).not.toContainText(/\b[a-z]+[A-Z][a-zA-Z]*:/);
+  expect(await report.innerText()).not.toMatch(/\b[a-z]+[A-Z][a-zA-Z]*:/);
   const weight = report.getByRole('row').filter({ hasText: 'Weight (kg)' });
   await expect(weight.getByRole('cell').nth(1)).toHaveText(/^\d+\.\d{3}$/);
 });
