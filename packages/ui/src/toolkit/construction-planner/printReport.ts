@@ -14,3 +14,11 @@ export function printPageRules(): string {
     @bottom-right { content: ${JSON.stringify(`${t.page} `)} counter(page) ${JSON.stringify(` ${t.of} `)} counter(pages); font: 9pt sans-serif; color: #000; }
   }`;
 }
+
+export function printProvenance() {
+  // Issue #384 tracks capturing version data when saving a revision.
+  return [
+    [t.engineVersion, t.versionNotRecorded],
+    [t.referenceDataVersion, t.versionNotRecorded],
+  ] as const;
+}
