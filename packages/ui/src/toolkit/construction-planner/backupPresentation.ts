@@ -1,18 +1,8 @@
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { localFileDate, projectFileSlug } from './projectFileName.ts';
 
 export function backupFileName(name: string, include: boolean, date = new Date()): string {
-  const project =
-    name
-      .trim()
-      .toLowerCase()
-      .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
-      .replace(/^-|-$/g, '') || t.backupProjectName;
-  const day = [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-');
-  return `${project}-backup${include ? '-with-drawings' : ''}-${day}.json`;
+  return `${projectFileSlug(name)}-backup${include ? '-with-drawings' : ''}-${localFileDate(date)}.json`;
 }
 export function formatBackupSize(bytes: number): string {
   return bytes < 1048576
