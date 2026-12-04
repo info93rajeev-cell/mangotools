@@ -213,7 +213,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('project setup waits for an opened project before accepting edits', async ({ page }) => {
       await page.goto('/construction-project-planner');
       const name = named(page, 'textbox', 'Project name');
-      await expect(name).toBeDisabled();
+      await expect(name).toHaveCount(0);
       await button(page, 'New project').click();
       await expect(name).toBeEnabled();
       await name.fill('Immediate edit persists');

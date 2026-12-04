@@ -12,7 +12,8 @@ export const constructionPlannerStrings = {
   createProject: 'Create project',
   openBackup: 'Open backup',
   emptyTitle: 'Start your construction project',
-  disabledSetup: 'Create a project or open a backup to edit these fields.',
+  disabledSetup:
+    'Create a project, open a saved project, or restore a backup to enter project details.',
   backupHint: 'Download or restore a project backup',
   backupSize: 'Current backup size',
   backupSizing: 'Calculating backup size…',
