@@ -211,6 +211,13 @@ export const concreteGradeSummarySchema = z.strictObject({
   volumeM3: z.string(),
 });
 
+export const constructionPlannerProvenance = z.strictObject({
+  engineVersion: z.string().min(1),
+  referenceDataVersion: z.string().min(1),
+});
+
+export type ConstructionPlannerProvenance = z.infer<typeof constructionPlannerProvenance>;
+
 export const constructionPlannerOutput = z.strictObject({
   projectId: z.string(),
   projectName: z.string(),
@@ -222,6 +229,7 @@ export const constructionPlannerOutput = z.strictObject({
   summaryByDiameter: z.array(rebarDiameterSummarySchema),
   summaryByMemberType: z.array(memberTypeSummarySchema),
   summaryByConcreteGrade: z.array(concreteGradeSummarySchema),
+  provenance: constructionPlannerProvenance.optional(),
 });
 
 export type ConstructionPlannerInput = z.infer<typeof constructionPlannerInput>;

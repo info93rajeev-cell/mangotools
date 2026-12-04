@@ -1,5 +1,6 @@
 import { defineOperation, ok } from '@mangotools/core';
 import { add } from '@mangotools/engine-numeric';
+import civilPackage from '../../../package.json' with { type: 'json' };
 import { rebarTotalTonnes } from '../../lib/rebar-weight.ts';
 import {
   summarizeByConcreteGrade,
@@ -28,6 +29,12 @@ import type {
   ConstructionPlannerEngineOutput,
   MemberCalculationResult,
 } from './types.ts';
+
+// Fingerprint covers the reference sources listed in provenance.test.ts, including IS 2502:1963.
+const provenance = {
+  engineVersion: civilPackage.version,
+  referenceDataVersion: 'sha256:a2ec481e3979ee0c5340ecdb1bfc56cd2ea6874522ab405229b70d4455204ebd',
+};
 
 function computeMemberResult(member: ConstructionMemberInput): MemberCalculationResult {
   const volSingle = computeSingleMemberConcreteVolumeM3(member);
@@ -112,6 +119,9 @@ export const constructionPlanner = defineOperation({
   exposure: 'internal',
   dataClass: 'public',
   run(input: ConstructionPlannerInput) {
-    return ok(computePlannerOutput(input.projectId, input.projectName, input.members));
+    return ok({
+      ...computePlannerOutput(input.projectId, input.projectName, input.members),
+      provenance: { ...provenance },
+    });
   },
 });
