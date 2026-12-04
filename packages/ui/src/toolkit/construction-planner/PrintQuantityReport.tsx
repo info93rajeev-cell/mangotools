@@ -1,6 +1,7 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { PrintBbsSchedule } from './PrintBbsSchedule.tsx';
 import css from './printReport.module.css';
+import { printProvenance } from './printReport.ts';
 import { currentRevision } from './projectModel.ts';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
@@ -13,9 +14,6 @@ export function PrintQuantityReport({ project }: { project: ConstructionProject 
     <section class={css.paper} data-construction-report="" aria-hidden="true">
       <PrintRevisionHeader project={project} />
       <p>{t.review}</p>
-      <p>
-        <a href="https://github.com/info93rajeev-cell/mangotools/issues/384">{t.provenance}</a>
-      </p>
       <QuantityReport output={revision.calculationOutput} includeSchedule={false} />
       <PrintBbsSchedule output={revision.calculationOutput} />
       <footer class={css.signatures}>
@@ -57,6 +55,11 @@ function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
       <p>
         {t.method}: {methods.join('; ')}
       </p>
+      {printProvenance().map(([label, value]) => (
+        <p key={label}>
+          {label}: {value}
+        </p>
+      ))}
     </header>
   );
 }
