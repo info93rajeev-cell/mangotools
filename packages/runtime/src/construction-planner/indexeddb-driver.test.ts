@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
 import { createIndexedDbProjectStore, DB_NAME, DB_VERSION, STORE_PROJECTS } from './storage.ts';
 import type { ConstructionProject } from './types.ts';
 
-function createMockIdbFactory(): IDBFactory {
+function createMockIdbFactory(legacyProject?: ConstructionProject): IDBFactory {
   const projectStoreData = new Map<string, unknown>();
   const drawingStoreData = new Map<string, unknown>();
   const createdStores = new Set<string>();
+  if (legacyProject) {
+    projectStoreData.set(legacyProject.id, legacyProject);
+    createdStores.add(STORE_PROJECTS);
+  }
 
   const toKey = (val: unknown): string => {
     if (Array.isArray(val)) return val.join('::');
@@ -40,6 +45,32 @@ function createMockIdbFactory(): IDBFactory {
           const targetMap = name === STORE_PROJECTS ? projectStoreData : drawingStoreData;
 
           return {
+            openCursor() {
+              const iterator = targetMap.entries();
+              const request = {
+                result: null as {
+                  value: unknown;
+                  update(value: unknown): void;
+                  continue(): void;
+                } | null,
+                onsuccess: null as (() => void) | null,
+              };
+              function next() {
+                const item = iterator.next();
+                request.result = item.done
+                  ? null
+                  : {
+                      value: item.value[1],
+                      update: (value) => {
+                        targetMap.set(item.value[0], value);
+                      },
+                      continue: () => queueMicrotask(next),
+                    };
+                request.onsuccess?.();
+              }
+              queueMicrotask(next);
+              return request;
+            },
             get(key: unknown) {
               const req: {
                 result: unknown;
@@ -110,12 +141,14 @@ function createMockIdbFactory(): IDBFactory {
 
       const req: {
         result: IDBDatabase;
+        transaction: IDBTransaction;
         error: Error | null;
-        onupgradeneeded: (() => void) | null;
+        onupgradeneeded: ((event: { oldVersion: number }) => void) | null;
         onsuccess: (() => void) | null;
         onerror: (() => void) | null;
       } = {
         result: mockDb,
+        transaction: mockDb.transaction(STORE_PROJECTS, 'versionchange'),
         error: null,
         onupgradeneeded: null,
         onsuccess: null,
@@ -123,8 +156,8 @@ function createMockIdbFactory(): IDBFactory {
       };
 
       queueMicrotask(() => {
-        req.onupgradeneeded?.();
-        req.onsuccess?.();
+        req.onupgradeneeded?.({ oldVersion: legacyProject ? 1 : 0 });
+        queueMicrotask(() => req.onsuccess?.());
       });
 
       return req as unknown as IDBOpenDBRequest;
@@ -205,4 +238,14 @@ describe('createIndexedDbProjectStore', () => {
     expect(store.isAvailable).toBe(false);
     expect(store.unavailableReason).toBe('IndexedDB is unavailable in this environment');
   });
+});
+
+it('upgrades a stored IndexedDB v1 project without inventing provenance', async () => {
+  const source = makeDummyProject('legacy-idb', 'Legacy project');
+  const store = createIndexedDbProjectStore(createMockIdbFactory(source));
+  const upgraded = await store.getProject(source.id);
+  expect(upgraded?.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+  expect(upgraded?.revisions).toEqual(source.revisions);
+  expect(upgraded?.drawings).toEqual(source.drawings);
+  store.close();
 });
