@@ -5,6 +5,7 @@ import {
 } from '@mangotools/runtime';
 import { useMemo, useState } from 'preact/hooks';
 import controls from './plannerControls.module.css';
+import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
@@ -32,24 +33,7 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
     <section class={`${styles.panel} ${controls.panel} no-print`} aria-label={t.revisions}>
       <h2>{t.revisions}</h2>
       <p>{t.snapshot}</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t.revision}</th>
-            <th scope="col">{t.created}</th>
-            <th scope="col">{t.comment}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {revisions.map((r) => (
-            <tr key={r.revisionNumber}>
-              <td>{r.revisionNumber}</td>
-              <td title={r.createdAt}>{formatPlannerDate(r.createdAt)}</td>
-              <td>{r.comment}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <RevisionHistory revisions={revisions} />
       {revisions.length < 2 ? (
         <p>{t.needTwo}</p>
       ) : (
@@ -80,6 +64,39 @@ export function RevisionPanel({ project }: { project: ConstructionProject | null
     </section>
   );
 }
+
+function RevisionHistory({ revisions }: { revisions: ConstructionProject['revisions'] }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          {[t.revision, t.created, t.comment, ...PROVENANCE_COLUMNS].map((label) => (
+            <th key={label} scope="col">
+              {label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {revisions.map((revision) => (
+          <tr key={revision.revisionNumber}>
+            <td>{revision.revisionNumber}</td>
+            <td title={revision.createdAt}>{formatPlannerDate(revision.createdAt)}</td>
+            <td>{revision.comment}</td>
+            {revision.calculationOutput ? (
+              revisionProvenanceValues(revision).map((value, index) => (
+                <td key={PROVENANCE_COLUMNS[index]}>{value}</td>
+              ))
+            ) : (
+              <td colSpan={2}>{t.noCalculationInRevision}</td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 function RevisionChanges({ diff }: { diff: RevisionDiff }) {
   const quantities = [
     diff.quantities.project.concreteVolume,

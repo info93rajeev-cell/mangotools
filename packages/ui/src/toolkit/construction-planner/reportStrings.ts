@@ -19,6 +19,7 @@ export const reportStrings = {
   engineVersion: 'Engine version',
   referenceDataVersion: 'Reference data version',
   versionNotRecorded: 'Not recorded for this revision',
+  noCalculationInRevision: 'No calculation in this revision',
   page: 'Page',
   of: 'of',
   quantity: 'Quantity',

@@ -1,4 +1,4 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import { type ConstructionProject, CURRENT_SCHEMA_VERSION } from '@mangotools/runtime';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
 
@@ -202,7 +202,7 @@ export const SAMPLE_SHEETS: SheetMetadata[] = [
 export function createSampleProject(): ConstructionProject {
   const members = [sampleFooting(), sampleColumn(), sampleBeam(), sampleSlab()];
   return {
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     id: SAMPLE_PROJECT_ID,
     name: 'P01 · Residence + Office (G+3)',
     version: 1,

@@ -10,7 +10,16 @@ import { reportStrings as t } from './reportStrings.ts';
 
 export function PrintQuantityReport({ project }: { project: ConstructionProject | null }) {
   const revision = currentRevision(project);
-  if (!project || !revision?.calculationOutput) return null;
+  if (!project || !revision) return null;
+  if (!revision.calculationOutput)
+    return (
+      <section class={css.paper} data-construction-report="" aria-hidden="true">
+        <h2>
+          {project.name} · {t.revision} {revision.revisionNumber}
+        </h2>
+        <p>{t.noCalculationInRevision}</p>
+      </section>
+    );
   return (
     <section class={css.paper} data-construction-report="" aria-hidden="true">
       <PrintRevisionHeader project={project} />
@@ -58,7 +67,7 @@ function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
       <p>
         {t.method}: {methods.join('; ')}
       </p>
-      {printProvenance().map(([label, value]) => (
+      {printProvenance(revision).map(([label, value]) => (
         <p key={label}>
           {label}: {value}
         </p>
