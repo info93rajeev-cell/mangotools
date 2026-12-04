@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction Project Planner — प्रशिक्षण SOP</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { margin: 2rem auto; max-width: 46rem; padding: 0 1rem; color: #132638; font: 16px/1.65 "Nirmala UI", "Noto Sans Devanagari", Mangal, sans-serif; }
+  h1, h2 { color: #173e63; line-height: 1.3; }
+  section + section { border-top: 1px solid #c9d4dd; margin-top: 2rem; }
+  table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+  th, td { border: 1px solid #b6c5d2; padding: .4rem .7rem; text-align: left; }
+  @media print { body { margin: 0; padding: 0; } section + section { break-before: page; border: 0; margin-top: 0; } }
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Construction Project Planner</h1>
+<h2>1. प्रोजेक्ट शुरू करें</h2>
+<p><a href="https://beyandtheai.com/construction-project-planner">Construction Project Planner खोलें</a>।</p>
+<ol>
+<li>खाली प्रोजेक्ट शुरू करने के लिए <strong lang="en">New project</strong> चुनें।</li>
+<li>इसी ब्राउज़र में पहले से सहेजा प्रोजेक्ट खोलने के लिए <strong lang="en">Open saved project</strong> चुनें।</li>
+<li>JSON बैकअप से प्रोजेक्ट लाने के लिए <strong lang="en">Backup / Restore</strong> खोलें और फ़ाइल चुनें।</li>
+<li>अभ्यास के लिए <strong lang="en">Sample Project</strong> चुन सकते हैं।</li>
+</ol>
+<p><strong lang="en">Project Setup</strong> में प्रोजेक्ट का नाम और स्थान दर्ज करें। ड्रॉइंग और प्रोजेक्ट डेटा इसी ब्राउज़र में रहते हैं। उनकी सुरक्षित कॉपी के लिए बैकअप रखें।</p>
+</section>
+<section>
+<h2>2. ड्रॉइंग और सदस्य दर्ज करें</h2>
+<ol>
+<li><strong lang="en">Drawings &amp; Scope</strong> खोलें। <strong lang="en">Upload Drawings</strong> से स्वीकृत ड्रॉइंग जोड़ें और शीट नंबर तथा शीर्षक दर्ज करें।</li>
+<li><strong lang="en">Concrete &amp; Rebar</strong> में सदस्य प्रकार चुनें। ड्रॉइंग देखकर आकार, कवर, बार का व्यास और दूरी दर्ज करें।</li>
+<li>कटिंग विधि चुनें और उसके लिए आवश्यक मान भरें। सभी इनपुट स्वीकृत ड्रॉइंग से मिलाने के बाद पुष्टि वाला चेकबॉक्स चुनें।</li>
+<li><strong lang="en">Calculate and save new revision</strong> दबाएँ। खरीद या कटिंग से पहले परिणाम और डिटेलिंग किसी योग्य इंजीनियर से जँचवाएँ।</li>
+</ol>
+</section>
+<section>
+<h2>3. अभ्यास — फ़ुटिंग की मात्रा</h2>
+<p><strong lang="en">Footing</strong> के लिए लंबाई 2000 mm, चौड़ाई 1500 mm, गहराई 400 mm और कवर 50 mm रखें। दोनों दिशाओं में 12 mm के बार 150 mm की दूरी पर रखें। कंक्रीट M20 और स्टील Fe500 चुनें। <strong lang="en">IS 2502 method A</strong> और <strong lang="en">Explicit bend factor k</strong> का मान 3 चुनें।</p>
+<table>
+<thead><tr><th scope="col">समान सदस्यों की संख्या</th><th scope="col">कंक्रीट</th><th scope="col">सरिया</th></tr></thead>
+<tbody><tr><td>1</td><td>1.200 m³</td><td>39.294 kg</td></tr><tr><td>2</td><td>2.400 m³</td><td>78.588 kg</td></tr></tbody>
+</table>
+<p>संख्या 1 से शुरू करें और रिविज़न सहेजें। फिर उसी सदस्य को संपादित कर <strong lang="en">Identical member count</strong> में 2 दर्ज करें। इनपुट की दोबारा पुष्टि करके नया रिविज़न सहेजें। दोनों परिणाम तालिका से मिलाएँ।</p>
+</section>
+<section>
+<h2>4. BBS, रिविज़न और रिपोर्ट</h2>
+<ul>
+<li><strong lang="en">BBS &amp; Quantities</strong> में सहेजा गया रिविज़न चुनें, मात्रा और कटिंग लंबाई जाँचें और <strong lang="en">Download BBS CSV</strong> से फ़ाइल लें।</li>
+<li><strong lang="en">Revisions &amp; Reports</strong> में दो रिविज़न चुनें। सदस्य के बदले हुए इनपुट और मात्रा का अंतर देखें।</li>
+<li><strong lang="en">Print saved report</strong> से वर्तमान सहेजी रिपोर्ट खोलें। PDF बनाने के लिए ब्राउज़र के प्रिंट डायलॉग में <strong lang="en">Save as PDF</strong> चुनें।</li>
+</ul>
+<p>Engine/reference version दर्ज न होने पर report में ‘<span lang="en">Not recorded for this revision</span>’ लिखा आता है।</p>
+</section>
+<section>
+<h2>5. बैकअप लें और वापस लाएँ</h2>
+<ol>
+<li><strong lang="en">Backup / Restore</strong> में तय करें कि ड्रॉइंग भी शामिल करनी हैं। पूरी कॉपी के लिए ड्रॉइंग शामिल रखें और <strong lang="en">Export Project (.json)</strong> चुनें।</li>
+<li>वापस लाने के लिए इसी डायलॉग में बैकअप JSON चुनें।</li>
+<li>यदि उसी प्रोजेक्ट का रिकॉर्ड पहले से है, तो अलग कॉपी बनाने के लिए <strong lang="en">Import as Copy</strong> चुनें। मौजूदा रिकॉर्ड की जगह बैकअप रखने के लिए <strong lang="en">Replace Existing</strong> चुनें।</li>
+<li>इम्पोर्ट के बाद प्रोजेक्ट का नाम, रिविज़न और ड्रॉइंग खोलकर जाँचें।</li>
+</ol>
+</section>
+</main>
+</body>
+</html>
