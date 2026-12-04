@@ -1,4 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { localFileDate, projectFileSlug } from './projectFileName.ts';
 import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
 import { reportStrings as t } from './reportStrings.ts';
 export type SavedOutput = NonNullable<
@@ -52,13 +53,17 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
+export function bbsFileName(name: string, revisionNumber: number, date = new Date()): string {
+  return `${projectFileSlug(name)}-bbs-r${revisionNumber}-${localFileDate(date)}.csv`;
+}
+
 export function downloadBbs(project: ConstructionProject, revisionNumber: number) {
   const url = URL.createObjectURL(
     new Blob(['\uFEFF', bbsCsv(project, revisionNumber)], { type: 'text/csv;charset=utf-8' }),
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = `construction-bbs-r${revisionNumber}.csv`;
+  link.download = bbsFileName(project.name, revisionNumber);
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
