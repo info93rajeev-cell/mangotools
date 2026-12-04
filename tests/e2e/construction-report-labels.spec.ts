@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('construction schedules and reports show readable labels', async ({ page }, info) => {
@@ -42,4 +43,37 @@ test('revision comparison uses the member form label and a single unit', async (
   expect(await report.innerText()).not.toMatch(/\b[a-z]+[A-Z][a-zA-Z]*:/);
   const weight = report.getByRole('row').filter({ hasText: 'Weight (kg)' });
   await expect(weight.getByRole('cell').nth(1)).toHaveText(/^\d+\.\d{3}$/);
+});
+
+test('saved calculation versions agree across print, revisions and CSV', async ({ page }) => {
+  await page.goto('/construction-project-planner');
+  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  const print = page.locator('section[data-construction-report]');
+  await expect(print).toContainText('No calculation in this revision');
+  const revisions = page.getByRole('tab', { name: 'Revisions & Reports', exact: true });
+  const history = page.getByRole('region', { name: 'Revisions & Reports', exact: true });
+  await revisions.click();
+  await expect(history.getByText('No calculation in this revision', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sample Project', exact: true }).click();
+  await expect(print).toContainText(/Engine version: \d+\.\d+\.\d+/);
+  await expect(print).toContainText(/Reference data version: sha256:[a-f0-9]{64}/);
+  const engine = (await print.getByText(/^Engine version:/).textContent())?.split(': ')[1];
+  const reference = (await print.getByText(/^Reference data version:/).textContent())?.split(
+    ': ',
+  )[1];
+  await page.reload();
+  await revisions.click();
+  await expect(history.getByRole('cell', { name: engine, exact: true })).toBeVisible();
+  await expect(history.getByRole('cell', { name: reference, exact: true })).toBeVisible();
+
+  await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download BBS CSV', exact: true }).click();
+  const path = await (await downloaded).path();
+  if (!path) throw new Error('BBS did not download');
+  const [header, ...rows] = (await readFile(path, 'utf8')).split('\r\n');
+  expect(header).toMatch(/,"Shape dimensions \(mm\)","Engine version","Reference data version"$/);
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) expect(row.endsWith(`,"${engine}","${reference}"`)).toBe(true);
 });

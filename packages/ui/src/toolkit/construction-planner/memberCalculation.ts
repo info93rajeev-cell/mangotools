@@ -6,7 +6,8 @@ import type { PlannerSession } from './plannerSession.ts';
 import { currentRevision } from './projectModel.ts';
 import { revisionComment } from './revisionComment.ts';
 
-type Output = NonNullable<ConstructionProject['revisions'][number]['calculationOutput']>;
+type Revision = ConstructionProject['revisions'][number];
+type WorkerOutput = NonNullable<Revision['calculationOutput']> & Pick<Revision, 'provenance'>;
 export async function saveMemberRevision(session: PlannerSession, members: MemberInput[]) {
   await session.flush();
   const project = session.project;
@@ -23,7 +24,7 @@ export async function saveMemberRevision(session: PlannerSession, members: Membe
   );
   if (!result.ok) throw new Error(`${t.failure} (${result.error.code})`);
   // The runtime worker validates the registered operation's output schema.
-  const output = result.value as Output;
+  const { provenance, ...output } = result.value as WorkerOutput;
   if (output.bbsItems.some((item) => Number(item.singleBarCuttingLengthMm) <= 0))
     throw new Error(t.invalidResult);
   const revisionNumber = Math.max(...project.revisions.map((r) => r.revisionNumber)) + 1;
@@ -33,6 +34,7 @@ export async function saveMemberRevision(session: PlannerSession, members: Membe
     comment: revisionComment(currentRevision(project)?.members ?? [], members),
     members,
     calculationOutput: output,
+    ...(provenance && { provenance }),
   };
   await session.update((current) => {
     if (
