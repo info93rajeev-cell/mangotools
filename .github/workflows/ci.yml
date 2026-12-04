@@ -99,6 +99,8 @@ jobs:
 
       - name: pnpm test:e2e (e2e, a11y, determinism, privacy, seo, screenshots)
         run: pnpm test:e2e
+        env:
+          CHECK_LIVE_CONSTRUCTION_PRIVACY: '1'
 
       - name: Upload screenshots
         if: always()
