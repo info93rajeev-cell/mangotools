@@ -4,8 +4,9 @@ id: construction-project-planner
 slug: construction-project-planner
 status: beta
 tier: T2
-version: 0.2.8
+version: 0.2.9
 changelog:
+  - { version: 0.2.9, date: 2026-12-04, type: fixed, summary: "Readable BBS and revision labels, neutral PDF provenance, dated project CSVs, and responsive project setup and backup dialogs." }
   - { version: 0.2.8, date: 2026-12-03, type: fixed, summary: "Regression coverage for backup Escape then Sample Project responsiveness in existing and fresh profiles." }
   - { version: 0.2.7, date: 2026-12-03, type: fixed, summary: "500 percent drawing zoom, fit/pan controls, persistent split member entry and atomic multiple-file intake." }
   - { version: 0.2.6, date: 2026-12-03, type: fixed, summary: "Clear project start state, recognizable dated backups with drawing size and consistent controls." }
