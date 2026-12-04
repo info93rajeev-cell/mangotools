@@ -16,8 +16,9 @@ export const reportStrings = {
   checked: 'Checked by',
   approved: 'Approved by',
   signature: 'Signature / date',
-  provenance:
-    'TODO: engine version and reference-data version were not saved with this revision. Track issue #384.',
+  engineVersion: 'Engine version',
+  referenceDataVersion: 'Reference data version',
+  versionNotRecorded: 'Not recorded for this revision',
   page: 'Page',
   of: 'of',
   quantity: 'Quantity',

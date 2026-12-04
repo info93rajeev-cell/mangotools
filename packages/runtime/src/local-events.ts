@@ -1,5 +1,5 @@
 /**
- * Analytics placeholder. Events are validated against this catalogue so that no user content can
+ * Local event diagnostics. Events are validated against this catalogue so that no user content can
  * ever be attached. In development the web app installs a console.debug sink; in production there
  * is no sink, so nothing leaves the page. There are no network calls here.
  */
