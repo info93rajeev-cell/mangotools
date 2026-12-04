@@ -2,6 +2,7 @@ import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
 import css from './printReport.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatBbsValue } from './quantityFormat.ts';
+import { cuttingMethodName, shapeDimensionLabel } from './reportLabels.ts';
 import { reportStrings as t } from './reportStrings.ts';
 
 const MAIN_KEYS = [
@@ -63,7 +64,9 @@ function PrintBarDetails({ item }: { item: BbsItem }) {
         <div key={key}>
           <dt>{label}:</dt>
           <dd data-value={item[key]} title={item[key]}>
-            {formatBbsValue(key, item[key])}
+            {key === 'cuttingMethodLabel'
+              ? cuttingMethodName(item[key])
+              : formatBbsValue(key, item[key])}
           </dd>
         </div>
       ))}
@@ -73,7 +76,7 @@ function PrintBarDetails({ item }: { item: BbsItem }) {
       </div>
       {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
         <div key={key}>
-          <dt>{key}:</dt>
+          <dt>{shapeDimensionLabel(key)}:</dt>
           <dd>
             <QuantityValue value={value} decimals={0} />
           </dd>
