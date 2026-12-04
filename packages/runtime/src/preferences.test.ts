@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { setAnalyticsSink, track, validateEvent } from './analytics.ts';
+import { setAnalyticsSink, track, validateEvent } from './local-events.ts';
 import {
   applyTheme,
   createPreferences,

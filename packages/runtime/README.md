@@ -13,7 +13,7 @@ Runs tools in the browser. The only package through which `packages/ui` and `app
 | `preferences.ts` | Theme and recent tools in `localStorage`, every access guarded, in-memory fallback. |
 | `rows.ts` | Generic `kind: 'rows'` fields: initial/default rows, deterministic JSON form value, add/remove within `minRows`/`maxRows`, and the engine payload (blank rows skipped, empty cells omitted, numbers normalised but kept as decimal strings). |
 | `tool-presets.ts` | User-defined tool presets saved explicitly in `localStorage` (see below). |
-| `analytics.ts` | Event catalogue and validation. No network calls; the web app installs a `console.debug` sink in development only. |
+| `local-events.ts` | Event catalogue and validation. No network calls; the web app installs a `console.debug` sink in development only. |
 | `search.ts` | Loads `/search-index.json` and queries it with `engines/search` on the main thread. |
 
 Protocol: `{ id, type: 'run', operationId, input, params }` → `{ id, ok: true, value, warnings }` or `{ id, ok: false, error }`; `{ id, type: 'abort' }`.
