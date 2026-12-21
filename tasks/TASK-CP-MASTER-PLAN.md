@@ -20,12 +20,11 @@ plan, stage progress, materials, labour, attendance or expenses. Those are this 
 ## Decisions
 1. **Site data** is `project.site` (`packages/runtime/src/construction-planner/site-types.ts`, schema v3).
    Totals are always computed by an engine, never stored.
-2. **Drawings are not read automatically.** Files stay on the device and a wrongly read dimension can hurt
-   someone. The plan comes from a short guided form plus the user's own drawings kept beside it. Automatic
-   reading would send files to an AI service, so it needs Rajeev's separate decision.
-3. **Free and paid.** Target: free = a session project that is not kept; paid = saved projects and progress.
-   There is no login or payment yet, so today **saving stays on for everyone**. Do not build a paywall, a
-   price, a fake lock, login or payment. Do not remove saving: people already have projects in it.
+2. **AI may read drawings, the user confirms** (Rajeev, 22 Dec 2026). AI proposes values from a sheet the user chose to send;
+   nothing enters the plan until the user confirms it. Manual entry always stays. See `TASK-CP-ACCESS-AND-AI.md`.
+   CP-5 to CP-8 do not include this.
+3. **Free saves a little, paid saves everything** (Rajeev, 22 Dec 2026). Limits are in `TASK-CP-ACCESS-AND-AI.md`. Until someone
+   can buy, saving stays open for everyone. Do not build a paywall, a price, a fake lock, login or payment in CP-5 to CP-8.
 4. **No invented rates.** Prices and wages are typed by the user. Quantity thumb rules are shown as ranges.
 5. **The app never approves.** Stripping time, bar checks and hold points are confirmed by the user, who
    types the engineer's name.
@@ -38,6 +37,7 @@ plan, stage progress, materials, labour, attendance or expenses. Those are this 
 | CP-2 schedule, CP-3 ledger, CP-4 home plan | engine-estimate | Codex | `TASK-CP-ENGINES.md` |
 | CP-5 to CP-8 owner and engineer screens | ui | Antigravity | `TASK-CP-SCREENS.md` |
 | CP-9 civil planner v2 (#385–#388) | engine-civil | Codex, after CP-4 | `TASK-CP-ENGINES.md` |
+| CP-11 to CP-14 access limits, AI reader, login | mixed | not assigned | `TASK-CP-ACCESS-AND-AI.md` |
 | CP-10 Hindi guide, 0.3.0 release | docs, tools | after review | — |
 
 ## Working together without collisions
