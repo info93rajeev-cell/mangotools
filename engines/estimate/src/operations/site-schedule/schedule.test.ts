@@ -117,3 +117,62 @@ it.each([
 ] as const)('returns a typed error for %o', async (data, path) => {
   expect(await run({ storeys: 1, ...data })).toMatchObject({ ok: false, error: { path } });
 });
+
+it('replaces the prop-removal wait for just one item without changing defaults (#444)', async () => {
+  const id = 'prop-removal@0';
+  const p = await plan({ storeys: 1, waitOverrides: { [id]: 21 } });
+  expect(p.items.find((row) => row.id === id)).toMatchObject({
+    baselineStart: 128,
+    baselineFinish: 129,
+    forecastStart: 128,
+    forecastFinish: 129,
+    critical: true,
+  });
+  expect(p).toMatchObject({ baselineTotalDays: 207, forecastTotalDays: 207 });
+  const unchanged = await plan({ storeys: 1 });
+  expect(unchanged.items.find((row) => row.id === id)).toMatchObject({
+    baselineStart: 121,
+    baselineFinish: 122,
+  });
+});
+
+it('uses the override on every incoming edge and handles an explicit zero', async () => {
+  const p = await plan({ storeys: 2, waitOverrides: { 'final-handover': 5, 'columns@1': 0 } });
+  expect(p.items.find((i) => i.id === 'columns@1')).toMatchObject({
+    baselineStart: 107,
+    forecastStart: 107,
+  });
+  expect(p.items.find((i) => i.id === 'final-handover')).toMatchObject({
+    baselineStart: 217,
+    forecastStart: 217,
+  });
+});
+
+it('uses recorded finishes and the replacement lag for waiting and forecast dates', async () => {
+  const options = {
+    storeys: 1,
+    waitOverrides: { 'prop-removal@0': 21 },
+    actuals: { 'slab-concrete@0': { finishDay: 110 } },
+  };
+  const before = await plan({ ...options, today: 130 });
+  const after = await plan({ ...options, today: 131 });
+  const id = 'prop-removal@0';
+  expect(before.items.find((i) => i.id === id)).toMatchObject({
+    baselineStart: 128,
+    forecastStart: 131,
+    waitingFor: ['slab-concrete@0'],
+  });
+  expect(after.items.find((i) => i.id === id)?.waitingFor).toEqual([]);
+});
+
+it.each([
+  ['columns@1', 2],
+  ['unknown', 1],
+  ['design', -1],
+  ['approvals', 1.5],
+] as const)('rejects invalid wait %s / %i', async (id, days) => {
+  expect(await run({ storeys: 1, waitOverrides: { [id]: days } })).toMatchObject({
+    ok: false,
+    error: { path: 'waitOverrides.' + id },
+  });
+});
