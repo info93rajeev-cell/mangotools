@@ -1,0 +1,44 @@
+export type AreaUnit = 'sqft' | 'gaj' | 'sqm';
+
+const SQ_FT_PER_GAJ = 9;
+const SQ_FT_PER_SQM = 1 / 0.09290304;
+const QUANTITY_PATTERN = /^\d{1,12}(\.\d{1,4})?$/;
+
+function trimTrailingZeros(value: string): string {
+  if (!value.includes('.')) return value;
+  return value.replace(/\.?0+$/, '');
+}
+
+function roundTwo(value: number): string {
+  return trimTrailingZeros(value.toFixed(2));
+}
+
+export function parsePositiveDecimal(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!QUANTITY_PATTERN.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function toSqFtString(raw: string, unit: AreaUnit): string | null {
+  const value = parsePositiveDecimal(raw);
+  if (value === null) return null;
+  if (unit === 'sqft') return trimTrailingZeros(raw.trim());
+  const sqFt = unit === 'gaj' ? value * SQ_FT_PER_GAJ : value * SQ_FT_PER_SQM;
+  const formatted = roundTwo(sqFt);
+  return QUANTITY_PATTERN.test(formatted) && Number(formatted) > 0 ? formatted : null;
+}
+
+export function areaEquivalents(
+  raw: string,
+  unit: AreaUnit,
+): { sqft: string; gaj: string; sqm: string } | null {
+  const sqFtStr = toSqFtString(raw, unit);
+  if (!sqFtStr) return null;
+  const sqFt = Number(sqFtStr);
+  return {
+    sqft: sqFtStr,
+    gaj: roundTwo(sqFt / SQ_FT_PER_GAJ),
+    sqm: roundTwo(sqFt / SQ_FT_PER_SQM),
+  };
+}
