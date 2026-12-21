@@ -54,7 +54,7 @@ function openIdbDatabase(factory: IDBFactory): Promise<IDBDatabase> {
         });
         dwgStore.createIndex('by_project', 'projectId', { unique: false });
       }
-      if (event.oldVersion === 1 && req.transaction)
+      if (event.oldVersion >= 1 && req.transaction)
         migrateStoredProjects(req.transaction.objectStore(STORE_PROJECTS));
     };
     req.onsuccess = () => {

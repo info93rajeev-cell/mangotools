@@ -13,7 +13,7 @@ import type { ConstructionProject, ConstructionProjectSummary, ProjectStore } fr
 export const DB_NAME = 'mangotools_construction_planner';
 export const STORE_PROJECTS = 'projects';
 export const STORE_DRAWINGS = 'drawing_binaries';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export class StorageUnavailableError extends Error {
   readonly code = 'STORAGE_UNAVAILABLE';

@@ -1,6 +1,7 @@
 import { constructionPlanner } from '@mangotools/engine-civil';
 import { describe, expect, it } from 'vitest';
 import { exportProject, importProject } from './export.ts';
+import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
 import { createMemoryProjectStore } from './storage.ts';
 import type { ConstructionProject } from './types.ts';
 
@@ -50,7 +51,7 @@ describe('Construction Planner provenance migration', () => {
     const legacy = JSON.stringify({ schemaVersion: 1, exportedAt: savedAt, project: source });
     const result = importProject(legacy);
     if (result.status !== 'success') throw new Error('Expected legacy import to succeed');
-    expect(result.project.schemaVersion).toBe(2);
+    expect(result.project.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(result.project.revisions).toEqual(source.revisions);
     expect(result.project.revisions[0]?.provenance).toBeUndefined();
   });
@@ -62,7 +63,7 @@ describe('Construction Planner provenance migration', () => {
       project.revisions[0].provenance = provenance;
       const bytes = Uint8Array.of(17, 23, 41).buffer;
       const json = exportProject(project, { drawingBinaries: new Map([['drawing', bytes]]) });
-      expect(JSON.parse(json).schemaVersion).toBe(2);
+      expect(JSON.parse(json).schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
       const options =
         action === 'created'
           ? undefined

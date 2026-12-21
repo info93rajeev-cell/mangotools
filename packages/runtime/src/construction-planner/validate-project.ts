@@ -1,4 +1,5 @@
 import { constructionPlanner } from '@mangotools/engine-civil';
+import { isSiteConsistent } from './site-integrity.ts';
 import type { ConstructionProject } from './types.ts';
 
 const INVALID = 'Invalid project file: member, result or revision integrity check failed.';
@@ -12,6 +13,7 @@ export function validateImportedProject(project: ConstructionProject): void {
     !unique(project.drawings.map((d) => d.id))
   )
     throw new Error(INVALID);
+  if (project.site && !isSiteConsistent(project.site)) throw new Error(INVALID);
   for (const revision of project.revisions) {
     const input = constructionPlanner.input.safeParse({
       projectId: project.id,

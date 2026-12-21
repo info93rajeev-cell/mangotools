@@ -1,0 +1,100 @@
+/** Validation for site-management records in saved projects and imported backups. */
+
+import { z } from 'zod';
+
+function isCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number) as [number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+const date = z.string().refine(isCalendarDate);
+const money = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/);
+const quantity = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
+const id = z.string().min(1).max(120);
+const text = z.string().max(500);
+
+const planSchema = z.strictObject({
+  builtUpAreaSqFtPerFloor: quantity,
+  storeys: z.number().int().min(1).max(60),
+  startDate: date,
+  totalBudget: money.optional(),
+});
+
+const stageSchema = z.strictObject({
+  id,
+  templateId: id,
+  floor: z.number().int().min(0).max(59).optional(),
+  customName: text.optional(),
+  status: z.enum(['not-started', 'in-progress', 'blocked', 'done']),
+  progressPercent: z.number().int().min(0).max(100),
+  durationDays: z.number().int().min(0).max(3650).optional(),
+  waitDays: z.number().int().min(0).max(3650).optional(),
+  actualStart: date.optional(),
+  actualFinish: date.optional(),
+  checksDone: z.array(id),
+  holdPointConfirmedBy: text.optional(),
+  note: text.optional(),
+});
+
+const workerSchema = z.strictObject({
+  id,
+  name: text.min(1),
+  trade: text,
+  dailyWage: money,
+  phone: z.string().max(30).optional(),
+  active: z.boolean(),
+});
+
+const markSchema = z.strictObject({
+  status: z.enum(['present', 'half', 'absent']),
+  overtimeHours: quantity.optional(),
+  dailyWage: money,
+  overtimeRatePerHour: money.optional(),
+});
+
+const paymentSchema = z.strictObject({
+  id,
+  workerId: id,
+  date,
+  amount: money,
+  kind: z.enum(['wage', 'advance']),
+  note: text.optional(),
+});
+
+const materialSchema = z.strictObject({
+  id,
+  date,
+  material: text.min(1),
+  unit: z.string().min(1).max(30),
+  kind: z.enum(['received', 'used', 'returned', 'wasted']),
+  quantity,
+  amount: money.optional(),
+  paidAmount: money.optional(),
+  supplier: text.optional(),
+  stageId: id.optional(),
+  note: text.optional(),
+});
+
+const expenseSchema = z.strictObject({
+  id,
+  date,
+  category: z.enum(['contractor', 'professional', 'approval', 'equipment', 'transport', 'other']),
+  description: text,
+  amount: money,
+  paidAmount: money.optional(),
+  stageId: id.optional(),
+});
+
+export const siteManagementSchema = z.strictObject({
+  role: z.enum(['owner', 'engineer']),
+  plan: planSchema.optional(),
+  stages: z.array(stageSchema),
+  workers: z.array(workerSchema),
+  attendance: z.record(date, z.record(id, markSchema)),
+  workerPayments: z.array(paymentSchema),
+  materials: z.array(materialSchema),
+  expenses: z.array(expenseSchema),
+});
