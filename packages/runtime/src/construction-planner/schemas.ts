@@ -4,8 +4,9 @@
 
 import { constructionPlannerProvenance } from '@mangotools/engine-civil';
 import { z } from 'zod';
+import { siteManagementSchema } from './site-schemas.ts';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export const projectOverviewSchema = z.object({
   location: z.string(),
@@ -46,6 +47,7 @@ export const projectRevisionSchema = z.object({
 });
 
 export const constructionProjectSchema = z.object({
+  site: siteManagementSchema.optional(),
   overview: projectOverviewSchema.optional(),
   schemaVersion: z.number().int().positive(),
   version: z.number().int().positive().default(1),

@@ -17,5 +17,7 @@ export {
 export * from './backup.ts';
 export * from './export.ts';
 export * from './schemas.ts';
+export { siteManagementSchema } from './site-schemas.ts';
+export * from './site-types.ts';
 export * from './storage.ts';
 export * from './types.ts';
