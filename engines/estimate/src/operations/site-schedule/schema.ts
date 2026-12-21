@@ -5,6 +5,7 @@ const actual = z.strictObject({ startDay: day.optional(), finishDay: day.optiona
 export const scheduleInput = z.strictObject({
   storeys: z.int().min(1).max(60),
   overrides: z.record(z.string(), day).optional(),
+  waitOverrides: z.record(z.string(), day).optional(),
   actuals: z.record(z.string(), actual).optional(),
   today: day.optional(),
 });

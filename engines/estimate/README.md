@@ -17,6 +17,7 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 - CP-4 — Added home planning ranges over all storeys. Quantities retain decimal precision. Only priced materials include cost. Optional phase budgets use the final non-zero share for the rounding remainder. Always show the planning warning.
 
 ## Changelog
+- #444 — `estimate.site.schedule@1` accepts `waitOverrides` by expanded item ID. A nonnegative integer replaces every incoming wait for that item in baseline, forecast, waiting lists and slack. Omission keeps the template waits. Hold confirmation stays with the engineer.
 - CP-2 — Added site scheduling with exclusive finishes. Waiting lists include unfinished predecessors and pending waits for unstarted items. A finish alone caps the inferred start at that finish. Actual dates anchor the forecast. Delay is floored at zero.
 - 0.4.0 — added `estimate.seller.unit-economics@1`: the Seller Profitability Calculator's maths in decimal strings, with closed-form break-even and target prices. Existing operations and fixtures unchanged.
 - 0.3.1 — `estimate.pricing.margin@1` gains optional `extraCost`, `quantity` and `gstPercent` inputs and nullable `profitTotal` / `priceWithGst` outputs. Without them the output is unchanged; all existing fixtures pass unchanged.
