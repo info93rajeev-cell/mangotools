@@ -85,14 +85,15 @@ export function useOwnerWizardState(
   lang: SiteLanguage,
   initialName: string,
   onComplete: (result: OwnerWizardResult) => Promise<void>,
+  initialPlan?: HomePlanInput,
 ) {
   const [step, setStep] = useState(1);
   const [projectName, setProjectName] = useState(initialName);
-  const [areaInput, setAreaInput] = useState('1000');
+  const [areaInput, setAreaInput] = useState(initialPlan?.builtUpAreaSqFtPerFloor ?? '1000');
   const [areaUnit, setAreaUnit] = useState<AreaUnit>('sqft');
-  const [storeys, setStoreys] = useState(2);
-  const [startDate, setStartDate] = useState(() => localTodayIso());
-  const [budget, setBudget] = useState('');
+  const [storeys, setStoreys] = useState(initialPlan?.storeys ?? 2);
+  const [startDate, setStartDate] = useState(() => initialPlan?.startDate ?? localTodayIso());
+  const [budget, setBudget] = useState(initialPlan?.totalBudget ?? '');
   const [drawings, setDrawings] = useState<DrawingEntry[]>([]);
   const [error, setError] = useState('');
 

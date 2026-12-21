@@ -35,7 +35,6 @@ function createSitePlannerHandlers(
   storage: ReturnType<typeof usePlannerStorage>,
   controls: ReturnType<typeof usePlannerControls>,
   runAction: (action: () => Promise<unknown>) => Promise<void>,
-  changeProject: (action: () => Promise<unknown>) => Promise<void>,
 ) {
   return {
     setOverviewField: (key: keyof ProjectOverviewState, value: string) => {
@@ -48,13 +47,20 @@ function createSitePlannerHandlers(
         ),
       );
     },
-    completeOwnerSetup: (result: OwnerWizardResult) =>
-      changeProject(async () => {
-        if (storage.project) await attachOwnerSitePlan(storage.session, result);
-        else await installOwnerSiteProject(storage.session, result, storage.refresh);
+    completeOwnerSetup: async (result: OwnerWizardResult) => {
+      controls.setIsProjectChanging(true);
+      try {
+        if (storage.project && controls.wizardMode === 'edit') {
+          await attachOwnerSitePlan(storage.session, result, controls.siteLang);
+        } else {
+          await installOwnerSiteProject(storage.session, result, storage.refresh);
+        }
         controls.setWizardOpen(false);
         controls.setActiveTab('today');
-      }),
+      } finally {
+        controls.setIsProjectChanging(false);
+      }
+    },
     switchSiteRole: (nextRole: SiteRole) => {
       if (!storage.project) return;
       void runAction(async () => {
@@ -93,7 +99,7 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
   return {
     ...storage,
     ...controls,
-    ...createSitePlannerHandlers(storage, controls, runAction, changeProject),
+    ...createSitePlannerHandlers(storage, controls, runAction),
     siteRole: storage.project?.site?.role ?? ('engineer' as SiteRole),
     overview: { ...projectOverview(storage.project), projectName: storage.project?.name ?? '' },
     sheets,

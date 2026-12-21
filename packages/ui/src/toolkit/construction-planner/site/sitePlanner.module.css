@@ -19,6 +19,122 @@
   }
 }
 
+.ownerBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 12px);
+}
+
+.ownerBarTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ownerProjectInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ownerProjectName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.savePill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-tint-green);
+  color: var(--color-success);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ownerBarControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.ownerMenuBtn {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+
+.ownerMenuDrawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  padding-top: var(--space-2, 8px);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ownerSelectLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ownerSelect {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.ownerMenuGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.ownerSheetActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  padding-top: var(--space-2, 8px);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+:global(body:has([data-site-mode="owner"]) .tool-header) {
+  padding-block: 8px !important;
+}
+
+:global(body:has([data-site-mode="owner"]) .tool-header .tagline) {
+  display: none !important;
+}
+
+.langBtnCompact {
+  min-width: 52px;
+  padding: 0 8px;
+}
+
+.langSingleBtn {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+
 .modeBar {
   display: flex;
   flex-wrap: wrap;
@@ -158,13 +274,13 @@
 }
 
 .choiceCardPrimary {
-  border-color: var(--color-focus);
-  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  border-color: var(--color-primary);
+  background: var(--color-tint-blue);
 }
 
 .choiceCardPrimary:hover {
-  border-color: var(--color-focus);
-  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-surface));
+  border-color: var(--color-primary);
+  background: var(--color-tint-blue);
 }
 
 .choiceTop {
@@ -182,9 +298,13 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-lg, 8px);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-primary);
+  color: #ffffff;
   flex: none;
+}
+
+:global([data-theme="dark"]) .choiceIcon {
+  color: #0b1736;
 }
 
 .choiceIconAlt {

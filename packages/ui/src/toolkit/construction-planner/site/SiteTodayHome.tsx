@@ -10,12 +10,17 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
-import { activeSiteStage, runSiteLedger, runSiteSchedule } from './siteEngineAdapter.ts';
+import {
+  activeSiteStage,
+  type EngineResponse,
+  runSiteLedger,
+  runSiteSchedule,
+} from './siteEngineAdapter.ts';
 import type {
   SiteLedgerOutput,
   SiteLedgerStockItem,
   SiteScheduleOutput,
-} from './siteEngineFixture.ts';
+} from './siteEngineSchemas.ts';
 import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
@@ -29,32 +34,35 @@ interface SiteTodayHomeProps {
   onOpenBackup: () => void;
 }
 
-function useTodayEngineData(site: SiteManagement | undefined, todayIso: string) {
-  const [schedule, setSchedule] = useState<SiteScheduleOutput | null>(null);
-  const [ledger, setLedger] = useState<SiteLedgerOutput | null>(null);
-  const [fromFixture, setFromFixture] = useState(false);
+function useTodayEngineData(
+  site: SiteManagement | undefined,
+  todayIso: string,
+  lang: SiteLanguage,
+) {
+  const [scheduleRes, setScheduleRes] = useState<EngineResponse<SiteScheduleOutput> | null>(null);
+  const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
   useEffect(() => {
     if (!site?.plan) {
-      setSchedule(null);
-      setLedger(null);
+      setScheduleRes(null);
+      setLedgerRes(null);
       return;
     }
     let active = true;
-    void Promise.all([runSiteSchedule(site, todayIso), runSiteLedger(site)]).then(
-      ([schedRes, ledgerRes]) => {
-        if (!active) return;
-        setSchedule(schedRes.output);
-        setLedger(ledgerRes.output);
-        setFromFixture(schedRes.source === 'fixture' || ledgerRes.source === 'fixture');
-      },
-    );
+    void Promise.all([
+      runSiteSchedule(site, todayIso, lang),
+      runSiteLedger(site, undefined, lang),
+    ]).then(([nextSched, nextLedger]) => {
+      if (!active) return;
+      setScheduleRes(nextSched);
+      setLedgerRes(nextLedger);
+    });
     return () => {
       active = false;
     };
-  }, [site, todayIso]);
+  }, [site, todayIso, lang]);
 
-  return { schedule, ledger, fromFixture };
+  return { scheduleRes, ledgerRes };
 }
 
 function stageTitle(stage: SiteStage, lang: SiteLanguage): string {
@@ -79,7 +87,7 @@ export function SiteTodayHome({
 }: SiteTodayHomeProps) {
   const todayIso = localTodayIso();
   const site = project.site;
-  const { schedule, ledger, fromFixture } = useTodayEngineData(site, todayIso);
+  const { scheduleRes, ledgerRes } = useTodayEngineData(site, todayIso, lang);
 
   if (!site?.plan) {
     return (
@@ -106,6 +114,8 @@ export function SiteTodayHome({
     );
   }
 
+  const schedule = scheduleRes?.ok ? scheduleRes.output : null;
+  const ledger = ledgerRes?.ok ? ledgerRes.output : null;
   const lowStock = lowStockItems(ledger);
   return (
     <div class={`${css.todayWrap} no-print`}>
@@ -120,8 +130,7 @@ export function SiteTodayHome({
       <CurrentStageHero
         plan={site.plan}
         stages={site.stages}
-        schedule={schedule}
-        fromFixture={fromFixture}
+        scheduleRes={scheduleRes}
         lang={lang}
         onOpenTab={onOpenTab}
         onOpenBackup={onOpenBackup}
@@ -129,7 +138,7 @@ export function SiteTodayHome({
       <TodaySnapshotPanel
         site={site}
         planBudget={site.plan.totalBudget}
-        ledger={ledger}
+        ledgerRes={ledgerRes}
         lowStockCount={lowStock.length}
         todayIso={todayIso}
         lang={lang}
@@ -143,16 +152,14 @@ export function SiteTodayHome({
 function CurrentStageHero({
   plan,
   stages,
-  schedule,
-  fromFixture,
+  scheduleRes,
   lang,
   onOpenTab,
   onOpenBackup,
 }: {
   plan: HomePlanInput;
   stages: SiteStage[];
-  schedule: SiteScheduleOutput | null;
-  fromFixture: boolean;
+  scheduleRes: EngineResponse<SiteScheduleOutput> | null;
   lang: SiteLanguage;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenBackup: () => void;
@@ -176,9 +183,8 @@ function CurrentStageHero({
   }
   const meta = stageTemplateById(currentStage.templateId);
   const phase = meta ? stagePhaseById(meta.phase) : undefined;
+  const schedule = scheduleRes?.ok ? scheduleRes.output : null;
   const item = schedule?.items.find((entry) => entry.id === currentStage.id);
-  const startIso = item ? addCalendarDays(plan.startDate, item.forecastStart) : plan.startDate;
-  const finishIso = item ? addCalendarDays(plan.startDate, item.forecastFinish) : plan.startDate;
   const floorText =
     currentStage.floor !== undefined ? ` · ${floorLabel(currentStage.floor, lang)}` : '';
   return (
@@ -201,20 +207,26 @@ function CurrentStageHero({
           <p>{pickText(s.holdStageWarning, lang)}</p>
         </InlineAlert>
       )}
-      <p class={css.heroDates}>
-        {pickText(s.plannedWindowLabel, lang)}: {formatSiteDate(startIso, lang)} –{' '}
-        {formatSiteDate(finishIso, lang)}
-        {schedule
-          ? ` · ${pickText(s.totalDaysLabel, lang)}: ${schedule.forecastTotalDays} ${pickText(s.daysWord, lang)} (${pickText(s.fastestEstimateLabel, lang)})`
-          : ''}
-      </p>
+      {scheduleRes && !scheduleRes.ok && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{scheduleRes.errorMessage}</p>
+        </InlineAlert>
+      )}
+      {item && schedule && (
+        <p class={css.heroDates}>
+          {pickText(s.plannedWindowLabel, lang)}:{' '}
+          {formatSiteDate(addCalendarDays(plan.startDate, item.forecastStart), lang)} –{' '}
+          {formatSiteDate(addCalendarDays(plan.startDate, item.forecastFinish), lang)} ·{' '}
+          {pickText(s.totalDaysLabel, lang)}: {schedule.forecastTotalDays}{' '}
+          {pickText(s.daysWord, lang)} ({pickText(s.fastestEstimateLabel, lang)})
+        </p>
+      )}
       <div>
         <Button variant="primary" class={css.primaryCta} onClick={() => onOpenTab('work')}>
           <Icon name="circle-check" />
           <span>{pickText(s.openStageAction, lang)}</span>
         </Button>
       </div>
-      {fromFixture && <p class={css.leadText}>{pickText(s.fixtureHint, lang)}</p>}
     </section>
   );
 }

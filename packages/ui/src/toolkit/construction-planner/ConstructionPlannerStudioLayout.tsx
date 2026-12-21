@@ -12,20 +12,18 @@ import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
 import { PlannerPrintReports } from './PlannerPrintReports.tsx';
-import { ProjectActions } from './ProjectActions.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
+import { buildOwnerMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
-import { SiteModeBar } from './site/SiteModeBar.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
 import { SiteSectionStub } from './site/SiteSectionStub.tsx';
 import { SiteTodayHome } from './site/SiteTodayHome.tsx';
 import siteCss from './site/sitePlanner.module.css';
-import { TabNavigation } from './TabNavigation.tsx';
 import type { PlannerTab, WorkspaceTab } from './types.ts';
 import { useConstructionPlanner } from './useConstructionPlanner.ts';
 import { WorkflowRoadmap } from './WorkflowRoadmap.tsx';
@@ -38,6 +36,7 @@ type Planner = ReturnType<typeof useConstructionPlanner>;
 
 interface HeaderActionsProps {
   saveStatus: 'saved' | 'saving' | 'error' | 'unavailable';
+  neutralPrint: boolean;
   onLoadSample: () => void;
   onPrint: () => void;
   onOpenExport: () => void;
@@ -58,6 +57,7 @@ function asEngineerTab(tab: WorkspaceTab): PlannerTab {
 
 function HeaderBadgesActions({
   saveStatus: _saveStatus,
+  neutralPrint,
   onLoadSample,
   onPrint,
   onOpenExport,
@@ -79,7 +79,7 @@ function HeaderBadgesActions({
       </button>
       <button
         type="button"
-        class={styles.headerBtnPrint}
+        class={neutralPrint ? styles.headerBtnShare : styles.headerBtnPrint}
         onClick={onPrint}
         title="Print or export PDF summary"
       >
@@ -120,8 +120,11 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
   const headerSlot = useHeaderBadgesSlot();
   const navigation = useTabNavigation(p.activeTab);
   const hasSiteNav = Boolean(p.project) && !p.wizardOpen;
+  const isOwnerView = Boolean(p.project) && p.siteRole === 'owner' && !p.wizardOpen;
+  const ownerTools = buildOwnerMenuTools(p);
   const actionsProps: HeaderActionsProps = {
     saveStatus: p.saveStatus,
+    neutralPrint: !p.project || p.wizardOpen || isOwnerView,
     onLoadSample: p.loadSample,
     onPrint: p.handlePrint,
     onOpenExport: () => p.setIsExportModalOpen(true),
@@ -131,17 +134,19 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
     <div
       class={`${styles.plannerContainer} ${hasSiteNav ? siteCss.hasMobileNav : ''}`}
       data-planner-root=""
+      data-site-mode={isOwnerView ? 'owner' : undefined}
     >
-      {headerSlot ? (
-        createPortal(<HeaderBadgesActions {...actionsProps} />, headerSlot)
-      ) : (
-        <div class={styles.headerFallbackActions}>
-          <HeaderBadgesActions {...actionsProps} />
-        </div>
-      )}
+      {!isOwnerView &&
+        (headerSlot ? (
+          createPortal(<HeaderBadgesActions {...actionsProps} />, headerSlot)
+        ) : (
+          <div class={styles.headerFallbackActions}>
+            <HeaderBadgesActions {...actionsProps} />
+          </div>
+        ))}
       <StorageWarningBanner planner={p} />
       <div class="no-print" ref={navigation} style={{ scrollMarginTop: '80px' }}>
-        <PlannerNavRegion planner={p} />
+        <PlannerSiteNav planner={p} isOwnerView={isOwnerView} ownerTools={ownerTools} />
       </div>
       <PlannerBodyRegion planner={p} />
       {hasSiteNav && (
@@ -149,6 +154,8 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
           role={p.siteRole}
           activeTab={p.activeTab}
           lang={p.siteLang}
+          ownerTools={ownerTools}
+          onSwitchRole={p.switchSiteRole}
           onSelectTab={p.setActiveTab}
           placement="bottom"
         />
@@ -173,42 +180,16 @@ function StorageWarningBanner({ planner: p }: { planner: Planner }) {
   );
 }
 
-function PlannerNavRegion({ planner: p }: { planner: Planner }) {
-  return (
-    <>
-      <ProjectActions planner={p} showEmptyCard={false} />
-      {p.project && !p.wizardOpen && (
-        <SiteModeBar
-          role={p.siteRole}
-          lang={p.siteLang}
-          busy={p.isProjectChanging}
-          onChangeLang={p.setSiteLang}
-          onSwitchRole={p.switchSiteRole}
-        />
-      )}
-      {!p.project && !p.wizardOpen && (
-        <TabNavigation activeTab={asEngineerTab(p.activeTab)} onSelectTab={p.setActiveTab} />
-      )}
-      {p.project && !p.wizardOpen && (
-        <SiteNavigation
-          role={p.siteRole}
-          activeTab={p.activeTab}
-          lang={p.siteLang}
-          onSelectTab={p.setActiveTab}
-          placement="top"
-        />
-      )}
-    </>
-  );
-}
-
 function PlannerBodyRegion({ planner: p }: { planner: Planner }) {
   if (p.wizardOpen) {
+    const editingExisting = p.wizardMode === 'edit' && Boolean(p.project);
     return (
       <OwnerSetupWizard
+        key={`${p.wizardMode}-${p.project?.id ?? 'new'}`}
         lang={p.siteLang}
         busy={p.isProjectChanging}
-        initialName={p.project?.name ?? ''}
+        initialName={editingExisting ? (p.project?.name ?? '') : ''}
+        initialPlan={editingExisting ? p.project?.site?.plan : undefined}
         onCancel={() => p.setWizardOpen(false)}
         onComplete={p.completeOwnerSetup}
       />
@@ -221,7 +202,7 @@ function PlannerBodyRegion({ planner: p }: { planner: Planner }) {
         busy={p.isProjectChanging}
         storageAvailable={p.isStorageAvailable}
         onChangeLang={p.setSiteLang}
-        onChooseOwner={() => p.setWizardOpen(true)}
+        onChooseOwner={() => p.openWizard('create')}
         onChooseEngineer={() => void p.createProject()}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
       />
@@ -322,7 +303,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         project={p.project}
         lang={p.siteLang}
         onOpenTab={p.setActiveTab}
-        onStartPlan={() => p.setWizardOpen(true)}
+        onStartPlan={() => p.openWizard('edit')}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
       />
     );

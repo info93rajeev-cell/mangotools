@@ -49,8 +49,8 @@ export const siteStrings = {
   ownerChoiceCta: { hi: 'घर का प्लान शुरू करें', en: 'Start my house plan' },
   engineerChoiceTitle: { hi: 'इंजीनियर / ठेकेदार', en: 'Engineer / Contractor' },
   engineerChoiceDesc: {
-    hi: 'ड्रॉइंग, कंक्रीट और सरिया गणना, BBS, रिवीज़न और साइट रिकॉर्ड चलाएँ।',
-    en: 'Use drawings, concrete & rebar, BBS, revisions and full site records.',
+    hi: 'स्ट्रक्चरल ड्रॉइंग (Structural Drawings), कंक्रीट व सरिया गणना, सरिये की सूची (BBS), प्रोजेक्ट सेटअप और साइट रिकॉर्ड चलाएँ।',
+    en: 'Use Structural Drawings, Project Setup, concrete & rebar, BBS, revisions and full site records.',
   },
   engineerChoiceCta: { hi: 'इंजीनियर के रूप में खोलें', en: 'Open as engineer' },
   openSavedBackupCta: { hi: 'पुरानी बैकअप फ़ाइल खोलें (.json)', en: 'Open saved backup (.json)' },
@@ -78,8 +78,8 @@ export const siteStrings = {
     en: 'Built-up area per floor (sq ft)',
   },
   step2Help: {
-    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो नीचे यूनिट चुनें — हम अपने आप वर्ग फुट में बदल देंगे।',
-    en: 'If you know the area in Gaj or sq m, choose that unit below to convert automatically to sq ft.',
+    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो ऊपर यूनिट चुनें — हम अपने आप वर्ग फुट में बदल देंगे।',
+    en: 'If you know the area in Gaj or sq m, choose that unit above to convert automatically to sq ft.',
   },
   unitSqft: { hi: 'वर्ग फुट (sq ft)', en: 'sq ft' },
   unitGaj: { hi: 'गज़ (sq yd)', en: 'Gaj (sq yd)' },
@@ -142,8 +142,8 @@ export const siteStrings = {
   allStagesDoneTitle: { hi: 'सभी चरण पूरे हो चुके हैं', en: 'All stages are completed' },
   noPlanYetTitle: { hi: 'साइट योजना अभी शुरू नहीं हुई', en: 'Site plan is not set up yet' },
   noPlanYetBody: {
-    hi: 'अपनी मंज़िल, क्षेत्रफल और शुरू करने की तारीख़ भरकर चरणों की योजना बनाएँ। आपकी पुरानी ड्रॉइंग और BBS सुरक्षित रहेंगे।',
-    en: 'Enter storeys, area and start date to create site stages. Your existing drawings and BBS stay untouched.',
+    hi: 'अपनी मंज़िल, क्षेत्रफल और शुरू करने की तारीख़ भरकर चरणों की योजना बनाएँ। आपकी पुरानी ड्रॉइंग और सरिये की सूची पहले की तरह बनी रहेगी।',
+    en: 'Enter storeys, area and start date to create site stages. Your existing drawings and bar schedules stay intact.',
   },
   setupPlanBtn: { hi: 'साइट योजना शुरू करें', en: 'Set up site plan' },
   holdStageWarning: {
@@ -164,16 +164,16 @@ export const siteStrings = {
   budgetWord: { hi: 'बजट', en: 'Budget' },
   noBudgetNote: { hi: 'बजट नहीं लिखा गया', en: 'No budget entered' },
   stockRowTitle: { hi: 'सामान और स्टॉक', en: 'Materials and stock' },
-  stockAllOk: { hi: 'कोई कम या नकारात्मक स्टॉक नहीं', en: 'No low or negative stock' },
+  stockAllOk: { hi: 'सामान की कोई कमी दर्ज नहीं', en: 'No stock shortage recorded' },
   stockAlertTitle: { hi: 'स्टॉक कम या ख़त्म है', en: 'Low or negative stock' },
   lateAlertTitle: { hi: 'देरी से चल रहे काम', en: 'Late stages' },
   daysLateWord: { hi: 'दिन देरी', en: 'days late' },
   openWorkLink: { hi: 'काम देखें', en: 'View work' },
   openMaterialsLink: { hi: 'सामान देखें', en: 'View materials' },
-  browserSaveTitle: { hi: 'डेटा सुरक्षा', en: 'Local storage' },
+  browserSaveTitle: { hi: 'डेटा संग्रह', en: 'Local storage' },
   browserSaveBody: {
-    hi: 'आपका पूरा डेटा इसी ब्राउज़र में सुरक्षित रहता है। कोई डेटा बाहर नहीं भेजा जाता।',
-    en: 'All your data stays in this browser. Nothing is sent to any server.',
+    hi: 'आपका पूरा डेटा इसी ब्राउज़र में सेव रहता है। कोई डेटा बाहर नहीं भेजा जाता।',
+    en: 'All your data stays saved in this browser. Nothing is sent to any server.',
   },
   backupOverdueTitle: { hi: '7 दिन से बैकअप नहीं लिया गया', en: 'No backup in the last 7 days' },
   backupOverdueBody: {
@@ -198,8 +198,28 @@ export const siteStrings = {
   plannedWindowLabel: { hi: 'अनुमानित समय', en: 'Planned window' },
   totalDaysLabel: { hi: 'कुल दिन', en: 'Total days' },
   daysWord: { hi: 'दिन', en: 'days' },
-  fixtureHint: {
-    hi: 'नोट: मुख्य शेड्यूल इंजन जुड़ने तक टेम्पलेट के मानक दिन दिखाए जा रहे हैं।',
-    en: 'Note: showing template baseline days until the schedule engine is connected.',
+  menuBtn: { hi: 'मेनू', en: 'Menu' },
+  savedShort: { hi: 'सेव', en: 'Saved' },
+  switchProjectLabel: { hi: 'प्रोजेक्ट चुनें', en: 'Switch project' },
+  newProjectLabel: { hi: 'नया प्रोजेक्ट', en: 'New project' },
+  editPlanLabel: { hi: 'योजना बदलें', en: 'Edit plan' },
+  sampleProjectLabel: { hi: 'उदाहरण प्रोजेक्ट', en: 'Sample Project' },
+  printLabel: { hi: 'प्रिंट / PDF', en: 'Print / Save PDF' },
+  backupLabel: { hi: 'बैकअप / रिस्टोर', en: 'Backup / Restore' },
+  floorShrinkBlockedError: {
+    hi: 'ऊपरी मंज़िल कम नहीं की जा सकती क्योंकि इन चरणों में रिकॉर्ड दर्ज हैं',
+    en: 'Cannot reduce storeys because removed floor stages have saved records',
+  },
+  scheduleLoadError: {
+    hi: 'शेड्यूल की गणना नहीं हो सकी। कृपया चरणों की तारीख़ें और दिन जाँचें।',
+    en: 'Could not calculate the site schedule. Check stage dates and days.',
+  },
+  ledgerLoadError: {
+    hi: 'मज़दूर और खर्च का हिसाब नहीं खुल सका। कृपया दर्ज रकम और तारीख़ें जाँचें।',
+    en: 'Could not calculate labour and cost totals. Check entered amounts and dates.',
+  },
+  actualBeforeStartError: {
+    hi: 'चरण की तारीख़ योजना शुरू होने की तारीख़ से पहले है — कृपया प्रोजेक्ट या चरण की शुरू तारीख़ सही करें',
+    en: 'Stage date is before the plan start date — please correct the start date',
   },
 } as const;

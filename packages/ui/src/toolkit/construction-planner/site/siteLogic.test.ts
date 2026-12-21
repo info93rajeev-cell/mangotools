@@ -1,17 +1,45 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMemoryProjectStore, exportProject, importProject } from '@mangotools/runtime';
-import { describe, expect, it } from 'vitest';
+import * as runtime from '@mangotools/runtime';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
+import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { PlannerSession } from '../plannerSession.ts';
 import { createEmptyProject } from '../projectModel.ts';
 import { areaEquivalents, toSqFtString } from './areaConverter.ts';
 import { needsBackupReminder } from './backupReminder.ts';
-import { attachOwnerSitePlan, installOwnerSiteProject } from './ownerProject.ts';
+import {
+  attachOwnerSitePlan,
+  installOwnerSiteProject,
+  syncStagesForStoreys,
+} from './ownerProject.ts';
 import { activeSiteStage, runSiteLedger, runSiteSchedule } from './siteEngineAdapter.ts';
 import { addCalendarDays, calendarDaysBetween, formatInr, formatSiteDate } from './siteFormat.ts';
 import { createSiteStages, storeyLabel } from './stageBuilder.ts';
 import { STAGE_PHASES, STAGE_TEMPLATES } from './stageStrings.ts';
+
+function realEstimateWorkerHost(): runtime.WorkerHost {
+  const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
+    runtime.createBrowserContext({ signal }),
+  );
+  let nextId = 1;
+  return {
+    async run(operationId, input, params) {
+      const response = await handle({ id: nextId++, type: 'run', operationId, input, params });
+      if (!response?.ok) {
+        return {
+          ok: false,
+          error: response?.error ?? {
+            code: 'INTERNAL_ERROR',
+            messageKey: 'errors.INTERNAL_ERROR',
+          },
+        };
+      }
+      return { ok: true, value: response.value, warnings: response.warnings };
+    },
+    dispose() {},
+  };
+}
 
 interface YamlTemplate {
   phases: Array<{ id: string; hi: string; en: string; budgetSharePercent: number }>;
@@ -122,8 +150,13 @@ describe('CP-5 site logic', () => {
     });
   });
 
-  it('installs a valid v3 owner project that round-trips through backup export/import', async () => {
-    const store = createMemoryProjectStore();
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('installs a valid v3 owner project that round-trips and runs real estimate engines', async () => {
+    vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realEstimateWorkerHost);
+    const store = runtime.createMemoryProjectStore();
     const session = new PlannerSession(store, () => {});
     await installOwnerSiteProject(
       session,
@@ -144,26 +177,64 @@ describe('CP-5 site logic', () => {
     expect(saved?.site?.stages).toHaveLength(38);
     expect(activeSiteStage(saved?.site?.stages ?? [])?.id).toBe('design');
 
-    const sched = await runSiteSchedule(
-      saved?.site as NonNullable<typeof saved>['site'] & object,
-      '2027-01-04',
-    );
-    expect(sched.output.baselineTotalDays).toBe(220);
-    expect(sched.output.items.find((i) => i.id === 'prop-removal@1')?.baselineStart).toBe(141);
+    const baseSite = saved?.site as NonNullable<typeof saved>['site'] & object;
+    const sched = await runSiteSchedule(baseSite, '2027-01-04', 'hi');
+    expect(sched.ok).toBe(true);
+    if (sched.ok) {
+      expect(sched.output.baselineTotalDays).toBe(220);
+      expect(sched.output.items.find((i) => i.id === 'prop-removal@1')?.baselineStart).toBe(141);
+    }
 
-    const ledger = await runSiteLedger(saved?.site as NonNullable<typeof saved>['site'] & object);
-    expect(ledger.output.budgetRemaining).toBe('2500000');
+    const withEntries: runtime.SiteManagement = {
+      ...baseSite,
+      workers: [{ id: 'w1', name: 'रामू', trade: 'Rajmistri', dailyWage: '900.00', active: true }],
+      attendance: { '2027-01-04': { w1: { status: 'present', dailyWage: '900.00' } } },
+      workerPayments: [
+        { id: 'p1', date: '2027-01-04', workerId: 'w1', kind: 'wage', amount: '500.00' },
+      ],
+      materials: [
+        {
+          id: 'm1',
+          date: '2027-01-04',
+          kind: 'received',
+          material: 'cement',
+          quantity: '50',
+          unit: 'bags',
+          amount: '18500.00',
+          paidAmount: '10000.00',
+        },
+      ],
+      expenses: [
+        {
+          id: 'e1',
+          date: '2027-01-04',
+          category: 'transport',
+          description: 'भाड़ा',
+          amount: '1200.00',
+        },
+      ],
+    };
+    const ledger = await runSiteLedger(withEntries, undefined, 'en');
+    expect(ledger.ok).toBe(true);
+    if (ledger.ok) {
+      expect(ledger.output.labour).toBe('900.00');
+      expect(ledger.output.material).toBe('18500.00');
+      expect(ledger.output.expense).toBe('1200.00');
+      expect(ledger.output.totalCost).toBe('20600.00');
+      expect(ledger.output.cashPaid).toBe('10500.00');
+      expect(ledger.output.budgetRemaining).toBe('2479400.00');
+    }
 
-    const exported = exportProject(saved as NonNullable<typeof saved>);
-    const imported = importProject(exported);
+    const exported = runtime.exportProject(saved as NonNullable<typeof saved>);
+    const imported = runtime.importProject(exported);
     expect(imported.status).toBe('success');
     if (imported.status === 'success') {
       expect(imported.project.site).toEqual(saved?.site);
     }
   });
 
-  it('attaches a site plan to an existing engineer project without modifying revisions', async () => {
-    const store = createMemoryProjectStore();
+  it('rejects actual dates before startDate and returns plain error when worker fails', async () => {
+    const store = runtime.createMemoryProjectStore();
     const session = new PlannerSession(store, () => {});
     const existing = createEmptyProject('eng-1', '2026-12-01T00:00:00.000Z');
     await session.install(existing);
@@ -173,7 +244,55 @@ describe('CP-5 site logic', () => {
       drawings: [],
     });
     const saved = await store.getProject('eng-1');
+    const site = saved?.site as NonNullable<typeof saved>['site'] & object;
     expect(saved?.revisions).toEqual(existing.revisions);
-    expect(saved?.site?.stages).toHaveLength(26);
+    expect(site.stages).toHaveLength(26);
+
+    const badDateSite: runtime.SiteManagement = {
+      ...site,
+      stages: site.stages.map((st, idx) => (idx === 0 ? { ...st, actualStart: '2027-01-01' } : st)),
+    };
+    const dateErr = await runSiteSchedule(badDateSite, '2027-01-04', 'en');
+    expect(dateErr.ok).toBe(false);
+    if (!dateErr.ok) expect(dateErr.errorMessage).toContain('start date');
+
+    vi.spyOn(runtime, 'getWorkerHost').mockReturnValue({
+      run: async () => ({
+        ok: false,
+        error: { code: 'INTERNAL_ERROR', messageKey: 'errors.INTERNAL_ERROR' },
+      }),
+      dispose() {},
+    });
+    const schedFail = await runSiteSchedule(site, '2027-01-04', 'en');
+    const ledgerFail = await runSiteLedger(site, undefined, 'en');
+    expect(schedFail).toEqual({
+      ok: false,
+      errorMessage: 'Could not calculate the site schedule. Check stage dates and days.',
+    });
+    expect(ledgerFail).toEqual({
+      ok: false,
+      errorMessage: 'Could not calculate labour and cost totals. Check entered amounts and dates.',
+    });
+  });
+
+  it('preserves finished stages when expanding storeys and blocks shrinking floors with records', () => {
+    const gSite: runtime.SiteManagement = {
+      ...runtime.createEmptySite('owner'),
+      stages: createSiteStages(1).map((st) =>
+        st.id === 'design' ? { ...st, status: 'done', progressPercent: 100 } : st,
+      ),
+    };
+    const upgraded = syncStagesForStoreys(gSite, 2, 'en');
+    expect(upgraded).toHaveLength(38);
+    expect(upgraded.find((st) => st.id === 'design')?.status).toBe('done');
+    expect(upgraded.some((st) => st.id === 'columns@1')).toBe(true);
+
+    const withUpperRecord: runtime.SiteManagement = {
+      ...gSite,
+      stages: upgraded.map((st) =>
+        st.id === 'columns@1' ? { ...st, note: 'Upper column started' } : st,
+      ),
+    };
+    expect(() => syncStagesForStoreys(withUpperRecord, 1, 'en')).toThrow(/columns@1|Upper|Floor/i);
   });
 });
