@@ -1,4 +1,6 @@
 import type { SiteManagement } from '@mangotools/runtime';
+import type { LedgerDateRange } from './siteEngineAdapter.ts';
+import { computeLedgerFixture } from './siteLedgerFixture.ts';
 import { expandPredecessorEdges, type SiteStageRecord } from './stageDependencies.ts';
 import { type StagePhaseId, stageTemplateById } from './stageStrings.ts';
 
@@ -195,30 +197,9 @@ export function buildScheduleFixture(
   };
 }
 
-export function buildLedgerFixture(site: SiteManagement): SiteLedgerOutput {
-  const budget = site.plan?.totalBudget ?? null;
-  return {
-    workers: site.workers.map((worker) => ({
-      workerId: worker.id,
-      present: 0,
-      half: 0,
-      absent: 0,
-      overtimeHours: '0',
-      earned: '0.00',
-      paid: '0.00',
-      balance: '0.00',
-      balanceToDate: '0.00',
-    })),
-    stock: [],
-    unpricedOvertime: [],
-    labour: '0.00',
-    material: '0.00',
-    expense: '0.00',
-    totalCost: '0.00',
-    cashPaid: '0.00',
-    payable: '0.00',
-    budgetRemaining: budget,
-    budgetUsedPercent: budget ? '0.00' : null,
-    warnings: [],
-  };
+export function buildLedgerFixture(
+  site: SiteManagement,
+  range?: LedgerDateRange,
+): SiteLedgerOutput {
+  return computeLedgerFixture(site, range);
 }

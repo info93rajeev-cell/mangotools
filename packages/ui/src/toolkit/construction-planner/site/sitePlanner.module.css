@@ -950,3 +950,203 @@
   font-size: 1rem;
   color: var(--color-text);
 }
+
+/* CP-7 Labour, attendance, payments and weekly wage sheet */
+.subTabBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subTabBtn[aria-selected="true"] {
+  background: var(--color-tint-blue);
+  border-color: var(--color-primary);
+}
+
+.formCard {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-xl, 12px);
+  padding: var(--space-4, 16px) var(--space-5, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.datePickerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 12px);
+}
+
+.dateInputCompact {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.dateReadableBadge {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--color-text);
+}
+
+.attendanceActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3, 12px);
+}
+
+.workerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.workerRowCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 12px);
+  padding: var(--space-4, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.workerRowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+}
+
+.smallLinkBtn {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-md, 6px);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statusBtnGroup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2, 8px);
+}
+
+.statusChoiceBtn {
+  min-height: 46px;
+  padding: 0 8px;
+  border: 1.5px solid var(--color-border-input);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statusChoiceBtn[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-tint-blue);
+}
+
+.overtimeBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  padding: var(--space-3, 12px);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.paymentLogRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  padding: var(--space-3, 12px) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.paymentLogRow:last-child {
+  border-bottom: 0;
+}
+
+.printableSheet {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 12px);
+  padding: var(--space-4, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.tableScrollWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.wageTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.wageTable th,
+.wageTable td {
+  padding: 10px 8px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wageTable th {
+  background: var(--color-surface-subtle);
+  font-weight: 700;
+}
+
+.tableSubtext {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.signCell {
+  min-width: 84px;
+  height: 36px;
+}
+
+@media print {
+  .printableSheet {
+    border: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+  }
+}

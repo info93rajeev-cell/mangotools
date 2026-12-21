@@ -101,7 +101,7 @@ export async function runSiteLedger(
   range?: LedgerDateRange,
 ): Promise<EngineResult<SiteLedgerOutput>> {
   const fallback = (): EngineResult<SiteLedgerOutput> => ({
-    output: buildLedgerFixture(site),
+    output: buildLedgerFixture(site, range),
     source: 'fixture',
   });
   if (typeof Worker === 'undefined') return fallback();

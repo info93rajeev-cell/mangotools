@@ -1,0 +1,118 @@
+import type { SiteManagement } from '@mangotools/runtime';
+import { useEffect, useState } from 'preact/hooks';
+import { Button } from '../../../primitives/Button.tsx';
+import { weekBoundsForDate } from './labourActions.ts';
+import { formatWorkerBalanceLabel } from './SitePaymentsPanel.tsx';
+import { runSiteLedger } from './siteEngineAdapter.ts';
+import type { SiteLedgerOutput } from './siteEngineFixture.ts';
+import { addCalendarDays, formatInr, formatSiteDate } from './siteFormat.ts';
+import { siteLabourStrings as lb } from './siteLabourStrings.ts';
+import css from './sitePlanner.module.css';
+import type { SiteLanguage } from './siteStrings.ts';
+
+function WeeklyWageRow({
+  worker,
+  row,
+  lang,
+}: {
+  worker: SiteManagement['workers'][number];
+  row: SiteLedgerOutput['workers'][number];
+  lang: SiteLanguage;
+}) {
+  return (
+    <tr>
+      <td>
+        <strong>{worker.name}</strong>
+        <div class={css.tableSubtext}>{worker.trade}</div>
+      </td>
+      <td>{row.present}</td>
+      <td>{row.half}</td>
+      <td>{row.absent}</td>
+      <td>{row.overtimeHours}</td>
+      <td>{formatInr(row.earned)}</td>
+      <td>{formatInr(row.paid)}</td>
+      <td>{formatWorkerBalanceLabel(row.balanceToDate, lang)}</td>
+      <td class={css.signCell} />
+    </tr>
+  );
+}
+
+export function SiteWeeklyWageSheet({
+  projectName,
+  site,
+  selectedDate,
+  lang,
+  onPrint,
+}: {
+  projectName: string;
+  site: SiteManagement;
+  selectedDate: string;
+  lang: SiteLanguage;
+  onPrint: () => void;
+}) {
+  const [weekStart, setWeekStart] = useState(() => weekBoundsForDate(selectedDate).from);
+  const weekEnd = addCalendarDays(weekStart, 6);
+  const [weeklyLedger, setWeeklyLedger] = useState<SiteLedgerOutput | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void runSiteLedger(site, { from: weekStart, to: weekEnd }).then((res) => {
+      if (alive) setWeeklyLedger(res.output);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [site, weekStart, weekEnd]);
+
+  const workerById = new Map(site.workers.map((w) => [w.id, w]));
+
+  return (
+    <section class={css.printableSheet} aria-labelledby="weekly-wage-heading">
+      <div class={`${css.datePickerBar} no-print`}>
+        <div class={css.modeCluster}>
+          <Button variant="secondary" onClick={() => setWeekStart(addCalendarDays(weekStart, -7))}>
+            {lb.prevWeekBtn[lang]}
+          </Button>
+          <Button variant="secondary" onClick={() => setWeekStart(addCalendarDays(weekStart, 7))}>
+            {lb.nextWeekBtn[lang]}
+          </Button>
+        </div>
+        <Button variant="primary" class={css.primaryCta} icon="printer" onClick={onPrint}>
+          {lb.printWeeklyBtn[lang]}
+        </Button>
+      </div>
+      <h3 id="weekly-wage-heading" class={css.heroHeading}>
+        {lb.weeklyTitle[lang]} · {projectName}
+      </h3>
+      <p class={css.heroDates}>
+        {formatSiteDate(weekStart, lang)} – {formatSiteDate(weekEnd, lang)} · {lb.earnedLabel[lang]}
+        : <strong>{formatInr(weeklyLedger?.labour ?? '0.00')}</strong>
+      </p>
+      <div class={css.tableScrollWrap}>
+        <table class={css.wageTable}>
+          <thead>
+            <tr>
+              <th>{lb.workerNameLabel[lang]}</th>
+              <th>{lb.statusPresent[lang]}</th>
+              <th>{lb.statusHalf[lang]}</th>
+              <th>{lb.statusAbsent[lang]}</th>
+              <th>OT</th>
+              <th>{lb.earnedLabel[lang]}</th>
+              <th>{lb.paidLabel[lang]}</th>
+              <th>{lb.tabBalances[lang]}</th>
+              <th>{lb.signatureCol[lang]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(weeklyLedger?.workers ?? []).map((row) => {
+              const worker = workerById.get(row.workerId);
+              return worker ? (
+                <WeeklyWageRow key={row.workerId} worker={worker} row={row} lang={lang} />
+              ) : null;
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

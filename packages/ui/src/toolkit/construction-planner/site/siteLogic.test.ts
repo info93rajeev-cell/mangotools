@@ -152,7 +152,7 @@ describe('CP-5 site logic', () => {
     expect(sched.output.items.find((i) => i.id === 'prop-removal@1')?.baselineStart).toBe(141);
 
     const ledger = await runSiteLedger(saved?.site as NonNullable<typeof saved>['site'] & object);
-    expect(ledger.output.budgetRemaining).toBe('2500000');
+    expect(ledger.output.budgetRemaining).toBe('2500000.00');
 
     const exported = exportProject(saved as NonNullable<typeof saved>);
     const imported = importProject(exported);

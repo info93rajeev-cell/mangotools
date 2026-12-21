@@ -1,4 +1,5 @@
 export type SiteLanguage = 'hi' | 'en';
+export { siteLabourStrings } from './siteLabourStrings.ts';
 export { siteStageStrings } from './siteStageStrings.ts';
 
 export interface BiText {

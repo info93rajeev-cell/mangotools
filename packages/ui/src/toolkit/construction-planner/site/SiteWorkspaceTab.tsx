@@ -1,5 +1,6 @@
 import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import type { WorkspaceTab } from '../types.ts';
+import { SiteLabourView } from './SiteLabourView.tsx';
 import { SiteSectionStub } from './SiteSectionStub.tsx';
 import { SiteStagesView } from './SiteStagesView.tsx';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -12,6 +13,7 @@ interface SiteWorkspaceTabProps {
   onOpenTab: (tab: WorkspaceTab) => void;
   onStartPlan: () => void;
   onOpenBackup: () => void;
+  onPrint: () => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
@@ -23,6 +25,7 @@ export function SiteWorkspaceTab({
   onOpenTab,
   onStartPlan,
   onOpenBackup,
+  onPrint,
   onUpdateSite,
 }: SiteWorkspaceTabProps) {
   if (tab === 'work') {
@@ -35,6 +38,18 @@ export function SiteWorkspaceTab({
         onStartPlan={onStartPlan}
         onOpenTab={onOpenTab}
         onOpenBackup={onOpenBackup}
+      />
+    );
+  }
+  if (tab === 'labour') {
+    return (
+      <SiteLabourView
+        project={project}
+        lang={lang}
+        busy={busy}
+        onUpdateSite={onUpdateSite}
+        onOpenBackup={onOpenBackup}
+        onPrint={onPrint}
       />
     );
   }
