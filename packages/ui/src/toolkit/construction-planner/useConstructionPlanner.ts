@@ -1,4 +1,5 @@
-import { exportStoredProject } from '@mangotools/runtime';
+import { createEmptySite, exportStoredProject, type SiteRole } from '@mangotools/runtime';
+import { useEffect, useRef } from 'preact/hooks';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import type { DrawingEntry } from './drawingBatch.ts';
 import {
@@ -7,43 +8,85 @@ import {
   projectRecentWork,
   projectSheets,
 } from './projectModel.ts';
-import type { ProjectOverviewState, SheetMetadata } from './types.ts';
+import { attachOwnerSitePlan, installOwnerSiteProject } from './site/ownerProject.ts';
+import type { OwnerWizardResult } from './site/useOwnerWizard.ts';
+import type { ProjectOverviewState, SheetMetadata, WorkspaceTab } from './types.ts';
 import { useDrawingAvailability } from './useDrawingAvailability.ts';
 import { usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
+
+function useSyncProjectTab(
+  project: ReturnType<typeof usePlannerStorage>['project'],
+  setWizardOpen: (open: boolean) => void,
+  setActiveTab: (tab: WorkspaceTab) => void,
+) {
+  const lastProjectId = useRef<string | null>(null);
+  useEffect(() => {
+    const id = project?.id ?? null;
+    if (id === lastProjectId.current) return;
+    lastProjectId.current = id;
+    if (!project) return;
+    setWizardOpen(false);
+    setActiveTab(project.site?.role === 'owner' ? 'today' : 'setup');
+  }, [project, setActiveTab, setWizardOpen]);
+}
+
+function createSitePlannerHandlers(
+  storage: ReturnType<typeof usePlannerStorage>,
+  controls: ReturnType<typeof usePlannerControls>,
+  runAction: (action: () => Promise<unknown>) => Promise<void>,
+) {
+  return {
+    setOverviewField: (key: keyof ProjectOverviewState, value: string) => {
+      if (!storage.project) return storage.setError(t.createFirst);
+      void runAction(() =>
+        storage.updateProject((p) =>
+          key === 'projectName'
+            ? { ...p, name: value }
+            : { ...p, overview: { ...projectOverview(p), [key]: value } },
+        ),
+      );
+    },
+    completeOwnerSetup: async (result: OwnerWizardResult) => {
+      controls.setIsProjectChanging(true);
+      try {
+        if (storage.project && controls.wizardMode === 'edit') {
+          await attachOwnerSitePlan(storage.session, result, controls.siteLang);
+        } else {
+          await installOwnerSiteProject(storage.session, result, storage.refresh);
+        }
+        controls.setWizardOpen(false);
+        controls.setActiveTab('today');
+      } finally {
+        controls.setIsProjectChanging(false);
+      }
+    },
+    switchSiteRole: (nextRole: SiteRole) => {
+      if (!storage.project) return;
+      void runAction(async () => {
+        await storage.updateProject((p) => ({
+          ...p,
+          site: p.site ? { ...p.site, role: nextRole } : createEmptySite(nextRole),
+        }));
+        controls.setActiveTab(nextRole === 'owner' ? 'today' : 'setup');
+      });
+    },
+  };
+}
 
 export function useConstructionPlanner(notify?: (message: string) => void) {
   const controls = usePlannerControls();
   const storage = usePlannerStorage();
   const attached = useDrawingAvailability(storage.project, storage.store);
   const sheets = projectSheets(storage.project, attached);
-  const overview: ProjectOverviewState = {
-    ...projectOverview(storage.project),
-    projectName: storage.project?.name ?? '',
-  };
+  useSyncProjectTab(storage.project, controls.setWizardOpen, controls.setActiveTab);
+
   const runAction = async (action: () => Promise<unknown>) => {
     try {
       await action();
     } catch (e) {
       storage.setError(e instanceof Error ? e.message : t.fileReadFailed);
     }
-  };
-  const setOverviewField = (key: keyof ProjectOverviewState, value: string) => {
-    if (!storage.project) {
-      storage.setError(t.createFirst);
-      return;
-    }
-    void runAction(() =>
-      storage.updateProject((p) =>
-        key === 'projectName'
-          ? { ...p, name: value }
-          : { ...p, overview: { ...projectOverview(p), [key]: value } },
-      ),
-    );
-  };
-  const addSheet = async (sheet: SheetMetadata, file: File) => {
-    await storage.addDrawing(sheet, file);
-    notify?.(t.attachmentSaved);
   };
   const changeProject = async (action: () => Promise<unknown>) => {
     controls.setIsProjectChanging(true);
@@ -56,8 +99,9 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
   return {
     ...storage,
     ...controls,
-    overview,
-    setOverviewField,
+    ...createSitePlannerHandlers(storage, controls, runAction),
+    siteRole: storage.project?.site?.role ?? ('engineer' as SiteRole),
+    overview: { ...projectOverview(storage.project), projectName: storage.project?.name ?? '' },
     sheets,
     metrics: {
       ...projectMetrics(storage.project),
@@ -74,7 +118,10 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
       if (!project) throw new Error(t.createFirst);
       return exportStoredProject(storage.store, project, include);
     },
-    addSheet,
+    addSheet: async (sheet: SheetMetadata, file: File) => {
+      await storage.addDrawing(sheet, file);
+      notify?.(t.attachmentSaved);
+    },
     addSheets: async (entries: DrawingEntry[]) => {
       await storage.addDrawings(entries);
       notify?.(t.attachmentSaved);

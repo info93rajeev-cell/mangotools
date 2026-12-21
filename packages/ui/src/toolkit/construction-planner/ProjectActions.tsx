@@ -5,10 +5,16 @@ import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-export function ProjectActions({ planner: p }: { planner: Planner }) {
+export function ProjectActions({
+  planner: p,
+  showEmptyCard = true,
+}: {
+  planner: Planner;
+  showEmptyCard?: boolean;
+}) {
   return (
     <section class={`${css.panel} no-print`} aria-label={t.openProject}>
-      {!p.project && (
+      {!p.project && showEmptyCard && (
         <div class={css.empty}>
           <h2>{t.emptyTitle}</h2>
           <p>{t.disabledSetup}</p>

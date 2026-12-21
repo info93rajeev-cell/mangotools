@@ -9,6 +9,7 @@ import { Icon } from '../../primitives/Icon.tsx';
 import { backupFileName } from './backupPresentation.ts';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { recordBackupDownload } from './site/backupReminder.ts';
 import { useBackupSize } from './useBackupSize.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
 
@@ -18,6 +19,7 @@ interface ExportImportModalProps {
   project: ConstructionProject | null;
   onProjectImported: (result: ImportProjectResult) => Promise<void>;
   onExportProject: (includeDrawings: boolean) => Promise<string>;
+  onExported?: (projectId: string) => void;
   existingProjectIds: string[];
 }
 
@@ -121,6 +123,7 @@ function useExportImportState(
   onProjectImported: (result: ImportProjectResult) => Promise<void>,
   onClose: () => void,
   onExportProject: (includeDrawings: boolean) => Promise<string>,
+  onExported?: (projectId: string) => void,
 ) {
   const [includeDrawings, setIncludeDrawings] = useState(true);
   const [conflict, setConflict] = useState<ImportConflict | null>(null);
@@ -133,6 +136,8 @@ function useExportImportState(
       const jsonStr = await onExportProject(includeDrawings);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       triggerDownload(blob, backupFileName(project.name, includeDrawings));
+      recordBackupDownload(project.id);
+      onExported?.(project.id);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t.exportFailure);
     }
@@ -193,6 +198,7 @@ export function ExportImportModal({
   onProjectImported,
   existingProjectIds,
   onExportProject,
+  onExported,
 }: ExportImportModalProps) {
   const state = useExportImportState(
     project,
@@ -200,6 +206,7 @@ export function ExportImportModal({
     onProjectImported,
     onClose,
     onExportProject,
+    onExported,
   );
   const sizeLabel = useBackupSize(isOpen, state.includeDrawings, project, onExportProject);
   const dialogRef = usePlannerDialog(isOpen, onClose);
