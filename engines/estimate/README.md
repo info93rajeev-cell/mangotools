@@ -4,6 +4,7 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 
 | Operation | Purpose |
 |---|---|
+| `estimate.site.schedule@1` | Baseline, progress forecast and critical stages for 1–60 storeys |
 | `estimate.tax.gst@1` | Add or remove GST; CGST + SGST (intra-state) or IGST (inter-state) |
 | `estimate.pricing.margin@1` | Solve cost, price, profit, margin % and markup % from two known values |
 | `estimate.site.ledger@1` | Period earnings, stock, cost and cash with balances through the end date |
@@ -12,6 +13,7 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 | `estimate.marketplace.manual-profitability@1` | Estimate order profit, settlement, ROI and break-even from manually entered marketplace fee lines, slabs, taxes and scenarios |
 
 ## Changelog
+- CP-2 — Added site scheduling with exclusive finishes. Waiting lists include unfinished predecessors and pending waits for unstarted items. A finish alone caps the inferred start at that finish. Actual dates anchor the forecast. Delay is floored at zero.
 - 0.4.0 — added `estimate.seller.unit-economics@1`: the Seller Profitability Calculator's maths in decimal strings, with closed-form break-even and target prices. Existing operations and fixtures unchanged.
 - 0.3.1 — `estimate.pricing.margin@1` gains optional `extraCost`, `quantity` and `gstPercent` inputs and nullable `profitTotal` / `priceWithGst` outputs. Without them the output is unchanged; all existing fixtures pass unchanged.
 - 0.3.2 — `estimate.marketplace.manual-profitability@1`: fixtures 023–024 (registered seller claiming fee GST as ITC, and not claiming it). No code change.

@@ -5,11 +5,13 @@ import { pricingMargin } from './operations/pricing-margin/operation.ts';
 import { sellerProfitability } from './operations/seller-profitability/operation.ts';
 import { sellerUnitEconomics } from './operations/seller-unit-economics/operation.ts';
 import { siteLedger } from './operations/site-ledger/operation.ts';
+import { siteSchedule } from './operations/site-schedule/operation.ts';
 import { taxGst } from './operations/tax-gst/operation.ts';
 
 export const engine: EngineModule = {
   engineId: 'estimate',
   operations: [
+    siteSchedule,
     taxGst,
     pricingMargin,
     siteLedger,
@@ -26,5 +28,6 @@ export {
   sellerProfitability,
   sellerUnitEconomics,
   siteLedger,
+  siteSchedule,
   taxGst,
 };
