@@ -27,6 +27,8 @@ export interface SiteStage {
   progressPercent: number;
   /** User override of the template duration, in days. */
   durationDays?: number;
+  /** Days to wait after the previous stages, when the engineer changes the template wait. */
+  waitDays?: number;
   actualStart?: string;
   actualFinish?: string;
   checksDone: string[];
