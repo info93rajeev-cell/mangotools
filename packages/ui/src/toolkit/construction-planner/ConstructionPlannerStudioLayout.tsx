@@ -22,8 +22,8 @@ import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
 import { SiteModeBar } from './site/SiteModeBar.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
-import { SiteSectionStub } from './site/SiteSectionStub.tsx';
 import { SiteTodayHome } from './site/SiteTodayHome.tsx';
+import { SiteWorkspaceTab } from './site/SiteWorkspaceTab.tsx';
 import siteCss from './site/sitePlanner.module.css';
 import { TabNavigation } from './TabNavigation.tsx';
 import type { PlannerTab, WorkspaceTab } from './types.ts';
@@ -328,16 +328,22 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
     );
   }
   if (
-    p.activeTab === 'work' ||
-    p.activeTab === 'labour' ||
-    p.activeTab === 'materials' ||
-    p.activeTab === 'money'
+    (p.activeTab === 'work' ||
+      p.activeTab === 'labour' ||
+      p.activeTab === 'materials' ||
+      p.activeTab === 'money') &&
+    p.project
   ) {
     return (
-      <SiteSectionStub
+      <SiteWorkspaceTab
         tab={p.activeTab}
+        project={p.project}
         lang={p.siteLang}
-        onBackToToday={() => p.setActiveTab('today')}
+        busy={p.isProjectChanging}
+        onOpenTab={p.setActiveTab}
+        onStartPlan={() => p.setWizardOpen(true)}
+        onOpenBackup={() => p.setIsExportModalOpen(true)}
+        onUpdateSite={p.updateSite}
       />
     );
   }
