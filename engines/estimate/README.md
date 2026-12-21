@@ -6,6 +6,7 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 |---|---|
 | `estimate.tax.gst@1` | Add or remove GST; CGST + SGST (intra-state) or IGST (inter-state) |
 | `estimate.pricing.margin@1` | Solve cost, price, profit, margin % and markup % from two known values |
+| `estimate.site.ledger@1` | Period earnings, stock, cost and cash with balances through the end date |
 | `estimate.seller.profitability@1` | Calculate seller economic profit, cash settlement, margin and markup from resolved costs |
 | `estimate.seller.unit-economics@1` | Profit, margin, payout, monthly totals, break-even and target prices for one product from price, GST, costs, fees and returns |
 | `estimate.marketplace.manual-profitability@1` | Estimate order profit, settlement, ROI and break-even from manually entered marketplace fee lines, slabs, taxes and scenarios |
@@ -17,3 +18,4 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 - 0.3.0 — added `estimate.marketplace.manual-profitability@1` (TASK-008L): manual fee lines, finite price/weight slabs, product and fee GST, TCS/TDS, outcome scenarios and closed-form break-even. Existing operations unchanged.
 - 0.2.0 — added deterministic seller profitability calculations (TASK-008B).
 - 0.1.0 — first two operations (TASK-001). `ESTIMATE_MARKUP_OUT_OF_RANGE` added for markups of −100 % or less.
+- CP-3 — Added site ledger. Both date bounds are inclusive. Earnings use each mark’s saved wage. Worker balance and material movements cover the period, while balanceToDate and inHand include earlier rows. Unpriced overtime names and dates are joined by warning path from unpricedOvertime, never logged. Budget figures use period cost and zero budget has no percentage.
