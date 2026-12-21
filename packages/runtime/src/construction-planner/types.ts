@@ -8,6 +8,7 @@ import type {
   ConstructionPlannerEngineOutput,
   ConstructionPlannerProvenance,
 } from '@mangotools/engine-civil';
+import type { SiteManagement } from './site-types.ts';
 
 export interface ProjectOverview {
   location: string;
@@ -52,6 +53,8 @@ export interface ProjectRevision {
 }
 
 export interface ConstructionProject {
+  /** Absent until the user starts site management. */
+  site?: SiteManagement;
   overview?: ProjectOverview;
   schemaVersion: number;
   version: number;

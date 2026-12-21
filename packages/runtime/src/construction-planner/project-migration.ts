@@ -2,7 +2,7 @@ import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
 import type { ConstructionProject } from './types.ts';
 
 export function migrateConstructionProject(project: ConstructionProject): ConstructionProject {
-  return project.schemaVersion === 1
+  return project.schemaVersion < CURRENT_SCHEMA_VERSION
     ? { ...project, schemaVersion: CURRENT_SCHEMA_VERSION }
     : project;
 }

@@ -1,0 +1,116 @@
+/**
+ * Site-management records saved inside a construction project: role, plan inputs, stages, labour,
+ * attendance, materials and money. Amounts and quantities are decimal strings, never numbers.
+ * Dates are local calendar dates (YYYY-MM-DD). Totals are never stored; engines derive them.
+ */
+
+export type SiteRole = 'owner' | 'engineer';
+
+export interface HomePlanInput {
+  builtUpAreaSqFtPerFloor: string;
+  /** Storeys including the ground floor: G = 1, G+1 = 2. */
+  storeys: number;
+  startDate: string;
+  totalBudget?: string;
+}
+
+export type SiteStageStatus = 'not-started' | 'in-progress' | 'blocked' | 'done';
+
+export interface SiteStage {
+  /** Template stage id plus floor where repeated, e.g. "slab-concrete@1". */
+  id: string;
+  templateId: string;
+  floor?: number;
+  /** Set only when the user renames or adds a stage; otherwise the UI shows the template name. */
+  customName?: string;
+  status: SiteStageStatus;
+  progressPercent: number;
+  /** User override of the template duration, in days. */
+  durationDays?: number;
+  actualStart?: string;
+  actualFinish?: string;
+  checksDone: string[];
+  /** Name of the engineer who confirmed a hold point. Never filled automatically. */
+  holdPointConfirmedBy?: string;
+  note?: string;
+}
+
+export interface SiteWorker {
+  id: string;
+  name: string;
+  trade: string;
+  dailyWage: string;
+  phone?: string;
+  active: boolean;
+}
+
+export type AttendanceStatus = 'present' | 'half' | 'absent';
+
+export interface AttendanceMark {
+  status: AttendanceStatus;
+  overtimeHours?: string;
+  /** Wage rate on that day. A later wage change must not rewrite past wages. */
+  dailyWage: string;
+  overtimeRatePerHour?: string;
+}
+
+/** date -> worker id -> mark */
+export type AttendanceBook = Record<string, Record<string, AttendanceMark>>;
+
+export interface WorkerPayment {
+  id: string;
+  workerId: string;
+  date: string;
+  amount: string;
+  kind: 'wage' | 'advance';
+  note?: string;
+}
+
+export interface MaterialMovement {
+  id: string;
+  date: string;
+  /** Known material id (cement, steel…) or a user-entered name. */
+  material: string;
+  unit: string;
+  kind: 'received' | 'used' | 'returned' | 'wasted';
+  quantity: string;
+  /** Total bill amount. Only on "received". */
+  amount?: string;
+  paidAmount?: string;
+  supplier?: string;
+  stageId?: string;
+  note?: string;
+}
+
+export interface SiteExpense {
+  id: string;
+  date: string;
+  category: 'contractor' | 'professional' | 'approval' | 'equipment' | 'transport' | 'other';
+  description: string;
+  amount: string;
+  paidAmount?: string;
+  stageId?: string;
+}
+
+export interface SiteManagement {
+  role: SiteRole;
+  plan?: HomePlanInput;
+  stages: SiteStage[];
+  workers: SiteWorker[];
+  attendance: AttendanceBook;
+  workerPayments: WorkerPayment[];
+  materials: MaterialMovement[];
+  expenses: SiteExpense[];
+}
+
+export function createEmptySite(role: SiteRole): SiteManagement {
+  return {
+    role,
+    stages: [],
+    workers: [],
+    attendance: {},
+    workerPayments: [],
+    materials: [],
+    expenses: [],
+  };
+}
