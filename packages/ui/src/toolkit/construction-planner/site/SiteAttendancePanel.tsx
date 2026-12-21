@@ -15,7 +15,7 @@ import {
   updateWorkerOvertime,
   workersVisibleOnDate,
 } from './labourActions.ts';
-import type { SiteLedgerUnpricedOvertime } from './siteEngineFixture.ts';
+import type { SiteLedgerUnpricedOvertime } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';

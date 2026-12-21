@@ -4,11 +4,12 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import { needsBackupReminder } from './backupReminder.ts';
+import type { EngineResponse } from './siteEngineAdapter.ts';
 import type {
   SiteLedgerOutput,
   SiteLedgerStockItem,
   SiteScheduleOutput,
-} from './siteEngineFixture.ts';
+} from './siteEngineSchemas.ts';
 import { formatInr } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
@@ -22,10 +23,13 @@ function attendanceSummary(site: SiteManagement, todayIso: string, lang: SiteLan
 
 function budgetSummary(
   planBudget: string | undefined,
-  ledger: SiteLedgerOutput | null,
+  ledgerRes: EngineResponse<SiteLedgerOutput> | null,
   lang: SiteLanguage,
 ): string {
-  const spent = formatInr(ledger?.totalCost ?? '0.00');
+  if (!ledgerRes?.ok) {
+    return planBudget ? `— / ${formatInr(planBudget)}` : `— · ${pickText(s.noBudgetNote, lang)}`;
+  }
+  const spent = formatInr(ledgerRes.output.totalCost);
   if (!planBudget)
     return `${spent} ${pickText(s.spentWord, lang)} · ${pickText(s.noBudgetNote, lang)}`;
   return `${spent} / ${formatInr(planBudget)}`;
@@ -92,7 +96,7 @@ export function TodayAlerts({
 export function TodaySnapshotPanel({
   site,
   planBudget,
-  ledger,
+  ledgerRes,
   lowStockCount,
   todayIso,
   lang,
@@ -100,14 +104,15 @@ export function TodaySnapshotPanel({
 }: {
   site: SiteManagement;
   planBudget: string | undefined;
-  ledger: SiteLedgerOutput | null;
+  ledgerRes: EngineResponse<SiteLedgerOutput> | null;
   lowStockCount: number;
   todayIso: string;
   lang: SiteLanguage;
   onOpenTab: (tab: WorkspaceTab) => void;
 }) {
-  const stockText =
-    lowStockCount > 0
+  const stockText = !ledgerRes?.ok
+    ? '—'
+    : lowStockCount > 0
       ? `${lowStockCount} ${pickText(s.stockAlertTitle, lang)}`
       : pickText(s.stockAllOk, lang);
   return (
@@ -115,6 +120,11 @@ export function TodaySnapshotPanel({
       <h2 id="today-snapshot-heading" class={css.summaryPanelTitle}>
         {pickText(s.todayOverviewTitle, lang)}
       </h2>
+      {ledgerRes && !ledgerRes.ok && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{ledgerRes.errorMessage}</p>
+        </InlineAlert>
+      )}
       <button type="button" class={css.summaryRowBtn} onClick={() => onOpenTab('labour')}>
         <span class={css.summaryRowLead}>
           <Icon name="users" />
@@ -131,7 +141,7 @@ export function TodaySnapshotPanel({
           <span>{pickText(s.budgetRowTitle, lang)}</span>
         </span>
         <span class={css.summaryRowValue}>
-          <span>{budgetSummary(planBudget, ledger, lang)}</span>
+          <span>{budgetSummary(planBudget, ledgerRes, lang)}</span>
           <Icon name="chevron-right" />
         </span>
       </button>

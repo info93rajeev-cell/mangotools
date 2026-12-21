@@ -10,6 +10,17 @@ const at = '2026-12-22T04:00:00Z';
 function sampleSite(): SiteManagement {
   return {
     ...createEmptySite('owner'),
+    stages: [
+      {
+        id: 'prop-removal@0',
+        templateId: 'prop-removal',
+        floor: 0,
+        status: 'not-started',
+        progressPercent: 0,
+        waitDays: 21,
+        checksDone: [],
+      },
+    ],
     plan: { builtUpAreaSqFtPerFloor: '1000', storeys: 2, startDate: '2027-01-04' },
     workers: [{ id: 'w1', name: 'राम', trade: 'mason', dailyWage: '900', active: true }],
     attendance: { '2027-01-04': { w1: { status: 'half', dailyWage: '900' } } },

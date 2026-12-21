@@ -1,10 +1,11 @@
 import type { SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { weekBoundsForDate } from './labourActions.ts';
 import { formatWorkerBalanceLabel } from './SitePaymentsPanel.tsx';
-import { runSiteLedger } from './siteEngineAdapter.ts';
-import type { SiteLedgerOutput } from './siteEngineFixture.ts';
+import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
+import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatInr, formatSiteDate } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
@@ -52,18 +53,19 @@ export function SiteWeeklyWageSheet({
 }) {
   const [weekStart, setWeekStart] = useState(() => weekBoundsForDate(selectedDate).from);
   const weekEnd = addCalendarDays(weekStart, 6);
-  const [weeklyLedger, setWeeklyLedger] = useState<SiteLedgerOutput | null>(null);
+  const [weeklyRes, setWeeklyRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void runSiteLedger(site, { from: weekStart, to: weekEnd }).then((res) => {
-      if (alive) setWeeklyLedger(res.output);
+    void runSiteLedger(site, { from: weekStart, to: weekEnd }, lang).then((res) => {
+      if (alive) setWeeklyRes(res);
     });
     return () => {
       alive = false;
     };
-  }, [site, weekStart, weekEnd]);
+  }, [site, weekStart, weekEnd, lang]);
 
+  const weeklyLedger = weeklyRes?.ok ? weeklyRes.output : null;
   const workerById = new Map(site.workers.map((w) => [w.id, w]));
 
   return (
@@ -84,9 +86,14 @@ export function SiteWeeklyWageSheet({
       <h3 id="weekly-wage-heading" class={css.heroHeading}>
         {lb.weeklyTitle[lang]} · {projectName}
       </h3>
+      {weeklyRes && !weeklyRes.ok && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{weeklyRes.errorMessage}</p>
+        </InlineAlert>
+      )}
       <p class={css.heroDates}>
         {formatSiteDate(weekStart, lang)} – {formatSiteDate(weekEnd, lang)} · {lb.earnedLabel[lang]}
-        : <strong>{formatInr(weeklyLedger?.labour ?? '0.00')}</strong>
+        : <strong>{weeklyLedger ? formatInr(weeklyLedger.labour) : '—'}</strong>
       </p>
       <div class={css.tableScrollWrap}>
         <table class={css.wageTable}>

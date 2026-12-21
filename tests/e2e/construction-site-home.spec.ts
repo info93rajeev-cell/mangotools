@@ -118,6 +118,38 @@ async function createLegacyV2BackupJson(
   return JSON.stringify(raw);
 }
 
+async function captureThemePair(
+  page: Page,
+  vp: { label: string; width: number },
+  lang: 'hi' | 'en',
+) {
+  const expectedBtn = lang === 'hi' ? 'इस चरण के काम खोलें' : 'Open this stage';
+  const targetStageBtn = page.getByRole('button', { name: expectedBtn });
+  if ((await targetStageBtn.count()) === 0) {
+    const toggleBtn = lang === 'hi' ? 'हिंदी' : 'English';
+    await page.getByRole('button', { name: toggleBtn, exact: true }).click();
+  }
+  await expect(targetStageBtn).toBeVisible();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await assertAccessibleAndNoOverflow(page, vp.width);
+    await captureJpeg(page, `cp5-home-${vp.label}-${theme}-${lang}.jpg`);
+  }
+}
+
+async function captureHomeMatrixScreenshots(page: Page) {
+  for (const vp of [
+    { label: '360', width: 360, height: 800 },
+    { label: '768', width: 768, height: 900 },
+    { label: '1366', width: 1366, height: 768 },
+  ] as const) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    for (const lang of ['hi', 'en'] as const) {
+      await captureThemePair(page, vp, lang);
+    }
+  }
+}
+
 test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and multi-viewport screenshots', async ({
   page,
 }) => {
@@ -133,20 +165,25 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
   await expect(page.getByText(/4 जनवरी 2027 – 25 जनवरी 2027/)).toBeVisible();
   await expect(page.getByText(/बिना रुकावट का सबसे तेज़ अनुमान/)).toBeVisible();
   await expect(page.getByText(/₹0 \/ ₹25,00,000/)).toBeVisible();
-  await expect(page.getByText(/इसी ब्राउज़र में सुरक्षित रहता है/)).toBeVisible();
+  await expect(page.getByText(/इसी ब्राउज़र में सेव रहता है/)).toBeVisible();
   await expect(page.getByText(/यह योजना का अनुमान है/)).toBeVisible();
+  // Role chooser & Home must not show Engineer tabs; Print button must not compete visually in Owner Home
+  await expect(page.getByRole('tab', { name: 'BBS & Quantities' })).toHaveCount(0);
 
   const touchHeight = await page
     .getByRole('button', { name: 'इस चरण के काम खोलें' })
     .evaluate((el) => el.getBoundingClientRect().height);
   expect(touchHeight).toBeGreaterThanOrEqual(44);
   const bodyFontPx = await page
-    .getByText(/इसी ब्राउज़र में सुरक्षित रहता है/)
+    .getByText(/इसी ब्राउज़र में सेव रहता है/)
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
   expect(bodyFontPx).toBeGreaterThanOrEqual(16);
 
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'Open saved project' })).not.toHaveValue('');
+  await expect(page.getByText('राम नगर घर', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'मेनू', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'प्रोजेक्ट चुनें' })).not.toHaveValue('');
+  await page.getByRole('button', { name: 'मेनू', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'नक्शा, मिट्टी जाँच और स्ट्रक्चर ड्रॉइंग' }),
   ).toBeVisible();
@@ -160,33 +197,142 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
     .click();
   await expect(page.getByRole('heading', { name: 'Drawings & Scope' })).toBeVisible();
   await page.getByRole('button', { name: 'आज', exact: true }).click();
-
-  // Capture all 12 required Today Home JPEG screenshots (360, 768, 1366 x light/dark x hi/en)
-  for (const vp of [
-    { label: '360', width: 360, height: 800 },
-    { label: '768', width: 768, height: 900 },
-    { label: '1366', width: 1366, height: 768 },
-  ] as const) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    for (const lang of ['hi', 'en'] as const) {
-      await page
-        .getByRole('button', { name: lang === 'hi' ? 'हिंदी' : 'English', exact: true })
-        .click();
-      await expect(
-        page.getByRole('button', { name: lang === 'hi' ? 'इस चरण के काम खोलें' : 'Open this stage' }),
-      ).toBeVisible();
-      for (const theme of ['light', 'dark'] as const) {
-        await setTheme(page, theme);
-        await assertAccessibleAndNoOverflow(page, vp.width);
-        await captureJpeg(page, `cp5-home-${vp.label}-${theme}-${lang}.jpg`);
-      }
-    }
-  }
+  await captureHomeMatrixScreenshots(page);
 
   // Language switch remembered across reload
-  await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Open this stage' })).toBeVisible();
+});
+
+test('CP-5 real worker computes schedule and ledger on Today, hides numbers on date error, and preserves finished stages across G to G+1', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/construction-project-planner');
+  await expect(page.getByRole('tab', { name: 'Project Setup' })).toHaveCount(0);
+  await page.getByRole('button', { name: /घर मालिक/ }).click();
+  await page.getByRole('textbox', { name: /प्रोजेक्ट का नाम/ }).fill('Real Engine Home');
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'G (सिर्फ़ भूतल)' }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.locator('#cp-wizard-start-date').fill('2027-01-04');
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.locator('#cp-wizard-budget').fill('1500000');
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+
+  await expect(page.getByText(/4 जनवरी 2027 – 25 जनवरी 2027/)).toBeVisible();
+
+  // Inject 1 finished stage + 1 worker/attendance + 1 material + 1 expense in IndexedDB & reload
+  await page.evaluate(async () => {
+    const req = indexedDB.open('mangotools_construction_planner', 3);
+    await new Promise<void>((resolve, reject) => {
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('projects', 'readwrite');
+        const store = tx.objectStore('projects');
+        const getAll = store.getAll();
+        getAll.onsuccess = () => {
+          const proj = (getAll.result as Array<Record<string, unknown>>).find(
+            (p) => p.name === 'Real Engine Home',
+          );
+          if (!proj?.site) return reject(new Error('Project not found'));
+          const site = proj.site as Record<string, unknown>;
+          const stages = site.stages as Array<Record<string, unknown>>;
+          stages[0] = { ...stages[0], status: 'done', progressPercent: 100 };
+          site.workers = [
+            { id: 'w1', name: 'मोहन', trade: 'Rajmistri', dailyWage: '900.00', active: true },
+          ];
+          const today = new Date();
+          const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          site.attendance = { [todayIso]: { w1: { status: 'present', dailyWage: '900.00' } } };
+          site.materials = [
+            {
+              id: 'm1',
+              date: '2027-01-04',
+              kind: 'received',
+              material: 'cement',
+              quantity: '50',
+              unit: 'bags',
+              amount: '18500.00',
+            },
+          ];
+          site.expenses = [
+            {
+              id: 'e1',
+              date: '2027-01-04',
+              category: 'transport',
+              description: 'Freight',
+              amount: '1200.00',
+            },
+          ];
+          store.put(proj);
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+  });
+  await page.reload();
+  await expect(page.getByText(/₹20,600 \/ ₹15,00,000/)).toBeVisible();
+  await expect(page.getByText(/1\/1 मज़दूरों की हाज़िरी दर्ज/)).toBeVisible();
+
+  // Upgrade G -> G+1 via owner menu "योजना बदलें" and confirm finished first stage stays done
+  await page.getByRole('button', { name: 'मेनू', exact: true }).click();
+  await page.getByRole('button', { name: 'योजना बदलें', exact: true }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: /G\+1/ }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
+  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await expect(page.getByText(/₹20,600 \/ ₹15,00,000/)).toBeVisible();
+  const designDoneAfterUpgrade = await page.evaluate(async () => {
+    const req = indexedDB.open('mangotools_construction_planner', 3);
+    return new Promise<string>((resolve) => {
+      req.onsuccess = () => {
+        const tx = req.result.transaction('projects', 'readonly');
+        const g = tx.objectStore('projects').getAll();
+        g.onsuccess = () => {
+          const proj = (g.result as Array<Record<string, unknown>>).find(
+            (p) => p.name === 'Real Engine Home',
+          );
+          const stages = (proj?.site as { stages?: Array<{ id: string; status: string }> })?.stages;
+          resolve(stages?.find((s) => s.id === 'design')?.status ?? 'missing');
+        };
+      };
+    });
+  });
+  expect(designDoneAfterUpgrade).toBe('done');
+
+  // Engine/date error: set an actualStart before plan.startDate -> shows alert and NO planned window dates
+  await page.evaluate(async () => {
+    const req = indexedDB.open('mangotools_construction_planner', 3);
+    await new Promise<void>((resolve) => {
+      req.onsuccess = () => {
+        const tx = req.result.transaction('projects', 'readwrite');
+        const store = tx.objectStore('projects');
+        const g = store.getAll();
+        g.onsuccess = () => {
+          const proj = (g.result as Array<Record<string, unknown>>).find(
+            (p) => p.name === 'Real Engine Home',
+          );
+          if (proj?.site) {
+            const stages = (proj.site as { stages: Array<Record<string, unknown>> }).stages;
+            stages[1] = { ...stages[1], actualStart: '2026-12-20' };
+            store.put(proj);
+          }
+        };
+        tx.oncomplete = () => resolve();
+      };
+    });
+  });
+  await page.reload();
+  await expect(page.getByRole('alert').filter({ hasText: /शुरू तारीख़ सही करें/ })).toBeVisible();
+  await expect(page.getByText(/अनुमानित समय:/)).toHaveCount(0);
 });
 
 test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 7-day backup alert on export', async ({
@@ -246,7 +392,8 @@ test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 
     page.getByText(/7 दिन से बैकअप नहीं लिया गया|No backup in the last 7 days/),
   ).toHaveCount(0);
 
-  // Switch back to Engineer -> existing tabs & data remain intact
+  // Switch back to Engineer via Owner Menu -> existing tabs & data remain intact
+  await page.getByRole('button', { name: /मेनू|Menu/, exact: true }).click();
   await page.getByRole('button', { name: /इंजीनियर व्यू खोलें|Switch to Engineer/ }).click();
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'F1 - Footing Set (F1-F6)' }).first()).toBeVisible();

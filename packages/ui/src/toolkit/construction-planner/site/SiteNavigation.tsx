@@ -4,6 +4,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import { constructionPlannerStrings as t } from '../constructionPlannerStrings.ts';
 import type { PlannerTab, SiteTab, WorkspaceTab } from '../types.ts';
+import { type OwnerMenuTools, OwnerSheetActions } from './SiteModeBar.tsx';
 import css from './sitePlanner.module.css';
 import { type BiText, pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
@@ -39,6 +40,8 @@ interface SiteNavigationProps {
   role: SiteRole;
   activeTab: WorkspaceTab;
   lang: SiteLanguage;
+  ownerTools?: OwnerMenuTools;
+  onSwitchRole?: (role: SiteRole) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
   placement?: 'top' | 'bottom' | 'both';
 }
@@ -47,6 +50,8 @@ export function SiteNavigation({
   role,
   activeTab,
   lang,
+  ownerTools,
+  onSwitchRole,
   onSelectTab,
   placement = 'both',
 }: SiteNavigationProps) {
@@ -100,6 +105,8 @@ export function SiteNavigation({
           activeTab={activeTab}
           moreOpen={moreOpen}
           overflowItems={overflowItems}
+          ownerTools={role === 'owner' ? ownerTools : undefined}
+          onSwitchRole={onSwitchRole}
           onToggleMore={() => setMoreOpen((open) => !open)}
           onCloseMore={() => setMoreOpen(false)}
           onSelect={select}
@@ -126,21 +133,31 @@ function DesktopTabBar({
     <nav class={`${css.desktopNav} no-print`} aria-label={pickText(s.navLabel, lang)}>
       <div class={css.desktopTabList} role="tablist">
         {siteItems.map((tab) => (
-          <DesktopTabButton
+          <button
             key={tab.id}
-            tab={tab}
-            selected={activeTab === tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            class={css.desktopTab}
             onClick={() => onSelect(tab.id)}
-          />
+          >
+            <Icon name={tab.icon} />
+            <span>{tab.label}</span>
+          </button>
         ))}
         {engineerItems.length > 0 && <span class={css.navDivider} aria-hidden="true" />}
         {engineerItems.map((tab) => (
-          <DesktopTabButton
+          <button
             key={tab.id}
-            tab={tab}
-            selected={activeTab === tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            class={css.desktopTab}
             onClick={() => onSelect(tab.id)}
-          />
+          >
+            <Icon name={tab.icon} />
+            <span>{tab.label}</span>
+          </button>
         ))}
       </div>
     </nav>
@@ -152,6 +169,8 @@ function MobileBottomBar({
   activeTab,
   moreOpen,
   overflowItems,
+  ownerTools,
+  onSwitchRole,
   onToggleMore,
   onCloseMore,
   onSelect,
@@ -160,6 +179,8 @@ function MobileBottomBar({
   activeTab: WorkspaceTab;
   moreOpen: boolean;
   overflowItems: SiteNavItem[];
+  ownerTools?: OwnerMenuTools;
+  onSwitchRole?: (role: SiteRole) => void;
   onToggleMore: () => void;
   onCloseMore: () => void;
   onSelect: (tab: WorkspaceTab) => void;
@@ -172,6 +193,8 @@ function MobileBottomBar({
           lang={lang}
           activeTab={activeTab}
           items={overflowItems}
+          ownerTools={ownerTools}
+          onSwitchRole={onSwitchRole}
           onClose={onCloseMore}
           onSelect={onSelect}
         />
@@ -212,12 +235,16 @@ function MoreOverflowSheet({
   lang,
   activeTab,
   items,
+  ownerTools,
+  onSwitchRole,
   onClose,
   onSelect,
 }: {
   lang: SiteLanguage;
   activeTab: WorkspaceTab;
   items: SiteNavItem[];
+  ownerTools?: OwnerMenuTools;
+  onSwitchRole?: (role: SiteRole) => void;
   onClose: () => void;
   onSelect: (tab: WorkspaceTab) => void;
 }) {
@@ -253,30 +280,15 @@ function MoreOverflowSheet({
             <span>{item.label}</span>
           </button>
         ))}
+        {ownerTools && (
+          <OwnerSheetActions
+            lang={lang}
+            ownerTools={ownerTools}
+            onSwitchRole={onSwitchRole}
+            onClose={onClose}
+          />
+        )}
       </div>
     </>
-  );
-}
-
-function DesktopTabButton({
-  tab,
-  selected,
-  onClick,
-}: {
-  tab: SiteNavItem;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      class={css.desktopTab}
-      onClick={onClick}
-    >
-      <Icon name={tab.icon} />
-      <span>{tab.label}</span>
-    </button>
   );
 }

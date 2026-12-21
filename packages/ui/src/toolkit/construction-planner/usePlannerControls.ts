@@ -10,12 +10,18 @@ export function usePlannerControls() {
   const [selectedMemberType, setSelectedMemberType] = useState<MemberType>('footing');
   const [isProjectChanging, setIsProjectChanging] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardMode, setWizardMode] = useState<'create' | 'edit'>('edit');
   const [siteLang, setSiteLangState] = useState<SiteLanguage>(() => readSiteLanguage());
   const [backupNoticeTick, setBackupNoticeTick] = useState(0);
 
   const setSiteLang = (next: SiteLanguage) => {
     setSiteLangState(next);
     writeSiteLanguage(next);
+  };
+
+  const openWizard = (mode: 'create' | 'edit' = 'edit') => {
+    setWizardMode(mode);
+    setWizardOpen(true);
   };
 
   return {
@@ -31,6 +37,8 @@ export function usePlannerControls() {
     selectedMemberType,
     wizardOpen,
     setWizardOpen,
+    wizardMode,
+    openWizard,
     siteLang,
     setSiteLang,
     backupNoticeTick,

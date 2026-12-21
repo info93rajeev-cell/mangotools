@@ -1,14 +1,15 @@
 import type { ConstructionProject, SiteManagement, SiteWorker } from '@mangotools/runtime';
 import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { addOrUpdateWorker } from './labourActions.ts';
 import { SiteAttendancePanel } from './SiteAttendancePanel.tsx';
 import { SitePaymentsPanel } from './SitePaymentsPanel.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { SiteWeeklyWageSheet } from './SiteWeeklyWageSheet.tsx';
 import { SiteWorkerForm } from './SiteWorkerForm.tsx';
-import { runSiteLedger } from './siteEngineAdapter.ts';
-import type { SiteLedgerOutput } from './siteEngineFixture.ts';
+import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
+import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
@@ -23,7 +24,7 @@ function LabourTabContent({
   projectName,
   site,
   selectedDate,
-  ledger,
+  ledgerRes,
   lang,
   busy,
   setEditingWorker,
@@ -37,7 +38,7 @@ function LabourTabContent({
   projectName: string;
   site: SiteManagement;
   selectedDate: string;
-  ledger: SiteLedgerOutput | null;
+  ledgerRes: EngineResponse<SiteLedgerOutput> | null;
   lang: SiteLanguage;
   busy: boolean;
   setEditingWorker: (w: SiteWorker | 'new' | null) => void;
@@ -46,8 +47,14 @@ function LabourTabContent({
   onOpenBackup: () => void;
   onPrint: () => void;
 }) {
+  const ledger = ledgerRes?.ok ? ledgerRes.output : null;
   return (
     <>
+      {ledgerRes && !ledgerRes.ok && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{ledgerRes.errorMessage}</p>
+        </InlineAlert>
+      )}
       {editingWorker && (
         <div class="no-print">
           <SiteWorkerForm
@@ -80,7 +87,7 @@ function LabourTabContent({
         <div class="no-print">
           <SitePaymentsPanel
             site={site}
-            summaries={ledger?.workers ?? []}
+            summaries={ledger ? ledger.workers : null}
             lang={lang}
             busy={busy}
             onEditWorker={(w) => setEditingWorker(w)}
@@ -123,20 +130,18 @@ export function SiteLabourView({
   const [subTab, setSubTab] = useState<LabourSubTab>('attendance');
   const [selectedDate, setSelectedDate] = useState(localTodayIso);
   const [editingWorker, setEditingWorker] = useState<SiteWorker | 'new' | null>(null);
-  const [ledger, setLedger] = useState<SiteLedgerOutput | null>(null);
-  const [fromFixture, setFromFixture] = useState(false);
+  const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void runSiteLedger(site).then((res) => {
+    void runSiteLedger(site, undefined, lang).then((res) => {
       if (!alive) return;
-      setLedger(res.output);
-      setFromFixture(res.source === 'fixture');
+      setLedgerRes(res);
     });
     return () => {
       alive = false;
     };
-  }, [site]);
+  }, [site, lang]);
 
   const subTabs: { id: LabourSubTab; label: string }[] = [
     { id: 'attendance', label: lb.tabAttendance[lang] },
@@ -167,7 +172,6 @@ export function SiteLabourView({
             </button>
           ))}
         </div>
-        {fromFixture && <p class={css.leadText}>{lb.ledgerFixtureHint[lang]}</p>}
       </section>
       <LabourTabContent
         subTab={subTab}
@@ -175,7 +179,7 @@ export function SiteLabourView({
         projectName={project.name}
         site={site}
         selectedDate={selectedDate}
-        ledger={ledger}
+        ledgerRes={ledgerRes}
         lang={lang}
         busy={busy}
         setEditingWorker={setEditingWorker}

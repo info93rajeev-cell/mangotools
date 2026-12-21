@@ -1,5 +1,7 @@
+import * as runtime from '@mangotools/runtime';
 import { createEmptySite } from '@mangotools/runtime';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import {
   addOrUpdateWorker,
   markAllUnmarkedPresent,
@@ -8,10 +10,38 @@ import {
   weekBoundsForDate,
 } from './labourActions.ts';
 import { formatWorkerBalanceLabel } from './SitePaymentsPanel.tsx';
-import { computeLedgerFixture } from './siteLedgerFixture.ts';
+import { runSiteLedger } from './siteEngineAdapter.ts';
 
-describe('CP-7 labour actions and ledger fixture contract', () => {
-  it('matches the worked Ram and Sita ledger example and formats directional balances', () => {
+function realEstimateWorkerHost(): runtime.WorkerHost {
+  const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
+    runtime.createBrowserContext({ signal }),
+  );
+  let nextId = 1;
+  return {
+    async run(operationId, input, params) {
+      const response = await handle({ id: nextId++, type: 'run', operationId, input, params });
+      if (!response?.ok) {
+        return {
+          ok: false,
+          error: response?.error ?? {
+            code: 'INTERNAL_ERROR',
+            messageKey: 'errors.INTERNAL_ERROR',
+          },
+        };
+      }
+      return { ok: true, value: response.value, warnings: response.warnings };
+    },
+    dispose() {},
+  };
+}
+
+describe('CP-7 labour actions and real ledger engine contract', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('matches the worked Ram and Sita ledger example and formats directional balances', async () => {
+    vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realEstimateWorkerHost);
     const base = {
       ...createEmptySite('owner'),
       plan: {
@@ -86,7 +116,10 @@ describe('CP-7 labour actions and ledger fixture contract', () => {
       ],
     };
 
-    const ledger = computeLedgerFixture(base);
+    const res = await runSiteLedger(base, undefined, 'en');
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const ledger = res.output;
     expect(ledger.labour).toBe('3150.00');
     const ram = ledger.workers.find((w) => w.workerId === 'ram');
     const sita = ledger.workers.find((w) => w.workerId === 'sita');

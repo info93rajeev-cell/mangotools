@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { buildScheduleFixture } from './siteEngineFixture.ts';
+import * as runtime from '@mangotools/runtime';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
+import { runSiteSchedule } from './siteEngineAdapter.ts';
 import {
   toggleStageCheck,
   unfinishedPredecessors,
@@ -9,20 +11,59 @@ import {
 import { createSiteStages } from './stageBuilder.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
 
-describe('CP-6 stage workflow and safety rules', () => {
-  it('computes baseline schedule and honours waitDays override on prop-removal@0', () => {
-    const stages = createSiteStages(1) as SiteStageRecord[];
-    const base = buildScheduleFixture(1, stages);
-    expect(base.baselineTotalDays).toBe(200);
-    const propBase = base.items.find((i) => i.id === 'prop-removal@0');
-    expect([propBase?.baselineStart, propBase?.baselineFinish]).toEqual([121, 122]);
+function realEstimateWorkerHost(): runtime.WorkerHost {
+  const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
+    runtime.createBrowserContext({ signal }),
+  );
+  let nextId = 1;
+  return {
+    async run(operationId, input, params) {
+      const response = await handle({ id: nextId++, type: 'run', operationId, input, params });
+      if (!response?.ok) {
+        return {
+          ok: false,
+          error: response?.error ?? {
+            code: 'INTERNAL_ERROR',
+            messageKey: 'errors.INTERNAL_ERROR',
+          },
+        };
+      }
+      return { ok: true, value: response.value, warnings: response.warnings };
+    },
+    dispose() {},
+  };
+}
 
-    const extended = stages.map((st) =>
-      st.id === 'prop-removal@0' ? { ...st, waitDays: 21 } : st,
-    );
-    const shifted = buildScheduleFixture(1, extended);
-    const propShifted = shifted.items.find((i) => i.id === 'prop-removal@0');
-    expect([propShifted?.baselineStart, propShifted?.baselineFinish]).toEqual([128, 129]);
+describe('CP-6 stage workflow and safety rules', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('computes real baseline schedule and honours duration override via engine', async () => {
+    vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realEstimateWorkerHost);
+    const stages = createSiteStages(1) as SiteStageRecord[];
+    const site: runtime.SiteManagement = {
+      ...runtime.createEmptySite('owner'),
+      plan: { builtUpAreaSqFtPerFloor: '1000', storeys: 1, startDate: '2026-12-01' },
+      stages,
+    };
+    const baseRes = await runSiteSchedule(site, '2026-12-01', 'en');
+    expect(baseRes.ok).toBe(true);
+    if (baseRes.ok) {
+      expect(baseRes.output.baselineTotalDays).toBe(200);
+      const propBase = baseRes.output.items.find((i) => i.id === 'prop-removal@0');
+      expect([propBase?.baselineStart, propBase?.baselineFinish]).toEqual([121, 122]);
+    }
+
+    const extended: runtime.SiteManagement = {
+      ...site,
+      stages: stages.map((st) => (st.id === 'columns@0' ? { ...st, durationDays: 20 } : st)),
+    };
+    const shifted = await runSiteSchedule(extended, '2026-12-01', 'en');
+    expect(shifted.ok).toBe(true);
+    if (shifted.ok) {
+      expect(shifted.output.forecastTotalDays).toBe(215);
+    }
   });
 
   it('requires all checks and manual engineer name before finishing a hold stage', () => {

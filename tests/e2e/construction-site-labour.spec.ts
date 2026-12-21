@@ -61,6 +61,39 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
 }
 
+async function captureLabourThemePair(
+  page: Page,
+  vp: { label: string; width: number },
+  lang: 'hi' | 'en',
+) {
+  const heading = page.getByRole('heading', {
+    name: lang === 'hi' ? 'मज़दूर, हाज़िरी और वेतन' : 'Workers, attendance and wages',
+  });
+  if ((await heading.count()) === 0) {
+    const toggleBtn = lang === 'hi' ? 'हिंदी' : 'English';
+    await page.getByRole('button', { name: toggleBtn, exact: true }).click();
+  }
+  await expect(heading).toBeVisible();
+  for (const theme of ['light', 'dark'] as const) {
+    await setTheme(page, theme);
+    await assertAccessibleAndNoOverflow(page, vp.width);
+    await captureJpeg(page, `cp7-labour-${vp.label}-${theme}-${lang}.jpg`);
+  }
+}
+
+async function captureLabourMatrix(page: Page) {
+  for (const vp of [
+    { label: '360', width: 360, height: 800 },
+    { label: '768', width: 768, height: 900 },
+    { label: '1366', width: 1366, height: 768 },
+  ] as const) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    for (const lang of ['hi', 'en'] as const) {
+      await captureLabourThemePair(page, vp, lang);
+    }
+  }
+}
+
 test('CP-7 labour attendance, mark-all, overtime, payments balance, deactivate, reload & screenshots', async ({
   page,
 }) => {
@@ -127,22 +160,5 @@ test('CP-7 labour attendance, mark-all, overtime, payments balance, deactivate, 
   await expect(
     page.getByRole('group', { name: 'राम प्रसाद' }).getByRole('button', { name: 'पूरा' }),
   ).toHaveAttribute('aria-pressed', 'true');
-
-  for (const vp of [
-    { label: '360', width: 360, height: 800 },
-    { label: '768', width: 768, height: 900 },
-    { label: '1366', width: 1366, height: 768 },
-  ] as const) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    for (const lang of ['hi', 'en'] as const) {
-      await page
-        .getByRole('button', { name: lang === 'hi' ? 'हिंदी' : 'English', exact: true })
-        .click();
-      for (const theme of ['light', 'dark'] as const) {
-        await setTheme(page, theme);
-        await assertAccessibleAndNoOverflow(page, vp.width);
-        await captureJpeg(page, `cp7-labour-${vp.label}-${theme}-${lang}.jpg`);
-      }
-    }
-  }
+  await captureLabourMatrix(page);
 });

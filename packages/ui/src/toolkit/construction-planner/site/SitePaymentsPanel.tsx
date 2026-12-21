@@ -13,7 +13,7 @@ import {
   setWorkerActive,
 } from './labourActions.ts';
 import { absDecimalText, isNegativeAmount } from './siteDecimal.ts';
-import type { SiteLedgerWorkerSummary } from './siteEngineFixture.ts';
+import type { SiteLedgerWorkerSummary } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
@@ -53,12 +53,13 @@ function WorkerBalanceCard({
   onCancelRemove: () => void;
   onReactivate: () => void;
 }) {
-  const balance = summary?.balance ?? '0.00';
-  const balTone = isNegativeAmount(balance)
-    ? css.badgeHold
-    : balance === '0.00'
+  const balance = summary?.balance ?? null;
+  const balTone =
+    balance === null || balance === '0.00'
       ? css.badgePending
-      : css.badgeActive;
+      : isNegativeAmount(balance)
+        ? css.badgeHold
+        : css.badgeActive;
 
   return (
     <article class={css.workerRowCard} data-balance-worker={worker.id}>
@@ -71,11 +72,11 @@ function WorkerBalanceCard({
             {worker.phone ? ` · ${worker.phone}` : ''}
           </p>
         </div>
-        <span class={balTone}>{formatWorkerBalanceLabel(balance, lang)}</span>
+        <span class={balTone}>{balance ? formatWorkerBalanceLabel(balance, lang) : '—'}</span>
       </div>
       <p class={css.stageDateLine}>
-        {lb.earnedLabel[lang]}: {formatInr(summary?.earned ?? '0.00')} · {lb.paidLabel[lang]}:{' '}
-        {formatInr(summary?.paid ?? '0.00')}
+        {lb.earnedLabel[lang]}: {summary ? formatInr(summary.earned) : '—'} · {lb.paidLabel[lang]}:{' '}
+        {summary ? formatInr(summary.paid) : '—'}
       </p>
       <div class={css.modeCluster}>
         <Button variant="secondary" disabled={busy} onClick={onEdit}>
@@ -245,14 +246,14 @@ export function SitePaymentsPanel({
   onUpdateSite,
 }: {
   site: SiteManagement;
-  summaries: SiteLedgerWorkerSummary[];
+  summaries: SiteLedgerWorkerSummary[] | null;
   lang: SiteLanguage;
   busy: boolean;
   onEditWorker: (worker: SiteWorker) => void;
   onUpdateSite: (updater: (prev: SiteManagement) => SiteManagement) => Promise<void>;
 }) {
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
-  const byId = new Map(summaries.map((item) => [item.workerId, item]));
+  const byId = new Map((summaries ?? []).map((item) => [item.workerId, item]));
   const nameById = new Map(site.workers.map((w) => [w.id, w.name]));
 
   return (

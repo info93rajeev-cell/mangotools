@@ -1,12 +1,13 @@
 import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import { SiteStageDetail } from './SiteStageDetail.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
-import { activeSiteStage, runSiteSchedule } from './siteEngineAdapter.ts';
-import type { SiteScheduleItem, SiteScheduleOutput } from './siteEngineFixture.ts';
+import { activeSiteStage, type EngineResponse, runSiteSchedule } from './siteEngineAdapter.ts';
+import type { SiteScheduleItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
@@ -74,10 +75,10 @@ function StageRowCard({
   const title = stage.customName ?? (meta ? meta[lang] : stage.templateId);
   const floor = floorLabel(stage.floor, lang);
   const status = statusMeta(stage.status, lang);
-  const fStart = addCalendarDays(startDate, sched?.forecastStart ?? 0);
-  const fFinish = addCalendarDays(startDate, sched?.forecastFinish ?? 0);
-  const bFinish = addCalendarDays(startDate, sched?.baselineFinish ?? 0);
-  const lateDays = Math.max(0, (sched?.forecastFinish ?? 0) - (sched?.baselineFinish ?? 0));
+  const fStart = sched ? addCalendarDays(startDate, sched.forecastStart) : '';
+  const fFinish = sched ? addCalendarDays(startDate, sched.forecastFinish) : '';
+  const bFinish = sched ? addCalendarDays(startDate, sched.baselineFinish) : '';
+  const lateDays = sched ? Math.max(0, sched.forecastFinish - sched.baselineFinish) : 0;
 
   return (
     <article class={css.stageCard} data-stage-id={stage.id}>
@@ -93,7 +94,7 @@ function StageRowCard({
             {floor && <span class={css.stageFloorPill}>{floor}</span>}
           </div>
           <p class={css.stageDateLine}>
-            {formatSiteDate(fStart, lang)} – {formatSiteDate(fFinish, lang)} ·{' '}
+            {sched ? `${formatSiteDate(fStart, lang)} – ${formatSiteDate(fFinish, lang)} · ` : ''}
             {stage.progressPercent}%
           </p>
           {lateDays > 0 && (
@@ -210,9 +211,12 @@ function PhaseStagesGroup({
   );
 }
 
-function useSiteStagesState(site: SiteManagement | undefined, todayIso: string) {
-  const [schedule, setSchedule] = useState<SiteScheduleOutput | null>(null);
-  const [fromFixture, setFromFixture] = useState(false);
+function useSiteStagesState(
+  site: SiteManagement | undefined,
+  todayIso: string,
+  lang: SiteLanguage,
+) {
+  const [scheduleRes, setScheduleRes] = useState<EngineResponse<SiteScheduleOutput> | null>(null);
   const activeStage = activeSiteStage(site?.stages ?? []);
   const [expandedId, setExpandedId] = useState<string>(activeStage?.id ?? '');
 
@@ -221,19 +225,21 @@ function useSiteStagesState(site: SiteManagement | undefined, todayIso: string) 
   }, [activeStage?.id, expandedId]);
 
   useEffect(() => {
-    if (!site?.plan) return setSchedule(null);
+    if (!site?.plan) {
+      setScheduleRes(null);
+      return;
+    }
     let alive = true;
-    void runSiteSchedule(site, todayIso).then((res) => {
+    void runSiteSchedule(site, todayIso, lang).then((res) => {
       if (!alive) return;
-      setSchedule(res.output);
-      setFromFixture(res.source === 'fixture');
+      setScheduleRes(res);
     });
     return () => {
       alive = false;
     };
-  }, [site, todayIso]);
+  }, [site, todayIso, lang]);
 
-  return { schedule, fromFixture, expandedId, setExpandedId };
+  return { scheduleRes, expandedId, setExpandedId };
 }
 
 export function SiteStagesView({
@@ -247,7 +253,7 @@ export function SiteStagesView({
 }: SiteStagesViewProps) {
   const site = project.site;
   const todayIso = localTodayIso();
-  const state = useSiteStagesState(site, todayIso);
+  const state = useSiteStagesState(site, todayIso, lang);
 
   if (!site?.plan) {
     return (
@@ -264,7 +270,8 @@ export function SiteStagesView({
     );
   }
 
-  const schedById = new Map((state.schedule?.items ?? []).map((item) => [item.id, item]));
+  const schedule = state.scheduleRes?.ok ? state.scheduleRes.output : null;
+  const schedById = new Map((schedule?.items ?? []).map((item) => [item.id, item]));
   const stages = site.stages as SiteStageRecord[];
 
   return (
@@ -273,17 +280,19 @@ export function SiteStagesView({
         <h2 id="stages-overview-heading" class={css.heroHeading}>
           {st.stagesScreenTitle[lang]}
         </h2>
-        {state.schedule && (
+        {state.scheduleRes && !state.scheduleRes.ok && (
+          <InlineAlert tone="danger" role="alert">
+            <p>{state.scheduleRes.errorMessage}</p>
+          </InlineAlert>
+        )}
+        {schedule && (
           <p class={css.heroDates}>
-            {st.scheduleBaselineTotal[lang]}: <strong>{state.schedule.baselineTotalDays}</strong>{' '}
+            {st.scheduleBaselineTotal[lang]}: <strong>{schedule.baselineTotalDays}</strong>{' '}
             {s.daysWord[lang]} ({s.fastestEstimateLabel[lang]}) · {st.scheduleForecastTotal[lang]}:{' '}
-            <strong>{state.schedule.forecastTotalDays}</strong> {s.daysWord[lang]}
-            {state.schedule.delayDays > 0
-              ? ` (${state.schedule.delayDays} ${s.daysLateWord[lang]})`
-              : ''}
+            <strong>{schedule.forecastTotalDays}</strong> {s.daysWord[lang]}
+            {schedule.delayDays > 0 ? ` (${schedule.delayDays} ${s.daysLateWord[lang]})` : ''}
           </p>
         )}
-        {state.fromFixture && <p class={css.leadText}>{s.fixtureHint[lang]}</p>}
       </section>
       <div class={css.phasePath}>
         {STAGE_PHASES.map((phase) => (

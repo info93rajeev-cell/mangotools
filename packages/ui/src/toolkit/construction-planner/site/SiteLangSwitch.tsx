@@ -4,10 +4,12 @@ import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts'
 
 interface SiteLangSwitchProps {
   lang: SiteLanguage;
+  compact?: boolean;
   onChange: (lang: SiteLanguage) => void;
 }
 
-export function SiteLangSwitch({ lang, onChange }: SiteLangSwitchProps) {
+export function SiteLangSwitch({ lang, compact = false, onChange }: SiteLangSwitchProps) {
+  const btnClass = compact ? `${css.langBtn} ${css.langBtnCompact}` : css.langBtn;
   return (
     <fieldset class={css.langGroup}>
       <legend class="visually-hidden">{pickText(s.langToggleLabel, lang)}</legend>
@@ -16,7 +18,7 @@ export function SiteLangSwitch({ lang, onChange }: SiteLangSwitchProps) {
       </span>
       <button
         type="button"
-        class={css.langBtn}
+        class={btnClass}
         aria-pressed={lang === 'hi'}
         onClick={() => onChange('hi')}
       >
@@ -24,7 +26,7 @@ export function SiteLangSwitch({ lang, onChange }: SiteLangSwitchProps) {
       </button>
       <button
         type="button"
-        class={css.langBtn}
+        class={btnClass}
         aria-pressed={lang === 'en'}
         onClick={() => onChange('en')}
       >
