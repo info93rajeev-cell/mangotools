@@ -49,7 +49,16 @@ a brand-new category was needed. This wave fills that pre-existing `construction
 how the `pdf` and `media` categories were filled by their own waves) and renames its display name to
 "Civil & Construction," the name the founder approved, rather than creating a second, duplicate category.
 
+## Planner v2 (internal, independent engineer review required)
+
+Use the existing confirmed member fields and an explicit slab `mainBarsRunAlong` (length or width).
+Spacing is checked across the run on the clear perpendicular axis. Large spacing warns.
+The diameter list comes from the engine's existing nominal weight table. Method A requires a
+confirmed k. Method B links require a positive measured hook length. No automatic curtailment.
+Existing projects stay on v1. The new result includes group keys, notes and indexed working steps.
+
 ## Changelog
+- CP-9a — added `civil.construction.planner@2` validation and slab direction without changing v1.
 - Construction Planner provenance (#431, civil package 0.1.1) records the package version and a
   SHA-256 fingerprint of calculation-reference source files on successful worker results.
   The reference fingerprint is checked by the provenance test. Quantity outputs are unchanged.
