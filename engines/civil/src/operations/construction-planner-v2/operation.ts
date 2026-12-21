@@ -27,6 +27,13 @@ function calculateMember(
   const concreteVolumeM3PerMember = computeSingleMemberConcreteVolumeM3(m);
   const totalConcreteVolumeM3 = computeTotalMemberConcreteVolumeM3(m, concreteVolumeM3PerMember);
   for (const [j, row] of rebarItems.entries()) {
+    if (row.lap)
+      working.push({
+        ref: `members.${index}.rebarItems.${j}.lap.addedLengthPerBarMm`,
+        formulaKey: 'planner.laps',
+        variables: { count: row.lap.count, lengthMm: row.lap.lengthMm },
+        result: row.lap.addedLengthPerBarMm,
+      });
     working.push({
       ref: `members.${index}.rebarItems.${j}.totalWeightKg`,
       formulaKey: 'planner.barWeight',
@@ -92,7 +99,7 @@ function calculate(input: Input): Result<Output> {
       summaryByConcreteGrade: summarizeByConcreteGrade(members),
       provenance: {
         engineVersion: civilPackage.version,
-        referenceDataVersion: 'planner-v2-is2502-1963-r2',
+        referenceDataVersion: 'planner-v2-is2502-1963-r3',
       },
     },
     [...warnings, ...checked.warnings],
@@ -109,6 +116,8 @@ export const constructionPlannerV2 = defineOperation({
   params: constructionPlannerParams,
   output: plannerOutput,
   errors: [
+    'CIVIL_UNKNOWN_BAR_GROUP',
+    'CIVIL_AMBIGUOUS_LAP',
     'CIVIL_LEG_MISMATCH',
     'CIVIL_INVALID_CUT',
     'CIVIL_BAR_DIAMETER',

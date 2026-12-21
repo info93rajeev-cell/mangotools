@@ -6,6 +6,7 @@ import {
 } from '../construction-planner/rebar-member-compute.ts';
 import type { CalculatedBarScheduleItem } from '../construction-planner/types.ts';
 import { dowelRow, hanger } from './ends.ts';
+import { applyLaps } from './laps.ts';
 import type { Bar, Member } from './schema.ts';
 import { slabAxes } from './validation.ts';
 
@@ -30,5 +31,5 @@ export function schedule(m: Member): Bar[] {
   const result: Bar[] = rows.map((row, i) => ({ ...row, group: groups[i] }));
   if (m.memberType === 'beam') result[0] = hanger(m, result[0]);
   if (m.memberType === 'column' && m.dowels) result.push(dowelRow(m, m.dowels, result[0]));
-  return result;
+  return result.map((row) => applyLaps(m, row));
 }
