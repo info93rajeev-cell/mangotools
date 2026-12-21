@@ -1,4 +1,9 @@
-import { createEmptySite, exportStoredProject, type SiteRole } from '@mangotools/runtime';
+import {
+  createEmptySite,
+  exportStoredProject,
+  type SiteManagement,
+  type SiteRole,
+} from '@mangotools/runtime';
 import { useEffect, useRef } from 'preact/hooks';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import type { DrawingEntry } from './drawingBatch.ts';
@@ -70,6 +75,15 @@ function createSitePlannerHandlers(
         }));
         controls.setActiveTab(nextRole === 'owner' ? 'today' : 'setup');
       });
+    },
+    updateSite: async (updater: (site: SiteManagement) => SiteManagement) => {
+      if (!storage.project) return;
+      await runAction(() =>
+        storage.updateProject((p) => ({
+          ...p,
+          site: updater(p.site ?? createEmptySite('owner')),
+        })),
+      );
     },
   };
 }

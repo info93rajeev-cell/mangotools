@@ -1,0 +1,111 @@
+import type { SiteStage } from '@mangotools/runtime';
+import { formatSiteDate } from './siteFormat.ts';
+import { siteStageStrings as st } from './siteStageStrings.ts';
+import type { SiteLanguage } from './siteStrings.ts';
+import {
+  defaultWaitDays,
+  expandPredecessorEdges,
+  type SiteStageRecord,
+  stageFullName,
+} from './stageDependencies.ts';
+import { stageTemplateById } from './stageStrings.ts';
+
+export function toggleStageCheck(
+  stages: SiteStage[],
+  stageId: string,
+  checkId: string,
+): SiteStage[] {
+  return stages.map((stage) => {
+    if (stage.id !== stageId) return stage;
+    const exists = stage.checksDone.includes(checkId);
+    const checksDone = exists
+      ? stage.checksDone.filter((id) => id !== checkId)
+      : [...stage.checksDone, checkId];
+    return { ...stage, checksDone };
+  });
+}
+
+export function unfinishedPredecessors(
+  stage: SiteStage,
+  stages: SiteStage[],
+  storeys: number,
+  lang: SiteLanguage,
+): string[] {
+  const byId = new Map(stages.map((s) => [s.id, s]));
+  const edges = expandPredecessorEdges(stage, storeys);
+  const names: string[] = [];
+  for (const edge of edges) {
+    const parent = byId.get(edge.id);
+    if (parent && parent.status !== 'done') {
+      names.push(stageFullName(parent, lang));
+    }
+  }
+  return Array.from(new Set(names));
+}
+
+export function validateFinishStage(stage: SiteStage, lang: SiteLanguage): string | null {
+  const template = stageTemplateById(stage.templateId);
+  const checks = template?.checks ?? [];
+  const allChecked = checks.every((check) => stage.checksDone.includes(check.id));
+  if (!allChecked) return st.holdFinishChecksError[lang];
+  if (template?.hold && !(stage.holdPointConfirmedBy ?? '').trim()) {
+    return st.holdFinishEngineerError[lang];
+  }
+  return null;
+}
+
+function parseOptionalDays(raw: string, errorText: string): { value?: number; error?: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return {};
+  if (!/^\d+$/.test(trimmed)) return { error: errorText };
+  const n = Number(trimmed);
+  if (n < 0 || n > 3650) return { error: errorText };
+  return { value: n };
+}
+
+export function validateStageTiming(
+  stage: SiteStageRecord,
+  durationInput: string,
+  waitInput: string,
+  engineerName: string,
+  lang: SiteLanguage,
+): { durationDays?: number; waitDays?: number; error?: string } {
+  const template = stageTemplateById(stage.templateId);
+  const dur = parseOptionalDays(durationInput, st.invalidWaitOrDurationError[lang]);
+  if (dur.error) return { error: dur.error };
+
+  const wait = parseOptionalDays(waitInput, st.invalidWaitOrDurationError[lang]);
+  if (wait.error) return { error: wait.error };
+
+  if (
+    stage.templateId === 'prop-removal' &&
+    wait.value !== undefined &&
+    wait.value < 14 &&
+    !engineerName.trim()
+  ) {
+    return { error: st.waitDaysEngineerRule[lang] };
+  }
+
+  const defaultDur = template?.days ?? 5;
+  const defaultWait = defaultWaitDays(stage.templateId);
+  return {
+    ...(dur.value !== undefined && (dur.value !== defaultDur || stage.durationDays !== undefined)
+      ? { durationDays: dur.value }
+      : {}),
+    ...(wait.value !== undefined && (wait.value !== defaultWait || stage.waitDays !== undefined)
+      ? { waitDays: wait.value }
+      : {}),
+  };
+}
+
+export function updateOneStage(
+  stages: SiteStageRecord[],
+  stageId: string,
+  updater: (stage: SiteStageRecord) => SiteStageRecord,
+): SiteStageRecord[] {
+  return stages.map((stage) => (stage.id === stageId ? updater(stage) : stage));
+}
+
+export function stageDateText(isoDate: string, lang: SiteLanguage): string {
+  return formatSiteDate(isoDate, lang);
+}

@@ -1,4 +1,5 @@
 export type SiteLanguage = 'hi' | 'en';
+export { siteStageStrings } from './siteStageStrings.ts';
 
 export interface BiText {
   readonly hi: string;
