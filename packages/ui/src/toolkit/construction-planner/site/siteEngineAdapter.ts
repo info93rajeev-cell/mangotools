@@ -1,5 +1,7 @@
 import { getWorkerHost, type SiteManagement, type SiteStage } from '@mangotools/runtime';
 import {
+  type HomePlanOutput,
+  homePlanOutputSchema,
   type SiteLedgerOutput,
   type SiteScheduleOutput,
   siteLedgerOutputSchema,
@@ -132,6 +134,57 @@ export async function runSiteLedger(
     return { ok: true, output: { ...parsed.data, warnings } };
   } catch {
     return { ok: false, errorMessage: pickText(s.ledgerLoadError, lang) };
+  }
+}
+
+export interface HomePlanEngineInput {
+  builtUpAreaSqFtPerFloor: string;
+  storeys: number;
+  totalBudget?: string;
+  rates?: Record<string, string>;
+}
+
+function buildHomePlanPayload(input: HomePlanEngineInput) {
+  const cleanRates: Record<string, string> = {};
+  for (const [k, v] of Object.entries(input.rates ?? {})) {
+    const trimmed = v.trim();
+    if (trimmed) cleanRates[k] = trimmed;
+  }
+  return {
+    builtUpAreaSqFtPerFloor: input.builtUpAreaSqFtPerFloor,
+    storeys: input.storeys,
+    ...(input.totalBudget ? { totalBudget: input.totalBudget } : {}),
+    ...(Object.keys(cleanRates).length > 0 ? { rates: cleanRates } : {}),
+  };
+}
+
+function homePlanFailure(lang: SiteLanguage): EngineResponse<HomePlanOutput> {
+  return {
+    ok: false,
+    errorMessage:
+      lang === 'hi'
+        ? 'शुरुआती बजट अनुमान नहीं बन सका। कृपया क्षेत्रफल और दरें जाँचें।'
+        : 'Could not calculate first-budget ranges. Check area and rates.',
+  };
+}
+
+export async function runHomePlan(
+  input: HomePlanEngineInput,
+  lang: SiteLanguage = 'hi',
+): Promise<EngineResponse<HomePlanOutput>> {
+  try {
+    const result = await getWorkerHost().run(
+      'estimate.home.plan@1',
+      buildHomePlanPayload(input),
+      {},
+    );
+    if (!result.ok) return homePlanFailure(lang);
+    const parsed = homePlanOutputSchema.safeParse(result.value);
+    if (!parsed.success) return homePlanFailure(lang);
+    const warnings = (result.warnings ?? []).map((w) => w.messageKey);
+    return { ok: true, output: { ...parsed.data, warnings } };
+  } catch {
+    return homePlanFailure(lang);
   }
 }
 

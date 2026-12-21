@@ -1,7 +1,8 @@
 import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import type { WorkspaceTab } from '../types.ts';
 import { SiteLabourView } from './SiteLabourView.tsx';
-import { SiteSectionStub } from './SiteSectionStub.tsx';
+import { SiteMaterialsView } from './SiteMaterialsView.tsx';
+import { SiteMoneyView } from './SiteMoneyView.tsx';
 import { SiteStagesView } from './SiteStagesView.tsx';
 import type { SiteLanguage } from './siteStrings.ts';
 
@@ -53,5 +54,26 @@ export function SiteWorkspaceTab({
       />
     );
   }
-  return <SiteSectionStub tab={tab} lang={lang} onBackToToday={() => onOpenTab('today')} />;
+  if (tab === 'materials') {
+    return (
+      <SiteMaterialsView
+        project={project}
+        lang={lang}
+        busy={busy}
+        onUpdateSite={onUpdateSite}
+        onOpenBackup={onOpenBackup}
+      />
+    );
+  }
+  return (
+    <SiteMoneyView
+      project={project}
+      lang={lang}
+      busy={busy}
+      onStartPlan={onStartPlan}
+      onUpdateSite={onUpdateSite}
+      onOpenBackup={onOpenBackup}
+      onPrint={onPrint}
+    />
+  );
 }
