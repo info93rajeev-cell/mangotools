@@ -5,6 +5,7 @@ import { brickworkQuantityV2 } from './operations/brickwork-quantity-v2/operatio
 import { concreteQuantity } from './operations/concrete-quantity/operation.ts';
 import { concreteQuantityV2 } from './operations/concrete-quantity-v2/operation.ts';
 import { constructionPlanner } from './operations/construction-planner/operation.ts';
+import { constructionPlannerV2 } from './operations/construction-planner-v2/operation.ts';
 import { excavationVolume } from './operations/excavation-volume/operation.ts';
 import { excavationVolumeV2 } from './operations/excavation-volume-v2/operation.ts';
 import { paintQuantity } from './operations/paint-quantity/operation.ts';
@@ -20,6 +21,7 @@ export const engine: EngineModule = {
     concreteQuantity,
     concreteQuantityV2,
     constructionPlanner,
+    constructionPlannerV2,
     excavationVolume,
     excavationVolumeV2,
     brickworkQuantity,
@@ -41,12 +43,17 @@ export {
   constructionPlannerProvenance,
 } from './operations/construction-planner/schema.ts';
 export * from './operations/construction-planner/types.ts';
+export type {
+  Input as ConstructionPlannerV2Input,
+  Output as ConstructionPlannerV2Output,
+} from './operations/construction-planner-v2/schema.ts';
 export {
   brickworkQuantity,
   brickworkQuantityV2,
   concreteQuantity,
   concreteQuantityV2,
   constructionPlanner,
+  constructionPlannerV2,
   excavationVolume,
   excavationVolumeV2,
   paintQuantity,
