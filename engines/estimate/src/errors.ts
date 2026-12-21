@@ -19,6 +19,16 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_DUPLICATE_ID: 'Each row needs a different id.',
   ESTIMATE_TOO_MANY_ITEMS: 'Use at most 20 rows here.',
   ESTIMATE_MISSING_FEE_VALUE: 'This fee needs a value for this setting.',
+  ESTIMATE_UNKNOWN_WORKER: 'Choose a worker on this project.',
+  ESTIMATE_DUPLICATE_MARK: 'A worker can have only one mark per day.',
+  ESTIMATE_DATE_RANGE: 'End date must be on or after start date.',
+  ESTIMATE_RECEIPT_ONLY: 'Enter bills and payments on received materials only.',
+  ESTIMATE_OVERPAID: 'Payment cannot exceed the bill.',
+  ESTIMATE_MISSING_OVERTIME_RATE:
+    'Overtime excluded for {worker} on {date}. Enter the hourly rate.',
+  ESTIMATE_MISSING_BILL: 'Received material counted at zero until a bill is entered.',
+  ESTIMATE_NEGATIVE_STOCK: 'More material went out than was received.',
+  ESTIMATE_OVER_BUDGET: 'Cost exceeds the entered budget.',
   ESTIMATE_MALFORMED_SLAB:
     'Each slab needs a lower or upper limit, and the lower limit must be below the upper.',
   ESTIMATE_OVERLAPPING_SLABS: 'Slabs in one fee must not overlap.',
