@@ -1,0 +1,70 @@
+import type { Item } from './schema.ts';
+import { type Dependency, stages } from './template.ts';
+
+interface Edge {
+  id: string;
+  wait: number;
+}
+export interface Node {
+  item: Item;
+  edges: Edge[];
+  days: number;
+}
+
+function ids({ stage, at }: Dependency, floor: number, storeys: number): string[] {
+  switch (at) {
+    case 'once':
+      return [stage];
+    case 'below':
+      return floor === 0 ? [] : [`${stage}@${floor - 1}`];
+    case 'all':
+      return Array.from({ length: storeys }, (_, i) => `${stage}@${i}`);
+    case 'same':
+      return [`${stage}@${floor}`];
+    case 'top':
+      return [`${stage}@${storeys - 1}`];
+  }
+}
+
+export function expand(storeys: number) {
+  const nodes = new Map<string, Node>();
+  for (const stage of stages) {
+    const repeated = stage.each === 'floor';
+    for (let floor = 0; floor < (repeated ? storeys : 1); floor++) {
+      const id = repeated ? `${stage.id}@${floor}` : stage.id;
+      const edges = stage.after.flatMap((dep) =>
+        ids(dep, floor, storeys).map((key) => ({ id: key, wait: dep.wait })),
+      );
+      const item = {
+        id,
+        templateId: stage.id,
+        ...(repeated ? { floor } : {}),
+        phase: stage.phase,
+        hold: stage.hold,
+        baselineStart: 0,
+        baselineFinish: 0,
+        forecastStart: 0,
+        forecastFinish: 0,
+        waitingFor: [],
+        critical: false,
+      };
+      nodes.set(id, { item, edges, days: stage.days });
+    }
+  }
+  return nodes;
+}
+
+// Columns on upper floors depend on the slab below, which occurs later in the template.
+export function ordered(nodes: Map<string, Node>) {
+  const result = new Set<Node>();
+  function visit(node: Node) {
+    if (result.has(node)) return;
+    for (const edge of node.edges) {
+      const parent = nodes.get(edge.id);
+      if (parent) visit(parent);
+    }
+    result.add(node);
+  }
+  for (const node of nodes.values()) visit(node);
+  return [...result];
+}

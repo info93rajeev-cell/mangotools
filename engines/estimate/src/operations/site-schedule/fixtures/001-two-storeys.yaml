@@ -1,0 +1,6 @@
+id: 001-two-storeys
+operation: estimate.site.schedule@1
+source: { type: hand-verified, citation: "tasks/TASK-CP-ENGINES.md CP-2, independent two-storey baseline, handover days 215–220." }
+input: { storeys: 2 }
+match: subset
+expected: { baselineTotalDays: 220, forecastTotalDays: 220, delayDays: 0 }
