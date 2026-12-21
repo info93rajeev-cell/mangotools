@@ -1,5 +1,5 @@
-import { defineOperation, ok, type WorkingStep, warning } from '@mangotools/core';
-import { add } from '@mangotools/engine-numeric';
+import { defineOperation, err, ok, type Result, type WorkingStep, warning } from '@mangotools/core';
+import { add, compare } from '@mangotools/engine-numeric';
 import civilPackage from '../../../package.json' with { type: 'json' };
 import { messages } from '../../errors.ts';
 import { rebarTotalTonnes } from '../../lib/rebar-weight.ts';
@@ -49,12 +49,23 @@ function calculateMember(
   };
 }
 
-function calculate(input: Input) {
+function calculate(input: Input): Result<Output> {
   const checked = validate(input.members);
   if (!checked.ok) return checked;
   const working: WorkingStep[] = [];
   const members = input.members.map((m, i) => calculateMember(m, working, i));
   const bbsItems = members.flatMap((m) => m.rebarItems);
+  const invalid = bbsItems.find((row) => compare(row.calculatedCuttingLengthMm, '0') <= 0);
+  if (invalid) {
+    const index = members.findIndex((item) => item.rebarItems.includes(invalid));
+    const field =
+      invalid.group === 'dowels'
+        ? 'dowels.lengthMm'
+        : invalid.group === 'top'
+          ? 'lengthMm'
+          : 'clearCoverMm';
+    return err('CIVIL_INVALID_CUT', { path: `members.${index}.${field}.value` });
+  }
   const totalConcreteVolumeM3 = members.reduce((sum, m) => add(sum, m.totalConcreteVolumeM3), '0');
   const totalRebarWeightKg = members.reduce((sum, m) => add(sum, m.totalRebarWeightKg), '0');
   const notes = [messages.CIVIL_INDEPENDENT_REVIEW, messages.CIVIL_NO_CURTAILMENT];
@@ -81,7 +92,7 @@ function calculate(input: Input) {
       summaryByConcreteGrade: summarizeByConcreteGrade(members),
       provenance: {
         engineVersion: civilPackage.version,
-        referenceDataVersion: 'planner-v2-is2502-1963-r1',
+        referenceDataVersion: 'planner-v2-is2502-1963-r2',
       },
     },
     [...warnings, ...checked.warnings],
@@ -98,6 +109,8 @@ export const constructionPlannerV2 = defineOperation({
   params: constructionPlannerParams,
   output: plannerOutput,
   errors: [
+    'CIVIL_LEG_MISMATCH',
+    'CIVIL_INVALID_CUT',
     'CIVIL_BAR_DIAMETER',
     'CIVIL_COVER_TOO_LARGE',
     'CIVIL_MISSING_INPUT',

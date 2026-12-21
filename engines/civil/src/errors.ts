@@ -108,6 +108,8 @@ export const messages: Readonly<Record<string, string>> = {
     'This tool does not calculate grout or adhesive quantity, skirting, layout-specific cuts, material or labour cost, or a bill of quantities (BOQ).',
   CIVIL_INFO_PLASTER_MATERIAL:
     'To also estimate bags, choose a material estimate and enter the yield or coverage stated by your plaster product.',
+  CIVIL_INVALID_CUT: 'These dimensions do not give a positive cutting length.',
+  CIVIL_LEG_MISMATCH: 'Enter a positive leg for a bent end and zero for a straight end.',
   CIVIL_BAR_DIAMETER: 'Select a supported nominal bar diameter.',
   CIVIL_COVER_TOO_LARGE: 'Twice the cover must be smaller than each member dimension.',
   CIVIL_SPACING_EXCEEDS_CLEAR: 'Spacing exceeds the clear dimension across the bars.',
