@@ -3,6 +3,16 @@ import { z } from 'zod';
 import { expand, type Node, ordered } from './graph.ts';
 import { type ScheduleInput, scheduleInput, scheduleOutput } from './schema.ts';
 
+// Per-item replacement, applied before both forward passes and the reverse slack pass.
+function replaceWaits(input: ScheduleInput, nodes: Map<string, Node>) {
+  for (const [id, wait] of Object.entries(input.waitOverrides ?? {})) {
+    const node = nodes.get(id);
+    if (!node) return err('ESTIMATE_UNKNOWN_STAGE', { path: `waitOverrides.${id}` });
+    for (const edge of node.edges) edge.wait = wait;
+  }
+  return ok(true);
+}
+
 function validate(input: ScheduleInput, nodes: Map<string, Node>) {
   for (const [id, days] of Object.entries(input.overrides ?? {})) {
     const node = nodes.get(id);
@@ -15,7 +25,7 @@ function validate(input: ScheduleInput, nodes: Map<string, Node>) {
       return err('ESTIMATE_STAGE_DATES', { path: `actuals.${id}.finishDay` });
     }
   }
-  return ok(true);
+  return replaceWaits(input, nodes);
 }
 
 function forward(node: Node, nodes: Map<string, Node>, input: ScheduleInput) {

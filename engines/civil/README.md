@@ -49,7 +49,45 @@ a brand-new category was needed. This wave fills that pre-existing `construction
 how the `pdf` and `media` categories were filled by their own waves) and renames its display name to
 "Civil & Construction," the name the founder approved, rather than creating a second, duplicate category.
 
+## Planner v2 (internal, independent engineer review required)
+
+Use the existing confirmed member fields and an explicit slab `mainBarsRunAlong` (length or width).
+Spacing is checked across the run on the clear perpendicular axis. Large spacing warns.
+The diameter list comes from the engine's existing nominal weight table. Method A requires a
+confirmed k. Method B links require a positive measured hook length. No automatic curtailment.
+Existing projects stay on v1. The new result includes group keys, notes and indexed working steps.
+
+### Member ends in v2
+
+Beams require `hangerEnds` (straight, l-both or u-both). Use the confirmed
+`topBarEndHookLengthMm` for each bent end. Columns optionally accept a `dowels` group
+with confirmed count, diameterMm, lengthMm, bend (straight, l or u), and legMm.
+Use zero leg for straight dowels. A dowel count is per column. Use overall outside
+measurements. Site-practice L and U ends denote a 90° bend and a 180° return respectively,
+using the existing project convention of 2d and 4d deductions per end.
+
+[IS 2502:1963](https://www.cracindia.in/admin/uploads/IS-2502.pdf), Fig. 1B, Table III A,
+Table V A and cl. 5.1.1 support straight bars and a single right-angle dowel with measured
+outside legs and internal radius k × diameter. Table III allowances do not specify arbitrary
+physical legs. Custom two-ended hangers and U dowels return CIVIL_UNSUPPORTED_METHOD_A.
+Confirm the measurement basis and all details independently with the engineer.
+
+### Optional laps in v2
+
+Supply confirmed positive `count` and `lengthMm` per bar in `laps[group]`. Omit a group
+to leave its cut unchanged. Footings use bottomMeshX and bottomMeshY, columns use main,
+ties and optional dowels, beams use top, bottom and stirrups, slabs use main and distribution.
+Do not combine main-bar laps with the ambiguous legacy column lap/extension field.
+
+The BBS row's `lap` reports the physical lap length and weight over all instances separately.
+`specifiedWeightChangeKg` includes the effect of rounding the complete cut (IS 2502:1963
+cl. 5.1.1 for Method A). The row total already includes the lap. Do not add it again.
+No splice placement, required length or structural suitability is inferred.
+
 ## Changelog
+- CP-9c — added explicit per-group laps and their length, weight and rounding impact.
+- CP-9b — added measured hanger ends and a separate optional column dowel group.
+- CP-9a — added `civil.construction.planner@2` validation and slab direction without changing v1.
 - Construction Planner provenance (#431, civil package 0.1.1) records the package version and a
   SHA-256 fingerprint of calculation-reference source files on successful worker results.
   The reference fingerprint is checked by the provenance test. Quantity outputs are unchanged.
