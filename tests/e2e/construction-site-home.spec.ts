@@ -153,6 +153,7 @@ async function captureHomeMatrixScreenshots(page: Page) {
 test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and multi-viewport screenshots', async ({
   page,
 }) => {
+  test.slow(); // Many theme, language and width combinations are checked with axe.
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/construction-project-planner');
   await setTheme(page, 'light');

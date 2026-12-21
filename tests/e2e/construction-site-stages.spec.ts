@@ -97,6 +97,7 @@ async function captureStagesMatrix(page: Page) {
 test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reload and screenshots', async ({
   page,
 }) => {
+  test.slow(); // Twelve theme, language and width combinations are checked with axe.
   await page.setViewportSize({ width: 360, height: 800 });
   await setupOwnerProject(page);
   await setTheme(page, 'light');
@@ -131,9 +132,12 @@ test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reloa
   // Prop removal waitDays safety gate (< 14 requires engineer name; >= 14 saves cleanly)
   const propCard = page.locator('[data-stage-id="prop-removal@0"]');
   await propCard.getByRole('button', { name: /छत की बल्ली और शटरिंग खोलना/ }).click();
+  await expect(propCard.getByLabel('असली समाप्ति तारीख़')).toBeDisabled();
+  await propCard.getByRole('button', { name: 'काम शुरू करें' }).click();
+  await expect(propCard.getByRole('alert')).toContainText('बल्ली खोलने का समय अभी नहीं हुआ');
   await propCard.getByLabel('पहले प्रतीक्षा के दिन').fill('10');
   await propCard.getByRole('button', { name: 'दिन और प्रतीक्षा सहेजें' }).click();
-  await expect(propCard.getByRole('alert')).toContainText('14 दिन से कम');
+  await expect(propCard.getByRole('alert').filter({ hasText: '14 दिन से कम' })).toBeVisible();
 
   await propCard.getByLabel('पहले प्रतीक्षा के दिन').fill('21');
   await propCard.getByRole('button', { name: 'दिन और प्रतीक्षा सहेजें' }).click();

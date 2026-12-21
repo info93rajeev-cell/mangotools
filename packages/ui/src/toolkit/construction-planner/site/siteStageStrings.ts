@@ -55,8 +55,13 @@ export const siteStageStrings = {
   resumeStageBtn: { hi: 'फिर से चालू करें', en: 'Resume work' },
   reopenStageBtn: { hi: 'वापस चालू खोलें', en: 'Reopen stage' },
   predecessorWarningTitle: {
-    hi: 'चेतावनी: इससे पहले के ये काम अभी पूरे नहीं हुए हैं',
-    en: 'Warning: earlier stages are not finished yet',
+    hi: 'चेतावनी: इससे पहले के ये काम या उनके बाद रुकने के दिन अभी पूरे नहीं हुए हैं',
+    en: 'Warning: earlier stages or their waiting days are not over yet',
+  },
+  notBeforePrefix: { hi: 'इस तारीख़ से पहले नहीं', en: 'not before' },
+  propEarlyStartError: {
+    hi: 'रुकिए — बल्ली खोलने का समय अभी नहीं हुआ। पहले इंजीनियर से पूछें और उनका नाम लिखें',
+    en: 'Stop: it is too early to remove props. Ask the engineer and enter their name first',
   },
   startAnywayBtn: { hi: 'चेतावनी समझकर फिर भी शुरू करें', en: 'Start anyway' },
   linkedRecordsTitle: { hi: 'इस चरण से जुड़ा सामान और खर्च', en: 'Linked materials and expenses' },

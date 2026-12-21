@@ -45,15 +45,11 @@ export function StageProgressBlock({
             id={`start-${stage.id}`}
             type="date"
             class={css.dateInput}
+            disabled={stage.status === 'not-started'}
             value={stage.actualStart ?? ''}
             onInput={(e) => {
               const v = e.currentTarget.value;
-              onPatchStage((prev) => {
-                const next = { ...prev };
-                if (v) next.actualStart = v;
-                else delete next.actualStart;
-                return next;
-              });
+              if (v) onPatchStage((prev) => ({ ...prev, actualStart: v }));
             }}
           />
         </Field>
@@ -62,15 +58,12 @@ export function StageProgressBlock({
             id={`finish-${stage.id}`}
             type="date"
             class={css.dateInput}
+            // Finishing goes through the checks; here a finished stage's date can only be corrected.
+            disabled={stage.status !== 'done'}
             value={stage.actualFinish ?? ''}
             onInput={(e) => {
               const v = e.currentTarget.value;
-              onPatchStage((prev) => {
-                const next = { ...prev };
-                if (v) next.actualFinish = v;
-                else delete next.actualFinish;
-                return next;
-              });
+              if (v) onPatchStage((prev) => ({ ...prev, actualFinish: v }));
             }}
           />
         </Field>

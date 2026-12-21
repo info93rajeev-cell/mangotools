@@ -97,6 +97,7 @@ async function captureLabourMatrix(page: Page) {
 test('CP-7 labour attendance, mark-all, overtime, payments balance, deactivate, reload & screenshots', async ({
   page,
 }) => {
+  test.slow(); // Many theme, language and width combinations are checked with axe.
   await page.setViewportSize({ width: 360, height: 800 });
   await setupOwnerProject(page);
   await setTheme(page, 'light');

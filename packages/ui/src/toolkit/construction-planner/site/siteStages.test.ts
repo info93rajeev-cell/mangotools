@@ -7,6 +7,7 @@ import {
   unfinishedPredecessors,
   validateFinishStage,
   validateStageTiming,
+  waitsNotOver,
 } from './stageActions.ts';
 import { createSiteStages } from './stageBuilder.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
@@ -37,6 +38,34 @@ function realEstimateWorkerHost(): runtime.WorkerHost {
 describe('CP-6 stage workflow and safety rules', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('sends a changed wait to the schedule engine', async () => {
+    vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realEstimateWorkerHost);
+    const stages = createSiteStages(1).map((s) =>
+      s.id === 'prop-removal@0' ? { ...s, waitDays: 21 } : s,
+    );
+    const plan = { builtUpAreaSqFtPerFloor: '1000', storeys: 1, startDate: '2026-12-01' };
+    const site = { ...runtime.createEmptySite('owner'), plan, stages };
+    const result = await runSiteSchedule(site, '2026-12-01', 'en');
+    if (!result.ok) throw new Error(result.errorMessage);
+    const prop = result.output.items.find((item) => item.id === 'prop-removal@0');
+    expect([prop?.baselineStart, prop?.baselineFinish]).toEqual([128, 129]);
+  });
+
+  it('reports props as too early until the full wait after the slab has passed', () => {
+    const stages = createSiteStages(1).map((s) =>
+      s.id === 'slab-concrete@0'
+        ? { ...s, status: 'done' as const, actualFinish: '2027-01-10' }
+        : s,
+    ) as SiteStageRecord[];
+    const prop = stages.find((s) => s.id === 'prop-removal@0');
+    if (!prop) throw new Error('Missing stage');
+    expect(waitsNotOver(prop, stages, 1, '2027-01-13', 'en')[0]).toContain('not before');
+    expect(waitsNotOver(prop, stages, 1, '2027-01-23', 'en')).toHaveLength(1);
+    expect(waitsNotOver(prop, stages, 1, '2027-01-24', 'en')).toEqual([]);
+    const longer = { ...prop, waitDays: 21 };
+    expect(waitsNotOver(longer, stages, 1, '2027-01-24', 'en')).toHaveLength(1);
   });
 
   it('computes real baseline schedule and honours duration override via engine', async () => {

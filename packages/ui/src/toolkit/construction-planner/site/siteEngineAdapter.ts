@@ -43,27 +43,27 @@ function validateStageActualDates(
   return null;
 }
 
+function stageActuals(stage: SiteStage, startDate: string) {
+  const actual: { startDay?: number; finishDay?: number } = {};
+  if (stage.actualStart) actual.startDay = calendarDaysBetween(startDate, stage.actualStart);
+  if (stage.actualFinish) actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
+  return actual;
+}
+
 function buildScheduleInput(site: SiteManagement, todayIso: string) {
   const startDate = site.plan?.startDate ?? todayIso;
   const overrides: Record<string, number> = {};
+  const waitOverrides: Record<string, number> = {};
   const actuals: Record<string, { startDay?: number; finishDay?: number }> = {};
   for (const stage of site.stages) {
     if (stage.durationDays !== undefined) overrides[stage.id] = stage.durationDays;
-    if (stage.actualStart || stage.actualFinish) {
-      actuals[stage.id] = {
-        ...(stage.actualStart
-          ? { startDay: calendarDaysBetween(startDate, stage.actualStart) }
-          : {}),
-        ...(stage.actualFinish
-          ? { finishDay: calendarDaysBetween(startDate, stage.actualFinish) }
-          : {}),
-      };
-    }
+    if (stage.waitDays !== undefined) waitOverrides[stage.id] = stage.waitDays;
+    if (stage.actualStart || stage.actualFinish) actuals[stage.id] = stageActuals(stage, startDate);
   }
-  // Send stage.waitDays as waitOverrides once #450 is merged to main.
   return {
     storeys: site.plan?.storeys ?? 1,
     overrides,
+    waitOverrides,
     actuals,
     today: Math.max(0, calendarDaysBetween(startDate, todayIso)),
   };

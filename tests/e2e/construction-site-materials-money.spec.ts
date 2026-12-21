@@ -151,6 +151,7 @@ async function captureMoneyThemePair(
 test('CP-8 materials stock, money split, first budget estimator, CSV exports, reload & screenshots', async ({
   page,
 }) => {
+  test.slow(); // Many theme, language and width combinations are checked with axe.
   await page.setViewportSize({ width: 360, height: 800 });
   await setupOwnerProject(page);
   await setTheme(page, 'light');
