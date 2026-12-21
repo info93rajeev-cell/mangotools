@@ -104,11 +104,32 @@ function checkEnds(m: Member, path: string) {
   return ok(true);
 }
 
+const allowedGroups = {
+  footing: ['bottomMeshX', 'bottomMeshY'],
+  column: ['main', 'ties', 'dowels'],
+  beam: ['top', 'bottom', 'stirrups'],
+  slab: ['main', 'distribution'],
+};
+function checkLaps(m: Member, path: string) {
+  for (const key of Object.keys(m.laps ?? {})) {
+    const missing = key === 'dowels' && m.memberType === 'column' && !m.dowels;
+    if (missing || !allowedGroups[m.memberType].includes(key))
+      return err('CIVIL_UNKNOWN_BAR_GROUP', { path: `${path}.laps.${key}` });
+  }
+  if (m.memberType === 'column' && m.laps?.main && m.mainBarLapOrEndExtensionMm) {
+    if (compare(mm(m.mainBarLapOrEndExtensionMm), '0') > 0)
+      return err('CIVIL_AMBIGUOUS_LAP', { path: `${path}.mainBarLapOrEndExtensionMm.value` });
+  }
+  return ok(true);
+}
+
 export function validate(members: Member[]) {
   const warnings: OpWarning[] = [];
   if (!members.length) return err('CIVIL_NO_MEMBERS_ENTERED', { path: 'members' });
   for (const [i, m] of members.entries()) {
     const path = `members.${i}`;
+    const laps = checkLaps(m, path);
+    if (!laps.ok) return laps;
     const geometry = checkGeometry(m, path);
     if (!geometry.ok) return geometry;
     const ends = checkEnds(m, path);

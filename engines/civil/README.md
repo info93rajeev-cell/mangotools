@@ -72,7 +72,20 @@ outside legs and internal radius k × diameter. Table III allowances do not spec
 physical legs. Custom two-ended hangers and U dowels return CIVIL_UNSUPPORTED_METHOD_A.
 Confirm the measurement basis and all details independently with the engineer.
 
+### Optional laps in v2
+
+Supply confirmed positive `count` and `lengthMm` per bar in `laps[group]`. Omit a group
+to leave its cut unchanged. Footings use bottomMeshX and bottomMeshY, columns use main,
+ties and optional dowels, beams use top, bottom and stirrups, slabs use main and distribution.
+Do not combine main-bar laps with the ambiguous legacy column lap/extension field.
+
+The BBS row's `lap` reports the physical lap length and weight over all instances separately.
+`specifiedWeightChangeKg` includes the effect of rounding the complete cut (IS 2502:1963
+cl. 5.1.1 for Method A). The row total already includes the lap. Do not add it again.
+No splice placement, required length or structural suitability is inferred.
+
 ## Changelog
+- CP-9c — added explicit per-group laps and their length, weight and rounding impact.
 - CP-9b — added measured hanger ends and a separate optional column dowel group.
 - CP-9a — added `civil.construction.planner@2` validation and slab direction without changing v1.
 - Construction Planner provenance (#431, civil package 0.1.1) records the package version and a
