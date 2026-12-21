@@ -50,6 +50,9 @@ how the `pdf` and `media` categories were filled by their own waves) and renames
 "Civil & Construction," the name the founder approved, rather than creating a second, duplicate category.
 
 ## Changelog
+- Construction Planner provenance (#431, civil package 0.1.1) records the package version and a
+  SHA-256 fingerprint of calculation-reference source files on successful worker results.
+  The reference fingerprint is checked by the provenance test. Quantity outputs are unchanged.
 - 0.12.2 — `civil.tile.quantity@2` accepts optional `decimalPlaces` metadata (`2`, `3` or `4`)
   for wastage input scale and decimal result presentation. Exact tile, area, wastage and box
   calculations are unchanged; whole tile/box counts and legacy formatting without the metadata are preserved.

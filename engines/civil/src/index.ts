@@ -36,6 +36,10 @@ export const engine: EngineModule = {
 
 export * from './operations/construction-planner/project-diff.ts';
 
+export {
+  type ConstructionPlannerProvenance,
+  constructionPlannerProvenance,
+} from './operations/construction-planner/schema.ts';
 export * from './operations/construction-planner/types.ts';
 export {
   brickworkQuantity,
