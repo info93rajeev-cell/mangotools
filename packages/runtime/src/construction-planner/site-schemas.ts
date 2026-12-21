@@ -31,6 +31,7 @@ const stageSchema = z.strictObject({
   status: z.enum(['not-started', 'in-progress', 'blocked', 'done']),
   progressPercent: z.number().int().min(0).max(100),
   durationDays: z.number().int().min(0).max(3650).optional(),
+  waitDays: z.number().int().min(0).max(3650).optional(),
   actualStart: date.optional(),
   actualFinish: date.optional(),
   checksDone: z.array(id),
