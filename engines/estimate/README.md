@@ -10,7 +10,11 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 | `estimate.site.ledger@1` | Period earnings, stock, cost and cash with balances through the end date |
 | `estimate.seller.profitability@1` | Calculate seller economic profit, cash settlement, margin and markup from resolved costs |
 | `estimate.seller.unit-economics@1` | Profit, margin, payout, monthly totals, break-even and target prices for one product from price, GST, costs, fees and returns |
+| `estimate.home.plan@1` | Early material ranges, optional user-priced costs and phase allocations |
 | `estimate.marketplace.manual-profitability@1` | Estimate order profit, settlement, ROI and break-even from manually entered marketplace fee lines, slabs, taxes and scenarios |
+
+## Home plan changelog
+- CP-4 — Added home planning ranges over all storeys. Quantities retain decimal precision. Only priced materials include cost. Optional phase budgets use the final non-zero share for the rounding remainder. Always show the planning warning.
 
 ## Changelog
 - CP-2 — Added site scheduling with exclusive finishes. Waiting lists include unfinished predecessors and pending waits for unstarted items. A finish alone caps the inferred start at that finish. Actual dates anchor the forecast. Delay is floored at zero.
