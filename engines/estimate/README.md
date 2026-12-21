@@ -8,7 +8,11 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 | `estimate.pricing.margin@1` | Solve cost, price, profit, margin % and markup % from two known values |
 | `estimate.seller.profitability@1` | Calculate seller economic profit, cash settlement, margin and markup from resolved costs |
 | `estimate.seller.unit-economics@1` | Profit, margin, payout, monthly totals, break-even and target prices for one product from price, GST, costs, fees and returns |
+| `estimate.home.plan@1` | Early material ranges, optional user-priced costs and phase allocations |
 | `estimate.marketplace.manual-profitability@1` | Estimate order profit, settlement, ROI and break-even from manually entered marketplace fee lines, slabs, taxes and scenarios |
+
+## Home plan changelog
+- CP-4 — Added home planning ranges over all storeys. Quantities retain decimal precision. Only priced materials include cost. Optional phase budgets use the final non-zero share for the rounding remainder. Always show the planning warning.
 
 ## Changelog
 - 0.4.0 — added `estimate.seller.unit-economics@1`: the Seller Profitability Calculator's maths in decimal strings, with closed-form break-even and target prices. Existing operations and fixtures unchanged.

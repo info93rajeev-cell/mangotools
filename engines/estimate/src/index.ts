@@ -1,5 +1,6 @@
 import type { EngineModule } from '@mangotools/core';
 import { messages } from './errors.ts';
+import { homePlan } from './operations/home-plan/operation.ts';
 import { marketplaceManualProfitability } from './operations/marketplace-manual-profitability/operation.ts';
 import { pricingMargin } from './operations/pricing-margin/operation.ts';
 import { sellerProfitability } from './operations/seller-profitability/operation.ts';
@@ -12,6 +13,7 @@ export const engine: EngineModule = {
     taxGst,
     pricingMargin,
     sellerProfitability,
+    homePlan,
     marketplaceManualProfitability,
     sellerUnitEconomics,
   ],
@@ -19,6 +21,7 @@ export const engine: EngineModule = {
 };
 
 export {
+  homePlan,
   marketplaceManualProfitability,
   pricingMargin,
   sellerProfitability,

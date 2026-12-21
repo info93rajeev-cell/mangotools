@@ -26,6 +26,9 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_BREAK_EVEN_NOT_DETERMINABLE:
     'A break-even price cannot be calculated for these settings.',
   ESTIMATE_MARGIN_UNDEFINED: 'Margin cannot be calculated when recognised revenue is zero.',
+  ESTIMATE_AREA_ZERO: 'Enter a positive area per floor.',
+  ESTIMATE_UNKNOWN_MATERIAL: 'Enter a rate for a listed material.',
+  ESTIMATE_BUDGET_TALK_ONLY: 'first budget talk only; not an order quantity',
   ESTIMATE_ROI_UNDEFINED: 'ROI cannot be calculated when total investment is zero.',
   ESTIMATE_EFFECTIVE_FEE_UNDEFINED: 'The effective fee cannot be calculated when revenue is zero.',
 };
