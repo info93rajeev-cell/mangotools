@@ -6,6 +6,7 @@
 import type {
   ConstructionMemberInput,
   ConstructionPlannerEngineOutput,
+  ConstructionPlannerProvenance,
 } from '@mangotools/engine-civil';
 
 export interface ProjectOverview {
@@ -47,6 +48,7 @@ export interface ProjectRevision {
   comment: string;
   members: ConstructionMemberInput[];
   calculationOutput?: ConstructionPlannerEngineOutput;
+  provenance?: ConstructionPlannerProvenance;
 }
 
 export interface ConstructionProject {

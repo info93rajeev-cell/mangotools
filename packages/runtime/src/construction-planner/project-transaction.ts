@@ -1,5 +1,5 @@
 import { drawingWrites } from './drawing-writes.ts';
-import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
+import { migrateConstructionProject } from './project-migration.ts';
 import { assertRevisionsImmutable, cloneVal, STORE_DRAWINGS, STORE_PROJECTS } from './storage.ts';
 import type { ConstructionProject } from './types.ts';
 
@@ -10,8 +10,7 @@ function nextSavedProject(project: ConstructionProject, existing?: ConstructionP
     );
   if (existing) assertRevisionsImmutable(existing, project);
   return {
-    ...cloneVal(project),
-    schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
+    ...cloneVal(migrateConstructionProject(project)),
     version: existing ? existing.version + 1 : (project.version ?? 1),
   };
 }

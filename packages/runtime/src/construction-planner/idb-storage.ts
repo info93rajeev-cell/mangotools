@@ -2,6 +2,7 @@
  * IndexedDB operations and store implementation for Construction Project Planner.
  */
 
+import { migrateConstructionProject, migrateStoredProjects } from './project-migration.ts';
 import { saveProjectTransaction } from './project-transaction.ts';
 import {
   cloneVal,
@@ -42,7 +43,7 @@ function createUnavailableStore(reason: string): ProjectStore {
 function openIdbDatabase(factory: IDBFactory): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = factory.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = (event) => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_PROJECTS)) {
         db.createObjectStore(STORE_PROJECTS, { keyPath: 'id' });
@@ -53,8 +54,13 @@ function openIdbDatabase(factory: IDBFactory): Promise<IDBDatabase> {
         });
         dwgStore.createIndex('by_project', 'projectId', { unique: false });
       }
+      if (event.oldVersion === 1 && req.transaction)
+        migrateStoredProjects(req.transaction.objectStore(STORE_PROJECTS));
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      req.result.onversionchange = () => req.result.close();
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error ?? new StorageUnavailableError());
   });
 }
@@ -150,7 +156,7 @@ function restoreTransaction(
         return;
       }
       for (const drawing of previous?.drawings ?? []) binaries.delete([project.id, drawing.id]);
-      projects.put(cloneVal(project));
+      projects.put(cloneVal(migrateConstructionProject(project)));
       for (const [id, data] of drawings)
         binaries.put({ projectId: project.id, drawingId: id, data });
     };

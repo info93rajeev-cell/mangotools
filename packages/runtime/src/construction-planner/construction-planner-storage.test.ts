@@ -2,6 +2,7 @@ import type { ColumnMemberInput, FootingMemberInput, TrackedValue } from '@mango
 import { describe, expect, it } from 'vitest';
 import {
   type ConstructionProject,
+  CURRENT_SCHEMA_VERSION,
   createMemoryProjectStore,
   createProjectStore,
   type DrawingAttachment,
@@ -77,7 +78,7 @@ function createSampleProject(id: string, name: string): ConstructionProject {
   };
 
   return {
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     version: 1,
     id,
     name,

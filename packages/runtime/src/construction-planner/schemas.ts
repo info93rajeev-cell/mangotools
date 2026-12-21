@@ -2,9 +2,10 @@
  * Zod validation schemas for Construction Project Planner storage and export files.
  */
 
+import { constructionPlannerProvenance } from '@mangotools/engine-civil';
 import { z } from 'zod';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const projectOverviewSchema = z.object({
   location: z.string(),
@@ -41,6 +42,7 @@ export const projectRevisionSchema = z.object({
   comment: z.string(),
   members: z.array(z.record(z.string(), z.unknown())),
   calculationOutput: z.record(z.string(), z.unknown()).optional(),
+  provenance: constructionPlannerProvenance.optional(),
 });
 
 export const constructionProjectSchema = z.object({
