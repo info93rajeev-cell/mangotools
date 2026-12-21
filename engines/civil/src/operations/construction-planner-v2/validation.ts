@@ -84,6 +84,26 @@ function checkGeometry(m: Member, path: string) {
   return ok(true);
 }
 
+function checkEnds(m: Member, path: string) {
+  if (m.memberType === 'beam') {
+    const leg = m.topBarEndHookLengthMm;
+    if (m.hangerEnds !== 'straight' && !leg)
+      return err('CIVIL_MISSING_INPUT', { path: `${path}.topBarEndHookLengthMm` });
+    if (leg && (m.hangerEnds === 'straight') !== (compare(mm(leg), '0') === 0))
+      return err('CIVIL_LEG_MISMATCH', { path: `${path}.topBarEndHookLengthMm.value` });
+  }
+  if (m.memberType !== 'column' || !m.dowels) return ok(true);
+  const d = m.dowels;
+  const key = `${path}.dowels.`;
+  if (!Object.hasOwn(IS_1786_NOMINAL_WEIGHTS_KG_PER_M, mm(d.diameterMm)))
+    return err('CIVIL_BAR_DIAMETER', { path: `${key}diameterMm.value` });
+  if ((d.bend === 'straight') !== (compare(mm(d.legMm), '0') === 0))
+    return err('CIVIL_LEG_MISMATCH', { path: `${key}legMm.value` });
+  if (m.cuttingMethod.value === 'is2502-method-a' && d.bend === 'u')
+    return err('CIVIL_UNSUPPORTED_METHOD_A', { path: `${key}bend` });
+  return ok(true);
+}
+
 export function validate(members: Member[]) {
   const warnings: OpWarning[] = [];
   if (!members.length) return err('CIVIL_NO_MEMBERS_ENTERED', { path: 'members' });
@@ -91,6 +111,8 @@ export function validate(members: Member[]) {
     const path = `members.${i}`;
     const geometry = checkGeometry(m, path);
     if (!geometry.ok) return geometry;
+    const ends = checkEnds(m, path);
+    if (!ends.ok) return ends;
     const method = checkMethod(m, path);
     if (!method.ok) return method;
     for (const [field, s, axis] of spacing(m)) {
