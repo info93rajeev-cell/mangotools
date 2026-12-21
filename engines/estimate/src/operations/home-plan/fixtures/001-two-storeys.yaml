@@ -1,0 +1,16 @@
+id: 001-two-storeys
+operation: estimate.home.plan@1
+source: { type: hand-verified, citation: "tasks/TASK-CP-ENGINES.md CP-4. Total 2000 sq ft. Cement 0.35 to 0.50 and steel 3 to 4.5 per sq ft. Phase shares 0, 15, 25, 20, 40, 0 from site-stage-template.yaml." }
+input: { builtUpAreaSqFtPerFloor: "1000", storeys: 2, totalBudget: "5000000" }
+match: subset
+expected:
+  totalAreaSqFt: "2000"
+  ranges:
+    cement: { unit: "50 kg bag", low: "700", high: "1000" }
+    steel: { unit: kg, low: "6000", high: "9000" }
+  budgetByPhase:
+    foundation: "750000.00"
+    structure: "1250000.00"
+    walls: "1000000.00"
+    finishing: "2000000.00"
+expectedWarnings: [ESTIMATE_BUDGET_TALK_ONLY]

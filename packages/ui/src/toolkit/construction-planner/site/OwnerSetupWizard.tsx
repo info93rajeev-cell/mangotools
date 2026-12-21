@@ -1,5 +1,7 @@
+import type { HomePlanInput } from '@mangotools/runtime';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
 import {
   AreaStep,
   BudgetStep,
@@ -23,6 +25,7 @@ interface OwnerSetupWizardProps {
   lang: SiteLanguage;
   busy: boolean;
   initialName?: string;
+  initialPlan?: HomePlanInput;
   onCancel: () => void;
   onComplete: (result: OwnerWizardResult) => Promise<void>;
 }
@@ -111,10 +114,11 @@ export function OwnerSetupWizard({
   lang,
   busy,
   initialName = '',
+  initialPlan,
   onCancel,
   onComplete,
 }: OwnerSetupWizardProps) {
-  const state = useOwnerWizardState(lang, initialName, onComplete);
+  const state = useOwnerWizardState(lang, initialName, onComplete, initialPlan);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -140,6 +144,12 @@ export function OwnerSetupWizard({
         {stepHeadingText(state.step, lang)}
       </h2>
       <form class={css.siteShell} onSubmit={state.handleNext}>
+        {(state.step === 3 || state.error.includes(':') || state.error.includes('रिकॉर्ड')) &&
+          state.error && (
+            <InlineAlert tone="danger" role="alert">
+              <p>{state.error}</p>
+            </InlineAlert>
+          )}
         <WizardStepBody state={state} lang={lang} />
         <div class={css.wizardActions}>
           {state.step > 1 && (
