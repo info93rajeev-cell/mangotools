@@ -1,4 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { localFileDate, projectFileSlug } from './projectFileName.ts';
 import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
 import { reportStrings as t } from './reportStrings.ts';
@@ -29,10 +30,9 @@ export function csvCell(value: string): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 export function bbsCsv(project: ConstructionProject, revisionNumber: number): string {
-  const output = project.revisions.find(
-    (r) => r.revisionNumber === revisionNumber,
-  )?.calculationOutput;
-  if (!output) throw new Error(t.noOutput);
+  const revision = project.revisions.find((r) => r.revisionNumber === revisionNumber);
+  if (!revision?.calculationOutput) throw new Error(t.noOutput);
+  const versions = revisionProvenanceValues(revision);
   const headers = [
     t.projectId,
     t.projectName,
@@ -40,8 +40,9 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     ...BBS_COLUMNS.map(([, label]) => label),
     t.shape,
     t.dimensions,
+    ...PROVENANCE_COLUMNS,
   ];
-  const rows = output.bbsItems.map((item) => [
+  const rows = revision.calculationOutput.bbsItems.map((item) => [
     project.id,
     project.name,
     String(revisionNumber),
@@ -50,6 +51,7 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     Object.entries(item.shapeDetails.dimensionsMm)
       .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
       .join('; '),
+    ...versions,
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }

@@ -1,4 +1,8 @@
-import type { ConstructionProject, ProjectOverview } from '@mangotools/runtime';
+import {
+  type ConstructionProject,
+  CURRENT_SCHEMA_VERSION,
+  type ProjectOverview,
+} from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { formatPlannerDate } from './quantityFormat.ts';
 import type { ProjectSummaryMetrics, RecentWorkItem, SheetMetadata } from './types.ts';
@@ -20,7 +24,7 @@ export function createEmptyProject(id: string, now: string): ConstructionProject
   return {
     id,
     name: t.newProjectName,
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     version: 1,
     createdAt: now,
     updatedAt: now,

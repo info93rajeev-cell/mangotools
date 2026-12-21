@@ -41,6 +41,10 @@ browser integration remains PR 6C evidence. No production preset, tool or page i
 
 ## Changelog
 
+- Construction Planner shows saved engine and reference data versions in the print report and
+  revision history and appends both versions to each BBS CSV data row. Legacy calculations keep
+  their unrecorded status, and empty revisions show that no calculation has been saved.
+
 - Logistics studios (CBM, Volumetric Weight, Pallet Loading, Container Loading): in single-column
   layouts (phone and tablet) the visualization / reference-image panel now comes first, above the
   input cards. Results and actions stay below the inputs. CSS `order` only; desktop unchanged.

@@ -1,4 +1,4 @@
-import type { ProjectOverview } from '@mangotools/runtime';
+import type { ConstructionProject, ProjectOverview } from '@mangotools/runtime';
 import { reportStrings as t } from './reportStrings.ts';
 
 export function printOverview(overview: ProjectOverview): string[][] {
@@ -15,10 +15,17 @@ export function printPageRules(): string {
   }`;
 }
 
-export function printProvenance() {
-  // Issue #384 tracks capturing version data when saving a revision.
+export const PROVENANCE_COLUMNS = [t.engineVersion, t.referenceDataVersion] as const;
+
+export function revisionProvenanceValues(revision: ConstructionProject['revisions'][number]) {
+  const provenance = revision.provenance;
   return [
-    [t.engineVersion, t.versionNotRecorded],
-    [t.referenceDataVersion, t.versionNotRecorded],
+    provenance?.engineVersion ?? t.versionNotRecorded,
+    provenance?.referenceDataVersion ?? t.versionNotRecorded,
   ] as const;
+}
+
+export function printProvenance(revision: ConstructionProject['revisions'][number]) {
+  const values = revisionProvenanceValues(revision);
+  return PROVENANCE_COLUMNS.map((label, index) => [label, values[index]] as const);
 }
