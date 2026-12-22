@@ -3,6 +3,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   createEmptySite,
 } from '@mangotools/runtime';
+import { createSampleBuildModel } from './model/sampleBuildModel.ts';
 import { createSampleMemberLinks, createSampleStages } from './sampleDrawingAssets.ts';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
@@ -232,6 +233,7 @@ export function createSampleProject(): ConstructionProject {
       stages: createSampleStages(),
     },
     memberLinks: createSampleMemberLinks(),
+    buildModel: createSampleBuildModel(),
     revisions: [
       {
         revisionNumber: 1,

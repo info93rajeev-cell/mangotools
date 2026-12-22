@@ -10,8 +10,8 @@ export const dwgStrings = {
   reattachBtn: { hi: 'फ़ाइल बदलें', en: 'Reattach selected drawing file' },
   selectSheetLabel: { hi: 'शीट चुनें', en: 'Drawing sheet' },
   manualNotice: {
-    hi: 'कुछ भी अपने आप नहीं पढ़ा जाता — हिस्से हाथ से चिह्नित करें और नाप जाँचें। ज़ूम पैमाना नहीं है।',
-    en: 'Nothing is detected automatically — mark parts manually and confirm dimensions. Zoom is not a measurement scale.',
+    hi: 'नाप अपने आप नहीं पढ़ी जाती। “हिस्से ढूँढें” सिर्फ़ नाम और जगह का सुझाव देता है, हर हिस्सा ड्रॉइंग से मिलाएँ। ज़ूम पैमाना नहीं है।',
+    en: 'Sizes are never read automatically. “Find parts” only suggests names and places, so check each one against the drawing. Zoom is not a measurement scale.',
   },
   filterFloor: { hi: 'मंज़िल', en: 'Floor' },
   filterType: { hi: 'प्रकार', en: 'Type' },

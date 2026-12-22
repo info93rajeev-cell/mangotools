@@ -48,7 +48,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
     // Toolbar controls sit directly above drawing
     await expect(page.getByRole('button', { name: 'ज़ूम बढ़ाएँ' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'हिस्सा चिह्नित करें' })).toBeVisible();
-    await expect(page.getByText(/कुछ भी अपने आप नहीं पढ़ा जाता/)).toBeVisible();
+    await expect(page.getByText(/नाप अपने आप नहीं पढ़ी जाती/)).toBeVisible();
     await expectAccessible(page, 390);
 
     // Tapping a marked area on the drawing opens Selected Part bottom sheet

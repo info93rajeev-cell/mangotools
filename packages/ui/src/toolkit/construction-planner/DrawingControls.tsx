@@ -1,5 +1,6 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { partTagText, partTagStrings as ps } from './drawingPartTagsStrings.ts';
 import css from './drawingViewer.module.css';
 import { clampDrawingZoom } from './drawingViewGeometry.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
@@ -18,6 +19,8 @@ interface Props {
   markingMode?: boolean;
   hasSheet?: boolean;
   onToggleMarking?: () => void;
+  onFindParts?: () => void;
+  findingParts?: boolean;
   onReattach?: () => void;
 }
 
@@ -183,6 +186,17 @@ export function DrawingControls(props: Props) {
             />
             <span>/ {props.pages}</span>
           </label>
+        )}
+        {props.onFindParts && (
+          <button
+            type="button"
+            class={wsCss.markToggleBtn}
+            disabled={!hasSheet || props.findingParts}
+            onClick={props.onFindParts}
+          >
+            <Icon name="search" />
+            <span>{partTagText(ps.findBtn, lang)}</span>
+          </button>
         )}
         {props.onToggleMarking && (
           <button

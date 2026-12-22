@@ -130,6 +130,14 @@
   padding: 0 8px;
 }
 
+@media (max-width: 640px) {
+  .langBtn.langBtnCompact {
+    min-width: 44px;
+    min-height: 36px;
+    font-size: 0.75rem;
+  }
+}
+
 .langSingleBtn {
   min-height: 44px;
   padding-inline: 10px;
