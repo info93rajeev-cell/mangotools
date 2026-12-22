@@ -107,7 +107,6 @@ width and height rounded with the positions to seven places.
 
 `civil.building.room-parts@1` takes confirmed room boxes, storey heights, wall segments and explicit choices. Result boxes are schematic markers only. Do not use them for measurement, specifications or quantities. Optional facts are typed by the user.
 
-
 ### `civil.drawing.dxf-entities@1`
 
 Read ASCII DXF model space as decimal drawing coordinates. Confirm one known length even when the written dimension matches `$INSUNITS`. Save DWG and binary drawings as ASCII DXF first. Limits include 8 Mi characters, 300,000 pairs, 512 layers, 20,000 expanded entities, 80,000 points and 12 nested inserts. Layer 0 inherits the insertion layer. Unsupported shapes including bulged polylines, arrays and elliptically scaled arcs are reported for review. No drawing text is executed.
@@ -117,9 +116,9 @@ Read ASCII DXF model space as decimal drawing coordinates. Confirm one known len
 One file per floor. First read layer suggestions. Supply the reviewed mapping, plan rectangle, known length, explicit base and heights before generating any boxes. Optional window overrides and a confirmed rectangular slab with overhang are separate inputs. Orthogonal wall faces 40–600 mm apart enclose spaces. Flood the exterior before naming rooms, report shared regions and unpaired lines, and keep the model unconfirmed. Window outlines must span the faces and door swings must have a wall-aligned endpoint. Review stair runs only on section layers. Limits per area include 800 wall lines, 120 walls and 500 labels. Unread locations in the model review are in millimetres.
 
 ## Changelog
-- CP-17 — Schematic room work (#511).
 - DXF — build reviewable floor geometry from mapped layers (#513).
 - DXF — read bounded ASCII DXF model space (#513).
+- CP-17 — Schematic room work (#511).
 - CP-17 — Read architectural rooms and openings (#505).
 - CP-17 — Read printed structural schedules for review (#505).
 - CP-17 — Place accepted structural marks on a checked grid (#498).

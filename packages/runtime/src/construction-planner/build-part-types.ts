@@ -72,6 +72,8 @@ export interface BuildRoom {
 }
 
 export interface BuildPartLogEntry {
+  /** Local JPEG pixels only. Omit from backups without attachments. */
+  photos?: string[];
   id: string;
   /** Index into the kind's steps. Entries are stored in step order with no gaps. */
   step: number;

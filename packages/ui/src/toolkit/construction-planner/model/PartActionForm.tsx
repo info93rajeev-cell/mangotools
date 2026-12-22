@@ -1,10 +1,12 @@
 import { BUILD_PART_STEPS, type BuildPart, type SiteRole } from '@mangotools/runtime';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import type { ModelPartPanelProps } from './ModelPartPanel.tsx';
 import { todayIsoDate } from './modelActions.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
+import { photoError, photoText } from './photoStrings.ts';
+import { PhotoPicker, usePhotoDraft } from './StepPhotos.tsx';
 
 function PartOverrideFields(props: {
   lang: SiteLanguage;
@@ -140,7 +142,7 @@ function PartMetaInputs(props: {
   );
 }
 
-export function PartActionForm(props: {
+interface StepProps {
   part: BuildPart;
   lang: SiteLanguage;
   role: SiteRole;
@@ -152,35 +154,99 @@ export function PartActionForm(props: {
   onToggleTomorrow: ModelPartPanelProps['onToggleTomorrow'];
   onWarn: (msg: string) => void;
   guardMessage: string;
-}) {
+}
+function unavailable(part: BuildPart) {
+  return !part.confirmed || part.log.length >= BUILD_PART_STEPS[part.kind].length;
+}
+function useStepForm(props: StepProps) {
   const { part, lang, role, busy, guardBlocked, hardLock, onWarn, guardMessage } = props;
+  const draft = usePhotoDraft();
+  const [saving, setSaving] = useState(false);
   const [date, setDate] = useState(() => todayIsoDate());
   const [by, setBy] = useState('');
   const [note, setNote] = useState('');
   const [overrideOn, setOverrideOn] = useState(false);
   const [overrideName, setOverrideName] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
-  useEffect(() => {
-    setNote('');
-  }, [part.id]);
-  useEffect(() => {
+  // The form is keyed by part. Clear override inputs only after the write succeeds.
+  function resetOverride() {
     setOverrideOn(false);
     setOverrideReason('');
-  }, [part.id, part.log.length]);
+  }
   const canOverride = guardBlocked && !hardLock && role === 'engineer' && part.confirmed;
+  const disabled = busy || saving || draft.reading || unavailable(part);
+  const blocked = guardBlocked && !(canOverride && overrideOn);
+  const missing = guardBlocked && (!overrideName.trim() || !overrideReason.trim());
+  const photos = draft.photos.length ? { photos: draft.photos } : {};
   const submit = async (e: Event) => {
     e.preventDefault();
-    if (!part.confirmed || part.log.length >= BUILD_PART_STEPS[part.kind].length) return;
-    if (guardBlocked && !(canOverride && overrideOn))
-      return onWarn(`${modelText(ms.guardBlockedPrefix, lang)}${guardMessage}`);
-    if (guardBlocked && (!overrideName.trim() || !overrideReason.trim()))
-      return onWarn(modelText(ms.overrideMissingFields, lang));
+    if (disabled) return;
+    if (blocked) return onWarn(`${modelText(ms.guardBlockedPrefix, lang)}${guardMessage}`);
+    if (missing) return onWarn(modelText(ms.overrideMissingFields, lang));
     const allowedBy = guardBlocked
       ? { name: overrideName.trim(), reason: overrideReason.trim() }
       : undefined;
-    await props.onRecord({ partId: part.id, date: date || todayIsoDate(), by, note, allowedBy });
-    setNote('');
+    setSaving(true);
+    onWarn('');
+    try {
+      await props.onRecord({
+        partId: part.id,
+        date: date || todayIsoDate(),
+        by,
+        note,
+        allowedBy,
+        ...photos,
+      });
+      setNote('');
+      draft.clear();
+      resetOverride();
+    } catch (error) {
+      onWarn(photoError(error, lang));
+    } finally {
+      setSaving(false);
+    }
   };
+  return {
+    submit,
+    resetOverride,
+    date,
+    by,
+    note,
+    setDate,
+    setBy,
+    setNote,
+    overrideOn,
+    overrideName,
+    overrideReason,
+    setOverrideOn,
+    setOverrideName,
+    setOverrideReason,
+    canOverride,
+    draft,
+    saving,
+  };
+}
+export function PartActionForm(props: StepProps) {
+  const { part, lang, role, busy, onWarn } = props;
+  const {
+    submit,
+    resetOverride,
+    date,
+    by,
+    note,
+    setDate,
+    setBy,
+    setNote,
+    overrideOn,
+    overrideName,
+    overrideReason,
+    setOverrideOn,
+    setOverrideName,
+    setOverrideReason,
+    canOverride,
+    draft,
+    saving,
+  } = useStepForm(props);
   return (
     <form class={css.form} onSubmit={(e) => void submit(e)}>
       <PartMetaInputs
@@ -192,6 +258,9 @@ export function PartActionForm(props: {
         onBy={setBy}
         onNote={setNote}
       />
+      {part.confirmed && part.log.length < BUILD_PART_STEPS[part.kind].length && (
+        <PhotoPicker lang={lang} draft={draft} busy={busy || saving} />
+      )}
       {canOverride && (
         <PartOverrideFields
           lang={lang}
@@ -207,8 +276,18 @@ export function PartActionForm(props: {
         part={part}
         lang={lang}
         role={role}
-        busy={busy}
-        onUndo={props.onUndo}
+        busy={busy || draft.reading || saving}
+        onUndo={async (id) => {
+          const last = part.log.at(-1);
+          if (last?.photos?.length && !window.confirm(photoText('undo', lang))) return;
+          try {
+            await props.onUndo(id, last?.id);
+            onWarn('');
+            resetOverride();
+          } catch (error) {
+            onWarn(photoError(error, lang));
+          }
+        }}
         onToggleTomorrow={props.onToggleTomorrow}
       />
     </form>

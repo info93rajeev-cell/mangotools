@@ -1,6 +1,8 @@
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 export function localizeBackupError(message: string, lang: SiteLanguage): string {
+  if (lang === 'en' && message.includes('exceeds maximum limit of 25 MB'))
+    return 'This backup exceeds 25 MB. Export without drawings and photos.';
   if (lang !== 'hi') return message;
   if (message.includes('corrupted or unparseable JSON')) {
     return 'अमान्य प्रोजेक्ट फ़ाइल: JSON ख़राब है या पढ़ा नहीं जा सकता।';
@@ -15,7 +17,7 @@ export function localizeBackupError(message: string, lang: SiteLanguage): string
     return 'कोई ड्रॉइंग फ़ाइल उपलब्ध नहीं है। बिना ड्रॉइंग के बैकअप लें या फ़ाइल दोबारा जोड़ें।';
   }
   if (message.includes('exceeds') || message.includes('size')) {
-    return 'बैकअप फ़ाइल आकार सीमा से बड़ी है। बिना ड्रॉइंग के बैकअप लें।';
+    return 'बैकअप 25 MB से बड़ा है। ड्रॉइंग और फ़ोटो के बिना बैकअप लें।';
   }
   return message;
 }
@@ -29,8 +31,8 @@ export const backupModalStrings = {
     en: 'Download your full project data as a portable .json backup file.',
   },
   includeDrawings: {
-    hi: 'अपलोड की गई ड्रॉइंग फ़ाइलें भी शामिल करें (अधिकतम 25 MB)',
-    en: 'Include uploaded drawing sheets (max 25 MB)',
+    hi: 'अपलोड की गई ड्रॉइंग फ़ाइलें और काम की फ़ोटो भी शामिल करें (कुल 25 MB)',
+    en: 'Include uploaded drawing sheets and work photos (25 MB total)',
   },
   exportBtn: { hi: 'प्रोजेक्ट बैकअप डाउनलोड करें (.json)', en: 'Export Project (.json)' },
   importSection: { hi: 'पुराना बैकअप खोलें', en: 'Open project backup' },

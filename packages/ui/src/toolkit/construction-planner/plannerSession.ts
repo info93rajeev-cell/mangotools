@@ -39,7 +39,9 @@ export class PlannerSession {
   update(change: Update, drawings?: Map<string, ArrayBuffer>): Promise<void> {
     if (!this.project) return Promise.reject(new Error(t.createFirst));
     const generation = ++this.generation;
-    this.project = change(this.project);
+    const previous = this.project;
+    this.project = change(previous);
+    const modelEdit = previous.buildModel !== this.project.buildModel;
     this.listener(this.project, 'saving', '');
     const operation = this.queue.then(async () => {
       if (this.failure) throw this.failure;
@@ -55,6 +57,18 @@ export class PlannerSession {
       }
     });
     this.queue = operation.catch((error: unknown) => {
+      // Keep the last committed step visible and allow retry with the same draft after quota failure.
+      if (
+        modelEdit &&
+        generation === this.generation &&
+        !this.failure &&
+        error instanceof Error &&
+        /quota|storage full|disk full/i.test(`${error.name} ${error.message}`)
+      ) {
+        this.project = this.committed;
+        this.listener(this.project, 'error', '');
+        return;
+      }
       this.failure = error instanceof Error ? error : new Error(t.saveFailed);
       this.listener(this.project, 'error', this.failure.message);
     });
