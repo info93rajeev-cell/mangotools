@@ -1,6 +1,7 @@
 import { defineOperation, type OpWarning, ok, type WorkingStep, warning } from '@mangotools/core';
 import { add, compare, div, isZero, mul, sub, toFixedString } from '@mangotools/engine-numeric';
 import { z } from 'zod';
+import { openDues } from './dues.ts';
 import { labourBook } from './labour.ts';
 import { type LedgerInput, ledgerInput, ledgerOutput } from './schema.ts';
 import { materialBook } from './stock.ts';
@@ -36,6 +37,7 @@ function calculate(input: LedgerInput) {
   const totalCost = toFixedString(cost, 2);
   const cashPaid = toFixedString(cash, 2);
   const payable = toFixedString(sub(cost, cash), 2);
+  const dues = openDues(input, people.workers);
   const working: WorkingStep[] = [
     {
       ref: 'totalCost',
@@ -49,6 +51,12 @@ function calculate(input: LedgerInput) {
       variables: { totalCost, cashPaid },
       result: payable,
     },
+    {
+      ref: 'dueToPay',
+      formulaKey: 'siteLedger.dueToPay',
+      variables: { workerAdvance: dues.workerAdvance },
+      result: dues.dueToPay,
+    },
   ];
   return ok(
     {
@@ -61,6 +69,7 @@ function calculate(input: LedgerInput) {
       totalCost,
       cashPaid,
       payable,
+      ...dues,
       ...budget(input.totalBudget, totalCost, warnings),
       working,
     },

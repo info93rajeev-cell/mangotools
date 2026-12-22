@@ -12,13 +12,14 @@ import type { SiteLanguage } from './site/siteStrings.ts';
 
 export function useDrawingProposals(opts: {
   drawingId: string | undefined;
+  sheetNumber: string | undefined;
   page: number;
   pdf: PDFDocumentProxy | null;
   imageUrl: string | null;
   lang: SiteLanguage;
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
 }) {
-  const { drawingId, page, pdf, imageUrl, lang, onUpdateProject } = opts;
+  const { drawingId, sheetNumber, page, pdf, imageUrl, lang, onUpdateProject } = opts;
   const [proposals, setProposals] = useState<ProposedPart[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [finding, setFinding] = useState(false);
@@ -43,7 +44,7 @@ export function useDrawingProposals(opts: {
     try {
       const items = await extractPdfTextItems(pdf, page);
       const view = (await pdf.getPage(page)).getViewport({ scale: 1 });
-      const res = await findProposedParts(items, drawingId, page, view);
+      const res = await findProposedParts(items, drawingId, page, view, sheetNumber);
       setProposals(res.proposals);
       if (res.status === 'no-text') setStatusMsg(partTagText(ps.noTextScanNotice, lang));
       else if (res.status === 'none') setStatusMsg(partTagText(ps.noneFoundNotice, lang));

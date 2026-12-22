@@ -82,6 +82,8 @@ export const siteLedgerOutputSchema = z.strictObject({
   totalCost: amountSchema,
   cashPaid: amountSchema,
   payable: amountSchema,
+  dueToPay: amountSchema,
+  workerAdvance: amountSchema,
   budgetRemaining: amountSchema.nullable(),
   budgetUsedPercent: amountSchema.nullable(),
   working: z
