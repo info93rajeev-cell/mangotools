@@ -36,16 +36,16 @@ function HighWageConfirm({
   onToggle: (v: boolean) => void;
 }) {
   return (
-    <label style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '0.875rem' }}>
+    <label class={css.highWageConfirm}>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onToggle(e.currentTarget.checked)}
       />
       <span>
-        {lang === 'hi'
-          ? `हाँ, दैनिक मज़दूरी ₹${dailyWage} सही है।`
-          : `Yes, daily wage ₹${dailyWage} is correct.`}
+        {lb.highWageConfirmPrefix[lang]}
+        {dailyWage}
+        {lb.highWageConfirmSuffix[lang]}
       </span>
     </label>
   );
@@ -98,11 +98,7 @@ export function SiteWorkerForm({ initial, lang, busy, onCancel, onSave }: SiteWo
       return;
     }
     if (isHighWage && !highWageConfirmed) {
-      setError(
-        lang === 'hi'
-          ? 'दैनिक मज़दूरी ₹5,000 से ज़्यादा है — कृपया नीचे पुष्टि करके दोबारा सहेजें।'
-          : 'Daily wage is above ₹5,000 — please tick the confirmation below before saving.',
-      );
+      setError(lb.highWageWarning[lang]);
       return;
     }
     setError('');

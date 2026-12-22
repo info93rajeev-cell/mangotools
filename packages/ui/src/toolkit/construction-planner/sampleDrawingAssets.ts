@@ -219,7 +219,7 @@ export function createSampleMemberLinks(): MemberSiteLink[] {
       memberId: 'f1-footing-set',
       marks: SAMPLE_PLAN_MARKS['f1-footing-set'] ?? [],
       stageId: 'footing',
-      done: [{ id: 'sample-done-f1-1', date: '2026-11-18', count: 8 }],
+      done: [{ id: 'sample-done-f1-1', date: '2026-11-18', count: 12 }],
     },
     {
       memberId: 'c3-column-cage',

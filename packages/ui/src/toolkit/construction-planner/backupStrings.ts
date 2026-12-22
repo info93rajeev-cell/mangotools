@@ -21,7 +21,7 @@ export function localizeBackupError(message: string, lang: SiteLanguage): string
 }
 
 export const backupModalStrings = {
-  title: { hi: 'बैकअप और रिस्टोर', en: 'Backup & Restore' },
+  title: { hi: 'बैकअप और रिस्टोर', en: 'Backup / Restore' },
   close: { hi: 'बंद करें', en: 'Close' },
   exportSection: { hi: 'बैकअप डाउनलोड करें', en: 'Export Project' },
   exportHelp: {
@@ -43,8 +43,8 @@ export const backupModalStrings = {
     en: 'Choose project backup file (.json)',
   },
   conflictTitle: { hi: 'यह प्रोजेक्ट पहले से मौजूद है', en: 'Project already exists' },
-  replaceBtn: { hi: 'पुराना बदलें', en: 'Replace existing' },
-  copyBtn: { hi: 'नई कॉपी बनाएँ', en: 'Save as copy' },
+  replaceBtn: { hi: 'पुराना बदलें', en: 'Replace Existing' },
+  copyBtn: { hi: 'नई कॉपी बनाएँ', en: 'Import as Copy' },
   cancelBtn: { hi: 'रद्द करें', en: 'Cancel' },
   exportFail: { hi: 'बैकअप डाउनलोड नहीं हो सका।', en: 'Could not export project backup.' },
   importFail: { hi: 'बैकअप फ़ाइल नहीं खोली जा सकी।', en: 'Could not import project backup.' },

@@ -18,6 +18,7 @@ interface SheetListSidebarProps {
 }
 
 const CATEGORY_ORDER: Array<{ id: DrawingCategory; labelKey: keyof typeof es }> = [
+  { id: 'unsorted', labelKey: 'unsortedLabel' },
   { id: 'architectural', labelKey: 'archPlanLabel' },
   { id: 'structural', labelKey: 'structPlanLabel' },
   { id: 'section-elevation', labelKey: 'secElevLabel' },

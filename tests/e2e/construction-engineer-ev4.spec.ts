@@ -21,48 +21,48 @@ test.describe('EV-4 Site Work Progress, Owner Summary & Revisions/Reports', () =
     await page.getByRole('button', { name: 'उदाहरण प्रोजेक्ट', exact: true }).click();
     await expect(page.getByText('P01 · Residence + Office (G+3)').first()).toBeVisible();
 
-    // 1. Open Site -> Work in Engineer mode and inspect footing stage member progress
+    // 1. Open Site -> Work in Engineer mode and inspect ground-floor columns stage member progress
     await page.getByRole('button', { name: 'साइट', exact: true }).click();
     await page.getByRole('tab', { name: /काम/ }).click();
-    const footingCard = page.locator('[data-stage-id="footing"]');
-    await footingCard.getByRole('button').first().click();
+    const colCard = page.locator('[data-stage-id="columns@0"]');
+    await colCard.getByRole('button').first().click();
 
-    await expect(footingCard.getByText('इस चरण से जुड़े हिस्से')).toBeVisible();
-    await expect(footingCard.getByText(/m³ कंक्रीट · .* kg सरिया बाकी/)).toBeVisible();
+    await expect(colCard.getByText('इस चरण से जुड़े हिस्से')).toBeVisible();
+    await expect(colCard.getByText(/m³ कंक्रीट · .* kg सरिया बाकी/)).toBeVisible();
 
     // Log 1 piece via inline form, verify done increments, then Undo
-    const undoBtns = footingCard.getByRole('button', { name: /हटाएँ \(Undo\)/ });
+    const undoBtns = colCard.getByRole('button', { name: /हटाएँ \(Undo\)/ });
     const initialCount = await undoBtns.count();
-    await footingCard.getByRole('button', { name: 'आज का काम लिखें', exact: true }).click();
-    await footingCard.getByLabel('आज पूरे हुए नग').fill('1');
-    await footingCard.getByRole('button', { name: 'काम दर्ज करें', exact: true }).click();
+    await colCard.getByRole('button', { name: 'आज का काम लिखें', exact: true }).click();
+    await colCard.getByLabel('आज पूरे हुए नग').fill('1');
+    await colCard.getByRole('button', { name: 'काम दर्ज करें', exact: true }).click();
     await expect(undoBtns).toHaveCount(initialCount + 1);
     await undoBtns.last().click();
     await expect(undoBtns).toHaveCount(initialCount);
 
     // Log 1 piece again so Owner view sees concrete progress too
-    await footingCard.getByRole('button', { name: 'आज का काम लिखें', exact: true }).click();
-    await footingCard.getByLabel('आज पूरे हुए नग').fill('1');
-    await footingCard.getByRole('button', { name: 'काम दर्ज करें', exact: true }).click();
+    await colCard.getByRole('button', { name: 'आज का काम लिखें', exact: true }).click();
+    await colCard.getByLabel('आज पूरे हुए नग').fill('1');
+    await colCard.getByRole('button', { name: 'काम दर्ज करें', exact: true }).click();
     await expect(undoBtns).toHaveCount(initialCount + 1);
 
-    // Finish guard: ensure footing is in-progress with checklist ticked, then finish -> warns of remaining parts!
-    const startBtn = footingCard.getByRole('button', { name: 'काम शुरू करें', exact: true });
+    // Finish guard: ensure columns stage is in-progress with checklist ticked, then finish -> warns of remaining parts!
+    const startBtn = colCard.getByRole('button', { name: 'काम शुरू करें', exact: true });
     if (await startBtn.isVisible()) {
       await startBtn.click();
-      const startAnyway = footingCard.getByRole('button', { name: 'फिर भी काम शुरू करें' });
+      const startAnyway = colCard.getByRole('button', { name: 'फिर भी काम शुरू करें' });
       if (await startAnyway.isVisible()) await startAnyway.click();
     }
-    const checks = footingCard.getByRole('checkbox');
+    const checks = colCard.getByRole('checkbox');
     const checkCount = await checks.count();
     for (let i = 0; i < checkCount; i++) {
       const box = checks.nth(i);
       if (!(await box.isChecked())) await box.check();
     }
-    await footingCard.getByLabel(/साइट इंजीनियर का नाम/).fill('Er. Sharma');
-    await footingCard.getByRole('button', { name: 'काम पूरा करें', exact: true }).click();
-    await expect(footingCard.getByText(/कुछ हिस्से अभी पूरे नहीं हुए हैं/)).toBeVisible();
-    await footingCard.getByRole('button', { name: 'रद्द करें', exact: true }).click();
+    await colCard.getByLabel(/साइट इंजीनियर का नाम/).fill('Er. Sharma');
+    await colCard.getByRole('button', { name: 'काम पूरा करें', exact: true }).click();
+    await expect(colCard.getByText(/कुछ हिस्से अभी पूरे नहीं हुए हैं/)).toBeVisible();
+    await colCard.getByRole('button', { name: 'रद्द करें', exact: true }).click();
     await expectAccessible(page, 1366);
 
     // 2. Switch to Homeowner Today view and check plain-language progress card

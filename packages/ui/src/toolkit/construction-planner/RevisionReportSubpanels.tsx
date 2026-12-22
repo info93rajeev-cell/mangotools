@@ -56,6 +56,7 @@ export function RevisionHistoryTable({
     reportStr('revision', lang),
     reportStr('created', lang),
     reportStr('comment', lang),
+    lang === 'hi' ? 'स्थिति' : 'Status',
   ];
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard scrolling for responsive table
@@ -76,6 +77,13 @@ export function RevisionHistoryTable({
               <td>#{revision.revisionNumber}</td>
               <td title={revision.createdAt}>{formatPlannerDate(revision.createdAt)}</td>
               <td>{revision.comment}</td>
+              <td>
+                {revision.calculationOutput
+                  ? lang === 'hi'
+                    ? 'गणना उपलब्ध'
+                    : 'Calculated'
+                  : reportStr('noCalculationInRevision', lang)}
+              </td>
             </tr>
           ))}
         </tbody>

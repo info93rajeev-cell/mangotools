@@ -45,6 +45,7 @@ function DrawingRowFields({
           value={row.sheet.category}
           onChange={(event) => change({ category: event.currentTarget.value as DrawingCategory })}
         >
+          <option value="unsorted">{t.unsortedLabel}</option>
           <option value="architectural">{t.archPlanLabel}</option>
           <option value="structural">{t.structPlanLabel}</option>
           <option value="section-elevation">{t.secElevLabel}</option>

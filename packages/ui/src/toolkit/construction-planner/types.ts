@@ -11,6 +11,7 @@ export type WorkspaceTab = PlannerTab | SiteTab;
 export type EngineerGroup = 'engineering' | 'site';
 
 export type DrawingCategory =
+  | 'unsorted'
   | 'architectural'
   | 'structural'
   | 'section-elevation'

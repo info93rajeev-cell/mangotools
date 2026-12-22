@@ -12,7 +12,7 @@ export function emptyDrawingRow(existing?: SheetMetadata): DrawingUploadRow {
       id: crypto.randomUUID(),
       name: '',
       sheetNumber: '',
-      category: 'structural',
+      category: 'unsorted',
       revision: '',
       uploadedAt: '',
       status: 'Draft',

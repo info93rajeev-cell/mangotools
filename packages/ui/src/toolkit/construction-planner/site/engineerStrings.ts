@@ -67,6 +67,7 @@ export const engineerStrings = {
   portionEntireProject: { hi: 'पूरा प्रोजेक्ट', en: 'Entire Project' },
   drawingPackageTitle: { hi: 'ड्रॉइंग पैकेज', en: 'Drawing Package' },
   uploadDrawingsBtn: { hi: 'ड्रॉइंग जोड़ें', en: 'Upload Drawings' },
+  unsortedLabel: { hi: 'बिना छाँटी ड्रॉइंग', en: 'Unsorted drawings' },
   archPlanLabel: { hi: 'वास्तुकला प्लान (Architectural)', en: 'Architectural Plan' },
   structPlanLabel: { hi: 'स्ट्रक्चरल प्लान', en: 'Structural Plan' },
   secElevLabel: { hi: 'सेक्शन / एलिवेशन', en: 'Section / Elevation' },

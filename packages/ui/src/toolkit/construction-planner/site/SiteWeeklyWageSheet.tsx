@@ -41,13 +41,11 @@ function WeeklyWageRow({
 export function SiteWeeklyWageSheet({
   projectName,
   site,
-  selectedDate: _selectedDate,
   lang,
   onPrint,
 }: {
   projectName: string;
   site: SiteManagement;
-  selectedDate: string;
   lang: SiteLanguage;
   onPrint: () => void;
 }) {
