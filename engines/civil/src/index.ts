@@ -12,6 +12,7 @@ import { drawingPartTags } from './operations/drawing-part-tags/operation.ts';
 import { drawingRooms } from './operations/drawing-rooms/operation.ts';
 import { drawingSchedule } from './operations/drawing-schedule/operation.ts';
 import { dxfEntities } from './operations/dxf-entities/operation.ts';
+import { dxfPlan } from './operations/dxf-plan/operation.ts';
 import { excavationVolume } from './operations/excavation-volume/operation.ts';
 import { excavationVolumeV2 } from './operations/excavation-volume-v2/operation.ts';
 import { paintQuantity } from './operations/paint-quantity/operation.ts';
@@ -31,6 +32,7 @@ export const engine: EngineModule = {
     drawingRooms,
     roomParts,
     dxfEntities,
+    dxfPlan,
     drawingPartTags,
     concreteQuantity,
     concreteQuantityV2,
@@ -74,6 +76,7 @@ export {
   drawingRooms,
   drawingSchedule,
   dxfEntities,
+  dxfPlan,
   excavationVolume,
   excavationVolumeV2,
   paintQuantity,
