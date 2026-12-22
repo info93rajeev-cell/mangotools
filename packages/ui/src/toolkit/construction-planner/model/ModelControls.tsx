@@ -10,6 +10,7 @@ import {
   modelStrings as ms,
   zoneLabel,
 } from './modelStrings.ts';
+import { workSlipStrings as ws } from './workSlipStrings.ts';
 
 export function ModelEmptyState({
   lang,
@@ -111,12 +112,16 @@ export function ModelHeaderBar(props: {
   showList: boolean;
   webglFailed: boolean;
   onListMode: (v: boolean) => void;
+  onOpenSlip: () => void;
 }) {
-  const { lang, showList, webglFailed, onListMode } = props;
+  const { lang, showList, webglFailed, onListMode, onOpenSlip } = props;
   return (
     <div class={css.headerRow}>
       <h2 class={css.heading}>{modelText(ms.heading, lang)}</h2>
       <div class={css.row}>
+        <button type="button" class={`${css.pillBtn} ${css.goBtn}`} onClick={onOpenSlip}>
+          {modelText(ws.openBtn, lang)}
+        </button>
         <button
           type="button"
           class={css.pillBtn}
