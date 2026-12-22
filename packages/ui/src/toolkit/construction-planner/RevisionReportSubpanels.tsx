@@ -3,7 +3,6 @@ import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { markCountForSheet, stageTitleForId } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
-import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatPlannerDate, formatQuantity } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
@@ -57,7 +56,6 @@ export function RevisionHistoryTable({
     reportStr('revision', lang),
     reportStr('created', lang),
     reportStr('comment', lang),
-    ...PROVENANCE_COLUMNS,
   ];
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard scrolling for responsive table
@@ -78,13 +76,6 @@ export function RevisionHistoryTable({
               <td>#{revision.revisionNumber}</td>
               <td title={revision.createdAt}>{formatPlannerDate(revision.createdAt)}</td>
               <td>{revision.comment}</td>
-              {revision.calculationOutput ? (
-                revisionProvenanceValues(revision).map((value, index) => (
-                  <td key={PROVENANCE_COLUMNS[index]}>{value}</td>
-                ))
-              ) : (
-                <td colSpan={2}>{reportStr('noCalculationInRevision', lang)}</td>
-              )}
             </tr>
           ))}
         </tbody>

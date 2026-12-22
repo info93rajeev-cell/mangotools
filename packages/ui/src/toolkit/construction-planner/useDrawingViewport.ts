@@ -41,6 +41,12 @@ export function useDrawingViewport(
       ),
     );
   };
+  useEffect(() => {
+    const viewport = ref.current;
+    if (!viewport || viewport.clientWidth >= 640 || !drawingId) return;
+    const timer = window.setTimeout(() => fit('width'), 250);
+    return () => window.clearTimeout(timer);
+  }, [drawingId]);
   return {
     ref,
     fit,
