@@ -1,0 +1,116 @@
+id: 001-s01
+operation: civil.drawing.part-tags@1
+source:
+  type: hand-verified
+  citation: "CP-17 #489, docs/construction-planner/test-house/S-01.pdf p.1, pdf.js 6.5.438 nonblank text boxes. Plan marks counted by hand without schedules."
+input:
+  pageWidth: 1190.551
+  pageHeight: 841.8898
+  items:
+    - {"text":"TEST HOUSE G+1 (7.5 m x 8.5 m c/c)","x":0.7312171,"y":0.8705294,"width":0.1932937,"height":0.0154415}
+    - {"text":"FOOTING AND COLUMN LAYOUT","x":0.7312171,"y":0.8942855,"width":0.1463062,"height":0.0130658}
+    - {"text":"All dimensions in mm. Do not scale.","x":0.7312171,"y":0.9156659,"width":0.1463339,"height":0.0130658}
+    - {"text":"S-01","x":0.7312171,"y":0.9382342,"width":0.0390273,"height":0.0261317}
+    - {"text":"Rev R1","x":0.8068123,"y":0.9489244,"width":0.0308042,"height":0.0130658}
+    - {"text":"22 Dec 2026","x":0.8453222,"y":0.9489244,"width":0.0523875,"height":0.0130658}
+    - {"text":"SOFTWARE TEST DRAWING - NOT DESIGNED BY AN ENGINEER - NOT FOR CONSTRUCTION","x":0.0285582,"y":0.0308829,"width":0.4519084,"height":0.0142536}
+    - {"text":"1","x":0.1567879,"y":0.0782642,"width":0.0056041,"height":0.0142536}
+    - {"text":"2","x":0.3508157,"y":0.0782642,"width":0.0056041,"height":0.0142536}
+    - {"text":"3","x":0.5725618,"y":0.0782642,"width":0.0056041,"height":0.0142536}
+    - {"text":"A","x":0.1080743,"y":0.812327,"width":0.0072773,"height":0.0142536}
+    - {"text":"B","x":0.1080743,"y":0.4987467,"width":0.0072773,"height":0.0142536}
+    - {"text":"C","x":0.1080743,"y":0.145969,"width":0.0072773,"height":0.0142536}
+    - {"text":"3500","x":0.2463296,"y":0.8515245,"width":0.0205485,"height":0.0130658}
+    - {"text":"4000","x":0.0890344,"y":0.6665027,"width":0.0205485,"height":0.0130658}
+    - {"text":"4000","x":0.4542166,"y":0.8515245,"width":0.0205485,"height":0.0130658}
+    - {"text":"4500","x":0.0890344,"y":0.3333237,"width":0.0205485,"height":0.0130658}
+    - {"text":"F1","x":0.1713492,"y":0.8384587,"width":0.0098022,"height":0.011878}
+    - {"text":"F2","x":0.1713492,"y":0.5248784,"width":0.0098022,"height":0.011878}
+    - {"text":"F1","x":0.1713492,"y":0.1721007,"width":0.0098022,"height":0.011878}
+    - {"text":"F2","x":0.365377,"y":0.8384587,"width":0.0098022,"height":0.011878}
+    - {"text":"F3","x":0.365377,"y":0.5248784,"width":0.0098022,"height":0.011878}
+    - {"text":"F2","x":0.365377,"y":0.1721007,"width":0.0098022,"height":0.011878}
+    - {"text":"F1","x":0.5871231,"y":0.8384587,"width":0.0098022,"height":0.011878}
+    - {"text":"F2","x":0.5871231,"y":0.5248784,"width":0.0098022,"height":0.011878}
+    - {"text":"F1","x":0.5871231,"y":0.1721007,"width":0.0098022,"height":0.011878}
+    - {"text":"C1","x":0.1713492,"y":0.7909465,"width":0.011808,"height":0.0130658}
+    - {"text":"C2","x":0.1713492,"y":0.4773663,"width":0.011808,"height":0.0130658}
+    - {"text":"C1","x":0.1713492,"y":0.1245885,"width":0.011808,"height":0.0130658}
+    - {"text":"C2","x":0.365377,"y":0.7909465,"width":0.011808,"height":0.0130658}
+    - {"text":"C3","x":0.365377,"y":0.4773663,"width":0.011808,"height":0.0130658}
+    - {"text":"C2","x":0.365377,"y":0.1245885,"width":0.011808,"height":0.0130658}
+    - {"text":"C1","x":0.5871231,"y":0.7909465,"width":0.011808,"height":0.0130658}
+    - {"text":"C2","x":0.5871231,"y":0.4773663,"width":0.011808,"height":0.0130658}
+    - {"text":"C1","x":0.5871231,"y":0.1245885,"width":0.011808,"height":0.0130658}
+    - {"text":"FOOTING SCHEDULE","x":0.6257607,"y":0.1554714,"width":0.1128402,"height":0.0154415}
+    - {"text":"Mark","x":0.6353474,"y":0.1869482,"width":0.0186241,"height":0.0112841}
+    - {"text":"Nos","x":0.6728206,"y":0.1869482,"width":0.0150733,"height":0.0112841}
+    - {"text":"L","x":0.7157172,"y":0.1869482,"width":0.0048755,"height":0.0112841}
+    - {"text":"W","x":0.7563859,"y":0.1869482,"width":0.0075326,"height":0.0112841}
+    - {"text":"D","x":0.7971691,"y":0.1869482,"width":0.0057612,"height":0.0112841}
+    - {"text":"Bars both ways","x":0.8398571,"y":0.1869482,"width":0.0589765,"height":0.0112841}
+    - {"text":"F1","x":0.6392683,"y":0.2101104,"width":0.0107824,"height":0.0130658}
+    - {"text":"4","x":0.6777887,"y":0.2101104,"width":0.0051371,"height":0.0130658}
+    - {"text":"1200","x":0.7078806,"y":0.2101104,"width":0.0205485,"height":0.0130658}
+    - {"text":"1200","x":0.749878,"y":0.2101104,"width":0.0205485,"height":0.0130658}
+    - {"text":"350","x":0.792344,"y":0.2101104,"width":0.0154114,"height":0.0130658}
+    - {"text":"10 dia @ 150","x":0.8417976,"y":0.2101104,"width":0.0550947,"height":0.0130658}
+    - {"text":"F2","x":0.6392683,"y":0.2350543,"width":0.0107824,"height":0.0130658}
+    - {"text":"4","x":0.6777887,"y":0.2350543,"width":0.0051371,"height":0.0130658}
+    - {"text":"1500","x":0.7078806,"y":0.2350543,"width":0.0205485,"height":0.0130658}
+    - {"text":"1500","x":0.749878,"y":0.2350543,"width":0.0205485,"height":0.0130658}
+    - {"text":"400","x":0.792344,"y":0.2350543,"width":0.0154114,"height":0.0130658}
+    - {"text":"12 dia @ 150","x":0.8417976,"y":0.2350543,"width":0.0550947,"height":0.0130658}
+    - {"text":"F3","x":0.6392683,"y":0.2599982,"width":0.0107824,"height":0.0130658}
+    - {"text":"1","x":0.6777887,"y":0.2599982,"width":0.0051371,"height":0.0130658}
+    - {"text":"1800","x":0.7078806,"y":0.2599982,"width":0.0205485,"height":0.0130658}
+    - {"text":"1800","x":0.749878,"y":0.2599982,"width":0.0205485,"height":0.0130658}
+    - {"text":"450","x":0.792344,"y":0.2599982,"width":0.0154114,"height":0.0130658}
+    - {"text":"12 dia @ 125","x":0.8417976,"y":0.2599982,"width":0.0550947,"height":0.0130658}
+    - {"text":"COLUMN SCHEDULE (per floor, 2 floors)","x":0.6257607,"y":0.333642,"width":0.211114,"height":0.0154415}
+    - {"text":"Mark","x":0.6353474,"y":0.3651188,"width":0.0186241,"height":0.0112841}
+    - {"text":"Nos/floor","x":0.6712457,"y":0.3651188,"width":0.035022,"height":0.0112841}
+    - {"text":"b x D","x":0.7356983,"y":0.3651188,"width":0.0195099,"height":0.0112841}
+    - {"text":"Height","x":0.7876377,"y":0.3651188,"width":0.0248242,"height":0.0112841}
+    - {"text":"Main bars","x":0.838122,"y":0.3651188,"width":0.0372483,"height":0.0112841}
+    - {"text":"Ties","x":0.9138584,"y":0.3651188,"width":0.015967,"height":0.0112841}
+    - {"text":"C1","x":0.6387555,"y":0.388281,"width":0.011808,"height":0.0130658}
+    - {"text":"4","x":0.6861882,"y":0.388281,"width":0.0051371,"height":0.0130658}
+    - {"text":"230 x 300","x":0.7251634,"y":0.388281,"width":0.0405795,"height":0.0130658}
+    - {"text":"3000","x":0.7897755,"y":0.388281,"width":0.0205485,"height":0.0130658}
+    - {"text":"6 - 12 dia","x":0.8374866,"y":0.388281,"width":0.0385191,"height":0.0130658}
+    - {"text":"8 @ 150","x":0.9043107,"y":0.388281,"width":0.0350636,"height":0.0130658}
+    - {"text":"C2","x":0.6387555,"y":0.4132249,"width":0.011808,"height":0.0130658}
+    - {"text":"4","x":0.6861882,"y":0.4132249,"width":0.0051371,"height":0.0130658}
+    - {"text":"230 x 380","x":0.7251634,"y":0.4132249,"width":0.0405795,"height":0.0130658}
+    - {"text":"3000","x":0.7897755,"y":0.4132249,"width":0.0205485,"height":0.0130658}
+    - {"text":"6 - 16 dia","x":0.8374866,"y":0.4132249,"width":0.0385191,"height":0.0130658}
+    - {"text":"8 @ 150","x":0.9043107,"y":0.4132249,"width":0.0350636,"height":0.0130658}
+    - {"text":"C3","x":0.6387555,"y":0.4381687,"width":0.011808,"height":0.0130658}
+    - {"text":"1","x":0.6861882,"y":0.4381687,"width":0.0051371,"height":0.0130658}
+    - {"text":"300 x 380","x":0.7251634,"y":0.4381687,"width":0.0405795,"height":0.0130658}
+    - {"text":"3000","x":0.7897755,"y":0.4381687,"width":0.0205485,"height":0.0130658}
+    - {"text":"8 - 16 dia","x":0.8374866,"y":0.4381687,"width":0.0385191,"height":0.0130658}
+    - {"text":"8 @ 150","x":0.9043107,"y":0.4381687,"width":0.0350636,"height":0.0130658}
+match: subset
+expected:
+  proposals:
+    - {"mark":"F1","kind":"footing","box":{"x":0.1713492,"y":0.8384587,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F2","kind":"footing","box":{"x":0.1713492,"y":0.5248784,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F1","kind":"footing","box":{"x":0.1713492,"y":0.1721007,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F2","kind":"footing","box":{"x":0.365377,"y":0.8384587,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F3","kind":"footing","box":{"x":0.365377,"y":0.5248784,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F2","kind":"footing","box":{"x":0.365377,"y":0.1721007,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F1","kind":"footing","box":{"x":0.5871231,"y":0.8384587,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F2","kind":"footing","box":{"x":0.5871231,"y":0.5248784,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"F1","kind":"footing","box":{"x":0.5871231,"y":0.1721007,"width":0.0098022,"height":0.011878},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C1","kind":"column","box":{"x":0.1713492,"y":0.7909465,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C2","kind":"column","box":{"x":0.1713492,"y":0.4773663,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C1","kind":"column","box":{"x":0.1713492,"y":0.1245885,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C2","kind":"column","box":{"x":0.365377,"y":0.7909465,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C3","kind":"column","box":{"x":0.365377,"y":0.4773663,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C2","kind":"column","box":{"x":0.365377,"y":0.1245885,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C1","kind":"column","box":{"x":0.5871231,"y":0.7909465,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C2","kind":"column","box":{"x":0.5871231,"y":0.4773663,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+    - {"mark":"C1","kind":"column","box":{"x":0.5871231,"y":0.1245885,"width":0.011808,"height":0.0130658},"confidence":"high","reason":"plan mark"}
+expectedWarnings: [CIVIL_ESTIMATION_AID_ONLY, CIVIL_LOCAL_PRACTICE_VARIES, CIVIL_NOT_PROFESSIONAL_REPLACEMENT, CIVIL_VERIFY_BEFORE_CONSTRUCTION]
