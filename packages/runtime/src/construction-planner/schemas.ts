@@ -22,7 +22,7 @@ export const projectOverviewSchema = z.object({
 
 export const drawingReferenceSchema = z.object({
   category: z
-    .enum(['architectural', 'structural', 'section-elevation', 'member-details'])
+    .enum(['unsorted', 'architectural', 'structural', 'section-elevation', 'member-details'])
     .optional(),
   sheetNumber: z.string().optional(),
   title: z.string().optional(),

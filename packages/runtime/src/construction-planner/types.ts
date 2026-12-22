@@ -25,7 +25,7 @@ export interface ProjectOverview {
 }
 
 export interface DrawingReference {
-  category?: 'architectural' | 'structural' | 'section-elevation' | 'member-details';
+  category?: 'unsorted' | 'architectural' | 'structural' | 'section-elevation' | 'member-details';
   sheetNumber?: string;
   title?: string;
   revision?: string;

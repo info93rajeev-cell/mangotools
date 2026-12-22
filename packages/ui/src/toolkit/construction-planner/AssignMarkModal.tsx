@@ -87,7 +87,8 @@ function NewMemberForm({
   const [newLabel, setNewLabel] = useState('');
   const [newType, setNewType] = useState<MemberType>('column');
   const [newCount, setNewCount] = useState('1');
-  const [newStage, setNewStage] = useState(defaultStageForMember('column'));
+  const [newStage, setNewStage] = useState('');
+  const needsFloorChoice = newType === 'column' && stages.length > 0 && !newStage;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -110,7 +111,7 @@ function NewMemberForm({
             onChange={(e) => {
               const next = e.currentTarget.value as MemberType;
               setNewType(next);
-              setNewStage(defaultStageForMember(next));
+              setNewStage(next === 'column' ? '' : defaultStageForMember(next));
             }}
           >
             {(['footing', 'column', 'beam', 'slab'] as const).map((t) => (
@@ -139,7 +140,13 @@ function NewMemberForm({
             value={newStage}
             onChange={(e) => setNewStage(e.currentTarget.value)}
           >
-            <option value="">{dwgText(ds.noStageLinked, lang)}</option>
+            <option value="">
+              {newType === 'column'
+                ? lang === 'hi'
+                  ? 'मंज़िल चुनें…'
+                  : 'Choose floor…'
+                : dwgText(ds.noStageLinked, lang)}
+            </option>
             {stages.map((s) => (
               <option key={s.id} value={s.id}>
                 {stageTitleForId(stages, s.id, lang) ?? s.id}
@@ -154,7 +161,7 @@ function NewMemberForm({
         </Button>
         <Button
           variant="primary"
-          disabled={!newLabel.trim()}
+          disabled={!newLabel.trim() || needsFloorChoice}
           onClick={() =>
             onSubmit(
               newLabel.trim(),

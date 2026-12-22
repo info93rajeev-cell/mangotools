@@ -142,6 +142,7 @@ function PlannerOverlays({
         isOpen={p.isExportModalOpen}
         onClose={() => p.setIsExportModalOpen(false)}
         project={p.project}
+        lang={p.siteLang}
         onProjectImported={async (result) => {
           await p.restore(result);
           notify?.(t.importSuccessMsg);

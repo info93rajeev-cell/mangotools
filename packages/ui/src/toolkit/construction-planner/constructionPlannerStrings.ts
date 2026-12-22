@@ -118,6 +118,7 @@ export const constructionPlannerStrings = {
   viewSheetsBtn: 'View',
   dwgNotSupportedNotice:
     'DWG format is not supported locally without server processing. Upload vector PDF or image drawings (PNG, JPG, WebP).',
+  unsortedLabel: 'बिना छाँटी ड्रॉइंग / Unsorted drawings',
   archPlanLabel: 'Architectural Plan',
   structPlanLabel: 'Structural Plan',
   secElevLabel: 'Section / Elevation',

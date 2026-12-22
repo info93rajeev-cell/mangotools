@@ -517,3 +517,16 @@
     padding: 0;
   }
 }
+
+@media (max-width: 639px) {
+  .toolbarBar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toolbarGroup {
+    flex-wrap: nowrap;
+    flex: none;
+  }
+}

@@ -1305,3 +1305,18 @@
     color: #000000;
   }
 }
+
+.glossaryList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.875rem;
+  display: grid;
+  gap: 4px;
+}
+
+.highWageConfirm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.875rem;
+}

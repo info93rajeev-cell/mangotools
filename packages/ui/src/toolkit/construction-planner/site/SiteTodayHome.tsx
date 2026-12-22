@@ -82,6 +82,27 @@ function lowStockItems(ledger: SiteLedgerOutput | null): SiteLedgerStockItem[] {
   });
 }
 
+/** forecastFinish in site-schedule is forecastStart + days. */
+export function stageOwnDays(item: { forecastStart: number; forecastFinish: number }): number {
+  return Math.max(0, item.forecastFinish - item.forecastStart);
+}
+
+function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
+  return (
+    <section class={css.summaryPanel} aria-labelledby="site-glossary-heading">
+      <h3 id="site-glossary-heading" class={css.summaryPanelTitle}>
+        {pickText(s.glossaryTitle, lang)}
+      </h3>
+      <ul class={css.glossaryList}>
+        <li>{pickText(s.glossaryBbs, lang)}</li>
+        <li>{pickText(s.glossaryShuttering, lang)}</li>
+        <li>{pickText(s.glossaryWait, lang)}</li>
+        <li>{pickText(s.glossaryRevision, lang)}</li>
+      </ul>
+    </section>
+  );
+}
+
 export function SiteTodayHome({
   project,
   lang,
@@ -170,6 +191,7 @@ export function SiteTodayHome({
         progressResult={memberProgress}
         lang={lang}
       />
+      <SiteGlossaryCard lang={lang} />
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>
   );
@@ -245,6 +267,7 @@ function CurrentStageHero({
           {pickText(s.plannedWindowLabel, lang)}:{' '}
           {formatSiteDate(addCalendarDays(plan.startDate, item.forecastStart), lang)} –{' '}
           {formatSiteDate(addCalendarDays(plan.startDate, item.forecastFinish), lang)} ·{' '}
+          {pickText(s.stageDaysLabel, lang)}: {stageOwnDays(item)} {pickText(s.daysWord, lang)} ·{' '}
           {pickText(s.totalDaysLabel, lang)}: {schedule.forecastTotalDays}{' '}
           {pickText(s.daysWord, lang)} ({pickText(s.fastestEstimateLabel, lang)})
         </p>

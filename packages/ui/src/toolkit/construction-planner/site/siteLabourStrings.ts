@@ -67,6 +67,18 @@ export const siteLabourStrings = {
     hi: 'मज़दूर का नाम और सही दैनिक मज़दूरी लिखें।',
     en: 'Enter worker name and valid daily wage (numbers only).',
   },
+  highWageWarning: {
+    hi: 'दैनिक मज़दूरी ₹5,000 से ज़्यादा है — कृपया नीचे पुष्टि करके दोबारा सहेजें।',
+    en: 'Daily wage is above ₹5,000 — please tick the confirmation below before saving.',
+  },
+  highWageConfirmPrefix: {
+    hi: 'हाँ, दैनिक मज़दूरी ₹',
+    en: 'Yes, daily wage ₹',
+  },
+  highWageConfirmSuffix: {
+    hi: ' सही है।',
+    en: ' is correct.',
+  },
   paymentValidationError: {
     hi: 'मज़दूर चुनें और 0 से ज़्यादा सही रकम लिखें।',
     en: 'Select a worker and enter a valid positive payment amount.',

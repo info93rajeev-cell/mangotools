@@ -96,13 +96,7 @@ function LabourTabContent({
         </div>
       )}
       {!editingWorker && subTab === 'weekly' && (
-        <SiteWeeklyWageSheet
-          projectName={projectName}
-          site={site}
-          selectedDate={selectedDate}
-          lang={lang}
-          onPrint={onPrint}
-        />
+        <SiteWeeklyWageSheet projectName={projectName} site={site} lang={lang} onPrint={onPrint} />
       )}
       <div class="no-print">
         <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />

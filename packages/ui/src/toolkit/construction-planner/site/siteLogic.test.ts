@@ -295,4 +295,27 @@ describe('CP-5 site logic', () => {
     };
     expect(() => syncStagesForStoreys(withUpperRecord, 1, 'en')).toThrow(/columns@1|Upper|Floor/i);
   });
+
+  it('computes stage own days as forecastFinish - forecastStart (no off-by-one)', async () => {
+    const { stageOwnDays } = await import('./SiteTodayHome.tsx');
+    expect(stageOwnDays({ forecastStart: 10, forecastFinish: 17 })).toBe(7);
+    expect(stageOwnDays({ forecastStart: 0, forecastFinish: 0 })).toBe(0);
+  });
+
+  it('accepts unsorted and legacy drawing categories in drawingReferenceSchema', () => {
+    const base = {
+      id: 'd1',
+      fileName: 'plan.pdf',
+      fileSizeBytes: 1024,
+      mimeType: 'application/pdf',
+      uploadedAt: '2026-12-22T00:00:00.000Z',
+    };
+    expect(
+      runtime.drawingReferenceSchema.safeParse({ ...base, category: 'unsorted' }).success,
+    ).toBe(true);
+    expect(
+      runtime.drawingReferenceSchema.safeParse({ ...base, category: 'structural' }).success,
+    ).toBe(true);
+    expect(runtime.drawingReferenceSchema.safeParse(base).success).toBe(true);
+  });
 });

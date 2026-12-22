@@ -72,8 +72,10 @@ test('saved calculation versions agree across print, revisions and CSV', async (
   )[1];
   await page.reload();
   await revisions.click();
-  await expect(history.getByRole('cell', { name: engine, exact: true })).toBeVisible();
-  await expect(history.getByRole('cell', { name: reference, exact: true })).toBeVisible();
+  await expect(history.getByRole('cell', { name: 'Calculated', exact: true })).toBeVisible();
+  await expect(history.getByRole('cell', { name: reference, exact: true })).toHaveCount(0);
+  await expect(print).toContainText(`Engine version: ${engine}`);
+  await expect(print).toContainText(`Reference data version: ${reference}`);
 
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   const downloaded = page.waitForEvent('download');

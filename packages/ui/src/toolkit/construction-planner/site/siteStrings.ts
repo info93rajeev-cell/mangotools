@@ -211,8 +211,26 @@ export const siteStrings = {
   },
   startDateLabel: { hi: 'शुरू तारीख़', en: 'Start date' },
   plannedWindowLabel: { hi: 'अनुमानित समय', en: 'Planned window' },
-  totalDaysLabel: { hi: 'कुल दिन', en: 'Total days' },
+  totalDaysLabel: { hi: 'पूरा घर (कुल दिन)', en: 'Whole house total' },
+  stageDaysLabel: { hi: 'इस चरण के दिन', en: 'This stage' },
   daysWord: { hi: 'दिन', en: 'days' },
+  glossaryTitle: { hi: 'शब्दों का आसान मतलब', en: 'Quick guide to terms' },
+  glossaryBbs: {
+    hi: 'BBS: हर सरिये की लंबाई, मोटाई और गिनती की सूची।',
+    en: 'BBS: List of every steel bar length, size and count.',
+  },
+  glossaryShuttering: {
+    hi: 'शटरिंग: गीली कंक्रीट को रोकने वाला लकड़ी या लोहे का ढाँचा।',
+    en: 'Shuttering: Temporary mould that holds wet concrete.',
+  },
+  glossaryWait: {
+    hi: 'प्रतीक्षा: कंक्रीट मज़बूत होने तक रुकने के ज़रूरी दिन।',
+    en: 'Wait: Required curing/strength days before next step.',
+  },
+  glossaryRevision: {
+    hi: 'रिवीज़न: ड्रॉइंग या हिसाब में बाद में किया गया बदलाव।',
+    en: 'Revision: A later update to a drawing or calculation.',
+  },
   menuBtn: { hi: 'मेनू', en: 'Menu' },
   savedShort: { hi: 'सेव', en: 'Saved' },
   switchProjectLabel: { hi: 'प्रोजेक्ट चुनें', en: 'Switch project' },

@@ -79,7 +79,7 @@ describe('EV-4 Stage Progress Helpers & Engine Integration', () => {
     expect(footingRows[0]?.concreteRemainingM3).toMatch(/^\d+\.\d{3}$/);
     expect(footingRows[0]?.steelRemainingKg).toMatch(/^\d+\.\d{3}$/);
 
-    const unfinished = unfinishedPartsForStage(project, 'footing', progress);
+    const unfinished = unfinishedPartsForStage(project, 'columns@0', progress);
     expect(unfinished.length).toBeGreaterThan(0);
     expect(unfinished[0]?.remaining).toBeGreaterThan(0);
   });

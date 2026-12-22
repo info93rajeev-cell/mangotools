@@ -13,6 +13,7 @@ import { DrawingPlacement } from './DrawingPlacement.tsx';
 import { DrawingProposalsBar, DrawingProposalsOverlay } from './DrawingProposalsOverlay.tsx';
 import { DrawingSchedule } from './DrawingSchedule.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
+import { DRAWING_BASE_WIDTH } from './drawingViewGeometry.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
@@ -77,7 +78,7 @@ function DrawingStageArea({
               src={source.imageUrl}
               draggable={false}
               alt={drawing?.title ?? drawing?.fileName ?? t.sheetTitle}
-              style={{ width: `${850 * zoom}px`, maxWidth: 'none' }}
+              style={{ width: `${DRAWING_BASE_WIDTH * zoom}px`, maxWidth: 'none' }}
               onError={() => source.setError(t.drawingRenderFailed)}
             />
           )}

@@ -148,6 +148,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
     const assignDialog = page.getByRole('dialog', { name: 'चिह्नित हिस्से को नाम दें' });
     await assignDialog.getByRole('button', { name: 'नया हिस्सा जोड़ें' }).click();
     await assignDialog.getByLabel('हिस्से का नाम (जैसे C4, B2)').fill('C4 Corner');
+    await assignDialog.locator('select').nth(1).selectOption('columns@0');
     await assignDialog.getByRole('button', { name: 'आगे: कंक्रीट व सरिया विवरण भरें' }).click();
 
     await expect(page.getByRole('textbox', { name: 'हिस्से का नाम' })).toHaveValue('C4 Corner');
