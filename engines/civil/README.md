@@ -105,7 +105,12 @@ width and height rounded with the positions to seven places.
 
 `civil.drawing.rooms@1` uses printed sizes and confirmed grid bays. Supply thickness, floor elevation and storey height in whole mm. Assign opening offsets from the lower grid coordinate and sill above floor. A missing or inconsistent size stays unresolved. No model length comes from page coordinates.
 
+### `civil.drawing.dxf-entities@1`
+
+Read ASCII DXF model space as decimal drawing coordinates. Confirm one known length even when the written dimension matches `$INSUNITS`. Save DWG and binary drawings as ASCII DXF first. Limits include 8 Mi characters, 300,000 pairs, 512 layers, 20,000 expanded entities, 80,000 points and 12 nested inserts. Layer 0 inherits the insertion layer. Unsupported shapes including bulged polylines, arrays and elliptically scaled arcs are reported for review. No drawing text is executed.
+
 ## Changelog
+- DXF — read bounded ASCII DXF model space (#513).
 - CP-17 — Read architectural rooms and openings (#505).
 - CP-17 — Read printed structural schedules for review (#505).
 - CP-17 — Place accepted structural marks on a checked grid (#498).
