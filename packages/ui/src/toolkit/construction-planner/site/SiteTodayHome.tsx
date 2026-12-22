@@ -11,6 +11,7 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { OpenFaultsTodayCard } from './OpenFaultsTodayCard.tsx';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
@@ -29,6 +30,8 @@ import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
 import { floorLabel, stagePhaseById, stageTemplateById } from './stageStrings.ts';
+import { WeeklyReportModal } from './WeeklyReportModal.tsx';
+import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
 interface SiteTodayHomeProps {
   project: ConstructionProject;
@@ -103,6 +106,38 @@ function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
   );
 }
 
+function WeeklyReportAction({
+  project,
+  schedule,
+  ledger,
+  lang,
+}: {
+  project: ConstructionProject;
+  schedule: SiteScheduleOutput | null;
+  ledger: SiteLedgerOutput | null;
+  lang: SiteLanguage;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div>
+        <Button variant="secondary" icon="file-text" onClick={() => setOpen(true)}>
+          {wr.openBtn[lang]}
+        </Button>
+      </div>
+      {open && (
+        <WeeklyReportModal
+          project={project}
+          schedule={schedule}
+          ledger={ledger}
+          lang={lang}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
 export function SiteTodayHome({
   project,
   lang,
@@ -141,6 +176,7 @@ export function SiteTodayHome({
           onOpenTab={onOpenTab}
           onOpenBackup={onOpenBackup}
         />
+        <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
         <section class={css.heroStage} aria-labelledby="today-empty-plan">
           <h2 id="today-empty-plan" class={css.heroHeading}>
             {pickText(s.noPlanYetTitle, lang)}
@@ -168,6 +204,7 @@ export function SiteTodayHome({
         onOpenTab={onOpenTab}
         onOpenBackup={onOpenBackup}
       />
+      <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
       <CurrentStageHero
         role={site.role}
         plan={site.plan}
@@ -186,6 +223,7 @@ export function SiteTodayHome({
         lang={lang}
         onOpenTab={onOpenTab}
       />
+      <WeeklyReportAction project={project} schedule={schedule} ledger={ledger} lang={lang} />
       <OwnerMemberProgressCard
         memberCount={memberCount}
         progressResult={memberProgress}

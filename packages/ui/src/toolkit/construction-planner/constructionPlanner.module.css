@@ -1815,3 +1815,20 @@
     padding-top: 8px;
   }
 }
+
+/* A slip or a report opened in a window prints alone, without the project papers behind it. */
+@media print {
+  :global(
+    body:has([data-print-alone])
+      *:not(:has([data-print-alone]), [data-print-alone], [data-print-alone] *)
+  ) {
+    display: none !important;
+  }
+  /* The window sits inside screens that are hidden on paper. */
+  :global(body:has([data-print-alone]) [data-planner-root] *:has([data-print-alone])),
+  :global(body:has([data-print-alone]) [data-planner-root] [data-print-alone]) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

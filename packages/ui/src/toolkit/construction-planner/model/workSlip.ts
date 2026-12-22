@@ -3,6 +3,7 @@ import {
   type BuildPart,
   type BuildRoom,
   type BuildTrade,
+  type PartFault,
 } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { formatIsoDate, getPartDisplayName, shortRoomName, todayIsoDate } from './modelActions.ts';
@@ -15,7 +16,16 @@ import {
   modelStrings as ms,
   zoneLabel,
 } from './modelStrings.ts';
+import { faultStatusText, partFaultStrings as fs } from './partFaultStrings.ts';
 import { workSlipStrings as ws } from './workSlipStrings.ts';
+
+export interface WorkSlipFault {
+  id: string;
+  mark: string;
+  description: string;
+  status: string;
+  dueDate?: string;
+}
 
 export interface WorkSlipItem {
   id: string;
@@ -36,6 +46,7 @@ export interface WorkSlipData {
   done: WorkSlipItem[];
   running: WorkSlipItem[];
   tomorrow: WorkSlipItem[];
+  openFaults: WorkSlipFault[];
 }
 
 function toSlipItem(
@@ -70,6 +81,7 @@ export function buildWorkSlipData(opts: {
   filteredParts: readonly BuildPart[];
   allParts: readonly BuildPart[];
   rooms: BuildRoom[];
+  faults?: readonly PartFault[];
   zone: ModelZone;
   roomId: string;
   trade: '' | BuildTrade;
@@ -77,7 +89,8 @@ export function buildWorkSlipData(opts: {
   lang: SiteLanguage;
   date?: string;
 }): WorkSlipData {
-  const { projectName, filteredParts, allParts, rooms, zone, roomId, trade, guards, lang } = opts;
+  const { projectName, filteredParts, allParts, rooms, faults, zone, roomId, trade, guards, lang } =
+    opts;
   const date = opts.date ?? todayIsoDate();
   const room = roomId
     ? shortRoomName(rooms, roomId, lang) || modelText(ms.allRooms, lang)
@@ -100,6 +113,17 @@ export function buildWorkSlipData(opts: {
     }
   }
 
+  const partById = new Map(filteredParts.map((p) => [p.id, p]));
+  const openFaults: WorkSlipFault[] = (faults ?? [])
+    .filter((f) => f.status !== 'closed' && partById.has(f.partId))
+    .map((f) => ({
+      id: f.id,
+      mark: partById.get(f.partId)?.mark ?? '',
+      description: f.description,
+      status: faultStatusText(f.status, lang),
+      ...(f.dueDate ? { dueDate: f.dueDate } : {}),
+    }));
+
   return {
     projectName,
     floor: zoneLabel(zone, allParts, lang),
@@ -109,6 +133,7 @@ export function buildWorkSlipData(opts: {
     done,
     running,
     tomorrow,
+    openFaults,
   };
 }
 
@@ -139,7 +164,17 @@ export function buildWorkSlipText(slip: WorkSlipData, lang: SiteLanguage): strin
     formatSlipList(modelText(ws.runningHeading, lang), slip.running, lang),
     formatSlipList(modelText(ws.tomorrowHeading, lang), slip.tomorrow, lang),
   ].join('\n\n');
-  return `${header}\n\n${sections}`;
+  const faultSection = slip.openFaults.length
+    ? `\n\n${fs.workSlipHeading[lang]}:\n${slip.openFaults
+        .map(
+          (f) =>
+            `• ${f.mark ? `${f.mark}: ` : ''}${f.description} (${f.status}${
+              f.dueDate ? `, ${fs.duePrefix[lang]}${formatIsoDate(f.dueDate)}` : ''
+            })`,
+        )
+        .join('\n')}`
+    : '';
+  return `${header}\n\n${sections}${faultSection}`;
 }
 
 function dataUrlToJpegFile(dataUrl: string, fileName: string): File | null {

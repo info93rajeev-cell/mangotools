@@ -71,4 +71,9 @@ test('CP-19 work slip (काम की पर्ची) opens cleanly in Hindi/
   await page.getByRole('button', { name: 'काम की पर्ची', exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('बिना 3D चित्र के काम की सूची नीचे दी गई है।');
+
+  // On paper only the slip is printed, not the project papers behind it.
+  await page.emulateMedia({ media: 'print' });
+  await expect(dialog.getByText('बिना 3D चित्र के काम की सूची नीचे दी गई है।')).toBeVisible();
+  await expect(page.getByText('Saved members').first()).toBeHidden();
 });

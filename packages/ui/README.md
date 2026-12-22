@@ -453,3 +453,6 @@ Camera and gallery files are decoded in this browser and redrawn as JPEG, long s
 ## Construction Planner, animated guide
 
 `tour/` holds a six-scene guide for each role. It opens once after a role is chosen (`construction-tour-v1:<role>` in localStorage) and again from the menu. It loads only when opened. The clock lives in `tourState.ts`; hold and continue pause every drawing in the stage. With reduced motion it waits for the person. When a screen in the planner changes, change its scene and caption too.
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
