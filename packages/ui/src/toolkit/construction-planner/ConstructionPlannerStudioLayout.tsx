@@ -1,3 +1,4 @@
+import type { SiteRole } from '@mangotools/runtime';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
@@ -24,6 +25,7 @@ import { SiteNavigation } from './site/SiteNavigation.tsx';
 import { SiteTodayHome } from './site/SiteTodayHome.tsx';
 import { SiteWorkspaceTab } from './site/SiteWorkspaceTab.tsx';
 import siteCss from './site/sitePlanner.module.css';
+import { RoleTourHost, useRoleTour } from './tour/useRoleTour.tsx';
 import type { PlannerTab, WorkspaceTab } from './types.ts';
 import { useConstructionPlanner } from './useConstructionPlanner.ts';
 import { WorkflowRoadmap } from './WorkflowRoadmap.tsx';
@@ -52,7 +54,15 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
   const navigation = useTabNavigation(p.activeTab);
   const hasSiteNav = Boolean(p.project) && !p.wizardOpen;
   const isOwnerView = Boolean(p.project) && p.siteRole === 'owner' && !p.wizardOpen;
-  const projectTools = buildProjectMenuTools(p);
+  const tour = useRoleTour();
+  const projectTools = {
+    ...buildProjectMenuTools(p),
+    onShowTour: () => tour.show(p.project ? p.siteRole : 'owner'),
+  };
+  const switchRole = (role: SiteRole) => {
+    p.switchSiteRole(role);
+    tour.showOnce(role);
+  };
   const siteMode = isOwnerView ? 'owner' : p.project ? 'engineer' : 'start';
 
   return (
@@ -63,21 +73,27 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
     >
       <StorageWarningBanner planner={p} />
       <div class="no-print" ref={navigation} style={{ scrollMarginTop: '80px' }}>
-        <PlannerSiteNav planner={p} isOwnerView={isOwnerView} projectTools={projectTools} />
+        <PlannerSiteNav
+          planner={p}
+          isOwnerView={isOwnerView}
+          projectTools={projectTools}
+          onSwitchRole={switchRole}
+        />
       </div>
-      <PlannerBodyRegion planner={p} />
+      <PlannerBodyRegion planner={p} onRoleChosen={tour.showOnce} />
       {hasSiteNav && (
         <SiteNavigation
           role={p.siteRole}
           activeTab={p.activeTab}
           lang={p.siteLang}
           menuTools={projectTools}
-          onSwitchRole={p.switchSiteRole}
+          onSwitchRole={switchRole}
           onSelectTab={p.setActiveTab}
           placement="bottom"
         />
       )}
       <PlannerOverlays planner={p} notify={notify} />
+      <RoleTourHost tour={tour} lang={p.siteLang} />
     </div>
   );
 }
@@ -97,7 +113,13 @@ function StorageWarningBanner({ planner: p }: { planner: Planner }) {
   );
 }
 
-function PlannerBodyRegion({ planner: p }: { planner: Planner }) {
+function PlannerBodyRegion({
+  planner: p,
+  onRoleChosen,
+}: {
+  planner: Planner;
+  onRoleChosen: (role: SiteRole) => void;
+}) {
   if (p.wizardOpen) {
     const editingExisting = p.wizardMode === 'edit' && Boolean(p.project);
     return (
@@ -118,8 +140,14 @@ function PlannerBodyRegion({ planner: p }: { planner: Planner }) {
         lang={p.siteLang}
         busy={p.isProjectChanging}
         storageAvailable={p.isStorageAvailable}
-        onChooseOwner={() => p.openWizard('create')}
-        onChooseEngineer={() => void p.createProject()}
+        onChooseOwner={() => {
+          p.openWizard('create');
+          onRoleChosen('owner');
+        }}
+        onChooseEngineer={() => {
+          void p.createProject();
+          onRoleChosen('engineer');
+        }}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
       />
     );

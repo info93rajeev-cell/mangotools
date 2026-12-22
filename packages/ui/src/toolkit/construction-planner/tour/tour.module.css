@@ -1,0 +1,240 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(11 23 54 / 62%);
+}
+
+.player {
+  display: grid;
+  gap: 12px;
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.bars {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.bar {
+  height: 28px;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bar span {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--color-track);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-primary);
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52dvh;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+}
+
+.caption {
+  min-height: 5.6em;
+}
+
+.caption h3 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.caption p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controls > div {
+  display: flex;
+  gap: 8px;
+}
+
+.stage g {
+  transform-box: fill-box;
+}
+
+.pop,
+.fade,
+.growX,
+.growY,
+.shake,
+.out,
+.drop {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.pop {
+  transform-origin: center;
+  animation-name: tour-pop;
+}
+
+.fade {
+  animation-name: tour-fade;
+}
+
+.growX {
+  transform-origin: left center;
+  animation-name: tour-grow-x;
+  animation-duration: 1s;
+}
+
+.growY {
+  transform-origin: center bottom;
+  animation-name: tour-grow-y;
+  animation-duration: 0.8s;
+}
+
+.drop {
+  animation-name: tour-drop;
+  animation-duration: 0.7s;
+}
+
+.shake {
+  animation-name: tour-shake;
+  animation-duration: 0.6s;
+}
+
+.out {
+  animation-name: tour-out;
+}
+
+.draw path,
+.draw line {
+  stroke-dasharray: 400;
+  animation: tour-draw 1.4s ease-in-out both;
+  animation-delay: inherit;
+}
+
+@keyframes tour-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tour-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes tour-grow-y {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes tour-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes tour-shake {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes tour-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tour-draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .backdrop {
+    padding: 6px;
+    place-items: end center;
+  }
+
+  .player {
+    padding: 12px;
+  }
+}

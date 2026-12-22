@@ -13,7 +13,7 @@ import { SiteNavigation } from './SiteNavigation.tsx';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-export function buildProjectMenuTools(p: Planner): ProjectMenuTools {
+export function buildProjectMenuTools(p: Planner): Omit<ProjectMenuTools, 'onShowTour'> {
   return {
     hasProject: Boolean(p.project),
     projectId: p.project?.id ?? '',
@@ -38,10 +38,12 @@ export function PlannerSiteNav({
   planner: p,
   isOwnerView,
   projectTools,
+  onSwitchRole,
 }: {
   planner: Planner;
   isOwnerView: boolean;
   projectTools: ProjectMenuTools;
+  onSwitchRole: (role: SiteRole) => void;
 }) {
   const [dismissedSampleId, setDismissedSampleId] = useState<string | null>(null);
   const showPending = !isOwnerView && p.sheets.some((sheet) => sheet.status === 'Pending');
@@ -58,7 +60,7 @@ export function PlannerSiteNav({
           busy={p.isProjectChanging}
           tools={projectTools}
           onChangeLang={p.setSiteLang}
-          onSwitchRole={(role: SiteRole) => p.switchSiteRole(role)}
+          onSwitchRole={onSwitchRole}
         />
       )}
       {p.error && (
@@ -98,7 +100,7 @@ export function PlannerSiteNav({
           activeTab={p.activeTab}
           lang={p.siteLang}
           menuTools={projectTools}
-          onSwitchRole={p.switchSiteRole}
+          onSwitchRole={onSwitchRole}
           onSelectTab={(tab: WorkspaceTab) => p.setActiveTab(tab)}
           placement="top"
         />

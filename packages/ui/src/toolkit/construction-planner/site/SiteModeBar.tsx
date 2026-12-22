@@ -2,6 +2,7 @@ import type { ConstructionProject, SiteRole } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { tourStrings } from '../tour/tourStrings.ts';
 import shellCss from './engineerShell.module.css';
 import { engineerText, engineerStrings as es } from './engineerStrings.ts';
 import { SiteLangSwitch } from './SiteLangSwitch.tsx';
@@ -24,6 +25,7 @@ export interface ProjectMenuTools {
   onLoadSample: () => void;
   onPrint: () => void;
   onOpenBackup: () => void;
+  onShowTour: () => void;
 }
 
 export type OwnerMenuTools = ProjectMenuTools;
@@ -144,6 +146,9 @@ function ProjectMenuDrawer({
         </Button>
         <Button variant="secondary" icon="download" onClick={() => run(tools.onOpenBackup)}>
           {pickText(s.backupLabel, lang)}
+        </Button>
+        <Button variant="secondary" icon="circle-help" onClick={() => run(tools.onShowTour)}>
+          {pickText(tourStrings.menu, lang)}
         </Button>
       </div>
     </div>
