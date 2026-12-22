@@ -1,5 +1,5 @@
 import { BUILD_PART_STEPS, type BuildPart, type SiteRole } from '@mangotools/runtime';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import type { ModelPartPanelProps } from './ModelPartPanel.tsx';
 import { todayIsoDate } from './modelActions.ts';
@@ -168,10 +168,11 @@ function useStepForm(props: StepProps) {
   const [overrideOn, setOverrideOn] = useState(false);
   const [overrideName, setOverrideName] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
-  useEffect(() => {
+  // The form is keyed by part. Clear override inputs only after the write succeeds.
+  function resetOverride() {
     setOverrideOn(false);
     setOverrideReason('');
-  }, [part.id, part.log.length]);
+  }
   const canOverride = guardBlocked && !hardLock && role === 'engineer' && part.confirmed;
   const disabled = busy || saving || draft.reading || unavailable(part);
   const blocked = guardBlocked && !(canOverride && overrideOn);
@@ -198,6 +199,7 @@ function useStepForm(props: StepProps) {
       });
       setNote('');
       draft.clear();
+      resetOverride();
     } catch (error) {
       onWarn(photoError(error, lang));
     } finally {
@@ -206,6 +208,7 @@ function useStepForm(props: StepProps) {
   };
   return {
     submit,
+    resetOverride,
     date,
     by,
     note,
@@ -227,6 +230,7 @@ export function PartActionForm(props: StepProps) {
   const { part, lang, role, busy, onWarn } = props;
   const {
     submit,
+    resetOverride,
     date,
     by,
     note,
@@ -278,6 +282,8 @@ export function PartActionForm(props: StepProps) {
           if (last?.photos?.length && !window.confirm(photoText('undo', lang))) return;
           try {
             await props.onUndo(id, last?.id);
+            onWarn('');
+            resetOverride();
           } catch (error) {
             onWarn(photoError(error, lang));
           }
