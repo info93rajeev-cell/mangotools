@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { type Dispatch, type StateUpdater, useEffect, useRef } from 'preact/hooks';
-import { clampDrawingZoom, fitDrawingZoom } from './drawingViewGeometry.ts';
+import { clampDrawingZoom, DRAWING_BASE_WIDTH, fitDrawingZoom } from './drawingViewGeometry.ts';
 
 export function useDrawingViewport(
   zoom: number,
@@ -41,12 +41,14 @@ export function useDrawingViewport(
       ),
     );
   };
+  // A phone opens the sheet at full width. The width at zoom 1 is known before the PDF loads,
+  // so this never moves a zoom that the person has already chosen.
   useEffect(() => {
     const viewport = ref.current;
-    if (!viewport || viewport.clientWidth >= 640 || !drawingId) return;
-    const timer = window.setTimeout(() => fit('width'), 250);
-    return () => window.clearTimeout(timer);
-  }, [drawingId]);
+    if (!drawingId || !viewport?.clientWidth || !window.matchMedia('(max-width: 639px)').matches)
+      return;
+    setZoom(clampDrawingZoom(viewport.clientWidth / DRAWING_BASE_WIDTH));
+  }, [drawingId, setZoom]);
   return {
     ref,
     fit,

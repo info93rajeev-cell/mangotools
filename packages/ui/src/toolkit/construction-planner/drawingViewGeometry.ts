@@ -1,3 +1,6 @@
+/** Width in CSS pixels of every sheet at zoom 1. */
+export const DRAWING_BASE_WIDTH = 850;
+
 export function clampDrawingZoom(value: number): number {
   return Math.min(5, Math.max(0.1, value));
 }

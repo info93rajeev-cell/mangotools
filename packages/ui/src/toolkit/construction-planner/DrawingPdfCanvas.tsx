@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useRef } from 'preact/hooks';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
-import { rasterDrawingZoom } from './drawingViewGeometry.ts';
+import { DRAWING_BASE_WIDTH, rasterDrawingZoom } from './drawingViewGeometry.ts';
 
 interface Props {
   doc: PDFDocumentProxy;
@@ -20,10 +20,12 @@ export function DrawingPdfCanvas({ doc, page, zoom, onError }: Props) {
         const canvas = canvasRef.current;
         if (!active || !canvas) return;
         const base = sheet.getViewport({ scale: 1 });
-        const baseHeight = (850 * base.height) / base.width;
-        const rasterZoom = rasterDrawingZoom(850, baseHeight, zoom);
-        const viewport = sheet.getViewport({ scale: (850 * rasterZoom) / base.width });
-        canvas.style.width = `${850 * zoom}px`;
+        const baseHeight = (DRAWING_BASE_WIDTH * base.height) / base.width;
+        const rasterZoom = rasterDrawingZoom(DRAWING_BASE_WIDTH, baseHeight, zoom);
+        const viewport = sheet.getViewport({
+          scale: (DRAWING_BASE_WIDTH * rasterZoom) / base.width,
+        });
+        canvas.style.width = `${DRAWING_BASE_WIDTH * zoom}px`;
         canvas.style.height = `${baseHeight * zoom}px`;
         if (viewport.height > 12000 || viewport.width * viewport.height > 16000000)
           throw new Error(t.drawingTooLarge);
