@@ -270,6 +270,9 @@ function PartActionForm(props: {
   const [overrideName, setOverrideName] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
   useEffect(() => {
+    setNote('');
+  }, [part.id]);
+  useEffect(() => {
     setOverrideOn(false);
     setOverrideReason('');
   }, [part.id, part.log.length]);

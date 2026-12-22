@@ -1,9 +1,10 @@
 import { Button } from '../../primitives/Button.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { DrawingUploadRows } from './DrawingUploadRows.tsx';
 import type { DrawingEntry } from './drawingBatch.ts';
+import { pickUploadText, uploadModalStrings as us } from './drawingUploadStrings.ts';
 import controls from './plannerControls.module.css';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { SheetMetadata } from './types.ts';
 import { useDrawingUpload } from './useDrawingUpload.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
@@ -13,13 +14,26 @@ interface Props {
   onClose: () => void;
   onAddSheets: (entries: DrawingEntry[]) => Promise<void>;
   existingSheet?: SheetMetadata;
+  lang?: SiteLanguage;
 }
-export function DrawingUploadModal({ isOpen, onClose, onAddSheets, existingSheet }: Props) {
+export function DrawingUploadModal({
+  isOpen,
+  onClose,
+  onAddSheets,
+  existingSheet,
+  lang = 'en',
+}: Props) {
   const state = useDrawingUpload(onAddSheets, onClose, existingSheet);
   const dialogRef = usePlannerDialog(isOpen, () => {
     if (!state.busy) onClose();
   });
   if (!isOpen) return null;
+  const submitDisabled =
+    state.busy ||
+    state.rows.some((row) => !row.file || !row.sheet.sheetNumber.trim() || !row.sheet.name.trim());
+  const submitLabel = state.busy
+    ? pickUploadText(us.saving, lang)
+    : pickUploadText(state.rows.length > 1 ? us.attachMany : us.attachOne, lang);
   return (
     <div
       ref={dialogRef}
@@ -30,9 +44,9 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheets, existingSheet
     >
       <div class={styles.modalDialog}>
         <div class={styles.modalHeader}>
-          <h2 id="drawing-upload-title">{t.uploadDrawingsBtn}</h2>
+          <h2 id="drawing-upload-title">{pickUploadText(us.title, lang)}</h2>
           <Button icon="x" variant="ghost" disabled={state.busy} onClick={onClose}>
-            {t.btnClose}
+            {pickUploadText(us.close, lang)}
           </Button>
         </div>
         <form
@@ -42,12 +56,12 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheets, existingSheet
             void state.submit();
           }}
         >
-          <p>{t.dwgNotSupportedNotice}</p>
-          {existingSheet && <p>{t.reattachNotice}</p>}
+          <p>{pickUploadText(us.dwgNotice, lang)}</p>
+          {existingSheet && <p>{pickUploadText(us.reattachNotice, lang)}</p>}
           <fieldset disabled={state.busy}>
-            <DrawingUploadRows rows={state.rows} change={state.change} />
+            <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
             <label>
-              {t.selectDrawing}
+              {pickUploadText(us.selectFile, lang)}
               <input
                 type="file"
                 multiple={!existingSheet}
@@ -59,23 +73,10 @@ export function DrawingUploadModal({ isOpen, onClose, onAddSheets, existingSheet
           {state.error && <p role="alert">{state.error}</p>}
           <div class={styles.conflictActions}>
             <Button disabled={state.busy} onClick={onClose}>
-              {t.btnCancel}
+              {pickUploadText(us.cancel, lang)}
             </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={
-                state.busy ||
-                state.rows.some(
-                  (row) => !row.file || !row.sheet.sheetNumber.trim() || !row.sheet.name.trim(),
-                )
-              }
-            >
-              {state.busy
-                ? t.autoSaveSaving
-                : state.rows.length > 1
-                  ? t.attachSheets
-                  : t.attachSheet}
+            <Button type="submit" variant="primary" disabled={submitDisabled}>
+              {submitLabel}
             </Button>
           </div>
         </form>
