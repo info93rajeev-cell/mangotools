@@ -15,7 +15,7 @@ import {
   getPlannedWork,
   getRecentWork,
 } from './modelActions.ts';
-import { evaluatePartGuard } from './modelGuards.ts';
+import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import {
   MODEL_TRADE_LABELS,
@@ -34,6 +34,7 @@ interface ModelReportSectionProps {
   lang: SiteLanguage;
   role: SiteRole;
   isSample: boolean;
+  guards: PartGuards;
 }
 
 export function ModelReportSection(props: ModelReportSectionProps) {
@@ -106,7 +107,7 @@ export function ModelReportSection(props: ModelReportSectionProps) {
               <li class={css.soft}>{modelText(ms.nothingTomorrow, lang)}</li>
             ) : (
               tomorrow.map((p) => {
-                const guard = evaluatePartGuard(p, allParts, lang);
+                const guard = describePartGuard(p, allParts, props.guards, lang);
                 const nextStep = BUILD_PART_STEPS[p.kind][p.log.length] ?? '';
                 return (
                   <li key={p.id}>

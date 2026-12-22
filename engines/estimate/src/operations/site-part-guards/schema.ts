@@ -54,6 +54,8 @@ const guard = z.strictObject({
     'columns-cast',
   ]),
   canOverride: z.boolean(),
+  /** Parts that hold this work up, at most 50. Missing when nothing is recorded yet. */
+  pendingPartIds: z.array(id).max(50).optional(),
 });
 export type Guard = z.infer<typeof guard>;
 export const guardOutput = z.strictObject({
@@ -66,7 +68,7 @@ export const guardOutput = z.strictObject({
         .array(
           z.strictObject({
             code: z.literal('not-recorded'),
-            check: z.enum(['pressure-test', 'conduit-and-boxes']),
+            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
             roomIds: z.array(id),
           }),
         )
@@ -82,3 +84,4 @@ export const guardOutput = z.strictObject({
     }),
   ),
 });
+export type GuardOutput = z.infer<typeof guardOutput>;

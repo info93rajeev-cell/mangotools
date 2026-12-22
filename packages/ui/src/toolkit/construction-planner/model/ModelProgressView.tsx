@@ -6,7 +6,6 @@ import {
   type BuildTrade,
   type ConstructionProject,
   type SiteRole,
-  type SiteStage,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
@@ -22,6 +21,7 @@ import {
   tomorrowIsoDate,
   undoLastPartStep,
 } from './modelActions.ts';
+import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import {
   MODEL_TRADE_LABELS,
@@ -161,7 +161,7 @@ function ModelHeaderBar(props: {
 function ModelContentGrid(props: {
   showList: boolean;
   notice: string | undefined;
-  siteStages: readonly SiteStage[];
+  guards: PartGuards;
   filteredParts: BuildModel['parts'];
   visibleParts: BuildModel['parts'];
   model: BuildModel;
@@ -213,7 +213,7 @@ function ModelContentGrid(props: {
         lang={lang}
         role={role}
         busy={busy}
-        siteStages={props.siteStages}
+        guards={props.guards}
         onRecordStep={(payload) => onUpdateModel((m) => recordPartStep(m, payload.partId, payload))}
         onUndo={(id) => onUpdateModel((m) => undoLastPartStep(m, id))}
         onToggleTomorrow={(id) => onUpdateModel((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
@@ -276,7 +276,7 @@ function ModelActiveBody(props: {
   role: SiteRole;
   busy: boolean;
   isSample: boolean;
-  siteStages: readonly SiteStage[];
+  guards: PartGuards;
   onUpdateProject: ModelProgressViewProps['onUpdateProject'];
 }) {
   const { model, visibleParts, filteredParts, state: s, lang, role, busy, isSample } = props;
@@ -316,7 +316,7 @@ function ModelActiveBody(props: {
               ? modelText(ms.noPositionsNotice, lang)
               : undefined
         }
-        siteStages={props.siteStages}
+        guards={props.guards}
         filteredParts={filteredParts}
         visibleParts={visibleParts}
         model={model}
@@ -342,6 +342,7 @@ function ModelActiveBody(props: {
         lang={lang}
         role={role}
         isSample={isSample}
+        guards={props.guards}
       />
     </div>
   );
@@ -351,6 +352,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
   const { project, lang, role, busy, onUpdateProject } = props;
   const s = useModelViewState();
   const model = project.buildModel;
+  const guards = usePartGuards(project);
   const visibleParts = model ? filterVisibleParts(model.parts, s.zone, s.roomId) : [];
   const zones = modelZones(model?.parts ?? []);
   useEffect(() => {
@@ -378,7 +380,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
       role={role}
       busy={busy}
       isSample={project.id.startsWith('sample-')}
-      siteStages={project.site?.stages ?? []}
+      guards={guards}
       onUpdateProject={onUpdateProject}
     />
   );

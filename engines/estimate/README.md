@@ -41,10 +41,12 @@ null when finished. openGuards lists the checks still needed for that step.
 
 The overhead slab belongs to the room's level as in the CP-17 prototype. Masonry needs
 all covering slabs deshuttered. Plaster needs conduits and boxes fixed and pipes tested.
-Tile needs the pipe test. For each assigned room, unrecorded services produce
-a not-recorded note. Pending services still block work. Unlocated pending work
-can affect any room on the level. Missing slab or column support stays open.
+Floor base and tile need the pipe test. For each assigned room, unrecorded services
+produce a not-recorded note. Pending services still block work. Unlocated pending work
+can affect any room on the level. A missing slab stays open.
 Before starting or casting a beam or slab, all columns in its storey must be cast.
+A level with no column recorded (a load-bearing house) gets a not-recorded note.
+pendingPartIds names the parts that hold the work up.
 Only the calling app can record an engineer's name and reason for an override.
 Prop removal cannot be overridden. Supply finishedPropRemovalLevels only for
 levels whose prop removal stage is finished in the site schedule (#473).

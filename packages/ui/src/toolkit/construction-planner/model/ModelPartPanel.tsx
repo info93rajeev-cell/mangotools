@@ -3,12 +3,11 @@ import {
   type BuildPart,
   type BuildRoom,
   type SiteRole,
-  type SiteStage,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { formatIsoDate, getPartDisplayName, todayIsoDate } from './modelActions.ts';
-import { evaluatePartGuard } from './modelGuards.ts';
+import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './modelStrings.ts';
 
@@ -19,7 +18,7 @@ interface ModelPartPanelProps {
   lang: SiteLanguage;
   role: SiteRole;
   busy: boolean;
-  siteStages?: readonly SiteStage[];
+  guards: PartGuards;
   onRecordStep: (payload: {
     partId: string;
     date: string;
@@ -342,8 +341,8 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
   const doneCount = part.log.length;
   const guard =
     doneCount < steps.length
-      ? evaluatePartGuard(part, allParts, lang, props.siteStages)
-      : { blocked: false, message: '', hardLock: false };
+      ? describePartGuard(part, allParts, props.guards, lang)
+      : { blocked: false, message: '', note: '', hardLock: false };
   const zoneText = zoneLabel(String(part.level), allParts, lang);
 
   return (
@@ -367,11 +366,12 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
           {warnText || guard.message}
         </p>
       )}
+      {guard.note && <p class={css.soft}>{guard.note}</p>}
       <PartActionForm
         part={part}
         lang={lang}
         role={role}
-        busy={busy}
+        busy={busy || props.guards.status === 'loading'}
         guardBlocked={guard.blocked}
         hardLock={guard.hardLock}
         guardMessage={guard.message}
