@@ -109,3 +109,6 @@ Optional schematic flag on a part identifies display-only positions. Existing mo
 ## Construction Planner #511, work photos
 
 A log entry can contain up to three resized JPEGs as base64 in the project IndexedDB record. Step and images are saved and undone atomically. includeDrawings controls both attachments in a backup. The existing 25 MB serialized limit applies.
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.

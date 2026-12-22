@@ -84,7 +84,16 @@ export interface MaterialMovement {
   note?: string;
 }
 
+export interface ContractStage {
+  id: string;
+  name: string;
+  amountPaise: string;
+  stageIds: string[];
+  partIds?: string[];
+}
 export interface SiteExpense {
+  contractStageId?: string;
+  earlyReason?: string;
   id: string;
   date: string;
   category: 'contractor' | 'professional' | 'approval' | 'equipment' | 'transport' | 'other';
@@ -103,6 +112,7 @@ export interface SiteManagement {
   workerPayments: WorkerPayment[];
   materials: MaterialMovement[];
   expenses: SiteExpense[];
+  contractStages?: ContractStage[];
 }
 
 export function createEmptySite(role: SiteRole): SiteManagement {
