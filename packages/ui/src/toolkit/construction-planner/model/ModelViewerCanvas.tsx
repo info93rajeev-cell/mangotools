@@ -1,7 +1,8 @@
-import type { BuildPart, BuildTrade } from '@mangotools/runtime';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import type { BuildPart, BuildRoom, BuildTrade } from '@mangotools/runtime';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
-import { buildSceneBuffers, type Vec3 } from './modelGeometry.ts';
+import { homeView, houseBounds, levelBase } from './modelBounds.ts';
+import { buildSceneBuffers, type SceneView, type Vec3 } from './modelGeometry.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelStrings as ms } from './modelStrings.ts';
 import { buildCameraFrame, type CameraFrame, projectPoint } from './modelWebgl.ts';
@@ -9,6 +10,8 @@ import { useCanvasInteractions, useWebglLifecycle } from './useModelCanvas.ts';
 
 interface ModelViewerCanvasProps {
   parts: BuildPart[];
+  allParts: BuildPart[];
+  rooms: BuildRoom[];
   zone: ModelZone;
   roomId: string;
   trade: '' | BuildTrade;
@@ -18,28 +21,6 @@ interface ModelViewerCanvasProps {
   onSelectPart: (id: string) => void;
   onToggleLook: () => void;
   onWebglUnavailable: () => void;
-}
-
-const FH = 3450;
-const X = [0, 3500, 7500] as const;
-const Y = [0, 4000, 8500] as const;
-
-function homeCamera(zone: ModelZone, roomId: string): { mid: Vec3; dist: number; pitch: number } {
-  const height = zone === 'all' ? 3000 : zone === '-1' ? -600 : Number(zone) * FH + 700;
-  const roomIdx = roomId.startsWith('r') ? Number(roomId.slice(1)) : Number.NaN;
-  const hasRoom = Number.isInteger(roomIdx) && roomIdx >= 0 && roomIdx < 4;
-  const mid: Vec3 = hasRoom
-    ? [
-        (X[roomIdx % 2] + X[(roomIdx % 2) + 1]) / 2,
-        (Y[roomIdx >> 1] + Y[(roomIdx >> 1) + 1]) / 2,
-        height,
-      ]
-    : [3750, 4250, height];
-  return {
-    mid,
-    dist: hasRoom ? 9800 : zone === 'all' ? 23000 : 16500,
-    pitch: zone === 'all' ? 0.38 : 0.78,
-  };
 }
 
 function legendItems(statusLook: boolean, trade: '' | BuildTrade, lang: SiteLanguage) {
@@ -79,8 +60,9 @@ function ViewerOverlays(props: {
   lang: SiteLanguage;
   onToggleLook: () => void;
   onZoom: (factor: number) => void;
+  onHome: () => void;
 }) {
-  const { labelPos, statusLook, trade, lang, onToggleLook, onZoom } = props;
+  const { labelPos, statusLook, trade, lang, onToggleLook, onZoom, onHome } = props;
   return (
     <>
       {labelPos && (
@@ -119,6 +101,9 @@ function ViewerOverlays(props: {
         >
           −
         </button>
+        <button type="button" class={`${css.zoomBtn} ${css.lookBtn}`} onClick={onHome}>
+          {modelText(ms.viewWhole, lang)}
+        </button>
       </div>
     </>
   );
@@ -132,7 +117,7 @@ function useRenderLoop(opts: {
   frameRef: preact.RefObject<CameraFrame | null>;
   camRef: preact.RefObject<{ yaw: number; pitch: number; dist: number; mid: Vec3 }>;
   parts: BuildPart[];
-  zone: ModelZone;
+  view: Omit<SceneView, 'yaw'>;
   trade: '' | BuildTrade;
   selectedId: string;
   statusLook: boolean;
@@ -145,7 +130,7 @@ function useRenderLoop(opts: {
     frameRef,
     camRef,
     parts,
-    zone,
+    view,
     trade,
     selectedId,
     statusLook,
@@ -166,8 +151,8 @@ function useRenderLoop(opts: {
       frameRef.current = frame;
       ctrl.draw(
         buildSceneBuffers({
+          ...view,
           parts,
-          zone,
           trade,
           selectedId,
           statusLook,
@@ -189,31 +174,43 @@ function useRenderLoop(opts: {
       });
     });
     return () => cancelAnimationFrame(raf);
-  }, [parts, zone, trade, selectedId, statusLook, renderTick]);
+  }, [parts, view, trade, selectedId, statusLook, renderTick]);
+}
+
+function useHouseView(props: ModelViewerCanvasProps, scheduleDraw: () => void) {
+  const { allParts, rooms, zone, roomId } = props;
+  const view = useMemo(() => {
+    const level = rooms.find((room) => room.id === roomId)?.level ?? (Number(zone) || 0);
+    return { zone, roomId, house: houseBounds(allParts), floorZ: levelBase(allParts, level) };
+  }, [allParts, rooms, zone, roomId]);
+  const camRef = useRef({ yaw: -0.62, ...homeView(allParts, rooms, zone, roomId) });
+  const goHome = () => {
+    camRef.current = { ...camRef.current, ...homeView(allParts, rooms, zone, roomId) };
+    scheduleDraw();
+  };
+  // A new floor or room moves the view. Recording a step must not.
+  useEffect(goHome, [zone, roomId, rooms, allParts.length]);
+  return { view, camRef, goHome };
 }
 
 export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
-  const { parts, zone, roomId, trade, selectedId, statusLook, lang } = props;
+  const { parts, trade, selectedId, statusLook, lang } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<CameraFrame | null>(null);
-  const camRef = useRef({ yaw: -0.62, pitch: 0.72, dist: 16500, mid: [3750, 4250, 1000] as Vec3 });
   const [labelPos, setLabelPos] = useState<{ text: string; left: number; top: number } | null>(
     null,
   );
   const [renderTick, setRenderTick] = useState(0);
   const scheduleDraw = () => setRenderTick((t) => t + 1);
+  const { view, camRef, goHome } = useHouseView(props, scheduleDraw);
   const ctrlRef = useWebglLifecycle(canvasRef, props.onWebglUnavailable, scheduleDraw);
-  useEffect(() => {
-    camRef.current = { ...camRef.current, ...homeCamera(zone, roomId) };
-    scheduleDraw();
-  }, [zone, roomId]);
   useRenderLoop({
     canvasRef,
     ctrlRef,
     frameRef,
     camRef,
     parts,
-    zone,
+    view,
     trade,
     selectedId,
     statusLook,
@@ -225,7 +222,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
     camRef,
     frameRef,
     parts,
-    zone,
+    view,
     trade,
     selectedId,
     onSelectPart: props.onSelectPart,
@@ -243,8 +240,10 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
         onPointerUp={input.onPointerUp}
         onPointerCancel={(e) => input.clearPointer(e.pointerId)}
         onWheel={(e) => {
+          // The plain wheel scrolls the page. With Ctrl, or a trackpad pinch, it zooms.
+          if (!e.ctrlKey) return;
           e.preventDefault();
-          input.zoomBy(Math.exp(e.deltaY * 0.0012));
+          input.zoomBy(Math.exp(e.deltaY * 0.004));
         }}
         onKeyDown={input.onKeyDown}
       />
@@ -255,6 +254,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
         lang={lang}
         onToggleLook={props.onToggleLook}
         onZoom={input.zoomBy}
+        onHome={goHome}
       />
     </div>
   );

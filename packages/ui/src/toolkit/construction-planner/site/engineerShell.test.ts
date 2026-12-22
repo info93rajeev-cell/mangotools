@@ -10,7 +10,7 @@ import { createSampleProject, SAMPLE_SHEETS } from '../sampleData.ts';
 import { buildVectorDrawingPdf, createSampleDrawingBytes } from '../sampleDrawingAssets.ts';
 import { engineerStrings, engineerText } from './engineerStrings.ts';
 import { deriveFloorBadge } from './SiteModeBar.tsx';
-import { groupForTab } from './SiteNavigation.tsx';
+import { groupForTab, shownTab } from './SiteNavigation.tsx';
 
 function realWorkerHost(): runtime.WorkerHost {
   const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
@@ -88,6 +88,9 @@ describe('EV-1 Engineer Shell & Full Sample Project', () => {
   });
 
   it('maps engineering and site tabs deterministically to groups and floor badges', () => {
+    expect(shownTab('owner', 'drawings')).toBe('site-drawings');
+    expect(shownTab('owner', 'money')).toBe('money');
+    expect(shownTab('engineer', 'drawings')).toBe('drawings');
     expect(groupForTab('setup')).toBe('engineering');
     expect(groupForTab('drawings')).toBe('engineering');
     expect(groupForTab('concrete-rebar')).toBe('engineering');

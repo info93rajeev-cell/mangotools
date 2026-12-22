@@ -68,6 +68,11 @@ export function groupForTab(tab: WorkspaceTab): EngineerGroup {
   return 'site';
 }
 
+/** An owner has one drawings tab, so every engineering page opened from elsewhere belongs to it. */
+export function shownTab(role: SiteRole, tab: WorkspaceTab): WorkspaceTab {
+  return role === 'owner' && groupForTab(tab) === 'engineering' ? 'site-drawings' : tab;
+}
+
 interface SiteNavigationProps {
   role: SiteRole;
   activeTab: WorkspaceTab;
@@ -201,7 +206,7 @@ function DesktopSegmentedTabs({
 
 export function SiteNavigation({
   role,
-  activeTab,
+  activeTab: openTab,
   lang,
   menuTools,
   onSwitchRole,
@@ -209,6 +214,7 @@ export function SiteNavigation({
   placement = 'both',
 }: SiteNavigationProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const activeTab = shownTab(role, openTab);
   const group: EngineerGroup = role === 'owner' ? 'site' : groupForTab(activeTab);
 
   useEffect(() => {

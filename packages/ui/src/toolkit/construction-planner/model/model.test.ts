@@ -8,6 +8,7 @@ import {
   togglePartPlanned,
   undoLastPartStep,
 } from './modelActions.ts';
+import { houseBounds } from './modelBounds.ts';
 import { buildSceneBuffers, clipBoxToHeight, isWallCutLow } from './modelGeometry.ts';
 import { modelZones, zoneLabel } from './modelStrings.ts';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
@@ -75,14 +76,17 @@ describe('CP-17 living model', () => {
       statusLook: false,
       dark: false,
       yaw: -0.62,
+      roomId: '',
+      house: houseBounds(model.parts),
+      floorZ: 0,
     });
     expect(buf.opaque.length).toBeGreaterThan(0);
     expect(buf.lines.length).toBeGreaterThan(0);
 
     const frontWall = ground.find((p) => p.facts?.out === '0,-1');
     if (!frontWall) throw new Error('Expected front outer wall in sample model');
-    expect(isWallCutLow(frontWall, '0', -0.62)).toBe(true);
-    expect(isWallCutLow(frontWall, 'all', -0.62)).toBe(false);
+    expect(isWallCutLow(frontWall, '0', -0.62, houseBounds(model.parts))).toBe(true);
+    expect(isWallCutLow(frontWall, 'all', -0.62, houseBounds(model.parts))).toBe(false);
     expect(clipBoxToHeight({ x: 0, y: 0, z: 0, dx: 100, dy: 100, dz: 3000 }, 900)?.dz).toBe(900);
   });
 

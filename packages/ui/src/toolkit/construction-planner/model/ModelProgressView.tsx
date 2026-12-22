@@ -70,6 +70,8 @@ function ModelContentGrid(props: {
       ) : (
         <ModelViewerCanvas
           parts={props.visibleParts}
+          allParts={model.parts}
+          rooms={model.rooms}
           zone={props.zone}
           roomId={props.roomId}
           trade={props.trade}

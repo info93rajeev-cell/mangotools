@@ -185,6 +185,7 @@ export const modelStrings = {
   allTrades: { hi: 'सब काम', en: 'All trades' },
   lookReal: { hi: 'असली रूप', en: 'Real look' },
   lookStatus: { hi: 'स्थिति के रंग', en: 'Status colours' },
+  viewWhole: { hi: 'पूरा दिखाएँ', en: 'Show all' },
   zoomIn: { hi: 'बड़ा करें', en: 'Zoom in' },
   zoomOut: { hi: 'छोटा करें', en: 'Zoom out' },
   view3d: { hi: '3D दृश्य', en: '3D view' },
