@@ -11,7 +11,7 @@ import { TextInput } from '../../../primitives/inputs.tsx';
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
 import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
-import { ev4Strings as ev4 } from './engineerStageStrings.ts';
+import { type DetailCtrl, StageActionControls, StageEngineerField } from './SiteStageActions.tsx';
 import {
   StageChecksBlock,
   StageLinkedRecords,
@@ -22,6 +22,7 @@ import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
+import { type SiteRole, stageReferences } from './stageCatalogEngineer.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
 import { useStageDetailController } from './useStageDetail.ts';
 
@@ -40,11 +41,10 @@ interface SiteStageDetailProps {
   onOpenTab: (tab: WorkspaceTab) => void;
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
+  onOpenStage: (stageId: string) => void;
 }
 
-type DetailCtrl = ReturnType<typeof useStageDetailController>;
-
-function TimingAndEngineerBlock({
+function TimingBlock({
   stage,
   c,
   busy,
@@ -55,7 +55,6 @@ function TimingAndEngineerBlock({
   busy: boolean;
   lang: SiteLanguage;
 }) {
-  const isHold = c.template?.hold === true;
   const showWaitField = defaultWaitDays(stage.templateId) > 0 || stage.waitDays !== undefined;
   return (
     <div class={css.stageSectionBlock}>
@@ -89,20 +88,6 @@ function TimingAndEngineerBlock({
           </Field>
         )}
       </div>
-      {(isHold || stage.templateId === 'prop-removal') && (
-        <Field id={`eng-${stage.id}`} label={st.engineerNameLabel[lang]}>
-          <TextInput
-            id={`eng-${stage.id}`}
-            value={c.engineerInput}
-            placeholder={st.engineerNamePlaceholder[lang]}
-            onValue={(v) => {
-              c.setEngineerInput(v);
-              c.setTimingSaved(false);
-              c.setActionError('');
-            }}
-          />
-        </Field>
-      )}
       {c.timingError && (
         <InlineAlert tone="danger" role="alert">
           <p>{c.timingError}</p>
@@ -122,106 +107,73 @@ function TimingAndEngineerBlock({
   );
 }
 
-function StageActionControls({
-  stage,
-  c,
-  busy,
-  lang,
-  onPatchStage,
-}: {
-  stage: SiteStageRecord;
-  c: DetailCtrl;
-  busy: boolean;
-  lang: SiteLanguage;
-  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
-}) {
-  return (
-    <>
-      {c.pendingStartNames.length > 0 && (
-        <InlineAlert tone="warning" title={st.predecessorWarningTitle[lang]} role="alert">
-          <p>{c.pendingStartNames.join(', ')}</p>
-          <div class={css.modeCluster}>
-            <Button variant="secondary" disabled={busy} onClick={c.commitStart}>
-              {st.startAnywayBtn[lang]}
-            </Button>
-            <Button variant="ghost" onClick={() => c.setPendingStartNames([])}>
-              {s.cancelWizardBtn[lang]}
-            </Button>
-          </div>
-        </InlineAlert>
-      )}
-      {c.pendingFinishNames.length > 0 && (
-        <InlineAlert tone="warning" title={ev4.unfinishedWarnTitle[lang]} role="alert">
-          <p>{c.pendingFinishNames.join(', ')}</p>
-          <div class={css.modeCluster}>
-            <Button variant="secondary" disabled={busy} onClick={c.commitFinish}>
-              {ev4.finishAnywayBtn[lang]}
-            </Button>
-            <Button variant="ghost" onClick={() => c.setPendingFinishNames([])}>
-              {ev4.cancelBtn[lang]}
-            </Button>
-          </div>
-        </InlineAlert>
-      )}
-      {c.actionError && (
-        <InlineAlert tone="danger" role="alert">
-          <p>{c.actionError}</p>
-        </InlineAlert>
-      )}
-      <div class={css.stageActionsRow}>
-        {(stage.status === 'not-started' || stage.status === 'blocked') && (
-          <Button
-            variant="primary"
-            class={css.primaryCta}
-            disabled={busy}
-            onClick={c.handleStartClick}
-          >
-            {stage.status === 'blocked' ? st.resumeStageBtn[lang] : st.startStageBtn[lang]}
-          </Button>
-        )}
-        {stage.status === 'in-progress' && (
-          <>
-            <Button
-              variant="primary"
-              class={css.primaryCta}
-              disabled={busy}
-              onClick={c.handleFinishClick}
-            >
-              {st.finishStageBtn[lang]}
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => onPatchStage((p) => ({ ...p, status: 'blocked' }))}
-            >
-              {st.markBlockedBtn[lang]}
-            </Button>
-          </>
-        )}
-        {stage.status === 'done' && (
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() =>
-              onPatchStage((p) => {
-                const next = { ...p, status: 'in-progress' as const };
-                delete next.actualFinish;
-                return next;
-              })
-            }
-          >
-            {st.reopenStageBtn[lang]}
-          </Button>
-        )}
-      </div>
-    </>
-  );
+function toggledChecks(done: string[], id: string): string[] {
+  return done.includes(id) ? done.filter((item) => item !== id) : [...done, id];
 }
 
 function unfinishedStageNames(rows: ReturnType<typeof stageMembersSummary>): string[] {
   return rows
     .filter((row) => row.remaining > 0)
     .map((row) => `${row.member.label} (${row.remaining})`);
+}
+
+function StageIntro({
+  hold,
+  templateId,
+  role,
+  lang,
+}: {
+  hold: boolean;
+  templateId: string;
+  role: SiteRole | undefined;
+  lang: SiteLanguage;
+}) {
+  const refs = stageReferences(templateId, role);
+  return (
+    <>
+      {hold && (
+        <InlineAlert tone="warning" role="note">
+          <p>{s.holdStageWarning[lang]}</p>
+        </InlineAlert>
+      )}
+      {refs && (
+        <p class={css.leadText}>
+          <strong>{st.codeRefsLabel[lang]}:</strong> {refs}. {st.codeRefsNote[lang]}
+        </p>
+      )}
+    </>
+  );
+}
+
+function StageNoteField({
+  stage,
+  c,
+  lang,
+  onPatchStage,
+}: {
+  stage: SiteStageRecord;
+  c: DetailCtrl;
+  lang: SiteLanguage;
+  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
+}) {
+  return (
+    <Field id={`note-${stage.id}`} label={st.stageNoteLabel[lang]}>
+      <TextInput
+        id={`note-${stage.id}`}
+        value={c.noteInput}
+        placeholder={st.stageNotePlaceholder[lang]}
+        onValue={(val) => {
+          c.setNoteInput(val);
+          onPatchStage((p) => {
+            const next = { ...p };
+            if (val.trim()) next.note = val.slice(0, 500);
+            else delete next.note;
+            return next;
+          });
+        }}
+      />
+    </Field>
+  );
 }
 
 export function SiteStageDetail({
@@ -239,7 +191,9 @@ export function SiteStageDetail({
   onOpenTab,
   onUpdateProject,
   onOpenDrawingAt,
+  onOpenStage,
 }: SiteStageDetailProps) {
+  const role = project?.site?.role;
   const stageMembers = stageMembersSummary(project, stage.id, memberProgress);
   const c = useStageDetailController(
     stage,
@@ -249,14 +203,16 @@ export function SiteStageDetail({
     lang,
     onPatchStage,
     unfinishedStageNames(stageMembers),
+    role,
   );
   return (
     <div class={css.stageDetailBody}>
-      {c.template?.hold && (
-        <InlineAlert tone="warning" role="note">
-          <p>{s.holdStageWarning[lang]}</p>
-        </InlineAlert>
-      )}
+      <StageIntro
+        hold={c.template?.hold === true}
+        templateId={stage.templateId}
+        role={role}
+        lang={lang}
+      />
       <StageMembersProgressBlock
         project={project}
         rows={stageMembers}
@@ -273,39 +229,31 @@ export function SiteStageDetail({
         disabled={busy}
         onToggleCheck={(checkId) => {
           c.setActionError('');
-          onPatchStage((p) => ({
-            ...p,
-            checksDone: p.checksDone.includes(checkId)
-              ? p.checksDone.filter((id) => id !== checkId)
-              : [...p.checksDone, checkId],
-          }));
+          onPatchStage((p) => ({ ...p, checksDone: toggledChecks(p.checksDone, checkId) }));
         }}
       />
-      <StageProgressBlock stage={stage} lang={lang} busy={busy} onPatchStage={onPatchStage} />
-      <TimingAndEngineerBlock stage={stage} c={c} busy={busy} lang={lang} />
-      <Field id={`note-${stage.id}`} label={st.stageNoteLabel[lang]}>
-        <TextInput
-          id={`note-${stage.id}`}
-          value={c.noteInput}
-          placeholder={st.stageNotePlaceholder[lang]}
-          onValue={(val) => {
-            c.setNoteInput(val);
-            onPatchStage((p) => {
-              const next = { ...p };
-              if (val.trim()) next.note = val.slice(0, 500);
-              else delete next.note;
-              return next;
-            });
-          }}
-        />
-      </Field>
+      <StageEngineerField stage={stage} c={c} lang={lang} />
       <StageActionControls
         stage={stage}
         c={c}
         busy={busy}
         lang={lang}
         onPatchStage={onPatchStage}
+        allStages={allStages}
+        onOpenStage={onOpenStage}
+        role={role}
       />
+      {stage.status !== 'not-started' && (
+        <StageProgressBlock
+          stage={stage}
+          lang={lang}
+          busy={busy}
+          onPatchStage={onPatchStage}
+          onFinish={c.handleFinishClick}
+        />
+      )}
+      <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
+      <StageNoteField stage={stage} c={c} lang={lang} onPatchStage={onPatchStage} />
       <StageLinkedRecords
         stageId={stage.id}
         materials={materials}

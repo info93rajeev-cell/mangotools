@@ -8,8 +8,8 @@ import {
   validateStageTiming,
   waitsNotOver,
 } from './stageActions.ts';
+import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
-import { stageTemplateById } from './stageStrings.ts';
 
 function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaultWait: number) {
   const [durationInput, setDurationInput] = useState(String(stage.durationDays ?? defaultDays));
@@ -45,6 +45,14 @@ function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaul
     noteInput,
     setNoteInput,
   };
+}
+
+/** Takes the person to what is missing: the first unticked check, else the engineer's name. */
+function focusMissing(stageId: string) {
+  const card = document.querySelector(`[data-stage-id="${stageId}"]`);
+  const check = card?.querySelector<HTMLInputElement>('[data-stage-checks] input:not(:checked)');
+  const name = document.getElementById(`eng-${stageId}`) as HTMLInputElement | null;
+  (check ?? (name?.value.trim() ? null : name))?.focus();
 }
 
 function createSaveTimingHandler(
@@ -94,6 +102,7 @@ function createStageCallbacks(
   allStages: SiteStage[],
   storeys: number,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
+  role?: SiteRole,
 ) {
   const commitStart = () => {
     const eng = draft.engineerInput.trim();
@@ -120,12 +129,12 @@ function createStageCallbacks(
     }));
   };
   const propStop = () =>
-    propRemovalStop(stage, allStages, storeys, todayIso, draft.engineerInput, lang);
+    propRemovalStop(stage, allStages, storeys, todayIso, draft.engineerInput, lang, role);
   const handleStartClick = () => {
     setActionError('');
     const waiting = [
-      ...unfinishedPredecessors(stage, allStages, storeys, lang),
-      ...waitsNotOver(stage, allStages, storeys, todayIso, lang),
+      ...unfinishedPredecessors(stage, allStages, storeys, lang, role),
+      ...waitsNotOver(stage, allStages, storeys, todayIso, lang, role),
     ];
     const stop = propStop();
     if (stop) return setActionError(stop);
@@ -139,7 +148,10 @@ function createStageCallbacks(
       lang,
     );
     const stop = propStop() ?? err;
-    if (stop) return setActionError(stop);
+    if (stop) {
+      focusMissing(stage.id);
+      return setActionError(stop);
+    }
     if (unfinishedNames.length > 0) {
       setActionError('');
       setPendingFinishNames(unfinishedNames);
@@ -166,8 +178,9 @@ export function useStageDetailController(
   lang: SiteLanguage,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   unfinishedNames: string[] = [],
+  role?: SiteRole,
 ) {
-  const template = stageTemplateById(stage.templateId);
+  const template = stageTemplateFor(stage.templateId, role);
   const draft = useStageDraftInputs(stage, template?.days ?? 5, defaultWaitDays(stage.templateId));
   const [pendingStartNames, setPendingStartNames] = useState<string[]>([]);
   const [pendingFinishNames, setPendingFinishNames] = useState<string[]>([]);
@@ -197,6 +210,7 @@ export function useStageDetailController(
     allStages,
     storeys,
     onPatchStage,
+    role,
   );
 
   return {

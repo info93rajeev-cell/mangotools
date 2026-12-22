@@ -2,6 +2,7 @@ import type { SiteStage } from '@mangotools/runtime';
 import { addCalendarDays, formatSiteDate } from './siteFormat.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
+import type { SiteRole } from './stageCatalogEngineer.ts';
 import {
   defaultWaitDays,
   expandPredecessorEdges,
@@ -30,6 +31,7 @@ export function unfinishedPredecessors(
   stages: SiteStage[],
   storeys: number,
   lang: SiteLanguage,
+  role?: SiteRole,
 ): string[] {
   const byId = new Map(stages.map((s) => [s.id, s]));
   const edges = expandPredecessorEdges(stage, storeys);
@@ -37,7 +39,7 @@ export function unfinishedPredecessors(
   for (const edge of edges) {
     const parent = byId.get(edge.id);
     if (parent && parent.status !== 'done') {
-      names.push(stageFullName(parent, lang));
+      names.push(stageFullName(parent, lang, role));
     }
   }
   return Array.from(new Set(names));
@@ -50,6 +52,7 @@ export function waitsNotOver(
   storeys: number,
   todayIso: string,
   lang: SiteLanguage,
+  role?: SiteRole,
 ): string[] {
   const byId = new Map(stages.map((s) => [s.id, s]));
   const pending: string[] = [];
@@ -59,7 +62,7 @@ export function waitsNotOver(
     const readyIso = addCalendarDays(parent.actualFinish, edge.wait);
     if (readyIso <= todayIso) continue;
     const date = formatSiteDate(readyIso, lang);
-    pending.push(`${stageFullName(parent, lang)} (${st.notBeforePrefix[lang]}: ${date})`);
+    pending.push(`${stageFullName(parent, lang, role)} (${st.notBeforePrefix[lang]}: ${date})`);
   }
   return pending;
 }
@@ -72,13 +75,14 @@ export function propRemovalStop(
   todayIso: string,
   engineerName: string,
   lang: SiteLanguage,
+  role?: SiteRole,
 ): string | null {
   if (stage.templateId !== 'prop-removal') return null;
   const ownSlab = stages.find((s) => s.id === `slab-concrete@${stage.floor ?? 0}`);
   if (ownSlab && ownSlab.status !== 'done') return st.propSlabNotCastError[lang];
   const waiting = [
-    ...unfinishedPredecessors(stage, stages, storeys, lang),
-    ...waitsNotOver(stage, stages, storeys, todayIso, lang),
+    ...unfinishedPredecessors(stage, stages, storeys, lang, role),
+    ...waitsNotOver(stage, stages, storeys, todayIso, lang, role),
   ];
   if (waiting.length === 0 || engineerName.trim()) return null;
   return `${st.propEarlyStartError[lang]}: ${waiting.join(', ')}`;
@@ -149,4 +153,10 @@ export function updateOneStage(
 
 export function stageDateText(isoDate: string, lang: SiteLanguage): string {
   return formatSiteDate(isoDate, lang);
+}
+
+/** The stage to work on after this one: something already running first, then the next in order. */
+export function nextOpenStage(stages: SiteStage[], currentId: string): SiteStage | undefined {
+  const others = stages.filter((stage) => stage.id !== currentId && stage.status !== 'done');
+  return others.find((stage) => stage.status !== 'not-started') ?? others[0];
 }

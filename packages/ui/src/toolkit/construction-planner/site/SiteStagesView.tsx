@@ -99,6 +99,14 @@ function PhaseStagesGroup({
             onUpdateProject={onUpdateProject}
             onOpenTab={onOpenTab}
             onOpenDrawingAt={onOpenDrawingAt}
+            onOpenStage={(id) => {
+              if (expandedId !== id) onToggleId(id);
+              requestAnimationFrame(() =>
+                document
+                  .querySelector(`[data-stage-id="${id}"]`)
+                  ?.scrollIntoView({ block: 'start' }),
+              );
+            }}
           />
         ))}
       </div>

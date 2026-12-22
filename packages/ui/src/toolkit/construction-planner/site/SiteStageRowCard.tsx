@@ -11,8 +11,9 @@ import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
+import { stageTemplateFor } from './stageCatalogEngineer.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
-import { floorLabel, stageTemplateById } from './stageStrings.ts';
+import { floorLabel } from './stageStrings.ts';
 
 function statusMeta(status: SiteStageRecord['status'], lang: SiteLanguage) {
   if (status === 'done')
@@ -84,6 +85,7 @@ export function StageRowCard({
   onUpdateProject,
   onOpenTab,
   onOpenDrawingAt,
+  onOpenStage,
 }: {
   stage: SiteStageRecord;
   project: ConstructionProject;
@@ -102,8 +104,9 @@ export function StageRowCard({
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
+  onOpenStage: (stageId: string) => void;
 }) {
-  const meta = stageTemplateById(stage.templateId);
+  const meta = stageTemplateFor(stage.templateId, site.role);
   const title = stage.customName ?? (meta ? meta[lang] : stage.templateId);
   const floor = floorLabel(stage.floor, lang);
   const status = statusMeta(stage.status, lang);
@@ -170,6 +173,7 @@ export function StageRowCard({
           onUpdateProject={onUpdateProject}
           onOpenTab={onOpenTab}
           onOpenDrawingAt={onOpenDrawingAt}
+          onOpenStage={onOpenStage}
         />
       )}
     </article>
