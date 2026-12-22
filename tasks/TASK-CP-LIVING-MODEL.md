@@ -1,6 +1,6 @@
 # CP-17 Living model: see, mark, plan and share the work
 
-Asked by Rajeev, 22 Dec 2026. Prototype: `docs/construction-planner/living-model/prototype.html` (test house, plain WebGL, no library).
+Asked by Rajeev, 22 Dec 2026. Prototype: `docs/construction-planner/living-model/prototype.html.txt` (rename to .html to open) (test house, plain WebGL, no library).
 
 ## What the user gets
 1. Upload plan and sections. The app finds the parts and the person confirms them.
