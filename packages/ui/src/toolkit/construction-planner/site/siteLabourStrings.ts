@@ -23,8 +23,8 @@ export const siteLabourStrings = {
   reactivateBtn: { hi: 'फिर सक्रिय करें', en: 'Reactivate' },
   inactiveTag: { hi: 'निष्क्रिय', en: 'Inactive' },
   noWorkersEmpty: {
-    hi: 'अभी कोई मज़दूर नहीं जुड़ा है। हाज़िरी और वेतन शुरू करने के लिए ऊपर "मज़दूर जोड़ें" दबाएँ।',
-    en: 'No workers added yet. Tap "Add worker" above to start marking attendance and wages.',
+    hi: 'अभी कोई मज़दूर नहीं जुड़ा है। हाज़िरी और वेतन शुरू करने के लिए नीचे "मज़दूर जोड़ें" दबाएँ।',
+    en: 'No workers added yet. Tap "Add worker" below to start marking attendance and wages.',
   },
   markAllPresentBtn: { hi: 'सब पूरा', en: 'Mark all full' },
   attendanceDateLabel: { hi: 'हाज़िरी की तारीख़', en: 'Attendance date' },
