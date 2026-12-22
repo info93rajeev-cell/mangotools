@@ -16,11 +16,13 @@ export function StageProgressBlock({
   lang,
   busy,
   onPatchStage,
+  onFinish,
 }: {
   stage: SiteStageRecord;
   lang: SiteLanguage;
   busy: boolean;
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
+  onFinish: () => void;
 }) {
   return (
     <div class={css.stageSectionBlock}>
@@ -32,21 +34,22 @@ export function StageProgressBlock({
             type="button"
             class={css.unitBtn}
             aria-pressed={stage.progressPercent === pct}
-            disabled={busy || stage.status === 'not-started'}
-            onClick={() => onPatchStage((prev) => ({ ...prev, progressPercent: pct }))}
+            disabled={busy || stage.status === 'done'}
+            // 100% means finished, so it goes through the same checks as the finish button.
+            onClick={() =>
+              pct === 100 ? onFinish() : onPatchStage((prev) => ({ ...prev, progressPercent: pct }))
+            }
           >
             {pct}%
           </button>
         ))}
       </div>
-      {stage.status === 'not-started' ? <p>{st.startFirstForProgress[lang]}</p> : null}
       <div class={css.stageInputsGrid}>
         <Field id={`start-${stage.id}`} label={st.actualStartLabel[lang]}>
           <input
             id={`start-${stage.id}`}
             type="date"
             class={css.dateInput}
-            disabled={stage.status === 'not-started'}
             value={stage.actualStart ?? ''}
             onInput={(e) => {
               const v = e.currentTarget.value;
@@ -54,20 +57,21 @@ export function StageProgressBlock({
             }}
           />
         </Field>
-        <Field id={`finish-${stage.id}`} label={st.actualFinishLabel[lang]}>
-          <input
-            id={`finish-${stage.id}`}
-            type="date"
-            class={css.dateInput}
-            // Finishing goes through the checks; here a finished stage's date can only be corrected.
-            disabled={stage.status !== 'done'}
-            value={stage.actualFinish ?? ''}
-            onInput={(e) => {
-              const v = e.currentTarget.value;
-              if (v) onPatchStage((prev) => ({ ...prev, actualFinish: v }));
-            }}
-          />
-        </Field>
+        {/* Finishing goes through the checks; a finished stage's date can only be corrected. */}
+        {stage.status === 'done' && (
+          <Field id={`finish-${stage.id}`} label={st.actualFinishLabel[lang]}>
+            <input
+              id={`finish-${stage.id}`}
+              type="date"
+              class={css.dateInput}
+              value={stage.actualFinish ?? ''}
+              onInput={(e) => {
+                const v = e.currentTarget.value;
+                if (v) onPatchStage((prev) => ({ ...prev, actualFinish: v }));
+              }}
+            />
+          </Field>
+        )}
       </div>
     </div>
   );
@@ -90,7 +94,7 @@ export function StageChecksBlock({
   return (
     <div class={css.stageSectionBlock}>
       <h4 class={css.stageSubheading}>{st.checksHeading[lang]}</h4>
-      <div class={css.checkList}>
+      <div class={css.checkList} data-stage-checks="">
         {checks.map((check) => {
           const checked = stage.checksDone.includes(check.id);
           return (

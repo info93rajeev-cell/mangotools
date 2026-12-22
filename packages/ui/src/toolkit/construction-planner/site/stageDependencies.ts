@@ -1,6 +1,7 @@
 import type { SiteStage } from '@mangotools/runtime';
 import type { SiteLanguage } from './siteStrings.ts';
-import { floorLabel, stageTemplateById } from './stageStrings.ts';
+import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
+import { floorLabel } from './stageStrings.ts';
 
 export type SiteStageRecord = SiteStage & { waitDays?: number };
 
@@ -94,8 +95,8 @@ export function defaultWaitDays(templateId: string): number {
   return rules.reduce((max, rule) => Math.max(max, rule.wait), 0);
 }
 
-export function stageFullName(stage: SiteStage, lang: SiteLanguage): string {
-  const tpl = stageTemplateById(stage.templateId);
+export function stageFullName(stage: SiteStage, lang: SiteLanguage, role?: SiteRole): string {
+  const tpl = stageTemplateFor(stage.templateId, role);
   const name = stage.customName ?? (tpl ? tpl[lang] : stage.templateId);
   const floor = floorLabel(stage.floor, lang);
   return floor ? `${name} · ${floor}` : name;

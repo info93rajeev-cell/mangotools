@@ -122,17 +122,19 @@ test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reloa
   await approvalsCard.getByLabel('स्थानीय निकाय से नक्शा पास है').check();
   await approvalsCard.getByLabel(/ठेकेदार से लिखित समझौता/).check();
   await approvalsCard.getByRole('button', { name: 'काम पूरा करें' }).click();
-  await expect(approvalsCard.getByRole('alert')).toContainText('इंजीनियर का नाम टाइप करें');
+  await expect(approvalsCard.getByRole('alert')).toContainText('इंजीनियर का नाम लिखें');
+  await expect(approvalsCard.getByLabel('साइट इंजीनियर का नाम')).toBeFocused();
 
   await approvalsCard.getByLabel('साइट इंजीनियर का नाम').fill('आर. के. गुप्ता');
   await approvalsCard.getByLabel('नोट / टिप्पणी').fill('नगर निगम स्वीकृति मिली');
   await approvalsCard.getByRole('button', { name: 'काम पूरा करें' }).click();
   await expect(approvalsCard.getByText('पूरा हुआ')).toBeVisible();
+  await expect(approvalsCard.getByRole('button', { name: /अगला काम खोलें/ })).toBeVisible();
 
   // Prop removal waitDays safety gate (< 14 requires engineer name; >= 14 saves cleanly)
   const propCard = page.locator('[data-stage-id="prop-removal@0"]');
   await propCard.getByRole('button', { name: /छत की बल्ली और शटरिंग खोलना/ }).click();
-  await expect(propCard.getByLabel('असली समाप्ति तारीख़')).toBeDisabled();
+  await expect(propCard.getByLabel('असली समाप्ति तारीख़')).toHaveCount(0);
   await propCard.getByRole('button', { name: 'काम शुरू करें' }).click();
   await expect(propCard.getByRole('alert')).toContainText('छत की ढलाई अभी पूरी दर्ज नहीं है');
   await propCard.getByLabel('पहले प्रतीक्षा के दिन').fill('10');

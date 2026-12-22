@@ -1,0 +1,156 @@
+import type { SiteStage } from '@mangotools/runtime';
+import { Button } from '../../../primitives/Button.tsx';
+import { Field } from '../../../primitives/Field.tsx';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { TextInput } from '../../../primitives/inputs.tsx';
+import { ev4Strings as ev4 } from './engineerStageStrings.ts';
+import css from './sitePlanner.module.css';
+import { siteStageStrings as st } from './siteStageStrings.ts';
+import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { nextOpenStage } from './stageActions.ts';
+import type { SiteRole } from './stageCatalogEngineer.ts';
+import { type SiteStageRecord, stageFullName } from './stageDependencies.ts';
+import type { useStageDetailController } from './useStageDetail.ts';
+
+export type DetailCtrl = ReturnType<typeof useStageDetailController>;
+
+/** Sits right above the action button, because a missing name is what most often stops a finish. */
+export function StageEngineerField({
+  stage,
+  c,
+  lang,
+}: {
+  stage: SiteStageRecord;
+  c: DetailCtrl;
+  lang: SiteLanguage;
+}) {
+  if (!c.template?.hold && stage.templateId !== 'prop-removal') return null;
+  const missing = c.actionError !== '' && !c.engineerInput.trim();
+  return (
+    <Field
+      id={`eng-${stage.id}`}
+      label={st.engineerNameLabel[lang]}
+      help={st.engineerNameHelp[lang]}
+    >
+      <TextInput
+        id={`eng-${stage.id}`}
+        value={c.engineerInput}
+        invalid={missing}
+        placeholder={st.engineerNamePlaceholder[lang]}
+        onValue={(v) => {
+          c.setEngineerInput(v);
+          c.setTimingSaved(false);
+          c.setActionError('');
+        }}
+      />
+    </Field>
+  );
+}
+
+export function StageActionControls({
+  stage,
+  c,
+  busy,
+  lang,
+  onPatchStage,
+  allStages,
+  onOpenStage,
+  role,
+}: {
+  stage: SiteStageRecord;
+  c: DetailCtrl;
+  busy: boolean;
+  lang: SiteLanguage;
+  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
+  allStages: SiteStage[];
+  onOpenStage: (stageId: string) => void;
+  role?: SiteRole;
+}) {
+  const next = nextOpenStage(allStages, stage.id);
+  return (
+    <>
+      {c.pendingStartNames.length > 0 && (
+        <InlineAlert tone="warning" title={st.predecessorWarningTitle[lang]} role="alert">
+          <p>{c.pendingStartNames.join(', ')}</p>
+          <div class={css.modeCluster}>
+            <Button variant="secondary" disabled={busy} onClick={c.commitStart}>
+              {st.startAnywayBtn[lang]}
+            </Button>
+            <Button variant="ghost" onClick={() => c.setPendingStartNames([])}>
+              {s.cancelWizardBtn[lang]}
+            </Button>
+          </div>
+        </InlineAlert>
+      )}
+      {c.pendingFinishNames.length > 0 && (
+        <InlineAlert tone="warning" title={ev4.unfinishedWarnTitle[lang]} role="alert">
+          <p>{c.pendingFinishNames.join(', ')}</p>
+          <div class={css.modeCluster}>
+            <Button variant="secondary" disabled={busy} onClick={c.commitFinish}>
+              {ev4.finishAnywayBtn[lang]}
+            </Button>
+            <Button variant="ghost" onClick={() => c.setPendingFinishNames([])}>
+              {ev4.cancelBtn[lang]}
+            </Button>
+          </div>
+        </InlineAlert>
+      )}
+      {c.actionError && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{c.actionError}</p>
+        </InlineAlert>
+      )}
+      <div class={css.stageActionsRow}>
+        {(stage.status === 'not-started' || stage.status === 'blocked') && (
+          <Button
+            variant="primary"
+            class={css.primaryCta}
+            disabled={busy}
+            onClick={c.handleStartClick}
+          >
+            {stage.status === 'blocked' ? st.resumeStageBtn[lang] : st.startStageBtn[lang]}
+          </Button>
+        )}
+        {stage.status === 'in-progress' && (
+          <>
+            <Button
+              variant="primary"
+              class={css.primaryCta}
+              disabled={busy}
+              onClick={c.handleFinishClick}
+            >
+              {st.finishStageBtn[lang]}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => onPatchStage((p) => ({ ...p, status: 'blocked' }))}
+            >
+              {st.markBlockedBtn[lang]}
+            </Button>
+          </>
+        )}
+        {stage.status === 'done' && next && (
+          <Button variant="primary" class={css.primaryCta} onClick={() => onOpenStage(next.id)}>
+            {st.openNextStage[lang]}: {stageFullName(next, lang, role)}
+          </Button>
+        )}
+        {stage.status === 'done' && (
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() =>
+              onPatchStage((p) => {
+                const next = { ...p, status: 'in-progress' as const };
+                delete next.actualFinish;
+                return next;
+              })
+            }
+          >
+            {st.reopenStageBtn[lang]}
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}

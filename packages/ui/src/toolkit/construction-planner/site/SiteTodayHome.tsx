@@ -27,6 +27,7 @@ import type {
 import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
 import { floorLabel, stagePhaseById, stageTemplateById } from './stageStrings.ts';
 
 interface SiteTodayHomeProps {
@@ -68,9 +69,9 @@ function useTodayEngineData(
   return { scheduleRes, ledgerRes };
 }
 
-function stageTitle(stage: SiteStage, lang: SiteLanguage): string {
+function stageTitle(stage: SiteStage, lang: SiteLanguage, role: SiteRole): string {
   if (stage.customName) return stage.customName;
-  const tpl = stageTemplateById(stage.templateId);
+  const tpl = stageTemplateFor(stage.templateId, role);
   return tpl ? tpl[lang] : stage.templateId;
 }
 
@@ -147,6 +148,7 @@ export function SiteTodayHome({
         onOpenBackup={onOpenBackup}
       />
       <CurrentStageHero
+        role={site.role}
         plan={site.plan}
         stages={site.stages}
         scheduleRes={scheduleRes}
@@ -180,7 +182,9 @@ function CurrentStageHero({
   lang,
   onOpenTab,
   onOpenBackup,
+  role,
 }: {
+  role: SiteRole;
   plan: HomePlanInput;
   stages: SiteStage[];
   scheduleRes: EngineResponse<SiteScheduleOutput> | null;
@@ -224,7 +228,7 @@ function CurrentStageHero({
         </span>
       </div>
       <h2 id="today-stage-heading" class={css.heroHeading}>
-        {stageTitle(currentStage, lang)}
+        {stageTitle(currentStage, lang, role)}
       </h2>
       {meta?.hold && (
         <InlineAlert tone="warning" role="note">

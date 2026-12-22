@@ -36,13 +36,23 @@ export const siteStageStrings = {
   timingSavedMsg: { hi: 'समय बदलाव सहेजा गया।', en: 'Timing changes saved.' },
   engineerNameLabel: { hi: 'साइट इंजीनियर का नाम', en: 'Site engineer name' },
   engineerNamePlaceholder: { hi: 'जैसे: राजेश शर्मा', en: 'e.g. Rajesh Sharma' },
+  engineerNameHelp: {
+    hi: 'जिसने साइट पर आकर यह काम जाँचा, उसका नाम। यह नाम तारीख़ के साथ दर्ज रहेगा।',
+    en: 'The person who checked this work on site. The name is kept with the date.',
+  },
+  codeRefsLabel: { hi: 'संदर्भ', en: 'References' },
+  codeRefsNote: {
+    hi: 'मान हमेशा हस्ताक्षरित ड्रॉइंग और specification से लें।',
+    en: 'Always take values from the signed drawing and specification.',
+  },
+  openNextStage: { hi: 'अगला काम खोलें', en: 'Open next stage' },
   holdFinishChecksError: {
     hi: 'यह काम पूरा करने से पहले सभी जाँच टिक करें।',
     en: 'Tick all checklist items before marking this stage done.',
   },
   holdFinishEngineerError: {
-    hi: 'यह रोक बिंदु है — काम पूरा करने से पहले ऊपर इंजीनियर का नाम टाइप करें।',
-    en: 'This is a hold point — type the site engineer’s name above before finishing.',
+    hi: 'यह रोक बिंदु है — ऊपर लाल खाने में जाँच करने वाले इंजीनियर का नाम लिखें, फिर “काम पूरा करें” दबाएँ।',
+    en: 'This is a hold point — enter the engineer’s name in the red box above, then press Finish.',
   },
   stageNoteLabel: { hi: 'नोट / टिप्पणी', en: 'Stage note' },
   stageNotePlaceholder: {
@@ -66,10 +76,6 @@ export const siteStageStrings = {
   propSlabNotCastError: {
     hi: 'रुकिए — इस मंज़िल की छत की ढलाई अभी पूरी दर्ज नहीं है। पहले ढलाई का चरण पूरा करें',
     en: 'Stop: this slab is not recorded as cast. Finish the slab concrete stage first',
-  },
-  startFirstForProgress: {
-    hi: 'प्रगति दर्ज करने के लिए पहले काम शुरू करें',
-    en: 'Start this stage before recording progress',
   },
   startAnywayBtn: { hi: 'चेतावनी समझकर फिर भी शुरू करें', en: 'Start anyway' },
   linkedRecordsTitle: { hi: 'इस चरण से जुड़ा सामान और खर्च', en: 'Linked materials and expenses' },

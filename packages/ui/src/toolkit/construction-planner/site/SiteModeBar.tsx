@@ -4,6 +4,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import shellCss from './engineerShell.module.css';
 import { engineerText, engineerStrings as es } from './engineerStrings.ts';
+import { SiteLangSwitch } from './SiteLangSwitch.tsx';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { storeyCode } from './stageBuilder.ts';
@@ -278,14 +279,7 @@ export function SiteModeBar({
           {tools.hasProject && (
             <RoleSwitchPills role={role} lang={lang} busy={busy} onSwitchRole={onSwitchRole} />
           )}
-          <Button
-            variant="secondary"
-            class={shellCss.compactBtn}
-            title={pickText(s.langToggleLabel, lang)}
-            onClick={() => onChangeLang(lang === 'hi' ? 'en' : 'hi')}
-          >
-            {lang === 'hi' ? s.langEnglish.en : s.langHindi.hi}
-          </Button>
+          <SiteLangSwitch compact lang={lang} onChange={onChangeLang} />
           <Button
             variant="secondary"
             icon={menuOpen ? 'x' : 'ellipsis'}

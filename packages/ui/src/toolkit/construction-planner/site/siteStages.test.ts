@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import {
+  nextOpenStage,
   propRemovalStop,
   toggleStageCheck,
   unfinishedPredecessors,
@@ -11,7 +12,9 @@ import {
   waitsNotOver,
 } from './stageActions.ts';
 import { createSiteStages } from './stageBuilder.ts';
+import { stageReferences, stageTemplateFor } from './stageCatalogEngineer.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
+import { STAGE_TEMPLATES } from './stageStrings.ts';
 
 function realEstimateWorkerHost(): runtime.WorkerHost {
   const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
@@ -156,5 +159,28 @@ describe('CP-6 stage workflow and safety rules', () => {
     const missing = unfinishedPredecessors(columns1, stages, 2, 'en');
     expect(missing.length).toBeGreaterThanOrEqual(2);
     expect(missing.join(' ')).toContain('Slab concreting');
+  });
+});
+
+describe('wording by role and next stage', () => {
+  it('has engineer wording for every stage and check, with the same ids', () => {
+    for (const plain of STAGE_TEMPLATES) {
+      const tech = stageTemplateFor(plain.id, 'engineer');
+      expect(tech?.checks.map((check) => check.id)).toEqual(plain.checks.map((check) => check.id));
+      expect(stageReferences(plain.id, 'engineer')).toBeTruthy();
+      expect(tech?.hi).not.toBe(plain.hi);
+      for (const [i, check] of plain.checks.entries())
+        expect(tech?.checks[i]?.en, check.id).not.toBe(check.en);
+      expect(stageTemplateFor(plain.id, 'owner')).toBe(plain);
+    }
+  });
+
+  it('offers running work first, then the next stage in order', () => {
+    const stages = createSiteStages(1);
+    expect(nextOpenStage(stages, 'design')?.id).toBe('approvals');
+    const running = stages.map((stage) =>
+      stage.id === 'layout' ? { ...stage, status: 'in-progress' as const } : stage,
+    );
+    expect(nextOpenStage(running, 'design')?.id).toBe('layout');
   });
 });
