@@ -40,6 +40,8 @@ export const drawingAttachmentSchema = drawingReferenceSchema.extend({
 });
 
 export const projectRevisionSchema = z.object({
+  plannerVersion: z.literal(2).optional(),
+  memberQueries: z.record(z.string(), z.string().max(500)).optional(),
   revisionNumber: z.number().int().positive(),
   createdAt: z.string(),
   comment: z.string(),

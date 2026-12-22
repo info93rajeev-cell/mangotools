@@ -1,3 +1,4 @@
+import { barText } from './barStrings.ts';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import type { DrawingUploadRow } from './drawingUploadRows.ts';
 import type { DrawingCategory, SheetMetadata } from './types.ts';
@@ -57,6 +58,15 @@ function DrawingRowFields({
           aria-label={label(t.sheetNumber)}
           value={row.sheet.sheetNumber}
           onInput={(event) => change({ sheetNumber: event.currentTarget.value })}
+        />
+      </label>
+      <label>
+        {barText('revision')}
+        <input
+          maxLength={40}
+          aria-label={label(barText('revision'))}
+          value={row.sheet.revision}
+          onInput={(event) => change({ revision: event.currentTarget.value })}
         />
       </label>
       <label>

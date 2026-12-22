@@ -1,3 +1,5 @@
+import { barError } from './barInputs.ts';
+import { barText } from './barStrings.ts';
 import type { MemberDraft } from './memberDraft.ts';
 import { type MemberField, memberFields } from './memberFields.ts';
 import { memberStr } from './site/engineerStudioStrings.ts';
@@ -21,6 +23,8 @@ export function validateMemberDraft(draft: MemberDraft, lang: SiteLanguage = 'en
     const message = fieldError(field, draft.values[field.key]?.trim() ?? '', lang);
     if (message) errors.push({ key: field.key, message });
   }
+  const issue = barError(draft);
+  if (issue) errors.push({ key: 'bar-review', message: barText(issue, lang) });
   return errors;
 }
 
@@ -38,8 +42,14 @@ export function memberWarnings(draft: MemberDraft, lang: SiteLanguage = 'en'): M
     )
       warnings.push({ key, message: memberStr('spacingWarning', lang) });
   }
-  if (draft.type === 'slab' && Number(draft.values.widthMm) > Number(draft.values.lengthMm || NaN))
-    warnings.push({ key: 'widthMm', message: memberStr('slabMainLongWarning', lang) });
+  const alongLength = draft.values.mainBarsRunAlong === 'length';
+  const axis = alongLength ? 'lengthMm' : 'widthMm';
+  const across = alongLength ? 'widthMm' : 'lengthMm';
+  if (draft.type === 'slab' && Number(draft.values[axis]) > Number(draft.values[across] || NaN))
+    warnings.push({
+      key: axis,
+      message: draft.values.mainBarsRunAlong ? barText('long', lang) : barText('confirm', lang),
+    });
   return warnings;
 }
 
@@ -51,6 +61,11 @@ function spacingAxes(draft: MemberDraft): [string, string][] {
     ];
   if (draft.type === 'column') return [['tieSpacingMm', 'heightMm']];
   if (draft.type === 'beam') return [['stirrupSpacingMm', 'lengthMm']];
+  if (draft.values.mainBarsRunAlong === 'length')
+    return [
+      ['mainBarSpacingMm', 'widthMm'],
+      ['distBarSpacingMm', 'lengthMm'],
+    ];
   return [
     ['mainBarSpacingMm', 'lengthMm'],
     ['distBarSpacingMm', 'widthMm'],

@@ -2,11 +2,12 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { barText } from './barStrings.ts';
 import { downloadBbs } from './bbsReport.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
-import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import { ev3Ui, memberStr, reportStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
 
@@ -83,7 +84,7 @@ export function BbsPanel({
                 <option value="all">{studioText(ev3Ui.filterAllTypes, lang)}</option>
                 {(['footing', 'column', 'beam', 'slab'] as const).map((type) => (
                   <option key={type} value={type}>
-                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                    {memberStr(type, lang)}
                   </option>
                 ))}
               </select>
@@ -92,6 +93,20 @@ export function BbsPanel({
         </div>
       </div>
 
+      {revision?.members
+        .filter((m) => m.memberType === 'slab' && !m.mainBarsRunAlong)
+        .map((m) => (
+          <strong key={m.id}>
+            {m.label} · {barText('confirm', lang)}
+          </strong>
+        ))}
+      {revision?.members
+        .filter((m) => revision.memberQueries?.[m.id])
+        .map((m) => (
+          <p key={m.id}>
+            {m.label} · {barText('query', lang)} — {revision.memberQueries?.[m.id]}
+          </p>
+        ))}
       {!revision?.calculationOutput ? (
         <div class={evCss.cardPanel}>
           <p class={evCss.mutedNote}>{reportStr('empty', lang)}</p>

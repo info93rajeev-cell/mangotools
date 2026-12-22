@@ -1,3 +1,5 @@
+import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
+import { displayedShape, rowNotes } from './barReview.ts';
 import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
 import css from './printReport.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
@@ -72,7 +74,16 @@ function PrintBarDetails({ item }: { item: BbsItem }) {
       ))}
       <div>
         <dt>{t.shape}:</dt>
-        <dd>{item.shapeDetails.shapeType}</dd>
+        <dd>
+          {shapeLabel(displayedShape(item.shapeDetails), 'en')}
+          <BarShapeSvg
+            endCondition={item.endCondition}
+            shapeType={displayedShape(item.shapeDetails)}
+            dimensionsMm={item.shapeDetails.dimensionsMm}
+            compact
+          />
+          {rowNotes(item)}
+        </dd>
       </div>
       {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
         <div key={key}>
