@@ -21,7 +21,10 @@ const boxSchema = z.strictObject({
 
 const roomSchema = z.strictObject({ id, name: text, level, box: boxSchema.optional() });
 
+import { isWorkPhoto } from './work-photo.ts';
+
 const logSchema = z.strictObject({
+  photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
   id,
   step: z.int().min(0).max(10),
   date: calendarDateSchema,

@@ -65,12 +65,26 @@ export function exportProject(
     return { ...ref, base64Data: b64 };
   });
 
+  const model = project.buildModel;
+  const withoutPhotos =
+    !includeDrawings && model
+      ? {
+          buildModel: {
+            ...model,
+            parts: model.parts.map((part) => ({
+              ...part,
+              log: part.log.map(({ photos: _omitted, ...entry }) => entry),
+            })),
+          },
+        }
+      : {};
   const bundle: ProjectExportBundle = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     project: {
       ...migrateConstructionProject(project),
       version: project.version ?? 1,
+      ...withoutPhotos,
       drawings: exportDrawings,
     },
   };

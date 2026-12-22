@@ -220,6 +220,10 @@ export function OwnerSheetActions({
         <Icon name="download" />
         <span>{pickText(s.backupLabel, lang)}</span>
       </button>
+      <button type="button" class={css.moreSheetItem} onClick={() => act(ownerTools.onShowTour)}>
+        <Icon name="circle-help" />
+        <span>{pickText(tourStrings.menu, lang)}</span>
+      </button>
       <button type="button" class={css.moreSheetItem} onClick={() => act(ownerTools.onEditPlan)}>
         <Icon name="sliders-horizontal" />
         <span>{pickText(s.editPlanLabel, lang)}</span>

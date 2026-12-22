@@ -13,6 +13,7 @@ import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './mode
 
 import { PartActionForm } from './PartActionForm.tsx';
 import { workText } from './roomWorkStrings.ts';
+import { PhotoList } from './StepPhotos.tsx';
 export interface ModelPartPanelProps {
   part: BuildPart | null;
   allParts: BuildPart[];
@@ -22,13 +23,14 @@ export interface ModelPartPanelProps {
   busy: boolean;
   guards: PartGuards;
   onRecordStep: (payload: {
+    photos?: string[];
     partId: string;
     date: string;
     by: string;
     note: string;
     allowedBy?: { name: string; reason: string };
   }) => Promise<void>;
-  onUndo: (partId: string) => Promise<void>;
+  onUndo: (partId: string, photoStepId?: string) => Promise<void>;
   onToggleTomorrow: (partId: string) => Promise<void>;
 }
 
@@ -79,6 +81,7 @@ function PartHistoryList({
             <b>{formatIsoDate(entry.date)}</b> {modelStepLabel(steps[entry.step] ?? '', role, lang)}
             {entry.by ? ` · ${entry.by}` : ''}
             {entry.note ? <div class={css.soft}>{entry.note}</div> : null}
+            {entry.photos?.length ? <PhotoList photos={entry.photos} lang={lang} /> : null}
             {entry.allowedBy ? (
               <div class={css.soft}>
                 {modelText(ms.allowedByPrefix, lang)}
@@ -126,7 +129,8 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
 
   useEffect(() => {
     setWarnText('');
-  }, [part?.id, part?.log.length]);
+    // A rejected save also changes log length on rollback. Keep its warning visible.
+  }, [part?.id]);
 
   if (!part) {
     return (
@@ -168,6 +172,7 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
       )}
       {guard.note && <p class={css.soft}>{guard.note}</p>}
       <PartActionForm
+        key={part.id}
         part={part}
         lang={lang}
         role={role}

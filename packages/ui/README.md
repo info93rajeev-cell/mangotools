@@ -441,3 +441,7 @@ In Drawings open Rooms, walls and openings on the architectural PDF. Confirm the
 ## Construction Planner #511, room work
 
 After confirming rooms, open Add the other work of this room in Drawings. Select work and optionally type details. Repeat on explicitly selected rooms on other floors. Review removals before saving. The schematic markers have no measured routes or quantities. Recorded steps stay attached to retained parts. Order checks still come from estimate.site.part-guards@1.
+
+## Construction Planner #511, step photos
+
+Camera and gallery files are decoded in this browser and redrawn as JPEG, long side at most 1600 px. Original file names and metadata are discarded. Expand a history thumbnail to see the picture. Removing a photographed step asks for confirmation. Choose a backup with attachments to keep the pictures.

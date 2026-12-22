@@ -145,7 +145,7 @@ export function BuildPartsPanel({
           busy={busy}
           guards={guards}
           onRecordStep={(entry) => update((m) => recordPartStep(m, entry.partId, entry))}
-          onUndo={(id) => update((m) => undoLastPartStep(m, id))}
+          onUndo={(id, photoStepId) => update((m) => undoLastPartStep(m, id, photoStepId))}
           onToggleTomorrow={(id) => update((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
         />
       ) : (

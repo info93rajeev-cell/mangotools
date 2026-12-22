@@ -87,12 +87,15 @@ export function recordPartStep(
   model: BuildModel,
   partId: string,
   entry: {
+    photos?: string[];
     date: string;
     by?: string;
     note?: string;
     allowedBy?: { name: string; reason: string };
   },
 ): BuildModel {
+  if (entry.photos && entry.photos.length > 3) throw Error('PHOTO_LIMIT');
+  const photoFields = entry.photos?.length ? { photos: [...entry.photos] } : {};
   return {
     ...model,
     parts: model.parts.map((part) => {
@@ -102,7 +105,9 @@ export function recordPartStep(
       const stepIndex = part.log.length;
       const cleanBy = entry.by?.trim() || undefined;
       const cleanNote = entry.note?.trim() || undefined;
+
       const logEntry = {
+        ...photoFields,
         id: `${partId}-s${stepIndex}-${Date.now().toString(36)}`,
         step: stepIndex,
         date: entry.date,
@@ -115,11 +120,18 @@ export function recordPartStep(
   };
 }
 
-export function undoLastPartStep(model: BuildModel, partId: string): BuildModel {
+export function undoLastPartStep(
+  model: BuildModel,
+  partId: string,
+  photoStepId?: string,
+): BuildModel {
   return {
     ...model,
     parts: model.parts.map((part) => {
       if (part.id !== partId || part.log.length === 0) return part;
+      const last = part.log.at(-1);
+      if ((last?.photos?.length || photoStepId) && photoStepId !== last?.id)
+        throw Error('CONFIRM_STEP');
       return { ...part, log: part.log.slice(0, -1) };
     }),
   };
