@@ -10,7 +10,8 @@ function isCalendarDate(value: string): boolean {
   return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-const date = z.string().refine(isCalendarDate);
+export const calendarDateSchema = z.string().refine(isCalendarDate);
+const date = calendarDateSchema;
 const money = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/);
 const quantity = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
 const id = z.string().min(1).max(120);
