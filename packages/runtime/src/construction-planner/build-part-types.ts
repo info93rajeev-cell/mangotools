@@ -92,6 +92,8 @@ export interface BuildPart {
   memberId?: string;
   source?: DrawingMark;
   /** Empty until positions are known; the part then shows in lists and on the drawing only. */
+  /** Display only. Never measure or estimate from these boxes. */
+  schematic?: true;
   boxes: BuildBox[];
   /** False for anything proposed by software until a person accepts it. */
   confirmed: boolean;

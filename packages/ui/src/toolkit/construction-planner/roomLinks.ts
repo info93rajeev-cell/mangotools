@@ -13,6 +13,7 @@ export function linkRooms(parts: BuildPart[], rooms: BuildRoom[], changed?: Set<
   return parts.map((part) => {
     if (
       !part.confirmed ||
+      part.schematic ||
       !part.boxes.length ||
       part.id.startsWith('plan:') ||
       (changed && !changed.has(part.id))

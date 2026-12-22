@@ -437,3 +437,7 @@ Choose floors when accepting marks and again when placing the sheet. Footings ar
 
 ## Construction Planner #505, rooms
 In Drawings open Rooms, walls and openings on the architectural PDF. Confirm the same origin as the structural plan, floor and heights. Heights use saved defaults and overrides or consistent placed columns. If they disagree, check the values before entering them. Enter wall thickness from a written source. Check one box per room. Review grid coordinates, assign openings to walls by offset from the lower coordinate and sill above floor, and leave unknown locations blank. Confirmed wall segments are shared. Existing positions on that floor are linked to the intersected bays. Unplaced work can be assigned explicitly. Use Choose room in 3D progress to see related work and the existing order checks. The importer supports a single rectangular room per bay and uniform walls. A-01 does not specify opening positions or thickness.
+
+## Construction Planner #511, room work
+
+After confirming rooms, open Add the other work of this room in Drawings. Select work and optionally type details. Repeat on explicitly selected rooms on other floors. Review removals before saving. The schematic markers have no measured routes or quantities. Recorded steps stay attached to retained parts. Order checks still come from estimate.site.part-guards@1.

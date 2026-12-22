@@ -38,6 +38,7 @@ const partSchema = z.strictObject({
   roomIds: z.array(id).max(50),
   memberId: id.optional(),
   source: drawingMarkSchema.optional(),
+  schematic: z.literal(true).optional(),
   boxes: z.array(boxSchema).max(50),
   confirmed: z.boolean(),
   facts: z.record(z.string().min(1).max(60), text).optional(),
