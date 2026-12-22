@@ -90,7 +90,7 @@ function ModelContentGrid(props: {
         busy={busy}
         guards={props.guards}
         onRecordStep={(payload) => onUpdateModel((m) => recordPartStep(m, payload.partId, payload))}
-        onUndo={(id) => onUpdateModel((m) => undoLastPartStep(m, id))}
+        onUndo={(id, photoStepId) => onUpdateModel((m) => undoLastPartStep(m, id, photoStepId))}
         onToggleTomorrow={(id) => onUpdateModel((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
       />
     </div>

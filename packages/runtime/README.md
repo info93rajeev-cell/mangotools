@@ -101,3 +101,7 @@ Optional sheetHeights stores whole millimetres and explicit overrides by floor. 
 ## Construction Planner #511
 
 Optional schematic flag on a part identifies display-only positions. Existing models without the flag are unchanged.
+
+## Construction Planner #511, work photos
+
+A log entry can contain up to three resized JPEGs as base64 in the project IndexedDB record. Step and images are saved and undone atomically. includeDrawings controls both attachments in a backup. The existing 25 MB serialized limit applies.

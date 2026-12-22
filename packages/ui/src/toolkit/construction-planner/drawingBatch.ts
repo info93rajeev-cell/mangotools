@@ -13,7 +13,15 @@ export function drawingBundleSize(
   project: ConstructionProject,
   lengths: Map<string, number>,
 ): number {
-  const metadata = new Blob([exportProject(project, { includeDrawings: false })]).size;
+  const metadata = new Blob([
+    exportProject({
+      ...project,
+      drawings: project.drawings.map((ref) => {
+        const { base64Data: _omit, ...meta } = ref as typeof ref & { base64Data?: string };
+        return meta;
+      }),
+    }),
+  ]).size;
   const propertyBytes = JSON.stringify({ base64Data: '' }).length - 1;
   return (
     metadata +
