@@ -97,3 +97,7 @@ Construction site management: IndexedDB and backup schema v3 add one optional `s
 ## Construction Planner #505, shared sheet heights
 
 Optional sheetHeights stores whole millimetres and explicit overrides by floor. Existing projects need no migration.
+
+## Construction Planner #511
+
+Optional schematic flag on a part identifies display-only positions. Existing models without the flag are unchanged.
