@@ -61,7 +61,7 @@ export const constructionPlannerStrings = {
   drawingCategory: 'Drawing Category',
   sheetNumber: 'Sheet Number',
   sheetTitle: 'Sheet Title',
-  selectDrawing: 'Select PDF or Image file (maximum 15 MB)',
+  selectDrawing: 'Select a DXF, PDF or image file',
   attachSheet: 'Attach Sheet',
   attachmentSaved: 'Drawing file saved.',
   newProjectName: 'Untitled project',

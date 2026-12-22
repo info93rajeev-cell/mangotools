@@ -19,27 +19,19 @@
   min-width: 0;
 }
 .panel input:not([type="checkbox"]),
-.panel select,
-.panel button {
+.panel select {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
   padding: 8px;
-  background: var(--surface-1, #fff);
-  color: var(--text-color, #112735);
-  border: 1px solid var(--border-color, #8493a2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   font: inherit;
 }
 .panel button {
-  cursor: pointer;
-  min-height: 42px;
-  background: #07655b;
-  color: white;
-  font-weight: 600;
-}
-.panel button:disabled {
-  opacity: 0.65;
+  justify-self: start;
 }
 .panel summary {
   cursor: pointer;
@@ -51,7 +43,7 @@
   gap: 10px;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--border-color, #ced6de);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 .panel legend {
@@ -70,9 +62,10 @@
   display: block;
   max-height: 460px;
   cursor: crosshair;
-  touch-action: none;
+  /* The page scrolls over the drawing until the person chooses to draw a box. */
+  touch-action: pan-x pan-y;
   user-select: none;
-  outline: 1px solid var(--border-color, #cad3df);
+  outline: 1px solid var(--color-border);
 }
 .layer {
   display: flex;
@@ -83,7 +76,21 @@
 }
 .report {
   padding: 12px;
-  border-inline-start: 4px solid #159e91;
+  border-inline-start: 4px solid var(--color-primary);
   display: grid;
   gap: 10px;
+}
+.drawing {
+  touch-action: none;
+  outline: 3px solid var(--color-primary);
+}
+.panel .check {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
 }

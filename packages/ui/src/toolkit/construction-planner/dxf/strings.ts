@@ -7,6 +7,8 @@ const words = {
     'Use one file per floor. Draw a box around the plan or enter its corners. Leave the section outside.',
     'हर मंज़िल की अलग फ़ाइल लें। नक्शे के चारों ओर बॉक्स खींचें या कोने भरें। सेक्शन बाहर रखें।',
   ],
+  box: ['Draw a box around the plan', 'नक्शे के चारों ओर बॉक्स बनाएँ'],
+  boxOn: ['Drag on the drawing now', 'अब ड्रॉइंग पर उँगली खींचें'],
   layers: ['Layers and their use', 'परतें और उनका काम'],
   show: ['Show', 'दिखाएँ'],
   walls: ['Walls', 'दीवारें'],
@@ -59,8 +61,8 @@ const words = {
   door: ['Where is the door?', 'दरवाज़ा कहाँ है?'],
   outside: ['Is there a window or opening to the outside?', 'बाहर की ओर खिड़की या खुला भाग कहाँ है?'],
   size: [
-    'Written and clear sizes differ by over 2%. Which should we use (mm)?',
-    'लिखे और अंदर के माप में 2% से अधिक अंतर है। कौन सा माप लें (मिमी)?',
+    'Written and clear inside sizes differ by over 2%. Which should we use? (written → inside, mm)',
+    'लिखे माप और अंदर के साफ़ माप में 2% से ज़्यादा अंतर है। कौन सा माप लें? (लिखा → अंदर, मिमी)',
   ],
   steps: [
     'Can you check the section stairs? Tread / rise in mm',

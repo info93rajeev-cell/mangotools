@@ -78,7 +78,7 @@ async function attachPdf(page: Page) {
   await dialog.getByRole('textbox', { name: 'Sheet Number', exact: true }).fill('S-ACCEPT');
   await dialog.getByLabel('Sheet Title', { exact: true }).fill('Acceptance drawing');
   await dialog
-    .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
+    .getByLabel('Select a DXF, PDF or image file', { exact: true })
     .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
   await dialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -257,7 +257,7 @@ for (const scheme of ['light', 'dark'] as const) {
         'S-ACCEPT',
       );
       await upload
-        .getByLabel('Select PDF or Image file (maximum 15 MB)', { exact: true })
+        .getByLabel('Select a DXF, PDF or image file', { exact: true })
         .setInputFiles('apps/web/public/sample-structural-drawing.pdf');
       await upload.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
       await expect(upload).toBeHidden();

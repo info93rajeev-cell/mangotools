@@ -4,6 +4,7 @@ import { label } from './strings.ts';
 export function DxfQuestions({ review: r, lang }: { review: Review; lang: SiteLanguage }) {
   const t = (k: string) => label(k, lang);
   const steps = r.stairs.filter((s) => Number(s.treadMm) < 250 || Number(s.riserMm) > 190);
+  const differing = r.rooms.filter((room) => room.differs);
   const dimensions = new Set(steps.map((s) => [s.treadMm, s.riserMm].join(' / ')));
   return (
     <>
@@ -22,14 +23,25 @@ export function DxfQuestions({ review: r, lang }: { review: Review; lang: SiteLa
                 {room.name} · {t('outside')}
               </li>
             )}
-            {room.differs && (
-              <li>
-                {room.name} · {t('size')} {room.written?.join(' × ')} / {room.box.dx} ×{' '}
-                {room.box.dy}
-              </li>
-            )}
           </>
         ))}
+        {differing.length > 0 && (
+          <li>
+            {t('size')}
+            <details>
+              <summary>
+                {t('rooms')} ({differing.length})
+              </summary>
+              <ul>
+                {differing.map((room) => (
+                  <li key={room.id}>
+                    {room.name} · {room.written?.join(' × ')} → {room.box.dx} × {room.box.dy}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        )}
         {dimensions.size > 0 && (
           <li>
             {t('steps')} · {[...dimensions].join(', ')} · {t('threshold')}

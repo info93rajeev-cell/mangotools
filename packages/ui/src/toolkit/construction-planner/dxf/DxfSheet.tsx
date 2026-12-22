@@ -58,8 +58,11 @@ interface Props {
   f: Fields;
   change: (v: Fields) => void;
   title: string;
+  /** Touch draws a box only in this mode. A mouse can always draw. */
+  boxMode: boolean;
+  onDone: () => void;
 }
-export function DxfSheet({ drawing, hidden, f, change, title }: Props) {
+export function DxfSheet({ drawing, hidden, f, change, title, boxMode, onDone }: Props) {
   const first = useRef<Position | undefined>(undefined);
   const { min, max } = drawing.extents ?? { min: { x: 0, y: 0 }, max: { x: 1, y: 1 } };
   const w = Number(max.x) - Number(min.x),
@@ -77,17 +80,19 @@ export function DxfSheet({ drawing, hidden, f, change, title }: Props) {
       role="img"
       aria-label={title}
       viewBox={[Number(min.x), -Number(max.y), w, h].join(' ')}
-      class={css.sheet}
+      class={`${css.sheet} ${boxMode ? css.drawing : ''}`}
       fill="none"
       stroke="currentColor"
       stroke-width={size / 1100}
       onPointerDown={(e) => {
+        if (e.pointerType !== 'mouse' && !boxMode) return;
         first.current = coords(e.currentTarget, e);
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => move(e.currentTarget, e)}
       onPointerUp={(e) => {
         move(e.currentTarget, e);
+        if (first.current) onDone();
         first.current = undefined;
       }}
       onPointerCancel={() => {
@@ -101,9 +106,9 @@ export function DxfSheet({ drawing, hidden, f, change, title }: Props) {
         y={-Number(f.top)}
         width={Math.max(0, Number(f.right) - Number(f.left))}
         height={Math.max(0, Number(f.top) - Number(f.bottom))}
-        fill="#159e91"
+        fill="var(--color-primary)"
         fill-opacity="0.1"
-        stroke="#159e91"
+        stroke="var(--color-primary)"
         stroke-width={size / 350}
       />
     </svg>

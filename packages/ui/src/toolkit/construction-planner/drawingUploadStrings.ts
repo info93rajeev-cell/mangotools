@@ -17,7 +17,7 @@ export const uploadModalStrings = {
     en: t.reattachNotice,
   },
   selectFile: {
-    hi: 'PDF या इमेज फ़ाइल चुनें (अधिकतम 15 MB)',
+    hi: 'DXF, PDF या इमेज फ़ाइल चुनें',
     en: t.selectDrawing,
   },
   category: { hi: 'ड्रॉइंग का प्रकार', en: t.drawingCategory },

@@ -1,5 +1,6 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
+import { Button } from '../../../primitives/Button.tsx';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { DxfQuestions } from './DxfQuestions.tsx';
 import { DxfSheet } from './DxfSheet.tsx';
@@ -215,7 +216,7 @@ function FieldsForm({ s, lang, d }: { s: State; lang: SiteLanguage; d: Drawing }
             ))}
           </details>
         )}
-        <label>
+        <label class={css.check}>
           <input
             type="checkbox"
             checked={f.confirm === 'yes'}
@@ -230,18 +231,28 @@ function FieldsForm({ s, lang, d }: { s: State; lang: SiteLanguage; d: Drawing }
 export function DxfPanel(props: Props) {
   const s = useFloor(props),
     { lang } = props;
+  const [boxMode, setBoxMode] = useState(false);
   const t = (k: string) => label(k, lang);
   return (
     <section class={css.panel} aria-label={t('title')} aria-busy={s.busy}>
       <h3>{t('title')}</h3>
-      <button type="button" onClick={props.onAttach}>
+      <Button icon="file-text" onClick={props.onAttach}>
         {t('attach')}
-      </button>
+      </Button>
       {props.error && <p role="alert">{props.error}</p>}
       {s.drawing && (
         <>
           <p>{t('intro')}</p>
+          <Button
+            variant={boxMode ? 'primary' : 'secondary'}
+            aria-pressed={boxMode}
+            onClick={() => setBoxMode(!boxMode)}
+          >
+            {t(boxMode ? 'boxOn' : 'box')}
+          </Button>
           <DxfSheet
+            boxMode={boxMode}
+            onDone={() => setBoxMode(false)}
             drawing={s.drawing}
             title={t('title')}
             f={s.fields}
@@ -250,18 +261,18 @@ export function DxfPanel(props: Props) {
           />
           <Layers s={s} lang={lang} />
           <FieldsForm s={s} d={s.drawing} lang={lang} />
-          <button
-            type="button"
+          <Button
+            variant={s.model?.parts.length ? 'secondary' : 'primary'}
             disabled={s.busy || s.fields.confirm !== 'yes'}
             onClick={() => void s.act(false)}
           >
             {t('inspect')}
-          </button>
+          </Button>
           {s.model && <Report model={s.model} lang={lang} />}
           {props.update && s.model?.parts.length ? (
-            <button type="button" disabled={s.busy} onClick={() => void s.act(true)}>
+            <Button variant="primary" disabled={s.busy} onClick={() => void s.act(true)}>
               {t('save')}
-            </button>
+            </Button>
           ) : null}
         </>
       )}
