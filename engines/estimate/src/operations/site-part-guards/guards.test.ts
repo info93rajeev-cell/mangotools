@@ -46,8 +46,16 @@ it('checks all local circuits and pipes before plaster but only pipes before til
   expect(await checks(tile, water, pipe)).toEqual(['pressure-test']);
   expect(await checks(make('floor', 0), pipe)).toEqual([]);
 });
-it('keeps missing or unlocated work open for review', async () => {
-  expect(await checks(make('wall', 1))).toEqual(['conduit-and-boxes', 'pressure-test']);
+it('keeps unlocated work open and lists absent services separately', async () => {
+  const wall = make('wall', 1);
+  const r = await run(wall, make('light-circuit', 1), make('soil', 0, ['kitchen']));
+  expect(r.ok && r.value.parts[0]).toMatchObject({
+    openGuards: [],
+    notes: [{ code: 'not-recorded', check: 'pressure-test', roomIds: ['a'] }],
+  });
+  expect(await checks(wall)).toEqual([]);
+  expect(await checks(make('wall', 1, []))).toEqual([]);
+  expect(await checks(make('floor', 1))).toEqual([]);
   expect(await checks(make('floor', 1, []), make('waste', 2))).toEqual(['pressure-test']);
   expect(await checks(make('floor', 1), make('waste', 2), make('vent', 1, []))).toEqual([
     'pressure-test',
@@ -87,4 +95,40 @@ it('rejects bad counts and duplicate ids', async () => {
     error: { code: 'ESTIMATE_PART_STEP_RANGE' },
   });
   expect((await run(make('wall', 0.5))).ok).toBe(false);
+});
+
+it('separates missing and pending services across shared rooms', async () => {
+  const r = await run(
+    make('wall', 1, ['a', 'b']),
+    make('hot-water', 1),
+    make('light-circuit', 1, ['a', 'b']),
+  );
+  expect(r.ok && r.value.parts[0]).toMatchObject({
+    openGuards: [{ code: 'pressure-test' }],
+    notes: [{ code: 'not-recorded', check: 'pressure-test', roomIds: ['b'] }],
+  });
+});
+it('checks columns supporting the beam or slab before work through casting', async () => {
+  for (const kind of ['beam', 'slab'] as const) {
+    const part = make(kind, 0, [], 1);
+    const cast = make('column', 2, [], 1);
+    expect(await checks(part, cast, make('column', 1, [], 0, 'ground'))).toEqual([]);
+    expect(await checks(part, cast, make('column', 1, [], 1, 'second'))).toEqual(['columns-cast']);
+    expect(
+      await checks({ ...part, stepsDone: kind === 'beam' ? 1 : 2 }, make('column', 2, [], 0)),
+    ).toEqual(['columns-cast']);
+  }
+});
+it('clears prop removal only with the correct finished stage level', async () => {
+  const parts = [make('slab', 3, [], 0), make('slab', 3, [], 1, 'upper')];
+  const r = await executeOperation(
+    sitePartGuards,
+    { parts, finishedPropRemovalLevels: [0] },
+    {},
+    createTestContext(),
+  );
+  expect(r.ok && r.value.parts.map((x) => x.openGuards)).toEqual([
+    [],
+    [{ code: 'prop-removal', canOverride: false }],
+  ]);
 });

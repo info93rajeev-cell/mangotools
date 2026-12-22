@@ -40,10 +40,19 @@ const part = z.strictObject({
   stepsDone: z.int().nonnegative(),
 });
 export type Part = z.infer<typeof part>;
-export const guardInput = z.strictObject({ parts: z.array(part).max(5000) });
+export const guardInput = z.strictObject({
+  parts: z.array(part).max(5000),
+  finishedPropRemovalLevels: z.array(z.int().min(-1).max(60)).max(62).optional(),
+});
 export type GuardInput = z.infer<typeof guardInput>;
 const guard = z.strictObject({
-  code: z.enum(['slab-deshuttered', 'conduit-and-boxes', 'pressure-test', 'prop-removal']),
+  code: z.enum([
+    'slab-deshuttered',
+    'conduit-and-boxes',
+    'pressure-test',
+    'prop-removal',
+    'columns-cast',
+  ]),
   canOverride: z.boolean(),
 });
 export type Guard = z.infer<typeof guard>;
@@ -53,6 +62,15 @@ export const guardOutput = z.strictObject({
       id,
       nextStep: z.enum(Object.values(BUILD_PART_STEPS).flat() as [string, ...string[]]).nullable(),
       openGuards: z.array(guard),
+      notes: z
+        .array(
+          z.strictObject({
+            code: z.literal('not-recorded'),
+            check: z.enum(['pressure-test', 'conduit-and-boxes']),
+            roomIds: z.array(id),
+          }),
+        )
+        .optional(),
     }),
   ),
   working: z.array(

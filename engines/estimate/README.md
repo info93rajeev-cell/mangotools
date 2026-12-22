@@ -41,12 +41,13 @@ null when finished. openGuards lists the checks still needed for that step.
 
 The overhead slab belongs to the room's level as in the CP-17 prototype. Masonry needs
 all covering slabs deshuttered. Plaster needs conduits and boxes fixed and pipes tested.
-Tile needs the pipe test. Each shared room needs evidence. Missing evidence stays open
-for review, including rooms without recorded services. An unassigned pending prerequisite
-can affect any room on its level. Earthing and tanks have their own steps.
-Only the calling app can record an engineer's name and reason on an overridable check.
-Prop removal always needs the separate schedule safety check (#473). This operation has
-no dates, never clears that check and accepts no overrides.
+Tile needs the pipe test. For each assigned room, unrecorded services produce
+a not-recorded note. Pending services still block work. Unlocated pending work
+can affect any room on the level. Missing slab or column support stays open.
+Before starting or casting a beam or slab, all columns in its storey must be cast.
+Only the calling app can record an engineer's name and reason for an override.
+Prop removal cannot be overridden. Supply finishedPropRemovalLevels only for
+levels whose prop removal stage is finished in the site schedule (#473).
 
 ## Changelog
 - CP-17 — added order checks for build parts (#489).

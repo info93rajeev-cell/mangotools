@@ -37,29 +37,65 @@ function indexPart(evidence: Evidence, part: Part) {
     record(evidence, part, 'pressure-test', part.stepsDone > steps.indexOf('pressure-test'));
 }
 
-function satisfied(evidence: Evidence, part: Part, check: Check) {
-  const rooms = evidence.get(check)?.get(part.level);
-  return (
-    part.roomIds.length > 0 &&
-    rooms?.get('') !== false &&
-    part.roomIds.every((room) => rooms?.get(room) === true)
-  );
-}
-
-function next(part: Part, evidence: Evidence) {
-  const nextStep = BUILD_PART_STEPS[part.kind][part.stepsDone] ?? null;
-  const openGuards: Guard[] = [];
-  // Part counts cannot prove the wait dates or permissions checked by the site schedule.
-  if (nextStep === 'deshuttered') openGuards.push({ code: 'prop-removal', canOverride: false });
-  if (nextStep === 'masonry' || nextStep === 'plaster' || nextStep === 'tile') {
-    for (const code of required[nextStep]) {
-      if (!satisfied(evidence, part, code)) openGuards.push({ code, canOverride: true });
+type Note = {
+  code: 'not-recorded';
+  check: 'pressure-test' | 'conduit-and-boxes';
+  roomIds: string[];
+};
+function roomChecks(
+  part: Part,
+  evidence: Evidence,
+  step: keyof typeof required,
+  openGuards: Guard[],
+  notes: Note[],
+) {
+  for (const code of required[step]) {
+    const rooms = evidence.get(code)?.get(part.level);
+    if (!rooms && code !== 'slab-deshuttered') {
+      notes.push({ code: 'not-recorded', check: code, roomIds: part.roomIds });
+      continue;
+    }
+    const missing = part.roomIds.filter((room) => !rooms?.has(room));
+    if (code !== 'slab-deshuttered' && missing.length)
+      notes.push({ code: 'not-recorded', check: code, roomIds: missing });
+    const pending = part.roomIds.some((room) => rooms?.get(room) === false);
+    if (
+      !part.roomIds.length ||
+      rooms?.get('') === false ||
+      pending ||
+      (code === 'slab-deshuttered' && missing.length > 0)
+    ) {
+      openGuards.push({ code, canOverride: true });
     }
   }
-  return { id: part.id, nextStep, openGuards };
 }
 
-function calculate({ parts }: GuardInput) {
+interface Site {
+  evidence: Evidence;
+  columns: Map<number, boolean>;
+  finished: Set<number>;
+}
+function next(part: Part, { evidence, columns, finished }: Site) {
+  const nextStep = BUILD_PART_STEPS[part.kind][part.stepsDone] ?? null;
+  const openGuards: Guard[] = [];
+  const notes: Note[] = [];
+  if (nextStep === 'deshuttered' && !finished.has(part.level))
+    openGuards.push({ code: 'prop-removal', canOverride: false });
+  if (nextStep === 'masonry' || nextStep === 'plaster' || nextStep === 'tile')
+    roomChecks(part, evidence, nextStep, openGuards, notes);
+  // The level names the storey containing the supporting columns and its overhead frame.
+  if (
+    (part.kind === 'beam' || part.kind === 'slab') &&
+    part.stepsDone <= BUILD_PART_STEPS[part.kind].indexOf('cast') &&
+    !columns.get(part.level)
+  )
+    openGuards.push({ code: 'columns-cast', canOverride: true });
+  return { id: part.id, nextStep, openGuards, ...(notes.length && { notes }) };
+}
+
+function calculate({ parts, finishedPropRemovalLevels }: GuardInput) {
+  const columns = new Map<number, boolean>();
+  const finished = new Set(finishedPropRemovalLevels);
   const ids = new Set<string>();
   const evidence: Evidence = new Map();
   for (const [i, part] of parts.entries()) {
@@ -68,8 +104,10 @@ function calculate({ parts }: GuardInput) {
       return err('ESTIMATE_PART_STEP_RANGE', { path: `parts.${i}.stepsDone` });
     ids.add(part.id);
     indexPart(evidence, part);
+    if (part.kind === 'column')
+      columns.set(part.level, part.stepsDone >= 2 && columns.get(part.level) !== false);
   }
-  const results = parts.map((part) => next(part, evidence));
+  const results = parts.map((part) => next(part, { evidence, columns, finished }));
   const working = results.map((row, i) => ({
     ref: `parts.${i}.nextStep`,
     formulaKey: 'partGuards.next',
