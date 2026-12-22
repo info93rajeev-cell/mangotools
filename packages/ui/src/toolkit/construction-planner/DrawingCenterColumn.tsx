@@ -4,10 +4,12 @@ import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts
 import { DrawingControls } from './DrawingControls.tsx';
 import { DrawingMarkOverlay } from './DrawingMarkOverlay.tsx';
 import { DrawingPdfCanvas } from './DrawingPdfCanvas.tsx';
+import { DrawingProposalsBar, DrawingProposalsOverlay } from './DrawingProposalsOverlay.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
 import wsCss from './drawingWorkspaceLayout.module.css';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
+import type { useDrawingProposals } from './useDrawingProposals.ts';
 import type { useDrawingSource } from './useDrawingSource.ts';
 import type { useDrawingViewport } from './useDrawingViewport.ts';
 import type { WorkspaceController } from './useDrawingWorkspace.ts';
@@ -17,6 +19,7 @@ function DrawingStageArea({
   source,
   viewport,
   drawing,
+  proposals,
   page,
   zoom,
   lang,
@@ -25,6 +28,7 @@ function DrawingStageArea({
   source: ReturnType<typeof useDrawingSource>;
   viewport: ReturnType<typeof useDrawingViewport>;
   drawing: DrawingReference | undefined;
+  proposals: ReturnType<typeof useDrawingProposals>;
   page: number;
   zoom: number;
   lang: SiteLanguage;
@@ -77,6 +81,11 @@ function DrawingStageArea({
             lang={lang}
             onSelectMember={(memberId) => ws.pickMember(memberId)}
           />
+          <DrawingProposalsOverlay
+            proposals={proposals.proposals}
+            lang={lang}
+            onAcceptOne={proposals.acceptOne}
+          />
         </div>
       </section>
       <KeyboardMarksStrip
@@ -96,6 +105,7 @@ export function WorkspaceCenterColumn({
   ws,
   source,
   viewport,
+  proposals,
   page,
   zoom,
   setPage,
@@ -111,6 +121,7 @@ export function WorkspaceCenterColumn({
   ws: WorkspaceController;
   source: ReturnType<typeof useDrawingSource>;
   viewport: ReturnType<typeof useDrawingViewport>;
+  proposals: ReturnType<typeof useDrawingProposals>;
   page: number;
   zoom: number;
   setPage: (p: number) => void;
@@ -144,7 +155,18 @@ export function WorkspaceCenterColumn({
         markingMode={ws.markingMode}
         hasSheet={Boolean(drawing)}
         onToggleMarking={() => ws.setMarkingMode((prev) => !prev)}
+        onFindParts={() => void proposals.findParts()}
+        findingParts={proposals.finding}
         onReattach={drawing ? () => onReattach(drawing.id) : undefined}
+      />
+      <DrawingProposalsBar
+        proposals={proposals.proposals}
+        statusMsg={proposals.statusMsg}
+        lang={lang}
+        onAcceptOne={proposals.acceptOne}
+        onAcceptKind={proposals.acceptKind}
+        onRemoveOne={proposals.removeOne}
+        onClearAll={proposals.clearAll}
       />
       {ws.markingMode && (
         <p class={wsCss.manualNote} role="status">
@@ -166,6 +188,7 @@ export function WorkspaceCenterColumn({
           source={source}
           viewport={viewport}
           drawing={drawing}
+          proposals={proposals}
           page={page}
           zoom={zoom}
           lang={lang}

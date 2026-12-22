@@ -1,0 +1,122 @@
+import type { BuildPartKind } from '@mangotools/runtime';
+import type { ProposedPart } from './drawingPartTags.ts';
+import {
+  PART_KIND_SHORT_LABELS,
+  partTagText,
+  partTagStrings as ps,
+} from './drawingPartTagsStrings.ts';
+import css from './drawingProposals.module.css';
+import type { SiteLanguage } from './site/siteStrings.ts';
+
+export function DrawingProposalsOverlay({
+  proposals,
+  lang,
+  onAcceptOne,
+}: {
+  proposals: ProposedPart[];
+  lang: SiteLanguage;
+  onAcceptOne: (prop: ProposedPart) => void;
+}) {
+  if (!proposals.length) return null;
+  return (
+    <>
+      {proposals.map((prop) => (
+        <button
+          key={prop.id}
+          type="button"
+          class={css.proposalBox}
+          style={{
+            left: `${prop.source.x * 100}%`,
+            top: `${prop.source.y * 100}%`,
+            width: `${prop.source.width * 100}%`,
+            height: `${prop.source.height * 100}%`,
+          }}
+          aria-label={`${prop.mark} — ${partTagText(ps.acceptOneBtn, lang)}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onAcceptOne(prop);
+          }}
+        >
+          <span class={css.proposalTag}>{prop.mark} ?</span>
+        </button>
+      ))}
+    </>
+  );
+}
+
+export function DrawingProposalsBar({
+  proposals,
+  statusMsg,
+  lang,
+  onAcceptOne,
+  onAcceptKind,
+  onRemoveOne,
+  onClearAll,
+}: {
+  proposals: ProposedPart[];
+  statusMsg: string;
+  lang: SiteLanguage;
+  onAcceptOne: (prop: ProposedPart) => void;
+  onAcceptKind: (kind: BuildPartKind) => void;
+  onRemoveOne: (id: string) => void;
+  onClearAll: () => void;
+}) {
+  if (!proposals.length && !statusMsg) return null;
+  const kinds = [...new Set(proposals.map((p) => p.kind))];
+  return (
+    <div class={css.proposalBar} role="status">
+      {statusMsg && <p class={css.statusText}>{statusMsg}</p>}
+      {proposals.length > 0 && (
+        <>
+          <div class={css.row}>
+            <strong>
+              {partTagText(ps.proposalsBarTitle, lang)} {proposals.length}
+            </strong>
+            {kinds.map((kind) => {
+              const label = PART_KIND_SHORT_LABELS[kind];
+              const count = proposals.filter((p) => p.kind === kind).length;
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  class={`${css.actionBtn} ${css.acceptBtn}`}
+                  onClick={() => onAcceptKind(kind)}
+                >
+                  {partTagText(ps.acceptAllPrefix, lang)}
+                  {label ? partTagText(label, lang) : kind} ({count})
+                </button>
+              );
+            })}
+            <button type="button" class={css.actionBtn} onClick={onClearAll}>
+              {partTagText(ps.clearAllBtn, lang)}
+            </button>
+          </div>
+          <div class={css.chipList}>
+            {proposals.map((prop) => (
+              <span key={prop.id} class={css.chip}>
+                <strong>{prop.mark}</strong>
+                <button
+                  type="button"
+                  class={css.chipBtn}
+                  aria-label={`${partTagText(ps.acceptOneBtn, lang)} ${prop.mark}`}
+                  onClick={() => onAcceptOne(prop)}
+                >
+                  ✓
+                </button>
+                <button
+                  type="button"
+                  class={css.chipBtn}
+                  aria-label={`${partTagText(ps.removeOneBtn, lang)} ${prop.mark}`}
+                  onClick={() => onRemoveOne(prop.id)}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

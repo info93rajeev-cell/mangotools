@@ -11,6 +11,7 @@ import { SheetListSidebar } from './SheetListSidebar.tsx';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { useDrawingAvailability } from './useDrawingAvailability.ts';
+import { useDrawingProposals } from './useDrawingProposals.ts';
 import { useDrawingSource } from './useDrawingSource.ts';
 import { useDrawingViewport } from './useDrawingViewport.ts';
 import { useDrawingWorkspace, type WorkspaceController } from './useDrawingWorkspace.ts';
@@ -45,76 +46,85 @@ function useFocusedDrawingTarget(
   }, [focusedDrawing, onClearFocusedDrawing, resetForSheet, select]);
 }
 
-export function DrawingViewer(props: Props) {
-  const {
-    project,
-    store,
-    mode = 'workspace',
-    lang = 'en',
-    focusedDrawing,
-    onClearFocusedDrawing,
-    onAttach,
-    onReattach,
-  } = props;
-  const { selectedId, page, zoom, setPage, setZoom, select } = useDrawingNavigation();
+function useDrawingViewerController(props: Props) {
+  const { project, store, lang = 'en' } = props;
+  const nav = useDrawingNavigation();
   const drawings = project?.drawings ?? [];
-  const drawing = drawings.find((d) => d.id === selectedId) ?? drawings[0];
+  const drawing = drawings.find((d) => d.id === nav.selectedId) ?? drawings[0];
   const source = useDrawingSource(project, drawing, store);
   const attachedIds = useDrawingAvailability(project, store);
-  const ws = useDrawingWorkspace(project, drawing?.id, page, props.onUpdateProject);
-  const viewport = useDrawingViewport(zoom, setZoom, drawing?.id, ws.markingMode);
-
-  useFocusedDrawingTarget(focusedDrawing, onClearFocusedDrawing, select, ws.resetForSheet);
-
+  const ws = useDrawingWorkspace(project, drawing?.id, nav.page, props.onUpdateProject);
+  const proposals = useDrawingProposals({
+    drawingId: drawing?.id,
+    page: nav.page,
+    pdf: source.pdf,
+    imageUrl: source.imageUrl,
+    lang,
+    onUpdateProject: props.onUpdateProject,
+  });
+  const viewport = useDrawingViewport(nav.zoom, nav.setZoom, drawing?.id, ws.markingMode);
+  useFocusedDrawingTarget(
+    props.focusedDrawing,
+    props.onClearFocusedDrawing,
+    nav.select,
+    ws.resetForSheet,
+  );
   const selectSheet = (id: string) => {
-    select(id);
+    nav.select(id);
     ws.resetForSheet(null);
   };
+  return { nav, drawings, drawing, source, attachedIds, ws, proposals, viewport, selectSheet };
+}
 
+export function DrawingViewer(props: Props) {
+  const { project, mode = 'workspace', lang = 'en', onAttach, onReattach } = props;
+  const c = useDrawingViewerController(props);
   if (mode === 'embedded') {
-    const embeddedProps = {
-      project,
-      drawings,
-      drawing,
-      source,
-      viewport,
-      page,
-      zoom,
-      setPage,
-      setZoom,
-      onAttach,
-      onReattach,
-    };
-    return <EmbeddedDrawingViewer {...embeddedProps} onSelectSheet={selectSheet} />;
+    return (
+      <EmbeddedDrawingViewer
+        project={project}
+        drawings={c.drawings}
+        drawing={c.drawing}
+        source={c.source}
+        viewport={c.viewport}
+        page={c.nav.page}
+        zoom={c.nav.zoom}
+        setPage={c.nav.setPage}
+        setZoom={c.nav.setZoom}
+        onAttach={onAttach}
+        onReattach={onReattach}
+        onSelectSheet={c.selectSheet}
+      />
+    );
   }
-
   return (
     <section class={`${wsCss.workspaceGrid} no-print`} aria-label={dwgText(ds.title, lang)}>
       <SheetListSidebar
         project={project}
-        selectedId={drawing?.id ?? ''}
+        selectedId={c.drawing?.id ?? ''}
         lang={lang}
-        attachedIds={attachedIds}
-        onSelect={selectSheet}
+        attachedIds={c.attachedIds}
+        onSelect={c.selectSheet}
         onAttach={onAttach}
       />
       <WorkspaceCenterColumn
         project={project}
-        drawings={drawings}
-        drawing={drawing}
-        ws={ws}
-        source={source}
-        viewport={viewport}
-        page={page}
-        zoom={zoom}
-        setPage={setPage}
-        setZoom={setZoom}
+        drawings={c.drawings}
+        drawing={c.drawing}
+        ws={c.ws}
+        source={c.source}
+        viewport={c.viewport}
+        proposals={c.proposals}
+        page={c.nav.page}
+        zoom={c.nav.zoom}
+        setPage={c.nav.setPage}
+        setZoom={c.nav.setZoom}
         lang={lang}
-        onSelectSheet={selectSheet}
+        onSelectSheet={c.selectSheet}
         onAttach={onAttach}
         onReattach={onReattach}
       />
-      <WorkspaceRightColumn props={props} drawing={drawing} ws={ws} lang={lang} />
+      <WorkspaceRightColumn props={props} drawing={c.drawing} ws={c.ws} lang={lang} />
     </section>
   );
 }
