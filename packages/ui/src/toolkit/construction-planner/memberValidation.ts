@@ -36,6 +36,8 @@ export function memberWarnings(draft: MemberDraft): MemberNotice[] {
     )
       warnings.push({ key, message: t.spacingWarning });
   }
+  if (draft.type === 'slab' && Number(draft.values.widthMm) > Number(draft.values.lengthMm || NaN))
+    warnings.push({ key: 'widthMm', message: t.slabMainLongWarning });
   return warnings;
 }
 

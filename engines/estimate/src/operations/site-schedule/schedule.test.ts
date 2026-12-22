@@ -176,3 +176,14 @@ it.each([
     error: { path: 'waitOverrides.' + id },
   });
 });
+
+it('keeps ground-floor props until the slab above has had its full wait', async () => {
+  const find = (p: Awaited<ReturnType<typeof plan>>, id: string) =>
+    p.items.find((i) => i.id === id);
+  const p = await plan({ storeys: 2, propsStayForSlabAbove: true });
+  const upperCast = find(p, 'slab-concrete@1')?.baselineFinish ?? 0;
+  expect(find(p, 'prop-removal@0')?.baselineStart).toBe(upperCast + 14);
+  expect(find(p, 'prop-removal@1')?.baselineStart).toBe(upperCast + 14);
+  const single = await plan({ storeys: 1, propsStayForSlabAbove: true });
+  expect(find(single, 'prop-removal@0')?.baselineStart).toBe(121);
+});

@@ -34,3 +34,14 @@ describe('member form validation and review warnings', () => {
     expect(defaultSteelGrade('')).toBe('');
   });
 });
+
+it('warns when slab main bars would run along the longer side', () => {
+  const slab = (lengthMm: string, widthMm: string) =>
+    memberWarnings({
+      ...emptyMember('slab'),
+      values: { lengthMm, widthMm },
+    }).map((warning) => warning.key);
+  expect(slab('3500', '4000')).toContain('widthMm');
+  expect(slab('4000', '3500')).not.toContain('widthMm');
+  expect(slab('', '3500')).not.toContain('widthMm');
+});
