@@ -3,16 +3,23 @@ import { attachDrawingBatch, type DrawingEntry } from './drawingBatch.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
 import type { PlannerSession } from './plannerSession.ts';
 import { createEmptyProject } from './projectModel.ts';
-import { createSampleProject, SAMPLE_PROJECT_OVERVIEW } from './sampleData.ts';
+import { createSampleProject } from './sampleData.ts';
+import { createSampleDrawingBytes } from './sampleDrawingAssets.ts';
 import type { SheetMetadata } from './types.ts';
 
-function freshSample() {
+function freshSampleBundle() {
   const sample = createSampleProject();
+  const drawings = createSampleDrawingBytes();
   sample.id = `sample-${crypto.randomUUID()}`;
-  const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
-  sample.overview = overview;
-  sample.drawings = sample.drawings.map((d) => ({ ...d, status: 'Pending' }));
-  return sample;
+  sample.drawings = sample.drawings.map((d) => {
+    const bytes = drawings.get(d.id);
+    return {
+      ...d,
+      fileSizeBytes: bytes?.byteLength ?? 0,
+      status: bytes ? ('Uploaded' as const) : ('Pending' as const),
+    };
+  });
+  return { sample, drawings };
 }
 
 export function projectActions(session: PlannerSession, refresh: () => Promise<void>) {
@@ -22,8 +29,8 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
     await refresh();
   };
   const loadSample = async () => {
-    const sample = freshSample();
-    await session.install(sample);
+    const { sample, drawings } = freshSampleBundle();
+    await session.install(sample, drawings);
     await saveMemberRevision(session, sample.revisions[0].members);
     await refresh();
   };

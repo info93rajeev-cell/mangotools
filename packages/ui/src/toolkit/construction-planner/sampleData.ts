@@ -1,4 +1,9 @@
-import { type ConstructionProject, CURRENT_SCHEMA_VERSION } from '@mangotools/runtime';
+import {
+  type ConstructionProject,
+  CURRENT_SCHEMA_VERSION,
+  createEmptySite,
+} from '@mangotools/runtime';
+import { createSampleMemberLinks, createSampleStages } from './sampleDrawingAssets.ts';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
 
@@ -201,6 +206,7 @@ export const SAMPLE_SHEETS: SheetMetadata[] = [
 
 export function createSampleProject(): ConstructionProject {
   const members = [sampleFooting(), sampleColumn(), sampleBeam(), sampleSlab()];
+  const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     id: SAMPLE_PROJECT_ID,
@@ -209,6 +215,18 @@ export function createSampleProject(): ConstructionProject {
     currentRevisionNumber: 1,
     createdAt: '2026-11-15T08:00:00.000Z',
     updatedAt: '2026-11-15T10:24:00.000Z',
+    overview,
+    site: {
+      ...createEmptySite('engineer'),
+      plan: {
+        builtUpAreaSqFtPerFloor: '1450',
+        storeys: 4,
+        startDate: '2026-11-15',
+        totalBudget: '4500000',
+      },
+      stages: createSampleStages(),
+    },
+    memberLinks: createSampleMemberLinks(),
     revisions: [
       {
         revisionNumber: 1,

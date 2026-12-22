@@ -82,6 +82,8 @@ async function createLegacyV2BackupJson(
   const ctx = await browser.newContext({ acceptDownloads: true });
   const setupPage = await ctx.newPage();
   await setupPage.goto('/construction-project-planner');
+  await setupPage.getByRole('button', { name: 'English', exact: true }).click();
+  await setupPage.getByRole('button', { name: 'Menu', exact: true }).click();
   await setupPage.getByRole('button', { name: 'Sample Project', exact: true }).click();
   await setupPage.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await setupPage
@@ -92,6 +94,7 @@ async function createLegacyV2BackupJson(
   await setupPage.getByRole('button', { name: 'Calculate and save new revision' }).click();
   await expect(setupPage.getByText('Calculation saved as a new revision.')).toBeVisible();
 
+  await setupPage.getByRole('button', { name: 'Menu', exact: true }).click();
   await setupPage.getByRole('button', { name: 'Backup / Restore', exact: true }).click();
   const dialog = setupPage.getByRole('dialog', { name: 'Backup / Restore', exact: true });
   const includeDrawings = dialog.getByRole('checkbox', { name: /Include uploaded drawing sheets/ });
@@ -342,6 +345,8 @@ test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 
 }) => {
   const legacyV2Payload = await createLegacyV2BackupJson(browser);
   await page.goto('/construction-project-planner');
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Backup / Restore', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Backup / Restore', exact: true });
   await dialog.locator('input[type="file"]').setInputFiles({
@@ -393,8 +398,7 @@ test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 
     page.getByText(/7 दिन से बैकअप नहीं लिया गया|No backup in the last 7 days/),
   ).toHaveCount(0);
 
-  // Switch back to Engineer via Owner Menu -> existing tabs & data remain intact
-  await page.getByRole('button', { name: /मेनू|Menu/, exact: true }).click();
+  // Switch back to Engineer via top Role Switch -> existing tabs & data remain intact
   await page.getByRole('button', { name: /इंजीनियर व्यू खोलें|Switch to Engineer/ }).click();
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'F1 - Footing Set (F1-F6)' }).first()).toBeVisible();

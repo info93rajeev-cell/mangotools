@@ -5,13 +5,26 @@ import { expect, type Page, test } from '@playwright/test';
 const named = (page: Page, role: Parameters<Page['getByRole']>[0], name: string) =>
   page.getByRole(role, { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+async function openMenuAction(page: Page, name: string) {
+  await button(page, 'Menu').click();
+  await button(page, name).click();
+}
+async function ensureEnglish(page: Page) {
+  const enBtn = button(page, 'English');
+  // The switch appears after the page becomes interactive, so wait for either language.
+  await expect(enBtn.or(button(page, 'हिंदी')).first()).toBeVisible();
+  if (await enBtn.isVisible()) await enBtn.click();
+}
 async function confirmMember(page: Page) {
   await page.getByRole('checkbox', { name: /I checked all member inputs/ }).check();
 }
 async function newProject(page: Page) {
   await page.goto('/construction-project-planner');
-  await button(page, 'New project').click();
-  await expect(named(page, 'combobox', 'Open saved project')).not.toHaveValue('');
+  await ensureEnglish(page);
+  await openMenuAction(page, 'New project');
+  await button(page, 'Menu').click();
+  await expect(named(page, 'combobox', 'Switch project')).not.toHaveValue('');
+  await button(page, 'Menu').click();
   await page.getByLabel('Project name', { exact: true }).fill('Construction acceptance');
   await named(page, 'textbox', 'Location').fill('Acceptance site');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
@@ -21,6 +34,7 @@ test('a stale second tab cannot replace a committed drawing or its metadata', as
   await attachPdf(page);
   const other = await page.context().newPage();
   await other.goto('/construction-project-planner');
+  await ensureEnglish(other);
   await expect(other.getByRole('textbox', { name: 'Project name', exact: true })).toHaveValue(
     'Construction acceptance',
   );
@@ -38,7 +52,7 @@ test('a stale second tab cannot replace a committed drawing or its metadata', as
     .setInputFiles({ name: 'stale.pdf', mimeType: 'application/pdf', buffer: original });
   await staleDialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
   await expect(staleDialog.getByRole('alert')).toContainText('another tab');
-  await button(page, 'Backup / Restore').click();
+  await openMenuAction(page, 'Backup / Restore');
   const backupDialog = named(page, 'dialog', 'Backup / Restore');
   await backupDialog.getByRole('checkbox').check();
   const download = page.waitForEvent('download');
@@ -87,7 +101,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await button(page, 'Zoom in').click();
       await accessiblePlanner(page);
       await expect(page.getByRole('alert')).toHaveCount(0);
-      await button(page, 'Backup / Restore').click();
+      await openMenuAction(page, 'Backup / Restore');
       const dialog = named(page, 'dialog', 'Backup / Restore');
       await dialog.getByRole('checkbox').check();
       const downloadPromise = page.waitForEvent('download');
@@ -212,9 +226,10 @@ for (const scheme of ['light', 'dark'] as const) {
     });
     test('project setup waits for an opened project before accepting edits', async ({ page }) => {
       await page.goto('/construction-project-planner');
+      await ensureEnglish(page);
       const name = named(page, 'textbox', 'Project name');
       await expect(name).toHaveCount(0);
-      await button(page, 'New project').click();
+      await openMenuAction(page, 'New project');
       await expect(name).toBeEnabled();
       await name.fill('Immediate edit persists');
       await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
@@ -224,7 +239,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('metadata backup reattaches without duplicate sheets', async ({ page }) => {
       await newProject(page);
       await attachPdf(page);
-      await button(page, 'Backup / Restore').click();
+      await openMenuAction(page, 'Backup / Restore');
       const dialog = named(page, 'dialog', 'Backup / Restore');
       await dialog.getByRole('checkbox').uncheck();
       const download = page.waitForEvent('download');
@@ -265,13 +280,15 @@ for (const scheme of ['light', 'dark'] as const) {
 test('backup Escape sample responds within 3s in both profiles', async ({ page, browser }) => {
   test.setTimeout(90000);
   await page.goto('/construction-project-planner');
-  await button(page, 'Sample Project').click();
+  await ensureEnglish(page);
+  await openMenuAction(page, 'Sample Project');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   const times = await sampleRecoveryTimes(page);
   const fresh = await browser.newContext();
   try {
     const clean = await fresh.newPage();
     await clean.goto('/construction-project-planner');
+    await ensureEnglish(clean);
     times.push(...(await sampleRecoveryTimes(clean)));
   } finally {
     await fresh.close();
@@ -280,16 +297,22 @@ test('backup Escape sample responds within 3s in both profiles', async ({ page, 
 });
 async function sampleRecoveryTimes(page: Page) {
   const times: number[] = [];
-  const project = named(page, 'combobox', 'Open saved project');
   for (let attempt = 0; attempt < 5; attempt++) {
-    await button(page, 'Backup / Restore').click();
+    await openMenuAction(page, 'Backup / Restore');
     await expect(named(page, 'dialog', 'Backup / Restore')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
-    const previous = await project.inputValue();
+    const menu = button(page, 'Menu');
+    await menu.click();
+    const select = named(page, 'combobox', 'Switch project');
+    const previous = (await select.count()) ? await select.inputValue() : '';
     const started = Date.now();
     await button(page, 'Sample Project').click();
-    await expect(project).not.toHaveValue(previous, { timeout: 3000 });
+    await menu.click();
+    await expect(named(page, 'combobox', 'Switch project')).not.toHaveValue(previous, {
+      timeout: 3000,
+    });
+    await menu.click();
     await named(page, 'tab', 'Project Setup').click();
     const elapsed = Date.now() - started;
     times.push(elapsed);

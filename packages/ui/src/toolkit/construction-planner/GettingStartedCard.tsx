@@ -1,29 +1,39 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import {
   BeamIsoGraphic,
   ColumnIsoGraphic,
   FootingIsoGraphic,
   SlabIsoGraphic,
 } from './isometricGraphics.tsx';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
 
 interface GettingStartedCardProps {
   sitePortion: string;
+  lang?: SiteLanguage;
   onChangePortion: (portion: string) => void;
   onAttachDrawings: () => void;
   onSelectMemberType: (type: MemberType) => void;
 }
 
-function PortionStep({ portion, onChange }: { portion: string; onChange: (v: string) => void }) {
+function PortionStep({
+  portion,
+  lang,
+  onChange,
+}: {
+  portion: string;
+  lang: SiteLanguage;
+  onChange: (v: string) => void;
+}) {
   return (
     <div class={styles.gsStepBox}>
       <div class={styles.gsStepHead}>
         <span class={styles.stepNumCircle}>1</span>
-        <h3 class={styles.gsStepTitle}>{t.gsStep1Title}</h3>
+        <h3 class={styles.gsStepTitle}>{engineerText(es.gsStep1Title, lang)}</h3>
       </div>
-      <p class={styles.gsStepDesc}>{t.gsStep1Desc}</p>
+      <p class={styles.gsStepDesc}>{engineerText(es.gsStep1Desc, lang)}</p>
       <div class={styles.selectWrap}>
         <span class={styles.selectPrefixIcon}>
           <Icon name="layers" />
@@ -32,13 +42,13 @@ function PortionStep({ portion, onChange }: { portion: string; onChange: (v: str
           class={`${styles.formSelect} ${styles.hasPrefixIcon}`}
           value={portion}
           onChange={(e) => onChange((e.target as HTMLSelectElement).value)}
-          aria-label={t.gsStep1Title}
+          aria-label={engineerText(es.gsStep1Title, lang)}
         >
-          <option value="">-- Select portion --</option>
-          <option value="Site A / Block 1">Site A / Block 1</option>
-          <option value="Site B / Block 2">Site B / Block 2</option>
-          <option value="Main Tower">Main Tower</option>
-          <option value="Entire Site">Entire Site</option>
+          <option value="">{engineerText(es.selectPortionPlaceholder, lang)}</option>
+          <option value="Site A / Block 1">{engineerText(es.portionBlockA, lang)}</option>
+          <option value="Site B / Block 2">{engineerText(es.portionBlockB, lang)}</option>
+          <option value="Main Tower">{engineerText(es.portionMainTower, lang)}</option>
+          <option value="Entire Site">{engineerText(es.portionEntireSite, lang)}</option>
         </select>
         <span class={styles.selectArrow}>
           <Icon name="chevron-down" />
@@ -48,19 +58,19 @@ function PortionStep({ portion, onChange }: { portion: string; onChange: (v: str
   );
 }
 
-function AttachStep({ onAttach }: { onAttach: () => void }) {
+function AttachStep({ lang, onAttach }: { lang: SiteLanguage; onAttach: () => void }) {
   return (
     <div class={styles.gsStepBox}>
       <div class={styles.gsStepHead}>
         <span class={styles.stepNumCircle}>2</span>
-        <h3 class={styles.gsStepTitle}>{t.gsStep2Title}</h3>
+        <h3 class={styles.gsStepTitle}>{engineerText(es.gsStep2Title, lang)}</h3>
       </div>
-      <p class={styles.gsStepDesc}>PDF or image; DWG not supported</p>
+      <p class={styles.gsStepDesc}>{engineerText(es.gsStep2Desc, lang)}</p>
       <button
         type="button"
         class={styles.gsBlueprintBtn}
         onClick={onAttach}
-        title="Attach drawings (PDF or image; DWG not supported)"
+        title={engineerText(es.gsStep2Desc, lang)}
       >
         <svg class={styles.gsBlueprintSvg} viewBox="0 0 140 48" aria-hidden="true">
           <rect
@@ -73,34 +83,6 @@ function AttachStep({ onAttach }: { onAttach: () => void }) {
             stroke-width="1.2"
             rx="4"
           />
-          {/* Blueprint grid & details */}
-          <line
-            x1="20"
-            y1="8"
-            x2="20"
-            y2="40"
-            stroke="#bfdbfe"
-            stroke-dasharray="2,2"
-            stroke-width="0.8"
-          />
-          <line
-            x1="50"
-            y1="8"
-            x2="50"
-            y2="40"
-            stroke="#bfdbfe"
-            stroke-dasharray="2,2"
-            stroke-width="0.8"
-          />
-          <line
-            x1="90"
-            y1="8"
-            x2="90"
-            y2="40"
-            stroke="#bfdbfe"
-            stroke-dasharray="2,2"
-            stroke-width="0.8"
-          />
           <rect
             x="25"
             y="14"
@@ -112,11 +94,10 @@ function AttachStep({ onAttach }: { onAttach: () => void }) {
           />
           <line x1="60" y1="18" x2="80" y2="18" stroke="#1d4ed8" stroke-width="1.2" />
           <line x1="60" y1="24" x2="76" y2="24" stroke="#60a5fa" stroke-width="1" />
-          <circle cx="106" cy="24" r="8" fill="#3b82f6" opacity="0.25" />
         </svg>
         <span class={styles.attachOverlayLabel}>
           <Icon name="file-plus" />
-          <span>Attach Sheets</span>
+          <span>{engineerText(es.attachSheetsBtn, lang)}</span>
         </span>
       </button>
       <div class={styles.gsSampleDownloadRow}>
@@ -124,75 +105,77 @@ function AttachStep({ onAttach }: { onAttach: () => void }) {
           href="/sample-structural-drawing.pdf"
           download="Sample-Structural-Drawing-Package.pdf"
           class={styles.gsSampleDownloadLink}
-          title="Download sample 4-sheet structural drawing package (PDF)"
+          title={engineerText(es.downloadSamplePdf, lang)}
         >
           <Icon name="download" />
-          <span>Download sample drawing (PDF)</span>
+          <span>{engineerText(es.downloadSamplePdf, lang)}</span>
         </a>
       </div>
     </div>
   );
 }
 
-function MemberStep({ onSelect }: { onSelect: (type: MemberType) => void }) {
+function MemberStep({
+  lang,
+  onSelect,
+}: {
+  lang: SiteLanguage;
+  onSelect: (type: MemberType) => void;
+}) {
   return (
     <div class={styles.gsStepBox}>
       <div class={styles.gsStepHead}>
         <span class={styles.stepNumCircle}>3</span>
-        <h3 class={styles.gsStepTitle}>{t.gsStep3Title}</h3>
+        <h3 class={styles.gsStepTitle}>{engineerText(es.gsStep3Title, lang)}</h3>
       </div>
-      <p class={styles.gsStepDesc}>{t.gsStep3Desc}</p>
+      <p class={styles.gsStepDesc}>{engineerText(es.gsStep3Desc, lang)}</p>
       <div class={styles.memberQuickRow}>
-        {/* Footing Tile */}
         <button
           type="button"
           class={styles.memberQuickTile}
           onClick={() => onSelect('footing')}
-          title="Start Footing Schedule"
+          title={engineerText(es.footingsTitle, lang)}
         >
           <div class={styles.quickTileGraphic}>
             <FootingIsoGraphic />
           </div>
-          <span class={styles.quickTileLabel}>{t.footingsTitle}</span>
+          <span class={styles.quickTileLabel}>{engineerText(es.footingsTitle, lang)}</span>
         </button>
 
-        {/* Column Tile */}
         <button
           type="button"
           class={styles.memberQuickTile}
           onClick={() => onSelect('column')}
-          title="Start Column Schedule"
+          title={engineerText(es.columnsTitle, lang)}
         >
           <div class={styles.quickTileGraphic}>
             <ColumnIsoGraphic />
           </div>
-          <span class={styles.quickTileLabel}>{t.columnsTitle}</span>
+          <span class={styles.quickTileLabel}>{engineerText(es.columnsTitle, lang)}</span>
         </button>
 
-        {/* Beam Tile */}
         <button
           type="button"
           class={styles.memberQuickTile}
           onClick={() => onSelect('beam')}
-          title="Start Beam Schedule"
+          title={engineerText(es.beamsTitle, lang)}
         >
           <div class={styles.quickTileGraphic}>
             <BeamIsoGraphic />
           </div>
-          <span class={styles.quickTileLabel}>{t.beamsTitle}</span>
+          <span class={styles.quickTileLabel}>{engineerText(es.beamsTitle, lang)}</span>
         </button>
 
-        {/* Slab Tile */}
         <button
           type="button"
           class={styles.memberQuickTile}
           onClick={() => onSelect('slab')}
-          title="Start Slab Schedule"
+          title={engineerText(es.slabsTitle, lang)}
         >
           <div class={styles.quickTileGraphic}>
             <SlabIsoGraphic />
           </div>
-          <span class={styles.quickTileLabel}>{t.slabsTitle}</span>
+          <span class={styles.quickTileLabel}>{engineerText(es.slabsTitle, lang)}</span>
         </button>
       </div>
     </div>
@@ -201,6 +184,7 @@ function MemberStep({ onSelect }: { onSelect: (type: MemberType) => void }) {
 
 export function GettingStartedCard({
   sitePortion,
+  lang = 'en',
   onChangePortion,
   onAttachDrawings,
   onSelectMemberType,
@@ -214,16 +198,16 @@ export function GettingStartedCard({
           </span>
           <div>
             <h2 id="getting-started-heading" class={styles.cardTitle}>
-              {t.gettingStartedTitle}
+              {engineerText(es.gettingStartedTitle, lang)}
             </h2>
-            <p class={styles.cardSubtitle}>{t.gettingStartedSubtitle}</p>
+            <p class={styles.cardSubtitle}>{engineerText(es.gettingStartedSubtitle, lang)}</p>
           </div>
         </div>
       </div>
       <div class={styles.gsCardsGrid}>
-        <PortionStep portion={sitePortion} onChange={onChangePortion} />
-        <AttachStep onAttach={onAttachDrawings} />
-        <MemberStep onSelect={onSelectMemberType} />
+        <PortionStep portion={sitePortion} lang={lang} onChange={onChangePortion} />
+        <AttachStep lang={lang} onAttach={onAttachDrawings} />
+        <MemberStep lang={lang} onSelect={onSelectMemberType} />
       </div>
     </section>
   );

@@ -469,8 +469,12 @@
 
 .cardSubtitle {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   margin: 2px 0 0 0;
+}
+
+:global([data-theme="dark"]) .cardSubtitle {
+  color: #cbd5e1;
 }
 
 .overviewFormRows {
@@ -757,17 +761,29 @@
   flex-shrink: 0;
 }
 
+:global([data-theme="dark"]) .sheetNum {
+  color: #93c5fd;
+}
+
 .sheetName {
-  color: var(--text-muted, #475569);
+  color: var(--color-text-muted, #475569);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+:global([data-theme="dark"]) .sheetName {
+  color: #cbd5e1;
+}
+
 .sheetExtra {
   font-size: 9.5px;
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
+}
+
+:global([data-theme="dark"]) .sheetExtra {
+  color: #cbd5e1;
 }
 
 .viewSheetsBtn {
@@ -801,8 +817,12 @@
 .noSheetsMsg {
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: #475569;
   padding: 8px 0;
+}
+
+:global([data-theme="dark"]) .noSheetsMsg {
+  color: #cbd5e1;
 }
 
 .summaryTopRow {
@@ -853,23 +873,33 @@
 }
 
 .metricIcon {
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
 }
 
 .metricLabel {
-  color: var(--text-muted, #64748b);
+  color: var(--color-text-muted, #475569);
   flex: 1;
 }
 
 .metricValue {
   font-weight: 700;
-  color: var(--text-color, #0f172a);
+  color: var(--color-text, #0f172a);
 }
 
 .metricDate {
   font-size: 11px;
   font-weight: 500;
-  color: #475569;
+  color: var(--color-text-muted, #475569);
+}
+
+:global([data-theme="dark"]) .metricIcon,
+:global([data-theme="dark"]) .metricLabel,
+:global([data-theme="dark"]) .metricDate {
+  color: #cbd5e1;
+}
+
+:global([data-theme="dark"]) .metricValue {
+  color: #f8fafc;
 }
 
 .statusBadgeGreen {
@@ -986,8 +1016,12 @@
 
 .memberCardType {
   font-size: 11px;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   font-weight: 500;
+}
+
+:global([data-theme="dark"]) .memberCardType {
+  color: #cbd5e1;
 }
 
 .memberCardQty {
@@ -1115,7 +1149,7 @@
 .stepTitle {
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-color, #0f172a);
+  color: var(--color-text, #0f172a);
   white-space: normal;
   line-height: 1.25;
   display: -webkit-box;
@@ -1124,14 +1158,22 @@
   overflow: hidden;
 }
 
+:global([data-theme="dark"]) .stepTitle {
+  color: #f8fafc;
+}
+
 .stepDesc {
   font-size: 10px;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+:global([data-theme="dark"]) .stepDesc {
+  color: #cbd5e1;
 }
 
 .roadmapPillActive .stepDesc {
@@ -1167,9 +1209,13 @@
 .recentTable th {
   padding: 8px 10px;
   border-bottom: 1px solid var(--border-color, #cbd5e1);
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   font-weight: 600;
   white-space: nowrap;
+}
+
+:global([data-theme="dark"]) .recentTable th {
+  color: #cbd5e1;
 }
 
 .recentTable td {
@@ -1201,20 +1247,29 @@
 
 .rowItemName {
   font-weight: 600;
-  color: var(--text-color, #0f172a);
+  color: var(--color-text, #0f172a);
   white-space: nowrap;
+}
+
+:global([data-theme="dark"]) .rowItemName {
+  color: #f8fafc;
 }
 
 .rowPortion {
   white-space: nowrap;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   font-size: 12px;
 }
 
 .rowDate {
   white-space: nowrap;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   font-size: 11px;
+}
+
+:global([data-theme="dark"]) .rowPortion,
+:global([data-theme="dark"]) .rowDate {
+  color: #cbd5e1;
 }
 
 .typeBadge {
@@ -1312,8 +1367,12 @@
 
 .gsStepDesc {
   font-size: 11px;
-  color: #64748b;
+  color: var(--color-text-muted, #475569);
   margin: 0;
+}
+
+:global([data-theme="dark"]) .gsStepDesc {
+  color: #cbd5e1;
 }
 
 .gsBlueprintBtn {

@@ -1,6 +1,7 @@
 export type PlannerTab = 'setup' | 'drawings' | 'concrete-rebar' | 'bbs' | 'revisions';
 export type SiteTab = 'today' | 'work' | 'labour' | 'materials' | 'money' | 'site-drawings';
 export type WorkspaceTab = PlannerTab | SiteTab;
+export type EngineerGroup = 'engineering' | 'site';
 
 export type DrawingCategory =
   | 'architectural'

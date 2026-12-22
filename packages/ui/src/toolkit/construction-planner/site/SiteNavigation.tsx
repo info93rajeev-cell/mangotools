@@ -1,20 +1,14 @@
 import type { SiteRole } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
-import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
-import { constructionPlannerStrings as t } from '../constructionPlannerStrings.ts';
-import type { PlannerTab, SiteTab, WorkspaceTab } from '../types.ts';
-import { type OwnerMenuTools, OwnerSheetActions } from './SiteModeBar.tsx';
-import css from './sitePlanner.module.css';
+import type { EngineerGroup, PlannerTab, SiteTab, WorkspaceTab } from '../types.ts';
+import shellCss from './engineerShell.module.css';
+import { engineerText, engineerStrings as es } from './engineerStrings.ts';
+import { MobileBottomBar, type SiteNavItem } from './MobileSiteBar.tsx';
+import type { ProjectMenuTools } from './SiteModeBar.tsx';
 import { type BiText, pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
-interface SiteNavItem {
-  id: WorkspaceTab;
-  label: string;
-  icon: string;
-}
-
-const PRIMARY_SITE_TABS: { id: SiteTab; text: BiText; icon: string }[] = [
+const SITE_TABS: { id: Exclude<SiteTab, 'site-drawings'>; text: BiText; icon: string }[] = [
   { id: 'today', text: s.tabToday, icon: 'calendar' },
   { id: 'work', text: s.tabWork, icon: 'route' },
   { id: 'labour', text: s.tabLabour, icon: 'users' },
@@ -22,137 +16,163 @@ const PRIMARY_SITE_TABS: { id: SiteTab; text: BiText; icon: string }[] = [
   { id: 'money', text: s.tabMoney, icon: 'coins' },
 ];
 
-const EXTRA_SITE_TAB: { id: SiteTab; text: BiText; icon: string } = {
-  id: 'site-drawings',
+const EXTRA_SITE_TAB = {
+  id: 'site-drawings' as const,
   text: s.tabSiteDrawings,
   icon: 'file-text',
 };
 
-const ENGINEER_TABS: { id: PlannerTab; label: string; icon: string }[] = [
-  { id: 'setup', label: t.tabSetup, icon: 'settings' },
-  { id: 'drawings', label: t.tabDrawings, icon: 'file-text' },
-  { id: 'concrete-rebar', label: t.tabConcreteRebar, icon: 'table-2' },
-  { id: 'bbs', label: t.tabBbs, icon: 'layers' },
-  { id: 'revisions', label: t.tabRevisions, icon: 'chart-column' },
+const ENGINEERING_TABS: {
+  id: PlannerTab;
+  text: BiText;
+  mobileText: BiText;
+  icon: string;
+}[] = [
+  { id: 'setup', text: es.tabSetup, mobileText: es.mobileProject, icon: 'settings' },
+  { id: 'drawings', text: es.tabDrawings, mobileText: es.mobileDrawings, icon: 'file-text' },
+  {
+    id: 'concrete-rebar',
+    text: es.tabConcreteRebar,
+    mobileText: es.mobileMembers,
+    icon: 'table-2',
+  },
+  { id: 'bbs', text: es.tabBbs, mobileText: es.mobileBbs, icon: 'layers' },
+  {
+    id: 'revisions',
+    text: es.tabRevisions,
+    mobileText: es.mobileRevisionsShort,
+    icon: 'chart-column',
+  },
 ];
+
+export function groupForTab(tab: WorkspaceTab): EngineerGroup {
+  if (
+    tab === 'setup' ||
+    tab === 'drawings' ||
+    tab === 'concrete-rebar' ||
+    tab === 'bbs' ||
+    tab === 'revisions'
+  ) {
+    return 'engineering';
+  }
+  return 'site';
+}
 
 interface SiteNavigationProps {
   role: SiteRole;
   activeTab: WorkspaceTab;
   lang: SiteLanguage;
-  ownerTools?: OwnerMenuTools;
+  menuTools?: ProjectMenuTools;
   onSwitchRole?: (role: SiteRole) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
   placement?: 'top' | 'bottom' | 'both';
 }
 
-export function SiteNavigation({
-  role,
-  activeTab,
-  lang,
-  ownerTools,
-  onSwitchRole,
-  onSelectTab,
-  placement = 'both',
-}: SiteNavigationProps) {
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [moreOpen]);
-
-  const siteItems: SiteNavItem[] = [...PRIMARY_SITE_TABS, EXTRA_SITE_TAB].map((item) => ({
+function buildNavItems(role: SiteRole, group: EngineerGroup, lang: SiteLanguage) {
+  const siteDesktop: SiteNavItem[] = SITE_TABS.map((item) => ({
     id: item.id,
     label: pickText(item.text, lang),
     icon: item.icon,
   }));
-  const engineerItems: SiteNavItem[] =
-    role === 'engineer'
-      ? ENGINEER_TABS.map((item) => ({ id: item.id, label: item.label, icon: item.icon }))
-      : [];
-  const overflowItems: SiteNavItem[] = [
-    {
-      id: EXTRA_SITE_TAB.id,
-      label: pickText(EXTRA_SITE_TAB.text, lang),
-      icon: EXTRA_SITE_TAB.icon,
-    },
-    ...engineerItems,
-  ];
-  const select = (tab: WorkspaceTab) => {
-    setMoreOpen(false);
-    onSelectTab(tab);
+  const engDesktop: SiteNavItem[] = ENGINEERING_TABS.map((item) => ({
+    id: item.id,
+    label: engineerText(item.text, lang),
+    icon: item.icon,
+  }));
+  const ownerExtra: SiteNavItem = {
+    id: EXTRA_SITE_TAB.id,
+    label: pickText(EXTRA_SITE_TAB.text, lang),
+    icon: EXTRA_SITE_TAB.icon,
   };
 
+  if (role === 'owner') {
+    return {
+      desktopTabs: [...siteDesktop, ownerExtra],
+      mobilePrimary: siteDesktop,
+      overflowItems: [ownerExtra],
+    };
+  }
+  if (group === 'engineering') {
+    const mobilePrimary: SiteNavItem[] = ENGINEERING_TABS.slice(0, 4).map((item) => ({
+      id: item.id,
+      label: engineerText(item.mobileText, lang),
+      icon: item.icon,
+    }));
+    const revTab = engDesktop[4];
+    return {
+      desktopTabs: engDesktop,
+      mobilePrimary,
+      overflowItems: [revTab, ...siteDesktop],
+    };
+  }
+  return {
+    desktopTabs: siteDesktop,
+    mobilePrimary: siteDesktop,
+    overflowItems: engDesktop,
+  };
+}
+
+function GroupSwitchBar({
+  group,
+  lang,
+  onSelectGroup,
+}: {
+  group: EngineerGroup;
+  lang: SiteLanguage;
+  onSelectGroup: (next: EngineerGroup) => void;
+}) {
   return (
-    <>
-      {placement !== 'bottom' && (
-        <DesktopTabBar
-          lang={lang}
-          activeTab={activeTab}
-          siteItems={siteItems}
-          engineerItems={engineerItems}
-          onSelect={select}
-        />
-      )}
-      {placement !== 'top' && (
-        <MobileBottomBar
-          lang={lang}
-          activeTab={activeTab}
-          moreOpen={moreOpen}
-          overflowItems={overflowItems}
-          ownerTools={role === 'owner' ? ownerTools : undefined}
-          onSwitchRole={onSwitchRole}
-          onToggleMore={() => setMoreOpen((open) => !open)}
-          onCloseMore={() => setMoreOpen(false)}
-          onSelect={select}
-        />
-      )}
-    </>
+    <div class={shellCss.groupBarRow}>
+      <fieldset class={shellCss.groupSwitch}>
+        <legend class={shellCss.srOnly}>{engineerText(es.groupSwitchLabel, lang)}</legend>
+        <button
+          type="button"
+          class={shellCss.groupBtn}
+          aria-pressed={group === 'engineering'}
+          onClick={() => onSelectGroup('engineering')}
+        >
+          <Icon name="hard-hat" />
+          <span>{engineerText(es.groupEngineering, lang)}</span>
+        </button>
+        <button
+          type="button"
+          class={shellCss.groupBtn}
+          aria-pressed={group === 'site'}
+          onClick={() => onSelectGroup('site')}
+        >
+          <Icon name="calendar" />
+          <span>{engineerText(es.groupSite, lang)}</span>
+        </button>
+      </fieldset>
+    </div>
   );
 }
 
-function DesktopTabBar({
+function DesktopSegmentedTabs({
   lang,
   activeTab,
-  siteItems,
-  engineerItems,
+  tabs,
   onSelect,
 }: {
   lang: SiteLanguage;
   activeTab: WorkspaceTab;
-  siteItems: SiteNavItem[];
-  engineerItems: SiteNavItem[];
+  tabs: SiteNavItem[];
   onSelect: (tab: WorkspaceTab) => void;
 }) {
   return (
-    <nav class={`${css.desktopNav} no-print`} aria-label={pickText(s.navLabel, lang)}>
-      <div class={css.desktopTabList} role="tablist">
-        {siteItems.map((tab) => (
+    <nav class={`${shellCss.desktopSegmentedNav} no-print`} aria-label={pickText(s.navLabel, lang)}>
+      <div
+        class={shellCss.desktopSegmentedList}
+        role="tablist"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      >
+        {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             role="tab"
             aria-selected={activeTab === tab.id}
-            class={css.desktopTab}
-            onClick={() => onSelect(tab.id)}
-          >
-            <Icon name={tab.icon} />
-            <span>{tab.label}</span>
-          </button>
-        ))}
-        {engineerItems.length > 0 && <span class={css.navDivider} aria-hidden="true" />}
-        {engineerItems.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            class={css.desktopTab}
+            class={shellCss.desktopSegmentedTab}
             onClick={() => onSelect(tab.id)}
           >
             <Icon name={tab.icon} />
@@ -164,131 +184,68 @@ function DesktopTabBar({
   );
 }
 
-function MobileBottomBar({
-  lang,
+export function SiteNavigation({
+  role,
   activeTab,
-  moreOpen,
-  overflowItems,
-  ownerTools,
+  lang,
+  menuTools,
   onSwitchRole,
-  onToggleMore,
-  onCloseMore,
-  onSelect,
-}: {
-  lang: SiteLanguage;
-  activeTab: WorkspaceTab;
-  moreOpen: boolean;
-  overflowItems: SiteNavItem[];
-  ownerTools?: OwnerMenuTools;
-  onSwitchRole?: (role: SiteRole) => void;
-  onToggleMore: () => void;
-  onCloseMore: () => void;
-  onSelect: (tab: WorkspaceTab) => void;
-}) {
-  const isMoreActive = overflowItems.some((item) => item.id === activeTab);
-  return (
-    <div class={`${css.mobileNavWrap} no-print`}>
-      {moreOpen && (
-        <MoreOverflowSheet
-          lang={lang}
-          activeTab={activeTab}
-          items={overflowItems}
-          ownerTools={ownerTools}
-          onSwitchRole={onSwitchRole}
-          onClose={onCloseMore}
-          onSelect={onSelect}
-        />
-      )}
-      <nav class={css.mobileBottomBar} aria-label={pickText(s.navLabel, lang)}>
-        {PRIMARY_SITE_TABS.map((tab) => {
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              class={css.mobileTabBtn}
-              aria-current={selected ? 'page' : undefined}
-              onClick={() => onSelect(tab.id)}
-            >
-              <Icon name={tab.icon} />
-              <span>{pickText(tab.text, lang)}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          class={css.mobileTabBtn}
-          aria-expanded={moreOpen}
-          aria-controls="site-more-sheet"
-          aria-pressed={isMoreActive}
-          onClick={onToggleMore}
-        >
-          <Icon name="ellipsis" />
-          <span>{pickText(s.tabMore, lang)}</span>
-        </button>
-      </nav>
-    </div>
-  );
-}
+  onSelectTab,
+  placement = 'both',
+}: SiteNavigationProps) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const group: EngineerGroup = role === 'owner' ? 'site' : groupForTab(activeTab);
 
-function MoreOverflowSheet({
-  lang,
-  activeTab,
-  items,
-  ownerTools,
-  onSwitchRole,
-  onClose,
-  onSelect,
-}: {
-  lang: SiteLanguage;
-  activeTab: WorkspaceTab;
-  items: SiteNavItem[];
-  ownerTools?: OwnerMenuTools;
-  onSwitchRole?: (role: SiteRole) => void;
-  onClose: () => void;
-  onSelect: (tab: WorkspaceTab) => void;
-}) {
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [moreOpen]);
+
+  const { desktopTabs, mobilePrimary, overflowItems } = buildNavItems(role, group, lang);
+  const select = (tab: WorkspaceTab) => {
+    setMoreOpen(false);
+    onSelectTab(tab);
+  };
+  const selectGroup = (next: EngineerGroup) => {
+    if (next === group) return;
+    setMoreOpen(false);
+    onSelectTab(next === 'engineering' ? 'setup' : 'today');
+  };
+
   return (
     <>
-      <button
-        type="button"
-        class={css.moreSheetBackdrop}
-        aria-label={t.btnClose}
-        onClick={onClose}
-      />
-      <div
-        id="site-more-sheet"
-        class={css.moreSheet}
-        role="dialog"
-        aria-label={pickText(s.moreMenuTitle, lang)}
-      >
-        <div class={css.moreSheetHeader}>
-          <h3>{pickText(s.moreMenuTitle, lang)}</h3>
-          <Button variant="ghost" icon="x" onClick={onClose}>
-            {t.btnClose}
-          </Button>
-        </div>
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            class={css.moreSheetItem}
-            aria-current={activeTab === item.id ? 'page' : undefined}
-            onClick={() => onSelect(item.id)}
-          >
-            <Icon name={item.icon} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-        {ownerTools && (
-          <OwnerSheetActions
+      {placement !== 'bottom' && (
+        <div class={`${shellCss.engNavShell} no-print`}>
+          {role === 'engineer' && (
+            <GroupSwitchBar group={group} lang={lang} onSelectGroup={selectGroup} />
+          )}
+          <DesktopSegmentedTabs
             lang={lang}
-            ownerTools={ownerTools}
-            onSwitchRole={onSwitchRole}
-            onClose={onClose}
+            activeTab={activeTab}
+            tabs={desktopTabs}
+            onSelect={select}
           />
-        )}
-      </div>
+        </div>
+      )}
+      {placement !== 'top' && (
+        <MobileBottomBar
+          lang={lang}
+          activeTab={activeTab}
+          moreOpen={moreOpen}
+          primaryItems={mobilePrimary}
+          overflowItems={overflowItems}
+          menuTools={menuTools}
+          role={role}
+          onSwitchRole={onSwitchRole}
+          onToggleMore={() => setMoreOpen((open) => !open)}
+          onCloseMore={() => setMoreOpen(false)}
+          onSelect={select}
+        />
+      )}
     </>
   );
 }

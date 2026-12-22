@@ -1,71 +1,85 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import {
   BeamIsoGraphic,
-  BuildingIsoGraphic,
   ColumnIsoGraphic,
   FootingIsoGraphic,
   SlabIsoGraphic,
 } from './isometricGraphics.tsx';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { ProjectSummaryMetrics } from './types.ts';
 
 interface ProjectSummaryCardProps {
   metrics: ProjectSummaryMetrics;
   sitePortion: string;
+  lang?: SiteLanguage;
   onChangePortion: (portion: string) => void;
 }
 
-function SummaryMetricsList({ metrics }: { metrics: ProjectSummaryMetrics }) {
+function SummaryMetricsList({
+  metrics,
+  lang,
+}: {
+  metrics: ProjectSummaryMetrics;
+  lang: SiteLanguage;
+}) {
   const isDraft = metrics.status === 'Draft';
+  const statusText = engineerText(isDraft ? es.statusDraft : es.statusInProgress, lang);
   return (
     <div class={styles.metricsList}>
       <div class={styles.metricRow}>
         <span class={styles.metricIcon}>
           <Icon name="table-2" />
         </span>
-        <span class={styles.metricLabel}>{t.totalMembersLabel}</span>
+        <span class={styles.metricLabel}>{engineerText(es.totalMembersLabel, lang)}</span>
         <span class={styles.metricValue}>{metrics.totalMembers}</span>
       </div>
       <div class={styles.metricRow}>
         <span class={styles.metricIcon}>
           <Icon name="file-text" />
         </span>
-        <span class={styles.metricLabel}>{t.pendingDrawingsLabel}</span>
+        <span class={styles.metricLabel}>{engineerText(es.pendingDrawingsLabel, lang)}</span>
         <span class={styles.metricValue}>{metrics.pendingDrawings}</span>
       </div>
       <div class={styles.metricRow}>
         <span class={styles.metricIcon}>
           <Icon name="clock" />
         </span>
-        <span class={styles.metricLabel}>{t.lastRevisionLabel}</span>
+        <span class={styles.metricLabel}>{engineerText(es.lastRevisionLabel, lang)}</span>
         <span class={styles.metricDate}>{metrics.lastRevision}</span>
       </div>
       <div class={styles.metricRow}>
         <span class={styles.metricIcon}>
           <Icon name="circle-check" />
         </span>
-        <span class={styles.metricLabel}>{t.projectStatusLabel}</span>
+        <span class={styles.metricLabel}>{engineerText(es.projectStatusLabel, lang)}</span>
         <span class={isDraft ? styles.statusBadgeDraft : styles.statusBadgeGreen}>
-          {metrics.status}
+          {statusText}
         </span>
       </div>
     </div>
   );
 }
 
-function MemberCardsGrid2x2({ metrics }: { metrics: ProjectSummaryMetrics }) {
+function MemberCardsGrid2x2({
+  metrics,
+  lang,
+}: {
+  metrics: ProjectSummaryMetrics;
+  lang: SiteLanguage;
+}) {
+  const nos = engineerText(es.nosUnit, lang);
   return (
     <div class={styles.memberCardsGrid2x2}>
-      {/* Footings */}
       <div class={styles.memberCardTile}>
         <div class={styles.memberCardInfo}>
           <span class={styles.memberCardTypeRow}>
             <span class={styles.memberTileDot} />
-            <span class={styles.memberCardType}>{t.footingsTitle}</span>
+            <span class={styles.memberCardType}>{engineerText(es.footingsTitle, lang)}</span>
           </span>
           <span class={styles.memberCardQty}>
-            {metrics.footingsCount} <small>{t.nosUnit}</small>
+            {metrics.footingsCount} <small>{nos}</small>
           </span>
         </div>
         <div class={styles.memberTileGraphicWrap}>
@@ -73,15 +87,14 @@ function MemberCardsGrid2x2({ metrics }: { metrics: ProjectSummaryMetrics }) {
         </div>
       </div>
 
-      {/* Columns */}
       <div class={styles.memberCardTile}>
         <div class={styles.memberCardInfo}>
           <span class={styles.memberCardTypeRow}>
             <span class={styles.memberTileDot} />
-            <span class={styles.memberCardType}>{t.columnsTitle}</span>
+            <span class={styles.memberCardType}>{engineerText(es.columnsTitle, lang)}</span>
           </span>
           <span class={styles.memberCardQty}>
-            {metrics.columnsCount} <small>{t.nosUnit}</small>
+            {metrics.columnsCount} <small>{nos}</small>
           </span>
         </div>
         <div class={styles.memberTileGraphicWrap}>
@@ -89,15 +102,14 @@ function MemberCardsGrid2x2({ metrics }: { metrics: ProjectSummaryMetrics }) {
         </div>
       </div>
 
-      {/* Beams */}
       <div class={styles.memberCardTile}>
         <div class={styles.memberCardInfo}>
           <span class={styles.memberCardTypeRow}>
             <span class={styles.memberTileDot} />
-            <span class={styles.memberCardType}>{t.beamsTitle}</span>
+            <span class={styles.memberCardType}>{engineerText(es.beamsTitle, lang)}</span>
           </span>
           <span class={styles.memberCardQty}>
-            {metrics.beamsCount} <small>{t.nosUnit}</small>
+            {metrics.beamsCount} <small>{nos}</small>
           </span>
         </div>
         <div class={styles.memberTileGraphicWrap}>
@@ -105,15 +117,14 @@ function MemberCardsGrid2x2({ metrics }: { metrics: ProjectSummaryMetrics }) {
         </div>
       </div>
 
-      {/* Slabs */}
       <div class={styles.memberCardTile}>
         <div class={styles.memberCardInfo}>
           <span class={styles.memberCardTypeRow}>
             <span class={styles.memberTileDot} />
-            <span class={styles.memberCardType}>{t.slabsTitle}</span>
+            <span class={styles.memberCardType}>{engineerText(es.slabsTitle, lang)}</span>
           </span>
           <span class={styles.memberCardQty}>
-            {metrics.slabsCount} <small>{t.zonesUnit}</small>
+            {metrics.slabsCount} <small>{engineerText(es.zonesUnit, lang)}</small>
           </span>
         </div>
         <div class={styles.memberTileGraphicWrap}>
@@ -127,6 +138,7 @@ function MemberCardsGrid2x2({ metrics }: { metrics: ProjectSummaryMetrics }) {
 export function ProjectSummaryCard({
   metrics,
   sitePortion,
+  lang = 'en',
   onChangePortion,
 }: ProjectSummaryCardProps) {
   return (
@@ -137,7 +149,7 @@ export function ProjectSummaryCard({
             <Icon name="layers" />
           </span>
           <h2 id="summary-heading" class={styles.cardTitle}>
-            {t.projectSummaryTitle}
+            {engineerText(es.projectSummaryTitle, lang)}
           </h2>
         </div>
         <div class={styles.summaryPortionWrap}>
@@ -146,14 +158,14 @@ export function ProjectSummaryCard({
               class={styles.formSelectCompact}
               value={sitePortion}
               onChange={(e) => onChangePortion((e.target as HTMLSelectElement).value)}
-              aria-label={t.portionLabel}
+              aria-label={engineerText(es.sitePortionLabel, lang)}
             >
-              <option value="">-- Select portion --</option>
-              <option value="Site A / Block 1">Site A / Block 1</option>
-              <option value="Site B / Block 2">Site B / Block 2</option>
-              <option value="Main Tower">Main Tower</option>
-              <option value="Entire Site">Entire Site</option>
-              <option value="Entire Project">Entire Project</option>
+              <option value="">{engineerText(es.selectPortionPlaceholder, lang)}</option>
+              <option value="Site A / Block 1">{engineerText(es.portionBlockA, lang)}</option>
+              <option value="Site B / Block 2">{engineerText(es.portionBlockB, lang)}</option>
+              <option value="Main Tower">{engineerText(es.portionMainTower, lang)}</option>
+              <option value="Entire Site">{engineerText(es.portionEntireSite, lang)}</option>
+              <option value="Entire Project">{engineerText(es.portionEntireProject, lang)}</option>
             </select>
             <span class={styles.selectArrow}>
               <Icon name="chevron-down" />
@@ -163,14 +175,11 @@ export function ProjectSummaryCard({
       </div>
 
       <div class={styles.summaryTopRow}>
-        <div class={styles.buildingRenderWrap}>
-          <BuildingIsoGraphic />
-        </div>
-        <SummaryMetricsList metrics={metrics} />
+        <SummaryMetricsList metrics={metrics} lang={lang} />
       </div>
 
-      <MemberCardsGrid2x2 metrics={metrics} />
-      <p>{t.portionNotice}</p>
+      <MemberCardsGrid2x2 metrics={metrics} lang={lang} />
+      <p>{engineerText(es.portionNotice, lang)}</p>
     </section>
   );
 }
