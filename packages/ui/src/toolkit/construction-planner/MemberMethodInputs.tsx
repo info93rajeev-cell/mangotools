@@ -23,7 +23,9 @@ export function MemberMethodInputs({ draft, change, errors, lang = 'en' }: Props
           }
           required
           value={draft.method}
-          onChange={(e) => change({ method: e.currentTarget.value })}
+          onChange={(e) =>
+            change({ method: e.currentTarget.value, values: { ...draft.values, hangerEnds: '' } })
+          }
         >
           <option value="">{memberStr('choose', lang)}</option>
           <option value="is2502-method-a">{memberStr('methodA', lang)}</option>

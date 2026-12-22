@@ -248,9 +248,8 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  /* Keep text and background in the same contrast pair while switching tabs. */
+  transition: box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .desktopSegmentedTab:hover {
