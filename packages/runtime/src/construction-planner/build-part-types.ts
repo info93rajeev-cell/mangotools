@@ -106,7 +106,33 @@ export interface BuildPart {
   log: BuildPartLogEntry[];
 }
 
+export type PartFaultStatus = 'open' | 'fixed' | 'closed';
+export type PartFaultAction = 'opened' | 'fixed' | 'closed' | 'reopened';
+
+export interface PartFaultEvent {
+  id: string;
+  action: PartFaultAction;
+  date: string;
+  by?: string;
+  note?: string;
+}
+
+export interface PartFault {
+  id: string;
+  partId: string;
+  roomId?: string;
+  description: string;
+  assignee?: string;
+  dueDate?: string;
+  /** Local JPEG pixels only. Omit from backups without attachments. */
+  photos?: string[];
+  status: PartFaultStatus;
+  history: PartFaultEvent[];
+}
+
 export interface BuildModel {
   rooms: BuildRoom[];
   parts: BuildPart[];
+  /** Optional so older projects and backups without faults continue to open. */
+  faults?: PartFault[];
 }

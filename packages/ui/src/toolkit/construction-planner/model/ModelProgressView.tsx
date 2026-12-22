@@ -64,6 +64,7 @@ function ModelContentGrid(props: {
         <ModelListFallback
           parts={props.filteredParts}
           rooms={model.rooms}
+          faults={model.faults}
           selectedId={selectedId}
           lang={lang}
           role={role}
@@ -75,6 +76,7 @@ function ModelContentGrid(props: {
           parts={props.visibleParts}
           allParts={model.parts}
           rooms={model.rooms}
+          faults={model.faults}
           zone={props.zone}
           roomId={props.roomId}
           trade={props.trade}
@@ -91,6 +93,7 @@ function ModelContentGrid(props: {
         part={selectedPart}
         allParts={model.parts}
         rooms={model.rooms}
+        faults={model.faults}
         lang={lang}
         role={role}
         busy={busy}
@@ -98,6 +101,7 @@ function ModelContentGrid(props: {
         onRecordStep={(payload) => onUpdateModel((m) => recordPartStep(m, payload.partId, payload))}
         onUndo={(id, photoStepId) => onUpdateModel((m) => undoLastPartStep(m, id, photoStepId))}
         onToggleTomorrow={(id) => onUpdateModel((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
+        onUpdateModel={onUpdateModel}
       />
     </div>
   );
@@ -176,6 +180,7 @@ function ModelWorkSlipPortal(props: {
     filteredParts,
     allParts: model.parts,
     rooms: model.rooms,
+    faults: model.faults,
     zone: s.zone,
     roomId: s.roomId,
     trade: s.trade,

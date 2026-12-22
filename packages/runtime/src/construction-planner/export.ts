@@ -75,6 +75,9 @@ export function exportProject(
               ...part,
               log: part.log.map(({ photos: _omitted, ...entry }) => entry),
             })),
+            ...(model.faults
+              ? { faults: model.faults.map(({ photos: _omitted, ...fault }) => fault) }
+              : {}),
           },
         }
       : {};

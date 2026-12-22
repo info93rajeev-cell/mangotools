@@ -49,25 +49,54 @@ const partSchema = z.strictObject({
   log: z.array(logSchema).max(10),
 });
 
+const faultEventSchema = z.strictObject({
+  id,
+  action: z.enum(['opened', 'fixed', 'closed', 'reopened']),
+  date: calendarDateSchema,
+  by: text.optional(),
+  note: text.optional(),
+});
+
+const faultSchema = z.strictObject({
+  id,
+  partId: id,
+  roomId: id.optional(),
+  description: text,
+  assignee: text.optional(),
+  dueDate: calendarDateSchema.optional(),
+  photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+  status: z.enum(['open', 'fixed', 'closed']),
+  history: z.array(faultEventSchema).min(1).max(100),
+});
+
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
 
 /** Steps run 0, 1, 2 with no gaps, and work is recorded only on parts a person has accepted. */
 function isConsistent(model: BuildModel): boolean {
   const rooms = new Set(model.rooms.map((room) => room.id));
+  const partIds = new Set(model.parts.map((part) => part.id));
+  const faults = model.faults ?? [];
   return (
     unique(model.rooms.map((room) => room.id)) &&
     unique(model.parts.map((part) => part.id)) &&
     unique(model.parts.flatMap((part) => part.log.map((entry) => entry.id))) &&
+    unique(faults.map((fault) => fault.id)) &&
+    unique(faults.flatMap((fault) => fault.history.map((event) => event.id))) &&
     model.parts.every(
       (part) =>
         part.roomIds.every((roomId) => rooms.has(roomId)) &&
         part.log.length <= BUILD_PART_STEPS[part.kind].length &&
         part.log.every((entry, index) => entry.step === index) &&
         (part.confirmed || part.log.length === 0),
-    )
+    ) &&
+    faults.every((fault) => partIds.has(fault.partId) && (!fault.roomId || rooms.has(fault.roomId)))
   );
 }
 
 export const buildModelSchema = z
-  .strictObject({ rooms: z.array(roomSchema).max(500), parts: z.array(partSchema).max(5000) })
+  .strictObject({
+    rooms: z.array(roomSchema).max(500),
+    parts: z.array(partSchema).max(5000),
+    faults: z.array(faultSchema).max(500).optional(),
+  })
   .refine(isConsistent);

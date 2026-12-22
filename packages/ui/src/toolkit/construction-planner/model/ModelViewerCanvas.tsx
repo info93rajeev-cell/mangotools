@@ -1,4 +1,4 @@
-import type { BuildPart, BuildRoom, BuildTrade } from '@mangotools/runtime';
+import type { BuildPart, BuildRoom, BuildTrade, PartFault } from '@mangotools/runtime';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { homeView, houseBounds, levelBase } from './modelBounds.ts';
@@ -6,12 +6,15 @@ import { buildSceneBuffers, type SceneView, type Vec3 } from './modelGeometry.ts
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelStrings as ms } from './modelStrings.ts';
 import { buildCameraFrame, type CameraFrame, projectPoint } from './modelWebgl.ts';
+import { partFaultStrings as fs } from './partFaultStrings.ts';
+import { hasOpenFault } from './partFaults.ts';
 import { useCanvasInteractions, useWebglLifecycle } from './useModelCanvas.ts';
 
 interface ModelViewerCanvasProps {
   parts: BuildPart[];
   allParts: BuildPart[];
   rooms: BuildRoom[];
+  faults?: readonly PartFault[];
   zone: ModelZone;
   roomId: string;
   trade: '' | BuildTrade;
@@ -54,8 +57,10 @@ function legendItems(statusLook: boolean, trade: '' | BuildTrade, lang: SiteLang
   ];
 }
 
+type ViewerLabelPos = { text: string; left: number; top: number; hasFault?: boolean } | null;
+
 function ViewerOverlays(props: {
-  labelPos: { text: string; left: number; top: number } | null;
+  labelPos: ViewerLabelPos;
   statusLook: boolean;
   trade: '' | BuildTrade;
   lang: SiteLanguage;
@@ -69,9 +74,13 @@ function ViewerOverlays(props: {
       {labelPos && (
         <div
           class={css.floatingLabel}
-          style={{ left: `${labelPos.left}px`, top: `${labelPos.top}px` }}
+          style={{
+            left: `${labelPos.left}px`,
+            top: `${labelPos.top}px`,
+            ...(labelPos.hasFault ? { background: '#b3261e' } : {}),
+          }}
         >
-          {labelPos.text}
+          {labelPos.hasFault ? `⚠ ${labelPos.text} · ${fs.badgeLabel[lang]}` : labelPos.text}
         </div>
       )}
       <p class={css.legend}>
@@ -134,12 +143,15 @@ function useRenderLoop(opts: {
   frameRef: preact.RefObject<CameraFrame | null>;
   camRef: preact.RefObject<{ yaw: number; pitch: number; dist: number; mid: Vec3 }>;
   parts: BuildPart[];
+  faults?: readonly PartFault[];
   view: Omit<SceneView, 'yaw'>;
   trade: '' | BuildTrade;
   selectedId: string;
   statusLook: boolean;
   renderTick: number;
-  setLabelPos: (pos: { text: string; left: number; top: number } | null) => void;
+  setLabelPos: (
+    pos: { text: string; left: number; top: number; hasFault?: boolean } | null,
+  ) => void;
   snapshotRef?: preact.RefObject<(() => string | null) | null>;
 }) {
   const {
@@ -148,6 +160,7 @@ function useRenderLoop(opts: {
     frameRef,
     camRef,
     parts,
+    faults,
     view,
     trade,
     selectedId,
@@ -181,6 +194,7 @@ function useRenderLoop(opts: {
         text: sel.mark,
         left: Math.max(48, Math.min(w - 48, lx)),
         top: Math.max(32, Math.min(h - 10, ly)),
+        hasFault: hasOpenFault(faults, sel.id),
       });
     }
     return capture ? captureCanvasJpeg(canvas, dark) : null;
@@ -195,7 +209,7 @@ function useRenderLoop(opts: {
   useEffect(() => {
     const raf = requestAnimationFrame(() => drawNow(false));
     return () => cancelAnimationFrame(raf);
-  }, [parts, view, trade, selectedId, statusLook, renderTick]);
+  }, [parts, faults, view, trade, selectedId, statusLook, renderTick]);
 }
 
 function useHouseView(props: ModelViewerCanvasProps, scheduleDraw: () => void) {
@@ -218,9 +232,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
   const { parts, trade, selectedId, statusLook, lang } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<CameraFrame | null>(null);
-  const [labelPos, setLabelPos] = useState<{ text: string; left: number; top: number } | null>(
-    null,
-  );
+  const [labelPos, setLabelPos] = useState<ViewerLabelPos>(null);
   const [renderTick, setRenderTick] = useState(0);
   const scheduleDraw = () => setRenderTick((t) => t + 1);
   const { view, camRef, goHome } = useHouseView(props, scheduleDraw);
@@ -231,6 +243,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
     frameRef,
     camRef,
     parts,
+    faults: props.faults,
     view,
     trade,
     selectedId,

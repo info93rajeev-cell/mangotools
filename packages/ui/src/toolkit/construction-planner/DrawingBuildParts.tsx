@@ -140,6 +140,7 @@ export function BuildPartsPanel({
           part={view.selected}
           allParts={model.parts}
           rooms={model.rooms}
+          faults={model.faults}
           lang={lang}
           role={project?.site?.role ?? 'engineer'}
           busy={busy}
@@ -147,6 +148,7 @@ export function BuildPartsPanel({
           onRecordStep={(entry) => update((m) => recordPartStep(m, entry.partId, entry))}
           onUndo={(id, photoStepId) => update((m) => undoLastPartStep(m, id, photoStepId))}
           onToggleTomorrow={(id) => update((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
+          onUpdateModel={update}
         />
       ) : (
         <p class={css.statusText}>{partTagText(ps.tapPartHint, lang)}</p>
