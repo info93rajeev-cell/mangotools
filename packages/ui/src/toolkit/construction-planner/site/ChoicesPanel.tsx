@@ -2,7 +2,7 @@ import type { SiteChoice, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
-import { addChoice, deadline, lateChoices, setChosen } from './choices.ts';
+import { addChoice, deadline, lateChoices, removeChoice, setChosen } from './choices.ts';
 import { selectText as t } from './selectionStrings.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import type { SiteScheduleOutput } from './siteEngineSchemas.ts';
@@ -115,9 +115,9 @@ export function ChoicesPanel(props: Props) {
       active = false;
     };
   }, [site, lang]);
-  async function toggle(c: SiteChoice) {
+  async function change(fn: (site: SiteManagement) => SiteManagement) {
     try {
-      await onUpdateSite((s) => setChosen(s, c.id, !c.chosen));
+      await onUpdateSite(fn);
       say('');
     } catch {
       say(t('error', lang));
@@ -135,8 +135,21 @@ export function ChoicesPanel(props: Props) {
               {t('date', lang)} · {due ? formatSiteDate(due, lang) : t('missing', lang)}
             </span>
             {c.chosen && <span>{t('selected', lang)}</span>}
-            <Button variant="secondary" disabled={busy} onClick={() => void toggle(c)}>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void change((s) => setChosen(s, c.id, !c.chosen))}
+            >
               {t(c.chosen ? 'undo' : 'done', lang)}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm(t('removeAsk', lang))) void change((s) => removeChoice(s, c.id));
+              }}
+            >
+              {t('remove', lang)}
             </Button>
           </section>
         );

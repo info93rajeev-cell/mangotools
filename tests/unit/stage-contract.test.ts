@@ -34,6 +34,7 @@ import {
   paise,
   pay,
   paymentState,
+  removeTerm,
   stageComplete,
 } from '../../packages/ui/src/toolkit/construction-planner/site/contract.ts';
 import { runSiteLedger } from '../../packages/ui/src/toolkit/construction-planner/site/siteEngineAdapter.ts';
@@ -142,4 +143,11 @@ it('applies signed approvals once to the original budget without booking expense
   );
   expect(() => assertRevisionsImmutable(project, { ...project, site: revised })).not.toThrow();
   expect(runtime.siteManagementSchema.safeParse(revised).success).toBe(true);
+});
+it('removes an agreed stage only while nothing is paid against it', () => {
+  const clean = addTerm({ ...base, contractStages: [], expenses: [] }, term);
+  expect(removeTerm(clean, term.id).contractStages).toEqual([]);
+  const paid = pay(clean, term.id, { ...entry, reason: 'advance' });
+  expect(paid.expenses).toHaveLength(1);
+  expect(removeTerm(paid, term.id)).toBe(paid);
 });

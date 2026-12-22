@@ -13,6 +13,8 @@ const text = {
   manual: ['Enter a date', 'तारीख भरें'],
   days: ['Days before planned start', 'तय शुरुआत से कितने दिन पहले'],
   add: ['Add choice', 'सूची में जोड़ें'],
+  remove: ['Remove', 'हटाएँ'],
+  removeAsk: ['Remove this choice from the list?', 'यह पसंद सूची से हटाएँ?'],
   selected: ['Chosen', 'चुन लिया'],
   done: ['Mark chosen', 'चुन लिया है'],
   undo: ['Reopen', 'फिर खोलें'],

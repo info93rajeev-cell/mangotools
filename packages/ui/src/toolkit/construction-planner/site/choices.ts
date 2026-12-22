@@ -23,6 +23,9 @@ export function addChoice(site: SiteManagement, c: SiteChoice) {
   if (prior.some((i) => i.id === c.id)) return site;
   return { ...site, choices: [...prior, c] };
 }
+export function removeChoice(site: SiteManagement, id: string) {
+  return { ...site, choices: site.choices?.filter((c) => c.id !== id) };
+}
 export function setChosen(site: SiteManagement, id: string, chosen: boolean) {
   return { ...site, choices: site.choices?.map((c) => (c.id === id ? { ...c, chosen } : c)) };
 }

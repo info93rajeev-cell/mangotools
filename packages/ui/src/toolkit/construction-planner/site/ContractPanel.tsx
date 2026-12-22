@@ -1,9 +1,9 @@
 import type { ConstructionProject, ContractStage, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
-import { addTerm, openFaults, paise, pay, paymentState, rupees } from './contract.ts';
+import { addTerm, openFaults, paise, pay, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { formatInr, localTodayIso } from './siteFormat.ts';
+import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
@@ -150,6 +150,15 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
   const { term, site, lang, project } = props,
     t = (k: string) => contractText(k, lang);
   const { entries, state, due, paid, remaining } = paymentState(site, term);
+  const [error, say] = useState('');
+  async function remove() {
+    if (!window.confirm(t('removeAsk'))) return;
+    try {
+      await props.onUpdateSite((prev) => removeTerm(prev, term.id));
+    } catch {
+      say(t('saveError'));
+    }
+  }
   const issues = openFaults(term, project.buildModel, project.memberLinks);
   return (
     <section class={css.summaryPanel}>
@@ -174,10 +183,17 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
       ))}
       {entries.map((e) => (
         <p key={e.id}>
-          {e.date} · {formatInr(e.amount)} {e.earlyReason && ` · ${e.earlyReason}`}
+          {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}{' '}
+          {e.earlyReason && ` · ${e.earlyReason}`}
         </p>
       ))}
       {remaining > 0n && <PayForm {...props} />}
+      {error && <p role="alert">{error}</p>}
+      {!entries.length && (
+        <Button variant="ghost" disabled={props.busy} onClick={() => void remove()}>
+          {t('remove')}
+        </Button>
+      )}
     </section>
   );
 }

@@ -5,7 +5,7 @@ import type { ContractProps } from './ContractPanel.tsx';
 import { rupees } from './contract.ts';
 import { extraText } from './extraStrings.ts';
 import { decide, propose, signedPrice, totals } from './extraWork.ts';
-import { formatInr, localTodayIso } from './siteFormat.ts';
+import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 
@@ -179,13 +179,14 @@ export function ExtraPanel(props: ContractProps) {
             {item.extraDays}
           </p>
           <p>
-            {extraText('askedBy', lang)} · {item.askedBy} · {item.date}
+            {extraText('askedBy', lang)} · {item.askedBy} · {formatSiteDate(item.date, lang)}
           </p>
           {item.status === 'proposed' ? (
             <DecisionForm item={item} {...props} />
           ) : (
             <p>
-              {extraText('decidedBy', lang)} · {item.decidedBy} · {item.decidedOn}
+              {extraText('decidedBy', lang)} · {item.decidedBy} ·{' '}
+              {item.decidedOn && formatSiteDate(item.decidedOn, lang)}
             </p>
           )}
         </section>
