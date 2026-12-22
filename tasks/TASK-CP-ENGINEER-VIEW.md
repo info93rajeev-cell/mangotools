@@ -69,3 +69,13 @@ EV-1 → EV-2 → EV-3 → EV-4, stacked, one issue and PR each, Ready for revie
 still apply. For each EV PR: `pnpm verify`, browser test with reload on 390 px and 1366 px, an old project still opens, and JPEG
 screenshots of the **real built page with the site header and footer** at 390, 768 and 1536 px, light and dark, Hindi. Put the screenshot beside the
 reference in the PR and list every difference.
+
+## CP-16 3D view (idea recorded 22 Dec 2026, not assigned)
+Rajeev asked for a 3D wireframe from plan and section: rotate, zoom, measure. Prototype checked by Claude with the test house: plain canvas, no new
+library, works on a phone.
+- **Build it from confirmed data, not from the picture.** Needs, besides member sizes: grid lines with spacing, each piece's position, floor levels,
+  beam level and foundation depth. Missing values are asked, never guessed.
+- Same members, marks, stages and progress as the drawing, so colour shows done, running and pending.
+- Measuring uses exact stored coordinates and snaps to corners. Measuring on a scan or photo is a different thing and is never mixed with it.
+- It must show clashes and disagreements. In the test house it exposed beam B4: 4270 mm in the schedule, 4160 mm between the columns.
+- Limits of version 1: rectangular columns, straight beams, flat slabs. No stairs, slopes, curves or DWG/IFC files.
