@@ -28,6 +28,11 @@ const terms = {
     'Enter the payment date and a positive amount within the remaining balance.',
     'तारीख और बकाया राशि तक ही भुगतान भरें।',
   ],
+  remove: ['Remove this stage', 'यह चरण हटाएँ'],
+  removeAsk: [
+    'Remove this agreed stage? To correct it, remove it and add it again.',
+    'यह तय चरण हटाएँ? सुधारना हो तो हटाकर दोबारा जोड़ें।',
+  ],
   saveError: ['Could not save. Check storage and retry.', 'सहेज नहीं सके। जगह जाँचकर फिर कोशिश करें।'],
 };
 export const contractText = (k: string, lang: SiteLanguage) =>

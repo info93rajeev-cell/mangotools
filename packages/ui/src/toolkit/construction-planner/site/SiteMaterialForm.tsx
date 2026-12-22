@@ -9,6 +9,7 @@ import {
   type MaterialDraft,
   validateMaterialDraft,
 } from './materialsMoneyActions.ts';
+import { ReceiptFields, useReceipt } from './ReceiptFields.tsx';
 import {
   MATERIAL_PRESET_LABELS,
   MOVEMENT_KIND_LABELS,
@@ -182,43 +183,14 @@ export function SiteMaterialForm({
   todayIso: string;
   lang: SiteLanguage;
   busy: boolean;
-  onSave: (entry: MaterialMovement) => void;
+  onSave: (entry: MaterialMovement) => Promise<void>;
 }) {
-  const [draft, setDraft] = useState<MaterialDraft>(() => ({
-    date: todayIso,
-    kind: 'received',
-    material: 'cement',
-    unit: 'bag',
-    quantity: '',
-    amount: '',
-    paidAmount: '',
-    supplier: '',
-    stageId: '',
-    note: '',
-  }));
-  const [error, setError] = useState('');
-
-  const patch = (next: Partial<MaterialDraft>) => {
-    setDraft((prev) => ({ ...prev, ...next }));
-    if (error) setError('');
-  };
-
-  const handleSubmit = (event: Event) => {
-    event.preventDefault();
-    const res = validateMaterialDraft(draft, lang);
-    if (res.error || !res.entry) return setError(res.error ?? ms.qtyError[lang]);
-    setError('');
-    onSave(res.entry);
-    setDraft((prev) => ({
-      ...prev,
-      quantity: '',
-      amount: '',
-      paidAmount: '',
-      supplier: '',
-      note: '',
-    }));
-  };
-
+  const { draft, patch, receipt, handleSubmit, error } = useMaterialDraft({
+    todayIso,
+    lang,
+    busy,
+    onSave,
+  });
   const stageOptions = [
     { value: '', label: ms.noStageOption[lang] },
     ...stages.map((st) => ({ value: st.id, label: stageOptionLabel(st, lang) })),
@@ -234,6 +206,9 @@ export function SiteMaterialForm({
         onKind={(kind) => patch({ kind })}
         onPickPreset={(material, unit) => patch({ material, unit })}
       />
+      {draft.kind === 'received' && (
+        <ReceiptFields form={receipt} lang={lang} busy={busy} material={draft.material} />
+      )}
       <NameUnitQtyDateFields draft={draft} lang={lang} onPatch={patch} />
       {draft.kind === 'received' && (
         <ReceivedPaymentFields
@@ -263,10 +238,62 @@ export function SiteMaterialForm({
         </InlineAlert>
       )}
       <div>
-        <Button type="submit" variant="primary" class={css.primaryCta} disabled={busy}>
+        <Button
+          type="submit"
+          variant="primary"
+          class={css.primaryCta}
+          disabled={busy || receipt.busy}
+        >
           {ms.saveMaterialBtn[lang]}
         </Button>
       </div>
     </form>
   );
+}
+
+function useMaterialDraft({
+  todayIso,
+  lang,
+  busy,
+  onSave,
+}: Omit<Parameters<typeof SiteMaterialForm>[0], 'stages'>) {
+  const [draft, setDraft] = useState<MaterialDraft>(() => ({
+    date: todayIso,
+    kind: 'received',
+    material: 'cement',
+    unit: 'bag',
+    quantity: '',
+    amount: '',
+    paidAmount: '',
+    supplier: '',
+    stageId: '',
+    note: '',
+  }));
+  const [error, setError] = useState('');
+
+  const patch = (next: Partial<MaterialDraft>) => {
+    setDraft((prev) => ({ ...prev, ...next }));
+    if (error) setError('');
+  };
+
+  const receipt = useReceipt(lang, onSave);
+  const handleSubmit = async (event: Event) => {
+    event.preventDefault();
+    const res = validateMaterialDraft(draft, lang);
+    if (res.error || !res.entry) return setError(res.error ?? ms.qtyError[lang]);
+    setError('');
+    if (receipt.busy || busy) return;
+    const failure = await receipt.submit(res.entry);
+    if (failure) return setError(failure);
+    setDraft((prev) => ({
+      ...prev,
+      quantity: '',
+      amount: '',
+      paidAmount: '',
+      supplier: '',
+      note: '',
+    }));
+  };
+
+  return { draft, patch, receipt, handleSubmit, error };
 }

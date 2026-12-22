@@ -11,6 +11,7 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { adjustedPlan } from './extraWork.ts';
 import { OpenFaultsTodayCard } from './OpenFaultsTodayCard.tsx';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
@@ -216,7 +217,7 @@ export function SiteTodayHome({
       />
       <TodaySnapshotPanel
         site={site}
-        planBudget={site.plan.totalBudget}
+        planBudget={adjustedPlan(site)?.totalBudget}
         ledgerRes={ledgerRes}
         lowStockCount={lowStock.length}
         todayIso={todayIso}

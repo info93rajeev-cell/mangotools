@@ -3,7 +3,9 @@ import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { ChoicesPanel } from './ChoicesPanel.tsx';
 import { addMaterialMovement, removeMaterialMovement } from './materialsMoneyActions.ts';
+import { ReceiptHistory } from './ReceiptFields.tsx';
 import { SiteMaterialForm } from './SiteMaterialForm.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
@@ -154,6 +156,7 @@ function MaterialHistoryList({
                 {ms.deleteEntryBtn[lang]}
               </Button>
             </div>
+            <ReceiptHistory entry={entry} lang={lang} />
             {confirmDeleteId === entry.id && (
               <InlineAlert tone="warning" role="alert">
                 <p>{ms.confirmDeletePrompt[lang]}</p>
@@ -213,6 +216,7 @@ export function SiteMaterialsView({
           {ms.materialsTitle[lang]}
         </h2>
       </section>
+      <ChoicesPanel {...{ site, lang, busy, onUpdateSite }} />
       <StockCardsList
         stock={ledgerRes?.ok ? ledgerRes.output.stock : []}
         ledgerRes={ledgerRes}
@@ -223,7 +227,7 @@ export function SiteMaterialsView({
         todayIso={todayIso}
         lang={lang}
         busy={busy}
-        onSave={(entry) => void onUpdateSite((prev) => addMaterialMovement(prev, entry))}
+        onSave={(entry) => onUpdateSite((prev) => addMaterialMovement(prev, entry))}
       />
       <MaterialHistoryList
         site={site}

@@ -16,6 +16,7 @@ export {
 } from '@mangotools/engine-civil';
 export * from './backup.ts';
 export * from './build-part-types.ts';
+export { cementAge } from './cement-age.ts';
 export * from './export.ts';
 export * from './member-link-types.ts';
 export * from './schemas.ts';

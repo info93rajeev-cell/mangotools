@@ -453,6 +453,14 @@ Camera and gallery files are decoded in this browser and redrawn as JPEG, long s
 ## Construction Planner, animated guide
 
 `tour/` holds a six-scene guide for each role. It opens once after a role is chosen (`construction-tour-v1:<role>` in localStorage) and again from the menu. It loads only when opened. The clock lives in `tourState.ts`; hold and continue pause every drawing in the stage. With reduced motion it waits for the person. When a screen in the planner changes, change its scene and caption too.
+## Construction Planner #524 · extra work
+
+Signed changes affect the contract and any entered budget once, on approval. They never record cash spending. Preserve the original agreement, dates and decision. Correct an approved entry by proposing another change.
+
 ## Construction Planner #524 · contractor stages
 
 Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
+
+## Construction Planner #524 · choices and receipts
+
+Materials supports typed decision dates and lead days before a planned stage. Today shows late unchosen items. Receipts allow brand, grade and up to three locally resized JPEGs. Receipt photos follow the drawing backup switch. Cement age at receipt spans the possible days of the ISO manufacturing week. It carries no quality judgement.

@@ -4,6 +4,7 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import { needsBackupReminder } from './backupReminder.ts';
+import { LateChoices } from './ChoicesPanel.tsx';
 import type { EngineResponse } from './siteEngineAdapter.ts';
 import type {
   SiteLedgerOutput,
@@ -57,6 +58,12 @@ export function TodayAlerts({
   const hasDelay = lateItems.length > 0 || (schedule?.delayDays ?? 0) > 0;
   return (
     <>
+      <LateChoices
+        site={project.site}
+        schedule={schedule}
+        lang={lang}
+        open={() => onOpenTab('materials')}
+      />
       {backup.remind && (
         <InlineAlert tone="warning" title={pickText(s.backupOverdueTitle, lang)}>
           <p>{pickText(s.backupOverdueBody, lang)}</p>

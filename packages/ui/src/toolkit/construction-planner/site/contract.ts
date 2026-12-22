@@ -43,6 +43,11 @@ export function addTerm(site: SiteManagement, term: ContractStage) {
     return site;
   return { ...site, contractStages: [...terms, term] };
 }
+/** An agreed stage can go only while no money is recorded against it. */
+export function removeTerm(site: SiteManagement, termId: string) {
+  if (site.expenses.some((e) => e.contractStageId === termId)) return site;
+  return { ...site, contractStages: site.contractStages?.filter((t) => t.id !== termId) };
+}
 interface Payment {
   id: string;
   date: string;
