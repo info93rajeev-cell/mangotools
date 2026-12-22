@@ -81,7 +81,7 @@ async function recordMaterialsScenario(page: Page) {
   await page.getByRole('button', { name: 'बर्बाद', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('35');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
-  await expect(page.getByText('हाथ में बचा: -3 bag')).toBeVisible();
+  await expect(page.getByText('हाथ में बचा: -3 बोरी')).toBeVisible();
   await expect(page.locator('strong', { hasText: 'सीमेंट' }).first()).toBeVisible();
   await captureJpeg(page, 'cp8-materials-360-light-hi.jpg');
 }
