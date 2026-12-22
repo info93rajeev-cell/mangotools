@@ -2,13 +2,13 @@ import {
   BUILD_PART_STEPS,
   BUILD_PART_TRADE,
   type BuildModel,
-  type BuildRoom,
   type BuildTrade,
   type ConstructionProject,
   type SiteRole,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
+import { ModelEmptyState, ModelFilterBar, ModelHeaderBar } from './ModelControls.tsx';
 import { ModelListFallback } from './ModelListFallback.tsx';
 import { ModelPartPanel } from './ModelPartPanel.tsx';
 import { ModelReportSection } from './ModelReportSection.tsx';
@@ -16,21 +16,13 @@ import { ModelViewerCanvas } from './ModelViewerCanvas.tsx';
 import {
   filterVisibleParts,
   recordPartStep,
-  TRADE_ORDER,
   togglePartPlanned,
   tomorrowIsoDate,
   undoLastPartStep,
 } from './modelActions.ts';
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
-import {
-  MODEL_TRADE_LABELS,
-  type ModelZone,
-  modelText,
-  modelZones,
-  modelStrings as ms,
-  zoneLabel,
-} from './modelStrings.ts';
+import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
 
 export interface ModelProgressViewProps {
   project: ConstructionProject;
@@ -39,123 +31,6 @@ export interface ModelProgressViewProps {
   busy: boolean;
   onUpdateProject: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawings: () => void;
-}
-
-function ModelEmptyState({
-  lang,
-  onOpenDrawings,
-}: {
-  lang: SiteLanguage;
-  onOpenDrawings: () => void;
-}) {
-  return (
-    <section class={css.emptyCard}>
-      <h2 class={css.heading}>{modelText(ms.noModelTitle, lang)}</h2>
-      <p class={css.soft}>{modelText(ms.noModelBody, lang)}</p>
-      <button type="button" class={`${css.pillBtn} ${css.goBtn}`} onClick={onOpenDrawings}>
-        {modelText(ms.openDrawingsBtn, lang)}
-      </button>
-    </section>
-  );
-}
-
-function ModelFilterBar(props: {
-  zone: ModelZone;
-  roomId: string;
-  trade: '' | BuildTrade;
-  rooms: BuildRoom[];
-  parts: BuildModel['parts'];
-  lang: SiteLanguage;
-  onZone: (z: ModelZone) => void;
-  onRoom: (id: string) => void;
-  onTrade: (t: '' | BuildTrade) => void;
-}) {
-  const { zone, roomId, trade, rooms, parts, lang, onZone, onRoom, onTrade } = props;
-  const zones = modelZones(parts);
-  return (
-    <div class={css.filterBar}>
-      <div class={css.row}>
-        {zones.map((z) => (
-          <button
-            key={z}
-            type="button"
-            class={css.pillBtn}
-            aria-pressed={zone === z}
-            onClick={() => onZone(z)}
-          >
-            {zoneLabel(z, parts, lang)}
-          </button>
-        ))}
-      </div>
-      <div class={css.row}>
-        <select
-          class={css.roomSelect}
-          aria-label={modelText(ms.roomSelectLabel, lang)}
-          value={roomId}
-          onChange={(e) => onRoom(e.currentTarget.value)}
-        >
-          <option value="">{modelText(ms.allRooms, lang)}</option>
-          {rooms.map((r) => (
-            <option key={r.id} value={r.id}>
-              {lang === 'hi' ? (r.name.split(' / ')[1] ?? r.name) : r.name.split(' / ')[0]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          class={css.pillBtn}
-          aria-pressed={trade === ''}
-          onClick={() => onTrade('')}
-        >
-          {modelText(ms.allTrades, lang)}
-        </button>
-        {TRADE_ORDER.map((t) => (
-          <button
-            key={t}
-            type="button"
-            class={css.pillBtn}
-            aria-pressed={trade === t}
-            onClick={() => onTrade(t)}
-          >
-            {modelText(MODEL_TRADE_LABELS[t], lang)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ModelHeaderBar(props: {
-  lang: SiteLanguage;
-  showList: boolean;
-  webglFailed: boolean;
-  onListMode: (v: boolean) => void;
-}) {
-  const { lang, showList, webglFailed, onListMode } = props;
-  return (
-    <div class={css.headerRow}>
-      <h2 class={css.heading}>{modelText(ms.heading, lang)}</h2>
-      <div class={css.row}>
-        <button
-          type="button"
-          class={css.pillBtn}
-          aria-pressed={!showList}
-          disabled={webglFailed}
-          onClick={() => onListMode(false)}
-        >
-          {modelText(ms.view3d, lang)}
-        </button>
-        <button
-          type="button"
-          class={css.pillBtn}
-          aria-pressed={showList}
-          onClick={() => onListMode(true)}
-        >
-          {modelText(ms.viewList, lang)}
-        </button>
-      </div>
-    </div>
-  );
 }
 
 function ModelContentGrid(props: {
@@ -179,7 +54,7 @@ function ModelContentGrid(props: {
   onUpdateModel: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
 }) {
   const { model, selectedId, lang, role, busy, onUpdateModel } = props;
-  const selectedPart = model.parts.find((p) => p.id === selectedId) ?? null;
+  const selectedPart = props.filteredParts.find((p) => p.id === selectedId) ?? null;
   return (
     <div class={css.mainGrid}>
       {props.showList ? (

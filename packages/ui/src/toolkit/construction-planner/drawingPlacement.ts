@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { extractPdfTextItems } from './drawingPartTags.ts';
 import type { MemberInput } from './memberDraft.ts';
 import { currentRevision } from './projectModel.ts';
+import { linkRooms } from './roomLinks.ts';
 
 const axis = z.enum(['x', 'y']);
 const line = z.object({
@@ -143,5 +144,8 @@ export function applyPositions(
     const next = boxes.get(p.id);
     return p.confirmed && next ? { ...p, boxes: [next] } : p;
   });
-  return { ...project, buildModel: { ...model, parts } };
+  return {
+    ...project,
+    buildModel: { ...model, parts: linkRooms(parts, model.rooms, new Set(boxes.keys())) },
+  };
 }

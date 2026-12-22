@@ -434,3 +434,6 @@ Construction responsiveness (#402): regression covers Backup / Restore → Escap
 ## Construction Planner #505, repeated floors
 
 Choose floors when accepting marks and again when placing the sheet. Footings are accepted once. Enter plinth above ground, storey height and foundation depth below ground. Model elevations remain relative to plinth. Saving positions remembers the defaults and individual overrides. Changing defaults does not move earlier placements until reconfirmed.
+
+## Construction Planner #505, rooms
+In Drawings open Rooms, walls and openings on the architectural PDF. Confirm the same origin as the structural plan, floor and heights. Heights use saved defaults and overrides or consistent placed columns. If they disagree, check the values before entering them. Enter wall thickness from a written source. Check one box per room. Review grid coordinates, assign openings to walls by offset from the lower coordinate and sill above floor, and leave unknown locations blank. Confirmed wall segments are shared. Existing positions on that floor are linked to the intersected bays. Unplaced work can be assigned explicitly. Use Choose room in 3D progress to see related work and the existing order checks. The importer supports a single rectangular room per bay and uniform walls. A-01 does not specify opening positions or thickness.

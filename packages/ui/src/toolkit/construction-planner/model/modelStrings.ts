@@ -17,7 +17,14 @@ export function modelZones(parts: readonly BuildPart[]): ModelZone[] {
 /** The top level is the roof when nothing that carries a floor stands on it. */
 function isRoofLevel(level: number, parts: readonly BuildPart[]): boolean {
   return (
-    level > 0 && !parts.some((p) => p.level === level && (p.kind === 'column' || p.kind === 'slab'))
+    level > 0 &&
+    !parts.some(
+      (p) =>
+        p.level === level &&
+        (p.kind === 'column' ||
+          p.kind === 'slab' ||
+          (p.kind === 'wall' && p.id.startsWith('plan:'))),
+    )
   );
 }
 

@@ -103,7 +103,10 @@ width and height rounded with the positions to seven places.
 
 `civil.drawing.schedule@1` reads aligned Mark and schedule headings in PDF page fractions. It returns printed cells with page boxes, scope and named decimal strings. Unreadable cells stay missing and conflicting sizes require review. No drawing geometry supplies a measurement.
 
+`civil.drawing.rooms@1` uses printed sizes and confirmed grid bays. Supply thickness, floor elevation and storey height in whole mm. Assign opening offsets from the lower grid coordinate and sill above floor. A missing or inconsistent size stays unresolved. No model length comes from page coordinates.
+
 ## Changelog
+- CP-17 — Read architectural rooms and openings (#505).
 - CP-17 — Read printed structural schedules for review (#505).
 - CP-17 — Place accepted structural marks on a checked grid (#498).
 - CP-17 — Read written grid spacing from plan text (#498).
