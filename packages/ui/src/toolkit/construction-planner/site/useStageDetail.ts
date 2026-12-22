@@ -47,12 +47,47 @@ function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaul
   };
 }
 
+function createSaveTimingHandler(
+  stage: SiteStageRecord,
+  lang: SiteLanguage,
+  draft: ReturnType<typeof useStageDraftInputs>,
+  setTimingError: (msg: string) => void,
+  setTimingSaved: (saved: boolean) => void,
+  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
+) {
+  return () => {
+    setTimingError('');
+    setTimingSaved(false);
+    const check = validateStageTiming(
+      stage,
+      draft.durationInput,
+      draft.waitInput,
+      draft.engineerInput,
+      lang,
+    );
+    if (check.error) return setTimingError(check.error);
+    onPatchStage((prev) => {
+      const next: SiteStageRecord = { ...prev };
+      if (check.durationDays !== undefined) next.durationDays = check.durationDays;
+      else delete next.durationDays;
+      if (check.waitDays !== undefined) next.waitDays = check.waitDays;
+      else delete next.waitDays;
+      if (draft.engineerInput.trim()) next.holdPointConfirmedBy = draft.engineerInput.trim();
+      else delete next.holdPointConfirmedBy;
+      return next;
+    });
+    setTimingSaved(true);
+  };
+}
+
 function createStageCallbacks(
   stage: SiteStageRecord,
   todayIso: string,
   lang: SiteLanguage,
   draft: ReturnType<typeof useStageDraftInputs>,
   setPendingStartNames: (names: string[]) => void,
+  setPendingFinishNames: (names: string[]) => void,
+  unfinishedNames: string[],
   setActionError: (msg: string) => void,
   setTimingError: (msg: string) => void,
   setTimingSaved: (saved: boolean) => void,
@@ -68,6 +103,19 @@ function createStageCallbacks(
       ...prev,
       status: 'in-progress',
       actualStart: prev.actualStart ?? todayIso,
+      ...(eng ? { holdPointConfirmedBy: eng } : {}),
+    }));
+  };
+  const commitFinish = () => {
+    const eng = draft.engineerInput.trim();
+    setPendingFinishNames([]);
+    setActionError('');
+    onPatchStage((prev) => ({
+      ...prev,
+      status: 'done',
+      progressPercent: 100,
+      actualStart: prev.actualStart ?? todayIso,
+      actualFinish: prev.actualFinish ?? todayIso,
       ...(eng ? { holdPointConfirmedBy: eng } : {}),
     }));
   };
@@ -91,40 +139,22 @@ function createStageCallbacks(
       lang,
     );
     if (err) return setActionError(err);
-    setActionError('');
-    onPatchStage((prev) => ({
-      ...prev,
-      status: 'done',
-      progressPercent: 100,
-      actualStart: prev.actualStart ?? todayIso,
-      actualFinish: prev.actualFinish ?? todayIso,
-      ...(eng ? { holdPointConfirmedBy: eng } : {}),
-    }));
+    if (unfinishedNames.length > 0) {
+      setActionError('');
+      setPendingFinishNames(unfinishedNames);
+      return;
+    }
+    commitFinish();
   };
-  const handleSaveTiming = () => {
-    setTimingError('');
-    setTimingSaved(false);
-    const check = validateStageTiming(
-      stage,
-      draft.durationInput,
-      draft.waitInput,
-      draft.engineerInput,
-      lang,
-    );
-    if (check.error) return setTimingError(check.error);
-    onPatchStage((prev) => {
-      const next: SiteStageRecord = { ...prev };
-      if (check.durationDays !== undefined) next.durationDays = check.durationDays;
-      else delete next.durationDays;
-      if (check.waitDays !== undefined) next.waitDays = check.waitDays;
-      else delete next.waitDays;
-      if (draft.engineerInput.trim()) next.holdPointConfirmedBy = draft.engineerInput.trim();
-      else delete next.holdPointConfirmedBy;
-      return next;
-    });
-    setTimingSaved(true);
-  };
-  return { commitStart, handleStartClick, handleFinishClick, handleSaveTiming };
+  const handleSaveTiming = createSaveTimingHandler(
+    stage,
+    lang,
+    draft,
+    setTimingError,
+    setTimingSaved,
+    onPatchStage,
+  );
+  return { commitStart, commitFinish, handleStartClick, handleFinishClick, handleSaveTiming };
 }
 
 export function useStageDetailController(
@@ -134,16 +164,19 @@ export function useStageDetailController(
   todayIso: string,
   lang: SiteLanguage,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
+  unfinishedNames: string[] = [],
 ) {
   const template = stageTemplateById(stage.templateId);
   const draft = useStageDraftInputs(stage, template?.days ?? 5, defaultWaitDays(stage.templateId));
   const [pendingStartNames, setPendingStartNames] = useState<string[]>([]);
+  const [pendingFinishNames, setPendingFinishNames] = useState<string[]>([]);
   const [actionError, setActionError] = useState('');
   const [timingError, setTimingError] = useState('');
   const [timingSaved, setTimingSaved] = useState(false);
 
   useEffect(() => {
     setPendingStartNames([]);
+    setPendingFinishNames([]);
     setActionError('');
     setTimingError('');
     setTimingSaved(false);
@@ -155,6 +188,8 @@ export function useStageDetailController(
     lang,
     draft,
     setPendingStartNames,
+    setPendingFinishNames,
+    unfinishedNames,
     setActionError,
     setTimingError,
     setTimingSaved,
@@ -168,6 +203,8 @@ export function useStageDetailController(
     ...draft,
     pendingStartNames,
     setPendingStartNames,
+    pendingFinishNames,
+    setPendingFinishNames,
     actionError,
     setActionError,
     timingError,

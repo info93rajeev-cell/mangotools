@@ -253,16 +253,17 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
       />
     );
   }
-  if (
-    (p.activeTab === 'work' ||
-      p.activeTab === 'labour' ||
-      p.activeTab === 'materials' ||
-      p.activeTab === 'money') &&
-    p.project
-  ) {
+  const siteTab =
+    p.activeTab === 'work' ||
+    p.activeTab === 'labour' ||
+    p.activeTab === 'materials' ||
+    p.activeTab === 'money'
+      ? p.activeTab
+      : null;
+  if (siteTab && p.project) {
     return (
       <SiteWorkspaceTab
-        tab={p.activeTab}
+        tab={siteTab}
         project={p.project}
         lang={p.siteLang}
         busy={p.isProjectChanging}
@@ -271,9 +272,15 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenBackup={() => p.setIsExportModalOpen(true)}
         onPrint={p.handlePrint}
         onUpdateSite={p.updateSite}
+        onUpdateProject={p.updateProject}
+        onOpenDrawingAt={p.openDrawingAt}
       />
     );
   }
+  return <PlannerEngineerTabStage planner={p} />;
+}
+
+function PlannerEngineerTabStage({ planner: p }: { planner: Planner }) {
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs')
     return (
@@ -285,7 +292,17 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onPrint={p.handlePrint}
       />
     );
-  if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
+  if (p.activeTab === 'revisions')
+    return (
+      <RevisionPanel
+        key={revisionKey}
+        project={p.project}
+        lang={p.siteLang}
+        reportSections={p.reportSections}
+        onToggleReportSection={p.toggleReportSection}
+        onPrint={p.handlePrint}
+      />
+    );
   if (p.activeTab === 'concrete-rebar') return null;
   if (p.activeTab === 'drawings' || p.activeTab === 'site-drawings')
     return <EngineerDrawingStage planner={p} />;

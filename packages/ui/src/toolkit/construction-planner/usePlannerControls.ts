@@ -9,6 +9,18 @@ export interface FocusedDrawingTarget {
   memberId?: string;
 }
 
+export interface ReportSectionFlags {
+  overview: boolean;
+  quantities: boolean;
+  progress: boolean;
+}
+
+const DEFAULT_REPORT_SECTIONS: ReportSectionFlags = {
+  overview: true,
+  quantities: true,
+  progress: true,
+};
+
 function createControlHandlers(state: {
   setUploadTarget: (id: string | null) => void;
   setIsUploadModalOpen: (open: boolean) => void;
@@ -66,6 +78,7 @@ export function usePlannerControls() {
   const [wizardMode, setWizardMode] = useState<'create' | 'edit'>('edit');
   const [siteLang, setSiteLangState] = useState<SiteLanguage>(() => readSiteLanguage());
   const [backupNoticeTick, setBackupNoticeTick] = useState(0);
+  const [reportSections, setReportSections] = useState<ReportSectionFlags>(DEFAULT_REPORT_SECTIONS);
 
   return {
     isProjectChanging,
@@ -98,6 +111,9 @@ export function usePlannerControls() {
     },
     backupNoticeTick,
     bumpBackupNotice: () => setBackupNoticeTick((n) => n + 1),
+    reportSections,
+    toggleReportSection: (key: keyof ReportSectionFlags) =>
+      setReportSections((prev) => ({ ...prev, [key]: !prev[key] })),
     ...createControlHandlers({
       setUploadTarget,
       setIsUploadModalOpen,

@@ -1,3 +1,5 @@
+import type { ConstructionProject } from '@mangotools/runtime';
+import { markCountForSheet } from './drawingLinkHelpers.ts';
 import { memberStrings } from './memberStrings.ts';
 import css from './printReport.module.css';
 import { printOverview, printPageRules } from './printReport.ts';
@@ -11,12 +13,13 @@ import type {
 } from './types.ts';
 
 interface Props {
+  project?: ConstructionProject | null;
   overview: ProjectOverviewState;
   metrics: ProjectSummaryMetrics;
   sheets: SheetMetadata[];
   recentWork: RecentWorkItem[];
 }
-export function PrintSummaryView({ overview, metrics, sheets, recentWork }: Props) {
+export function PrintSummaryView({ project = null, overview, metrics, sheets, recentWork }: Props) {
   return (
     <div class={css.paper} data-construction-report="" aria-hidden="true">
       <style>{printPageRules()}</style>
@@ -31,19 +34,25 @@ export function PrintSummaryView({ overview, metrics, sheets, recentWork }: Prop
       </header>
       <h2>{t.overview}</h2>
       <PrintMemberCounts metrics={metrics} />
-      {sheets.length > 0 && <PrintSheets sheets={sheets} />}
+      {sheets.length > 0 && <PrintSheets sheets={sheets} project={project} />}
       {recentWork.length > 0 && <PrintRecentWork items={recentWork} />}
     </div>
   );
 }
-function PrintSheets({ sheets }: { sheets: SheetMetadata[] }) {
+function PrintSheets({
+  sheets,
+  project,
+}: {
+  sheets: SheetMetadata[];
+  project: ConstructionProject | null;
+}) {
   return (
     <section>
       <h2>{t.drawings}</h2>
       <table>
         <thead>
           <tr>
-            {[t.sheet, t.title, t.category, t.revision].map((label) => (
+            {[t.sheet, t.title, t.category, t.revision, t.status, 'Marks'].map((label) => (
               <th key={label}>{label}</th>
             ))}
           </tr>
@@ -55,6 +64,8 @@ function PrintSheets({ sheets }: { sheets: SheetMetadata[] }) {
               <td>{sheet.name}</td>
               <td>{sheet.category}</td>
               <td>{sheet.revision}</td>
+              <td>{sheet.status}</td>
+              <td>{markCountForSheet(project, sheet.id)}</td>
             </tr>
           ))}
         </tbody>

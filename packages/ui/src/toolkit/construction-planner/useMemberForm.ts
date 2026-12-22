@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { addMarkToProjectLinks } from './drawingLinkHelpers.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
-import { draftFromMember, type MemberDraft } from './memberDraft.ts';
+import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
 import { editedMembers, nextMemberDraft } from './memberEditing.ts';
 import {
   defaultSteelGrade,
@@ -11,6 +11,7 @@ import {
 } from './memberValidation.ts';
 import { currentRevision } from './projectModel.ts';
 import { memberStr } from './site/engineerStudioStrings.ts';
+import { ensureDefaultStageLinks } from './stageProgressHelpers.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
@@ -43,6 +44,27 @@ function checkFields(draft: MemberDraft, removeId?: string): MemberNotice[] {
   return invalid;
 }
 
+async function syncSavedMemberLinks(
+  p: Planner,
+  nextMembers: MemberInput[],
+  draftId: string | undefined,
+  existing: MemberInput[],
+) {
+  const savedId =
+    draftId ||
+    nextMembers.find((m) => !existing.some((e) => e.id === m.id))?.id ||
+    nextMembers[nextMembers.length - 1]?.id;
+  const seed = !draftId ? p.pendingNewMember : null;
+  await p.updateProject((proj) => {
+    const baseLinks =
+      seed && savedId
+        ? addMarkToProjectLinks(proj.memberLinks ?? [], savedId, seed.mark, seed.stageId)
+        : (proj.memberLinks ?? []);
+    return { ...proj, memberLinks: ensureDefaultStageLinks(baseLinks, nextMembers) };
+  });
+  if (seed) p.setPendingNewMember(null);
+}
+
 function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type: MemberType) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -61,24 +83,8 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
     try {
       const existing = currentRevision(p.session.project)?.members ?? [];
       const nextMembers = editedMembers(existing, form.draft, removeId);
-      const savedId =
-        form.draft.id ||
-        nextMembers.find((m) => !existing.some((e) => e.id === m.id))?.id ||
-        nextMembers[nextMembers.length - 1]?.id;
       await saveMemberRevision(p.session, nextMembers);
-      if (!removeId && !form.draft.id && p.pendingNewMember && savedId) {
-        const seed = p.pendingNewMember;
-        await p.updateProject((proj) => ({
-          ...proj,
-          memberLinks: addMarkToProjectLinks(
-            proj.memberLinks ?? [],
-            savedId,
-            seed.mark,
-            seed.stageId,
-          ),
-        }));
-        p.setPendingNewMember(null);
-      }
+      if (!removeId) await syncSavedMemberLinks(p, nextMembers, form.draft.id, existing);
       form.setDraft(form.resetDraft());
       setMessage(memberStr('saved', p.siteLang));
     } catch (error) {

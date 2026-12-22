@@ -6,6 +6,7 @@ import evCss from './engineerMemberBbs.module.css';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
 import { draftToSketchInput, drawingLinksForMember } from './memberPreviewHelper.ts';
 import { QuantityValue } from './QuantityValue.tsx';
+import { formatQuantity } from './quantityFormat.ts';
 import { SectionSketchSvg } from './SectionSketchSvg.tsx';
 import { ev3Ui, memberStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
@@ -40,7 +41,8 @@ function SavedMemberRow({
         </strong>
         {calcRow && (
           <span class={evCss.savedSub}>
-            {calcRow.totalConcreteVolumeM3} m³ · {calcRow.totalRebarWeightKg} kg
+            {formatQuantity(calcRow.totalConcreteVolumeM3, 3)} m³ ·{' '}
+            {formatQuantity(calcRow.totalRebarWeightKg, 3)} kg
           </span>
         )}
         {sheets.length > 0 && (

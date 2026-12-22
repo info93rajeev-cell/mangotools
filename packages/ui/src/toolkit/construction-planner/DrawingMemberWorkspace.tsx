@@ -20,7 +20,13 @@ export function DrawingMemberWorkspace({
     >
       <div class={css.toggle}>
         <Button aria-pressed={split} onClick={() => setSplit(!split)}>
-          {split ? t.hideDrawingSplit : t.showDrawingSplit}
+          {p.siteLang === 'hi'
+            ? split
+              ? 'ड्रॉइंग छुपाएँ'
+              : 'ड्रॉइंग साथ दिखाएँ'
+            : split
+              ? t.hideDrawingSplit
+              : t.showDrawingSplit}
         </Button>
       </div>
       <div class={css.columns}>
