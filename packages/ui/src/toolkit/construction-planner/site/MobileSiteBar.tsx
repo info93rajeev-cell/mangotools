@@ -1,7 +1,7 @@
 import type { SiteRole } from '@mangotools/runtime';
 import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
-import { constructionPlannerStrings as t } from '../constructionPlannerStrings.ts';
+import { backupModalStrings as bs } from '../backupStrings.ts';
 import type { WorkspaceTab } from '../types.ts';
 import shellCss from './engineerShell.module.css';
 import { OwnerSheetActions, type ProjectMenuTools } from './SiteModeBar.tsx';
@@ -111,7 +111,7 @@ function MoreOverflowSheet({
       <button
         type="button"
         class={css.moreSheetBackdrop}
-        aria-label={t.btnClose}
+        aria-label={bs.close[lang]}
         onClick={onClose}
       />
       <div
@@ -123,7 +123,7 @@ function MoreOverflowSheet({
         <div class={css.moreSheetHeader}>
           <h3>{pickText(s.moreMenuTitle, lang)}</h3>
           <Button variant="ghost" icon="x" onClick={onClose}>
-            {t.btnClose}
+            {bs.close[lang]}
           </Button>
         </div>
         {items.map((item) => (

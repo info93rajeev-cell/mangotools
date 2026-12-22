@@ -247,7 +247,7 @@ export const modelStrings = {
   reportHeadingPrefix: { hi: 'रिपोर्ट: ', en: 'Report: ' },
   copyReport: { hi: 'रिपोर्ट कॉपी करें', en: 'Copy report' },
   reportCopied: {
-    hi: 'रिपोर्ट कॉपी हो गई। अब WhatsApp में paste करें।',
+    hi: 'रिपोर्ट कॉपी हो गई। अब WhatsApp में पेस्ट करें।',
     en: 'Report copied. Paste it into WhatsApp or notes.',
   },
   progressCol: { hi: 'कितना हुआ', en: 'Progress' },

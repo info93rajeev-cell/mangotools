@@ -13,6 +13,7 @@ import { DrawingPlacement } from './DrawingPlacement.tsx';
 import { DrawingProposalsBar, DrawingProposalsOverlay } from './DrawingProposalsOverlay.tsx';
 import { DrawingRooms } from './DrawingRooms.tsx';
 import { DrawingSchedule } from './DrawingSchedule.tsx';
+import { DrawingStepsBar } from './DrawingStepsBar.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
 import { DRAWING_BASE_WIDTH } from './drawingViewGeometry.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
@@ -175,6 +176,9 @@ export function WorkspaceCenterColumn({
         findingParts={proposals.finding || !(source.pdf || source.imageUrl)}
         onReattach={drawing ? () => onReattach(drawing.id) : undefined}
       />
+      {drawings.length > 0 && (
+        <DrawingStepsBar project={project} sheetParts={buildParts.all} lang={lang} />
+      )}
       <DrawingProposalsBar
         proposals={proposals.proposals}
         statusMsg={proposals.statusMsg}
@@ -238,24 +242,14 @@ function DrawingPartTools({
     <>
       {' '}
       {source.pdf && project && drawing && onUpdateProject && (
-        <>
-          <DrawingRooms
-            key={['rooms', project.id, drawing.id, page].join('/')}
-            pdf={source.pdf}
-            page={page}
-            project={project}
-            update={onUpdateProject}
-            lang={lang}
-          />
-          <DrawingSchedule
-            key={[project.id, drawing.id, page].join('/')}
-            pdf={source.pdf}
-            page={page}
-            project={project}
-            update={onUpdateProject}
-            lang={lang}
-          />
-        </>
+        <DrawingSchedule
+          key={[project.id, drawing.id, page].join('/')}
+          pdf={source.pdf}
+          page={page}
+          project={project}
+          update={onUpdateProject}
+          lang={lang}
+        />
       )}
       <BuildPartsPanel
         view={buildParts}
@@ -287,6 +281,16 @@ function DrawingPartTools({
             lang={lang}
           />
         )}
+      {source.pdf && project && drawing && onUpdateProject && (
+        <DrawingRooms
+          key={['rooms', project.id, drawing.id, page].join('/')}
+          pdf={source.pdf}
+          page={page}
+          project={project}
+          update={onUpdateProject}
+          lang={lang}
+        />
+      )}
     </>
   );
 }

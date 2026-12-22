@@ -155,6 +155,7 @@ function PlannerOverlays({
         key={`${p.isUploadModalOpen}-${p.uploadSheet?.id ?? 'new'}`}
         existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
+        lang={p.siteLang}
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheets={p.addSheets}
       />

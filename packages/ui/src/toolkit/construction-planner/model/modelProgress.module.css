@@ -52,13 +52,15 @@
 
 .roomSelect {
   min-height: 40px;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 10px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle, #c9d4e8);
   background: var(--surface-card, #ffffff);
   color: var(--text-primary, #0b1736);
   font: inherit;
   font-size: 14px;
+  line-height: 1.2;
 }
 
 .mainGrid {
