@@ -11,6 +11,7 @@ import {
 } from './memberValidation.ts';
 import { currentRevision } from './projectModel.ts';
 import { memberStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import { ensureDefaultStageLinks } from './stageProgressHelpers.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
@@ -38,8 +39,12 @@ function useMemberDraft(p: Planner, type: MemberType) {
   return { draft, setDraft, resetDraft };
 }
 
-function checkFields(draft: MemberDraft, removeId?: string): MemberNotice[] {
-  const invalid = removeId ? [] : validateMemberDraft(draft);
+function checkFields(
+  draft: MemberDraft,
+  removeId: string | undefined,
+  lang: SiteLanguage,
+): MemberNotice[] {
+  const invalid = removeId ? [] : validateMemberDraft(draft, lang);
   if (invalid.length) document.getElementById(`member-${invalid[0].key}`)?.focus();
   return invalid;
 }
@@ -75,7 +80,7 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
   };
   useEffect(clear, [p.project?.id, type]);
   const run = async (removeId?: string) => {
-    const invalid = checkFields(form.draft, removeId);
+    const invalid = checkFields(form.draft, removeId, p.siteLang);
     setErrors(invalid);
     if (invalid.length) return;
     setBusy(true);
@@ -130,5 +135,5 @@ export function useMemberForm(p: Planner, type: MemberType) {
     form.setDraft(next);
     action.clear();
   };
-  return { ...form, ...action, updateDraft, warnings: memberWarnings(form.draft) };
+  return { ...form, ...action, updateDraft, warnings: memberWarnings(form.draft, p.siteLang) };
 }

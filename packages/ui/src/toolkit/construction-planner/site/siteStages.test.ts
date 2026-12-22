@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import {
+  propRemovalStop,
   toggleStageCheck,
   unfinishedPredecessors,
   validateFinishStage,
@@ -66,6 +67,25 @@ describe('CP-6 stage workflow and safety rules', () => {
     expect(waitsNotOver(prop, stages, 1, '2027-01-24', 'en')).toEqual([]);
     const longer = { ...prop, waitDays: 21 };
     expect(waitsNotOver(longer, stages, 1, '2027-01-24', 'en')).toHaveLength(1);
+  });
+
+  it('stops prop removal for an uncast slab, and until the slab above is ready', () => {
+    const cast = (ids: string[]) =>
+      createSiteStages(2).map((s) =>
+        ids.includes(s.id) ? { ...s, status: 'done' as const, actualFinish: '2027-01-10' } : s,
+      ) as SiteStageRecord[];
+    const stop = (stages: SiteStageRecord[], today: string, name: string) => {
+      const prop = stages.find((s) => s.id === 'prop-removal@0');
+      if (!prop) throw new Error('Missing stage');
+      return propRemovalStop(prop, stages, 2, today, name, 'en');
+    };
+    expect(stop(cast([]), '2027-03-01', 'A. Verma')).toContain('not recorded as cast');
+    const lowerOnly = cast(['slab-concrete@0']);
+    expect(stop(lowerOnly, '2027-03-01', '')).toContain('too early');
+    expect(stop(lowerOnly, '2027-03-01', 'A. Verma')).toBeNull();
+    const both = cast(['slab-concrete@0', 'slab-concrete@1']);
+    expect(stop(both, '2027-01-23', '')).toContain('not before');
+    expect(stop(both, '2027-01-24', '')).toBeNull();
   });
 
   it('computes real baseline schedule and honours duration override via engine', async () => {

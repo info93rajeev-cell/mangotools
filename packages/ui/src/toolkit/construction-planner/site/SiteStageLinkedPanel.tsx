@@ -32,13 +32,14 @@ export function StageProgressBlock({
             type="button"
             class={css.unitBtn}
             aria-pressed={stage.progressPercent === pct}
-            disabled={busy}
+            disabled={busy || stage.status === 'not-started'}
             onClick={() => onPatchStage((prev) => ({ ...prev, progressPercent: pct }))}
           >
             {pct}%
           </button>
         ))}
       </div>
+      {stage.status === 'not-started' ? <p>{st.startFirstForProgress[lang]}</p> : null}
       <div class={css.stageInputsGrid}>
         <Field id={`start-${stage.id}`} label={st.actualStartLabel[lang]}>
           <input

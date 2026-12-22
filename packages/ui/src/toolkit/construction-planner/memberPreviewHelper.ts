@@ -1,5 +1,6 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import type { MemberDraft, MemberInput } from './memberDraft.ts';
+import { memberFields } from './memberFields.ts';
 
 function posNum(raw: string | undefined, fallback: number): number {
   const n = Number(raw);
@@ -58,6 +59,17 @@ function beamOrSlabSketch(
     distBarDiameterMm: trackedVal(posNum(v.distBarDiameterMm, 8)),
     distBarSpacingMm: trackedVal(posNum(v.distBarSpacingMm, 200)),
   };
+}
+
+/** A sketch may show only entered values, so it waits until every needed number is there. */
+export function isSketchReady(draft: MemberDraft): boolean {
+  return memberFields(draft.type, 'is2502-method-a')
+    .filter((field) => field.kind === 'number' && !field.optional && field.key !== 'count')
+    .every((field) => {
+      const raw = draft.values[field.key]?.trim() ?? '';
+      const value = Number(raw);
+      return raw !== '' && Number.isFinite(value) && (value > 0 || field.key === 'clearCoverMm');
+    });
 }
 
 export function draftToSketchInput(draft: MemberDraft): MemberInput {

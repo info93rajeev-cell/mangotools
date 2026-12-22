@@ -54,6 +54,15 @@ export function expand(storeys: number) {
   return nodes;
 }
 
+// The props of a new slab stand on the slab below, so that slab must stay propped too.
+export function keepPropsForSlabAbove(nodes: Map<string, Node>, storeys: number) {
+  for (let floor = 0; floor < storeys - 1; floor++) {
+    const edges = nodes.get(`prop-removal@${floor}`)?.edges;
+    const ownWait = edges?.find((edge) => edge.id === `slab-concrete@${floor}`)?.wait;
+    if (ownWait !== undefined) edges?.push({ id: `slab-concrete@${floor + 1}`, wait: ownWait });
+  }
+}
+
 // Columns on upper floors depend on the slab below, which occurs later in the template.
 export function ordered(nodes: Map<string, Node>) {
   const result = new Set<Node>();

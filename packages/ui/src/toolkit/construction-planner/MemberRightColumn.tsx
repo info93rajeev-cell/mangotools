@@ -4,7 +4,7 @@ import { Icon } from '../../primitives/Icon.tsx';
 import { memberDimensionSummary, memberTypeLabel } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
-import { draftToSketchInput, drawingLinksForMember } from './memberPreviewHelper.ts';
+import { draftToSketchInput, drawingLinksForMember, isSketchReady } from './memberPreviewHelper.ts';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatQuantity } from './quantityFormat.ts';
 import { SectionSketchSvg } from './SectionSketchSvg.tsx';
@@ -142,10 +142,16 @@ export function MemberRightColumn({
           <span class={evCss.savedSub}>{studioText(ev3Ui.livePreviewSub, lang)}</span>
         </div>
         <div class={evCss.sketchCard}>
-          <SectionSketchSvg member={previewMember} lang={lang} />
-          <p class={evCss.mutedNote}>
-            {previewDims.size} · {previewDims.bars}
-          </p>
+          {isSketchReady(draft) ? (
+            <>
+              <SectionSketchSvg member={previewMember} lang={lang} />
+              <p class={evCss.mutedNote}>
+                {previewDims.size} · {previewDims.bars}
+              </p>
+            </>
+          ) : (
+            <p class={evCss.mutedNote}>{studioText(ev3Ui.livePreviewEmpty, lang)}</p>
+          )}
         </div>
       </section>
 

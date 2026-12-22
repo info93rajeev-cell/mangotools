@@ -15,6 +15,8 @@ export const MEMBER_FIELD_HI: Record<keyof typeof ms, string> = {
   fieldRequired: 'यह फ़ील्ड भरें।',
   coverWarning: 'कवर 15–75 mm सामान्य सीमा से बाहर है। ड्रॉइंग से मिलाएँ।',
   countWarning: '500 से अधिक समान हिस्से। संख्या की जाँच करें।',
+  slabMainLongWarning:
+    'मुख्य सरिया चौड़ाई की दिशा में गिना जाता है, जो यहाँ लंबी तरफ़ है। ड्रॉइंग में मुख्य सरिया छोटी तरफ़ हो तो लंबाई और चौड़ाई आपस में बदलें।',
   spacingWarning: 'स्पेसिंग सदस्य के आकार से अधिक है। ड्रॉइंग जाँचें।',
   warningSummary: 'पुष्टि से पहले ये चेतावनियाँ जाँच लें:',
   title: 'कंक्रीट और सरिया',
@@ -193,6 +195,10 @@ export const ev3Ui = {
   viewOnDrawingBtn: { hi: 'नक्शे पर देखें', en: 'View on drawing' },
   notMarkedYet: { hi: 'ड्रॉइंग पर अभी चिह्नित नहीं', en: 'Not marked on drawing yet' },
   livePreviewHeading: { hi: 'लाइव सेक्शन चित्र', en: 'Live Section Preview' },
+  livePreviewEmpty: {
+    hi: 'सारी नाप भरने पर चित्र यहाँ बनेगा।',
+    en: 'The sketch appears once all sizes are entered.',
+  },
   livePreviewSub: { hi: 'ऊपर भरे नाप से तुरंत अपडेट', en: 'Updates live from form inputs' },
   kpiSummaryHeading: { hi: 'सहेजी गई गणना (KPI)', en: 'Saved Calculation Summary' },
   shapeGalleryHeading: { hi: 'बार आकार (Bar Shapes)', en: 'Bar Shape Gallery' },

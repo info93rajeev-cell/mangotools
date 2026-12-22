@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyMember } from './memberDraft.ts';
-import { draftToSketchInput, drawingLinksForMember } from './memberPreviewHelper.ts';
+import { draftToSketchInput, drawingLinksForMember, isSketchReady } from './memberPreviewHelper.ts';
 import { createSampleProject } from './sampleData.ts';
 
 describe('EV-3 Member Live Preview & Drawing Link Helpers', () => {
@@ -16,6 +16,18 @@ describe('EV-3 Member Live Preview & Drawing Link Helpers', () => {
     expect(member.depthMm.value).toBe(500);
     expect(member.lengthMm.value).toBe(4200);
     expect(member.topBarCount.value).toBe(3);
+  });
+
+  it('waits for every needed number before drawing a sketch', () => {
+    const draft = emptyMember('slab');
+    expect(isSketchReady(draft)).toBe(false);
+    draft.values = {
+      ...{ lengthMm: '4000', widthMm: '3500', thicknessMm: '125', clearCoverMm: '20' },
+      ...{ mainBarDiameterMm: '10', mainBarSpacingMm: '150', distBarDiameterMm: '8' },
+    };
+    expect(isSketchReady(draft)).toBe(false);
+    draft.values.distBarSpacingMm = '150';
+    expect(isSketchReady(draft)).toBe(true);
   });
 
   it('extracts linked drawing sheets and mark counts for saved members', () => {

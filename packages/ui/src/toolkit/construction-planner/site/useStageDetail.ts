@@ -1,8 +1,8 @@
 import type { SiteStage } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import {
+  propRemovalStop,
   unfinishedPredecessors,
   validateFinishStage,
   validateStageTiming,
@@ -119,16 +119,16 @@ function createStageCallbacks(
       ...(eng ? { holdPointConfirmedBy: eng } : {}),
     }));
   };
+  const propStop = () =>
+    propRemovalStop(stage, allStages, storeys, todayIso, draft.engineerInput, lang);
   const handleStartClick = () => {
     setActionError('');
     const waiting = [
       ...unfinishedPredecessors(stage, allStages, storeys, lang),
       ...waitsNotOver(stage, allStages, storeys, todayIso, lang),
     ];
-    // Removing slab props early can bring the slab down, so a warning alone is not enough.
-    if (waiting.length > 0 && stage.templateId === 'prop-removal' && !draft.engineerInput.trim()) {
-      return setActionError(`${st.propEarlyStartError[lang]}: ${waiting.join(', ')}`);
-    }
+    const stop = propStop();
+    if (stop) return setActionError(stop);
     if (waiting.length > 0) setPendingStartNames(waiting);
     else commitStart();
   };
@@ -138,7 +138,8 @@ function createStageCallbacks(
       { ...stage, ...(eng ? { holdPointConfirmedBy: eng } : {}) },
       lang,
     );
-    if (err) return setActionError(err);
+    const stop = propStop() ?? err;
+    if (stop) return setActionError(stop);
     if (unfinishedNames.length > 0) {
       setActionError('');
       setPendingFinishNames(unfinishedNames);

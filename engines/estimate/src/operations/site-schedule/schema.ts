@@ -7,6 +7,8 @@ export const scheduleInput = z.strictObject({
   overrides: z.record(z.string(), day).optional(),
   waitOverrides: z.record(z.string(), day).optional(),
   actuals: z.record(z.string(), actual).optional(),
+  // Keeps a floor's props standing until the slab cast above them can carry itself.
+  propsStayForSlabAbove: z.boolean().optional(),
   today: day.optional(),
 });
 const item = z.strictObject({

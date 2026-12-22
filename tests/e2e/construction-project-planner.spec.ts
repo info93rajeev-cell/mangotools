@@ -11,6 +11,8 @@ async function openMenuAction(page: Page, name: string) {
 }
 async function ensureEnglish(page: Page) {
   const enBtn = button(page, 'English');
+  // The switch appears after the page becomes interactive, so wait for either language.
+  await expect(enBtn.or(button(page, 'हिंदी')).first()).toBeVisible();
   if (await enBtn.isVisible()) await enBtn.click();
 }
 async function confirmMember(page: Page) {
