@@ -33,6 +33,10 @@ export const GUARD_NOTES = {
     hi: 'यहाँ पानी का कोई पाइप दर्ज नहीं है। अगर पाइप है तो पहले उसका टेस्ट करवाएँ।',
     en: 'No pipes are recorded here. If there are any, test them first.',
   },
+  'slab-deshuttered': {
+    hi: 'इस मंज़िल की छत दर्ज नहीं है। अगर ऊपर छत ढली है तो पहले देखें कि उसकी बल्ली खुल गई है।',
+    en: 'No slab is recorded on this floor. If there is one above, first check that its props are out.',
+  },
   'columns-cast': {
     hi: 'इस मंज़िल का कोई कॉलम दर्ज नहीं है। सहारा तैयार है या नहीं, इंजीनियर से पूछें।',
     en: 'No columns are recorded on this floor. Ask the engineer whether the supports are ready.',

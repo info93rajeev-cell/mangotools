@@ -35,7 +35,12 @@ const outputSchema = z.object({
       notes: z
         .array(
           z.object({
-            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
+            check: z.enum([
+              'pressure-test',
+              'conduit-and-boxes',
+              'columns-cast',
+              'slab-deshuttered',
+            ]),
             roomIds: z.array(z.string()),
           }),
         )

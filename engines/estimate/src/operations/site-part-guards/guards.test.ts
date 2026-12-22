@@ -21,12 +21,19 @@ it('requires every overhead slab in every room on the same storey', async () => 
   const wall = make('wall', 0, ['a', 'b']);
   const slab = make('slab', 4, ['a', 'b']);
   expect(await checks(wall, slab)).toEqual([]);
-  for (const other of [make('slab', 3), make('slab', 4, ['a']), make('slab', 4, ['a', 'b'], 1)]) {
+  for (const other of [make('slab', 3), make('slab', 4, ['a'])]) {
     expect(await checks(wall, other)).toEqual(['slab-deshuttered']);
   }
   expect(await checks(wall, slab, make('slab', 2, ['a'], 0, 'other'))).toEqual([
     'slab-deshuttered',
   ]);
+});
+it('asks about the slab when none is recorded on the level', async () => {
+  const r = await run(make('wall', 0), make('slab', 1, ['a'], 1));
+  expect(r.ok && r.value.parts[0]).toMatchObject({
+    openGuards: [],
+    notes: [{ code: 'not-recorded', check: 'slab-deshuttered' }],
+  });
 });
 it('checks all local circuits and pipes before plaster but only pipes before tile', async () => {
   const wall = make('wall', 1);

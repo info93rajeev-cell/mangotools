@@ -66,7 +66,12 @@ export const guardOutput = z.strictObject({
         .array(
           z.strictObject({
             code: z.literal('not-recorded'),
-            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
+            check: z.enum([
+              'pressure-test',
+              'conduit-and-boxes',
+              'columns-cast',
+              'slab-deshuttered',
+            ]),
             roomIds: z.array(id),
           }),
         )
