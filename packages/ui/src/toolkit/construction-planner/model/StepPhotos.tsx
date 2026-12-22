@@ -89,10 +89,12 @@ export function PhotoList({
   );
 }
 export function PhotoPicker({
+  title,
   draft,
   lang,
   busy,
 }: {
+  title?: string;
   draft: Draft;
   lang: SiteLanguage;
   busy: boolean;
@@ -100,7 +102,7 @@ export function PhotoPicker({
   const t = (k: string) => photoText(k, lang);
   return (
     <fieldset class={css.picker} disabled={busy || draft.reading}>
-      <legend>{t('title')}</legend>
+      <legend>{title ?? t('title')}</legend>
       <p>{t('local')}</p>
       {draft.photos.length < 3 && (
         <div class={css.choices}>

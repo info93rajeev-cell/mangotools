@@ -112,3 +112,7 @@ A log entry can contain up to three resized JPEGs as base64 in the project Index
 ## Construction Planner #524 · contractor stages
 
 Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
+
+## Construction Planner #524 · choices and receipts
+
+Materials supports typed decision dates and lead days before a planned stage. Today shows late unchosen items. Receipts allow brand, grade and up to three locally resized JPEGs. Receipt photos follow the drawing backup switch. Cement age at receipt spans the possible days of the ISO manufacturing week. It carries no quality judgement.

@@ -41,7 +41,9 @@ export class PlannerSession {
     const generation = ++this.generation;
     const previous = this.project;
     this.project = change(previous);
-    const modelEdit = previous.buildModel !== this.project.buildModel;
+    const modelEdit =
+      previous.buildModel !== this.project.buildModel ||
+      previous.site?.materials !== this.project.site?.materials;
     this.listener(this.project, 'saving', '');
     const operation = this.queue.then(async () => {
       if (this.failure) throw this.failure;

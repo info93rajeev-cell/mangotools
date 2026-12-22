@@ -78,7 +78,9 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     workers: site.workers,
     attendance,
     workerPayments: site.workerPayments,
-    materials: site.materials,
+    materials: site.materials.map(
+      ({ brand, grade, manufactureYear, manufactureWeek, photos, ...movement }) => movement,
+    ),
     // Agreements are not costs. Each actual payment is already one ordinary expense.
     expenses: site.expenses.map(({ contractStageId, earlyReason, ...entry }) => entry),
     ...(site.plan?.totalBudget ? { totalBudget: site.plan.totalBudget } : {}),

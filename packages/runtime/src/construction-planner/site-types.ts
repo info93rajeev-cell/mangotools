@@ -68,7 +68,21 @@ export interface WorkerPayment {
   note?: string;
 }
 
+export interface SiteChoice {
+  id: string;
+  kind: 'tiles' | 'taps' | 'paint' | 'doors';
+  detail?: string;
+  decideBy?: string;
+  stageId?: string;
+  daysBefore?: number;
+  chosen: boolean;
+}
 export interface MaterialMovement {
+  brand?: string;
+  grade?: string;
+  photos?: string[];
+  manufactureWeek?: number;
+  manufactureYear?: number;
   id: string;
   date: string;
   /** Known material id (cement, steel…) or a user-entered name. */
@@ -110,6 +124,7 @@ export interface SiteManagement {
   workers: SiteWorker[];
   attendance: AttendanceBook;
   workerPayments: WorkerPayment[];
+  choices?: SiteChoice[];
   materials: MaterialMovement[];
   expenses: SiteExpense[];
   contractStages?: ContractStage[];
