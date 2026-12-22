@@ -63,6 +63,14 @@ export const siteStageStrings = {
     hi: 'रुकिए — बल्ली खोलने का समय अभी नहीं हुआ। पहले इंजीनियर से पूछें और उनका नाम लिखें',
     en: 'Stop: it is too early to remove props. Ask the engineer and enter their name first',
   },
+  propSlabNotCastError: {
+    hi: 'रुकिए — इस मंज़िल की छत की ढलाई अभी पूरी दर्ज नहीं है। पहले ढलाई का चरण पूरा करें',
+    en: 'Stop: this slab is not recorded as cast. Finish the slab concrete stage first',
+  },
+  startFirstForProgress: {
+    hi: 'प्रगति दर्ज करने के लिए पहले काम शुरू करें',
+    en: 'Start this stage before recording progress',
+  },
   startAnywayBtn: { hi: 'चेतावनी समझकर फिर भी शुरू करें', en: 'Start anyway' },
   linkedRecordsTitle: { hi: 'इस चरण से जुड़ा सामान और खर्च', en: 'Linked materials and expenses' },
   noLinkedMaterials: {

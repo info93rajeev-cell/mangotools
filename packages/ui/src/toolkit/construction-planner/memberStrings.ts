@@ -5,6 +5,8 @@ export const memberStrings = {
   fieldRequired: 'Complete this field.',
   coverWarning: 'Cover is outside the review range of 15–75 mm. Verify against the drawing.',
   countWarning: 'More than 500 identical members. Verify the scope and count.',
+  slabMainLongWarning:
+    'मुख्य सरिया चौड़ाई की दिशा में गिना जाता है, जो यहाँ लंबी तरफ़ है। ड्रॉइंग में मुख्य सरिया छोटी तरफ़ हो तो लंबाई और चौड़ाई आपस में बदलें। Main bars are counted along Width, which is the longer side here. If the drawing runs them along the shorter side, swap Length and Width.',
   spacingWarning: 'Spacing exceeds the member dimension after twice the cover. Verify the drawing.',
   warningSummary: 'Review these warnings before confirming the inputs.',
 

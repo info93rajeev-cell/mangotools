@@ -64,6 +64,7 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
     storeys: site.plan?.storeys ?? 1,
     overrides,
     waitOverrides,
+    propsStayForSlabAbove: true,
     actuals,
     today: Math.max(0, calendarDaysBetween(startDate, todayIso)),
   };

@@ -6,7 +6,7 @@ export type SiteStageRecord = SiteStage & { waitDays?: number };
 
 export interface StageDependencyRule {
   readonly stage: string;
-  readonly at: 'once' | 'same' | 'below' | 'all' | 'top';
+  readonly at: 'once' | 'same' | 'below' | 'above' | 'all' | 'top';
   readonly wait: number;
 }
 
@@ -26,7 +26,11 @@ export const STAGE_DEPENDENCIES: Readonly<Record<string, readonly StageDependenc
   ],
   'slab-steel': [{ stage: 'columns', at: 'same', wait: 1 }],
   'slab-concrete': [{ stage: 'slab-steel', at: 'same', wait: 0 }],
-  'prop-removal': [{ stage: 'slab-concrete', at: 'same', wait: 14 }],
+  // Props of the slab above stand on this slab, so it stays propped until that one is strong too.
+  'prop-removal': [
+    { stage: 'slab-concrete', at: 'same', wait: 14 },
+    { stage: 'slab-concrete', at: 'above', wait: 14 },
+  ],
   brickwork: [{ stage: 'prop-removal', at: 'same', wait: 0 }],
   services: [{ stage: 'brickwork', at: 'same', wait: 3 }],
   'inside-plaster': [{ stage: 'services', at: 'same', wait: 0 }],
@@ -60,6 +64,10 @@ function expandRuleIds(
   if (rule.at === 'below') {
     if ((floor ?? 0) <= 0) return [];
     return [`${rule.stage}@${(floor ?? 1) - 1}`];
+  }
+  if (rule.at === 'above') {
+    const above = (floor ?? 0) + 1;
+    return above < storeys ? [`${rule.stage}@${above}`] : [];
   }
   if (rule.at === 'top') return [`${rule.stage}@${Math.max(0, storeys - 1)}`];
   return Array.from({ length: storeys }, (_, idx) => `${rule.stage}@${idx}`);

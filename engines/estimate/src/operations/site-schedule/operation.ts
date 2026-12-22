@@ -1,6 +1,6 @@
 import { defineOperation, err, ok } from '@mangotools/core';
 import { z } from 'zod';
-import { expand, type Node, ordered } from './graph.ts';
+import { expand, keepPropsForSlabAbove, type Node, ordered } from './graph.ts';
 import { type ScheduleInput, scheduleInput, scheduleOutput } from './schema.ts';
 
 // Per-item replacement, applied before both forward passes and the reverse slack pass.
@@ -65,6 +65,7 @@ function markCritical(sequence: Node[], end: number, input: ScheduleInput) {
 
 function schedule(input: ScheduleInput) {
   const nodes = expand(input.storeys);
+  if (input.propsStayForSlabAbove) keepPropsForSlabAbove(nodes, input.storeys);
   const valid = validate(input, nodes);
   if (!valid.ok) return valid;
   const sequence = ordered(nodes);
