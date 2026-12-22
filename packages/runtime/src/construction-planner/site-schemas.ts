@@ -1,3 +1,5 @@
+import { cementAge } from './cement-age.ts';
+import { isWorkPhoto } from './work-photo.ts';
 /** Validation for site-management records in saved projects and imported backups. */
 
 import { z } from 'zod';
@@ -65,20 +67,49 @@ const paymentSchema = z.strictObject({
   note: text.optional(),
 });
 
-const materialSchema = z.strictObject({
-  id,
-  date,
-  material: text.min(1),
-  unit: z.string().min(1).max(30),
-  kind: z.enum(['received', 'used', 'returned', 'wasted']),
-  quantity,
-  amount: money.optional(),
-  paidAmount: money.optional(),
-  supplier: text.optional(),
-  stageId: id.optional(),
-  note: text.optional(),
-});
-
+const choice = z
+  .strictObject({
+    id,
+    kind: z.enum(['tiles', 'taps', 'paint', 'doors']),
+    detail: text.optional(),
+    chosen: z.boolean(),
+    decideBy: date.optional(),
+    stageId: id.optional(),
+    daysBefore: z.int().min(0).max(9999).optional(),
+  })
+  .refine((c) =>
+    c.decideBy
+      ? !c.stageId && c.daysBefore === undefined
+      : !!c.stageId && c.daysBefore !== undefined,
+  );
+const materialSchema = z
+  .strictObject({
+    brand: text.optional(),
+    grade: text.optional(),
+    photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+    manufactureYear: z.int().optional(),
+    manufactureWeek: z.int().optional(),
+    id,
+    date,
+    material: text.min(1),
+    unit: z.string().min(1).max(30),
+    kind: z.enum(['received', 'used', 'returned', 'wasted']),
+    quantity,
+    amount: money.optional(),
+    paidAmount: money.optional(),
+    supplier: text.optional(),
+    stageId: id.optional(),
+    note: text.optional(),
+  })
+  .refine((m) => {
+    const dated = m.manufactureWeek !== undefined || m.manufactureYear !== undefined;
+    if (m.kind !== 'received') return !dated && !m.brand && !m.grade && !m.photos;
+    if (!dated) return true;
+    return (
+      /^(cement|सीमेंट)$/i.test(m.material) &&
+      !!cementAge(m.manufactureWeek ?? 0, m.manufactureYear ?? 0, m.date)
+    );
+  });
 const contractStage = z.strictObject({
   id,
   name: text.trim().min(1),
@@ -124,6 +155,7 @@ export const siteManagementSchema = z.strictObject({
   workers: z.array(workerSchema),
   attendance: z.record(date, z.record(id, markSchema)),
   workerPayments: z.array(paymentSchema),
+  choices: z.array(choice).optional(),
   materials: z.array(materialSchema),
   expenses: z.array(expenseSchema),
   contractStages: z.array(contractStage).optional(),

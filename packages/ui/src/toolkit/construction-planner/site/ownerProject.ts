@@ -31,6 +31,7 @@ function stageHasRecords(stage: SiteStage, site: SiteManagement): boolean {
   }
   return (
     site.contractStages?.some((c) => c.stageIds.includes(stage.id)) ||
+    site.choices?.some((c) => c.stageId === stage.id) ||
     site.materials.some((m) => m.stageId === stage.id) ||
     site.expenses.some((e) => e.stageId === stage.id)
   );

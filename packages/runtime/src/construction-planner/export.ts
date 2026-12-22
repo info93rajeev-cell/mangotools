@@ -88,6 +88,14 @@ export function exportProject(
       ...migrateConstructionProject(project),
       version: project.version ?? 1,
       ...withoutPhotos,
+      ...(!includeDrawings && project.site
+        ? {
+            site: {
+              ...project.site,
+              materials: project.site.materials.map(({ photos, ...movement }) => movement),
+            },
+          }
+        : {}),
       drawings: exportDrawings,
     },
   };
