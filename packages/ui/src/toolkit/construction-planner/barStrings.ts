@@ -26,6 +26,10 @@ const labels = {
     'सहेजने से पहले सरिये का विवरण और बची हुई दिशाएँ जाँचें।',
   ],
   laps: ['Laps per bar (optional)', 'हर सरिये के जोड़ (वैकल्पिक)'],
+  legMismatch: [
+    'Enter a positive top extension for bent ends. Leave it blank or zero for straight ends.',
+    'मुड़े सिरों के लिए ऊपर का बढ़ाव शून्य से अधिक भरें। सीधे सिरों के लिए खाली छोड़ें या शून्य भरें।',
+  ],
   lapCount: ['Laps', 'जोड़'],
   lapLength: ['Length per lap (mm)', 'हर जोड़ की लंबाई (mm)'],
   main: ['Main', 'मुख्य'],

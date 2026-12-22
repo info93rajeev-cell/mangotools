@@ -12,20 +12,28 @@ const paths: Record<Shape, string> = {
   'closed-tie': 'M44 12 H107 V44 H44 Z M44 12 L58 26',
   'bent-up': 'M18 44 H38 L55 15 H95 L109 44 H126',
 };
+function pathFor(shape: Shape, end: SavedBar['endCondition']) {
+  if (end === 'u-both') return 'M45 14 H24 A15 15 0 0 0 24 44 H122 A15 15 0 0 0 122 14 H101';
+  if (end === 'u') return 'M45 14 H24 A15 15 0 0 0 24 44 H125';
+  return paths[shape];
+}
 export function BarShapeSvg({
   shapeType: shape,
+  endCondition,
   dimensionsMm = {},
   lang = 'en',
   compact = false,
 }: {
   shapeType: Shape;
+  endCondition?: SavedBar['endCondition'];
   dimensionsMm?: SavedBar['shapeDetails']['dimensionsMm'];
   lang?: SiteLanguage;
   compact?: boolean;
 }) {
-  const dims = legs(shape, dimensionsMm);
+  const dims = legs(shape, dimensionsMm, endCondition);
   const label = shapeLabel(shape, lang);
-  const u = shape === 'u-shape';
+  const singleReturn = endCondition === 'u';
+  const u = shape === 'u-shape' && !singleReturn;
   const tie = shape === 'closed-tie';
   const values = Object.entries(dims)
     .map(([k, n]) => k + ' = ' + (n ?? '?'))
@@ -40,7 +48,7 @@ export function BarShapeSvg({
         style={{ display: 'block', maxWidth: '100%' }}
       >
         <path
-          d={paths[shape]}
+          d={pathFor(shape, endCondition)}
           fill="none"
           stroke="#1665f5"
           stroke-width="3"
@@ -52,12 +60,12 @@ export function BarShapeSvg({
             {u || tie ? 'b' : 'a'}
           </text>
           {shape !== 'straight' && (
-            <text x={tie ? 31 : 7} y="31">
-              {shape === 'l-shape' ? 'b' : 'a'}
+            <text x={tie ? 31 : singleReturn || endCondition === 'u-both' ? 25 : 7} y="31">
+              {shape === 'l-shape' || singleReturn ? 'b' : 'a'}
             </text>
           )}
           {u && (
-            <text x="137" y="31">
+            <text x={endCondition === 'u-both' ? 121 : 137} y="31">
               c
             </text>
           )}

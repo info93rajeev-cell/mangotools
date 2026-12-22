@@ -14,11 +14,12 @@ export function displayedShape({ shapeType, dimensionsMm: d }: SavedBar['shapeDe
   return shapeType;
 }
 
-export function legs(shape: Shape, d: Record<string, string>) {
+export function legs(shape: Shape, d: Record<string, string>, end?: SavedBar['endCondition']) {
   const span = d.span ?? d.length;
   if (shape === 'closed-tie')
-    return { a: d.A_inside ?? d.a_out, b: d.E_inside ?? d.b_out, c: d.hook };
+    return { a: d.A_inside ?? d.b_out, b: d.E_inside ?? d.a_out, c: d.hook };
   if (shape === 'straight') return { a: span };
+  if (end === 'u') return { a: span, b: d.leg };
   if (shape === 'l-shape') return { a: span, b: d.extension ?? d.leg };
   return { a: d.leg, b: span, c: d.leg };
 }
@@ -26,6 +27,8 @@ export function legs(shape: Shape, d: Record<string, string>) {
 export function rowNotes(item: SavedBar, lang: SiteLanguage = 'en') {
   const d = item.shapeDetails.dimensionsMm;
   const notes: string[] = [];
+  if (item.endCondition === 'l-both' || item.endCondition === 'u-both')
+    notes.push(barText(item.endCondition, lang));
   if (item.lap)
     notes.push(
       barText('lapCount', lang) + ' ' + item.lap.count + ' × ' + item.lap.lengthMm + ' mm',

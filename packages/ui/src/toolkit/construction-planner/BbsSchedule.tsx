@@ -88,7 +88,12 @@ function Details({ item, project, lang = 'en', mobile, onOpenDrawingMark }: Row)
   return (
     <div class={styles.barDetails}>
       <div>
-        <BarShapeSvg shapeType={shape} dimensionsMm={dims} lang={lang} />
+        <BarShapeSvg
+          endCondition={item.endCondition}
+          shapeType={shape}
+          dimensionsMm={dims}
+          lang={lang}
+        />
         <strong>{shapeLabel(shape, lang)}</strong>
         {Object.entries(dims).map(([key, value]) => (
           <div key={key}>

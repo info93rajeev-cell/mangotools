@@ -46,6 +46,28 @@ it('never turns a bend allowance into a measured leg', () => {
   expect(legs('u-shape', { span: '3500', leg: '120' })).toEqual({ a: '120', b: '3500', c: '120' });
 });
 
+it('places the depth on the vertical tie leg for both methods', () => {
+  expect(legs('closed-tie', { a_out: '250', b_out: '350', hook: '80' })).toEqual({
+    a: '350',
+    b: '250',
+    c: '80',
+  });
+  expect(legs('closed-tie', { A_inside: '334', E_inside: '234' })).toEqual({
+    a: '334',
+    b: '234',
+    c: undefined,
+  });
+});
+it('checks the beam end length against the selected ends', () => {
+  const draft = draftFromMember(createSampleProject().revisions[0].members[2]);
+  draft.method = 'site-practice-method-b';
+  draft.values.hangerEnds = 'u-both';
+  expect(barError(draft)).toBe('legMismatch');
+  draft.values.topBarEndHookLengthMm = '140';
+  expect(barError(draft)).toBeUndefined();
+  draft.values.hangerEnds = 'straight';
+  expect(barError(draft)).toBe('legMismatch');
+});
 it('keeps the question on the correct member, alongside drawing information', () => {
   const project = createSampleProject();
   const rev = project.revisions[0];
@@ -54,6 +76,7 @@ it('keeps the question on the correct member, alongside drawing information', ()
   rev.memberQueries = queriesFor(undefined, rev.members, rev.members, draft);
   const text = memberNotes(project, rev, slab.id);
   expect(text).toContain(draft.query);
+  expect(text).toContain('S-02 / R2');
   expect(text).toContain('Main bars run along Width');
   expect(memberNotes(project, rev, rev.members[1].id)).toContain('135°');
   expect(queriesFor(rev.memberQueries, rev.members, [], draft, slab.id)).toEqual({});

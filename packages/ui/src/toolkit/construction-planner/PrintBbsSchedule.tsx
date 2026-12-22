@@ -77,6 +77,7 @@ function PrintBarDetails({ item }: { item: BbsItem }) {
         <dd>
           {shapeLabel(displayedShape(item.shapeDetails), 'en')}
           <BarShapeSvg
+            endCondition={item.endCondition}
             shapeType={displayedShape(item.shapeDetails)}
             dimensionsMm={item.shapeDetails.dimensionsMm}
             compact

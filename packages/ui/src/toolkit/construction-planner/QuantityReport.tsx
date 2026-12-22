@@ -57,15 +57,11 @@ function SummaryTable({
 }
 
 function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLanguage }) {
-  const uniqueShapes = new Map<
-    SavedOutput['bbsItems'][number]['shapeDetails']['shapeType'],
-    Record<string, string>
-  >();
+  const uniqueShapes = new Map<string, SavedOutput['bbsItems'][number]>();
   for (const item of output.bbsItems) {
     const shape = displayedShape(item.shapeDetails);
-    if (!uniqueShapes.has(shape)) {
-      uniqueShapes.set(shape, item.shapeDetails.dimensionsMm);
-    }
+    const key = shape + '-' + (item.endCondition ?? '');
+    if (!uniqueShapes.has(key)) uniqueShapes.set(key, item);
   }
   if (uniqueShapes.size === 0) return null;
 
@@ -80,10 +76,15 @@ function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLan
         </div>
       </div>
       <div class={evCss.shapeGalleryGrid}>
-        {Array.from(uniqueShapes.entries()).map(([shapeType, dims]) => (
-          <div key={shapeType} class={evCss.shapeTile}>
-            <BarShapeSvg shapeType={shapeType} dimensionsMm={dims} lang={lang} />
-            <span>{shapeLabel(shapeType, lang)}</span>
+        {Array.from(uniqueShapes.entries()).map(([key, item]) => (
+          <div key={key} class={evCss.shapeTile}>
+            <BarShapeSvg
+              shapeType={displayedShape(item.shapeDetails)}
+              endCondition={item.endCondition}
+              dimensionsMm={item.shapeDetails.dimensionsMm}
+              lang={lang}
+            />
+            <span>{shapeLabel(displayedShape(item.shapeDetails), lang)}</span>
           </div>
         ))}
       </div>

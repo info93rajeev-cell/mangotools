@@ -48,6 +48,10 @@ export function barError(d: MemberDraft) {
   const v = d.values;
   if (d.type === 'slab' && !['length', 'width'].includes(v.mainBarsRunAlong)) return 'confirm';
   if (d.type === 'beam' && !['straight', 'l-both', 'u-both'].includes(v.hangerEnds)) return 'ends';
+  if (d.type === 'beam' && d.method === 'site-practice-method-b') {
+    const hasLeg = Number(v.topBarEndHookLengthMm) > 0;
+    if ((v.hangerEnds === 'straight') === hasLeg) return 'legMismatch';
+  }
   if (fixedLink(d) && !['90', '135', '180'].includes(v[angleKey(d.type)])) return 'angle';
   if (invalidLaps(d)) return 'lapError';
   return undefined;
