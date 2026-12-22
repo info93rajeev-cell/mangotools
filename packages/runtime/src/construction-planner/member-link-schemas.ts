@@ -4,7 +4,7 @@ import { calendarDateSchema } from './site-schemas.ts';
 const id = z.string().min(1).max(120);
 const fraction = z.number().min(0).max(1);
 
-const markSchema = z
+export const drawingMarkSchema = z
   .strictObject({
     drawingId: id,
     page: z.number().int().min(1).max(10_000),
@@ -17,7 +17,7 @@ const markSchema = z
 
 const linkSchema = z.strictObject({
   memberId: id,
-  marks: z.array(markSchema).max(50),
+  marks: z.array(drawingMarkSchema).max(50),
   stageId: id.optional(),
   done: z.array(
     z.strictObject({ id, date: calendarDateSchema, count: z.number().int().min(1).max(100_000) }),

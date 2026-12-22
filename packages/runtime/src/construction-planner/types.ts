@@ -8,6 +8,7 @@ import type {
   ConstructionPlannerEngineOutput,
   ConstructionPlannerProvenance,
 } from '@mangotools/engine-civil';
+import type { BuildModel } from './build-part-types.ts';
 import type { MemberSiteLink } from './member-link-types.ts';
 import type { SiteManagement } from './site-types.ts';
 
@@ -58,6 +59,7 @@ export interface ConstructionProject {
   site?: SiteManagement;
   /** Where each member is drawn, its stage and the pieces done. Kept outside revisions. */
   memberLinks?: MemberSiteLink[];
+  buildModel?: BuildModel;
   overview?: ProjectOverview;
   schemaVersion: number;
   version: number;
