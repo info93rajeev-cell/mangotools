@@ -101,7 +101,10 @@ width and height rounded with the positions to seven places.
 
 `civil.building.part-boxes@1` reads a confirmed grid, accepted page boxes, member sizes and levels in whole mm strings. The first label is the origin. Footing depth is to the underside from plinth. Floor top is the column base and beam top is an absolute elevation. The slab top is one storey above the base. Column width runs along x. Supply previously placed column boxes as supports when working sheet by sheet. Crossing marks must be within 22% of the adjacent bay. Ambiguous supports, sizes or placements require review. A beam uses the clear distance between column faces and reports differences from the written length. Output boxes use the whole-number BuildBox format.
 
+`civil.drawing.schedule@1` reads aligned Mark and schedule headings in PDF page fractions. It returns printed cells with page boxes, scope and named decimal strings. Unreadable cells stay missing and conflicting sizes require review. No drawing geometry supplies a measurement.
+
 ## Changelog
+- CP-17 — Read printed structural schedules for review (#505).
 - CP-17 — Place accepted structural marks on a checked grid (#498).
 - CP-17 — Read written grid spacing from plan text (#498).
 - CP-17 — Suggest part marks from CAD PDF text and flag schedule rows (#489).

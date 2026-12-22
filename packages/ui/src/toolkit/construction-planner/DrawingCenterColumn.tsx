@@ -11,6 +11,7 @@ import { DrawingMarkOverlay } from './DrawingMarkOverlay.tsx';
 import { DrawingPdfCanvas } from './DrawingPdfCanvas.tsx';
 import { DrawingPlacement } from './DrawingPlacement.tsx';
 import { DrawingProposalsBar, DrawingProposalsOverlay } from './DrawingProposalsOverlay.tsx';
+import { DrawingSchedule } from './DrawingSchedule.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
 import wsCss from './drawingWorkspaceLayout.module.css';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
@@ -234,6 +235,16 @@ function DrawingPartTools({
   return (
     <>
       {' '}
+      {source.pdf && project && drawing && onUpdateProject && (
+        <DrawingSchedule
+          key={[project.id, drawing.id, page].join('/')}
+          pdf={source.pdf}
+          page={page}
+          project={project}
+          update={onUpdateProject}
+          lang={lang}
+        />
+      )}
       <BuildPartsPanel
         view={buildParts}
         project={project}

@@ -3,6 +3,9 @@
 Shared UI primitives, discovery/layout components and tool archetypes. UI reaches operations
 through runtime; UI code and tests do not import engines directly.
 
+## Construction Planner change #505
+Read a structural schedule in Drawings. Check printed cells, enter the missing site notes and select slab directions. For repeated floors enter the total number of copies for the chosen marks. An existing mark needs an explicit replacement, which creates a revision and keeps the prior revision. Replacement uses the reviewed inputs, including any floor multiplier, without carrying forward extra bends or laps. Only values taken directly from the PDF are tagged as PDF suggestions.
+
 ## Construction Planner change #498
 
 Accept the structural marks on the PDF and save members with matching marks. Select the sheet level, open Place in 3D and read the written grid. Enter missing distances and heights in whole millimetres relative to plinth. Place footings and columns on their respective levels before reviewing beam and slab sheets with the same grid origin. Review clear span differences before saving. Only the confirmed positions are replaced. Unplaced parts, history and schedules are unchanged.
