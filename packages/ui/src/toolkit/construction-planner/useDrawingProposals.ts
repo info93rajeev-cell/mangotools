@@ -62,10 +62,15 @@ export function useDrawingProposals(opts: {
     if (floor === null) return setStatusMsg(partTagText(ps.chooseFloorFirst, lang));
     if (!batch.length || !onUpdateProject) return;
     const ids = new Set(batch.map((p) => p.id));
-    await onUpdateProject((curr) => ({
-      ...curr,
-      buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
-    }));
+    try {
+      await onUpdateProject((curr) => ({
+        ...curr,
+        buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
+      }));
+    } catch (error) {
+      setStatusMsg(partTagText(error instanceof RangeError ? ps.tooMany : ps.saveFailed, lang));
+      return;
+    }
     setProposals((prev) => prev.filter((p) => !ids.has(p.id)));
     setStatusMsg(partTagText(ps.acceptedStatus, lang));
   };

@@ -108,7 +108,8 @@ export function DrawingProposalsBar({
                   onClick={() => onAcceptKind(kind)}
                 >
                   {partTagText(ps.acceptAllPrefix, lang)}
-                  {label ? partTagText(label, lang) : kind} ({count})
+                  {label ? partTagText(label, lang) : kind} ({count}
+                  {kind !== 'footing' && level.length > 1 && ` × ${level.length}`})
                 </button>
               );
             })}

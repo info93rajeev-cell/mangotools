@@ -21,6 +21,14 @@ export const partTagStrings = {
   removeOneBtn: { hi: 'हटाएँ', en: 'Remove' },
   acceptAllPrefix: { hi: 'सभी स्वीकारें: ', en: 'Accept all ' },
   clearAllBtn: { hi: 'सब हटाएँ', en: 'Clear all' },
+  tooMany: {
+    hi: 'प्रोजेक्ट में अधिकतम 5,000 हिस्से रख सकते हैं। कम मंज़िलें या हिस्से चुनें।',
+    en: 'The project limit is 5,000 parts. Choose fewer floors or marks.',
+  },
+  saveFailed: {
+    hi: 'हिस्से सहेजे नहीं गए। चयन जाँचकर फिर कोशिश करें।',
+    en: 'Could not save parts. Check the selection and try again.',
+  },
   failedNotice: {
     hi: 'हिस्से ढूँढने में दिक्कत आई। दोबारा कोशिश करें या हाथ से मार्क करें।',
     en: 'Finding parts did not work. Try again or mark parts by hand.',

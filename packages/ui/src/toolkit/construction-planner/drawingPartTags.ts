@@ -145,6 +145,7 @@ export function acceptProposalsIntoModel(
     const partLevel = prop.kind === 'footing' ? -1 : level;
     const id = `${prop.id}@${partLevel}`;
     if (existing.has(id)) return [];
+    existing.add(id);
     const { mark, kind, source } = prop;
     return [
       {
@@ -160,5 +161,6 @@ export function acceptProposalsIntoModel(
       },
     ];
   });
+  if (base.parts.length + added.length > 5000) throw new RangeError('PART_LIMIT');
   return { ...base, parts: [...base.parts, ...added] };
 }

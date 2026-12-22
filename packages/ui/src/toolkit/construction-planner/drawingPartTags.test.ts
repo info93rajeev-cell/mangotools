@@ -119,6 +119,14 @@ describe('finding parts on a drawing', () => {
     const saved = { ...project, sheetHeights: storeHeights(fields) };
     expect(() => applyPositions(saved, project, result)).toThrow();
   });
+  it('refuses an oversized multi-floor batch without adding a partial floor', async () => {
+    const prop = (await findProposedParts([item('C1', 0.2, 0.6)], 's-01', 1, size)).proposals[0];
+    const batch = Array.from({ length: 2501 }, (_, i) => ({ ...prop, id: String(i) }));
+    const initial = acceptProposalsIntoModel(undefined, [prop, prop], 0);
+    expect(initial.parts).toHaveLength(1);
+    expect(() => acceptProposalsIntoModel(initial, batch, [1, 2])).toThrow(RangeError);
+    expect(initial.parts).toHaveLength(1);
+  });
   it('says when the page has no text, as in scans', async () => {
     expect(await findProposedParts([], 's-01', 1, size)).toEqual({
       status: 'no-text',
