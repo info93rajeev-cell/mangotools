@@ -74,25 +74,46 @@ export function DrawingProposalsBar({
       {statusMsg && <p class={css.statusText}>{statusMsg}</p>}
       {proposals.length > 0 && (
         <>
-          <fieldset class={css.row}>
-            <legend>{partTagText(ps.floorLabel, lang)}</legend>
-            {Array.from({ length: storeys }, (_, floor) => (
-              <label key={floor}>
-                <input
-                  type="checkbox"
-                  checked={level.includes(floor)}
-                  onChange={(e) =>
-                    onLevel(
-                      e.currentTarget.checked
-                        ? [...level, floor]
-                        : level.filter((x) => x !== floor),
-                    )
-                  }
-                />
-                {floorLabel(floor, lang)}
-              </label>
-            ))}
-          </fieldset>
+          <label class={css.row}>
+            <strong>{partTagText(ps.floorLabel, lang)}</strong>
+            <select
+              class={css.actionBtn}
+              value={level[0] ?? ''}
+              onChange={(e) =>
+                onLevel(e.currentTarget.value ? [Number(e.currentTarget.value)] : [])
+              }
+            >
+              <option value="">{partTagText(ps.floorPlaceholder, lang)}</option>
+              {Array.from({ length: storeys }, (_, floor) => (
+                <option key={floor} value={floor}>
+                  {floorLabel(floor, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {level.length > 0 && storeys > 1 && (
+            <fieldset class={css.row}>
+              <legend>{partTagText(ps.extraFloors, lang)}</legend>
+              {Array.from({ length: storeys }, (_, floor) =>
+                floor === level[0] ? null : (
+                  <label key={floor}>
+                    <input
+                      type="checkbox"
+                      checked={level.includes(floor)}
+                      onChange={(e) =>
+                        onLevel(
+                          e.currentTarget.checked
+                            ? [...level, floor]
+                            : level.filter((x) => x !== floor),
+                        )
+                      }
+                    />
+                    {floorLabel(floor, lang)}
+                  </label>
+                ),
+              )}
+            </fieldset>
+          )}
           <div class={css.row}>
             <strong>
               {partTagText(ps.proposalsBarTitle, lang)} {proposals.length}
