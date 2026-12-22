@@ -183,11 +183,17 @@ export function createSampleDrawingBytes(): Map<string, ArrayBuffer> {
 }
 
 export function createSampleStages(): SiteStage[] {
-  const doneIds = new Set(['design', 'approvals', 'site-setup', 'layout', 'excavation', 'pcc']);
+  const doneIds = new Set([
+    'design',
+    'approvals',
+    'site-setup',
+    'layout',
+    'excavation',
+    'pcc',
+    'footing',
+  ]);
   const partial: Record<string, number> = {
-    footing: 65,
-    'columns@0': 50,
-    'slab-steel@0': 30,
+    'columns@0': 65,
   };
   return createSiteStages(4).map((stage) => {
     if (doneIds.has(stage.id)) {

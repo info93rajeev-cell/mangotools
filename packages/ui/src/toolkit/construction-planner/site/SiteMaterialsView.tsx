@@ -11,6 +11,7 @@ import type { SiteLedgerOutput, SiteLedgerStockItem } from './siteEngineSchemas.
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import {
   MATERIAL_PRESET_LABELS,
+  MATERIAL_UNIT_LABELS,
   MOVEMENT_KIND_LABELS,
   siteMaterialsStrings as ms,
 } from './siteMaterialsMoneyStrings.ts';
@@ -22,6 +23,11 @@ import { floorLabel, stageTemplateById } from './stageStrings.ts';
 function materialDisplayName(raw: string, lang: SiteLanguage): string {
   const preset = MATERIAL_PRESET_LABELS[raw.toLowerCase()];
   return preset ? preset[lang] : raw;
+}
+
+function materialUnitDisplay(raw: string, lang: SiteLanguage): string {
+  const mapped = MATERIAL_UNIT_LABELS[raw.trim().toLowerCase()];
+  return mapped ? mapped[lang] : raw;
 }
 
 function stageTitleById(site: SiteManagement, id: string | undefined, lang: SiteLanguage): string {
@@ -61,7 +67,10 @@ function StockCardsList({
         <InlineAlert tone="warning" title={s.stockAlertTitle[lang]}>
           <p>
             {lowItems
-              .map((i) => `${materialDisplayName(i.material, lang)}: ${i.inHand} ${i.unit}`)
+              .map(
+                (i) =>
+                  `${materialDisplayName(i.material, lang)}: ${i.inHand} ${materialUnitDisplay(i.unit, lang)}`,
+              )
               .join(', ')}
           </p>
         </InlineAlert>
@@ -74,10 +83,11 @@ function StockCardsList({
             <div key={`${item.material}-${item.unit}`} class={css.workerRowCard}>
               <div class={css.workerRowTop}>
                 <span class={css.stageName}>
-                  {materialDisplayName(item.material, lang)} ({item.unit})
+                  {materialDisplayName(item.material, lang)} ({materialUnitDisplay(item.unit, lang)}
+                  )
                 </span>
                 <span class={isLow ? css.badgeBlocked : css.badgeDone}>
-                  {ms.inHandLabel[lang]}: {item.inHand} {item.unit}
+                  {ms.inHandLabel[lang]}: {item.inHand} {materialUnitDisplay(item.unit, lang)}
                 </span>
               </div>
               <p class={css.stageDateLine}>
@@ -127,7 +137,7 @@ function MaterialHistoryList({
                   {MOVEMENT_KIND_LABELS[entry.kind][lang]}
                 </strong>{' '}
                 <span>
-                  — {entry.quantity} {entry.unit}
+                  — {entry.quantity} {materialUnitDisplay(entry.unit, lang)}
                 </span>
                 <p class={css.stageDateLine}>
                   {formatSiteDate(entry.date, lang)}

@@ -156,7 +156,7 @@ export async function attachOwnerSitePlan(
       drawings: [...project.drawings, ...references],
       site: {
         ...baseSite,
-        role: 'owner',
+        role: project.site?.role ?? baseSite.role,
         plan: input.plan,
         stages: nextStages,
       },

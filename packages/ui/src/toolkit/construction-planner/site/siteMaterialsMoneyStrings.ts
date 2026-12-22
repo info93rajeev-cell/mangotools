@@ -9,6 +9,16 @@ export const MATERIAL_PRESET_LABELS: Record<string, BiText> = {
   bricks: { hi: 'ईंट', en: 'Bricks' },
 };
 
+export const MATERIAL_UNIT_LABELS: Record<string, BiText> = {
+  bag: { hi: 'बोरी', en: 'bag' },
+  bags: { hi: 'बोरी', en: 'bags' },
+  kg: { hi: 'किलो', en: 'kg' },
+  cft: { hi: 'घन फुट', en: 'cft' },
+  nos: { hi: 'नग', en: 'nos' },
+  cum: { hi: 'घन मीटर', en: 'm³' },
+  ton: { hi: 'टन', en: 'ton' },
+};
+
 export const MOVEMENT_KIND_LABELS: Record<MaterialMovement['kind'], BiText> = {
   received: { hi: 'आया (खरीद)', en: 'Received' },
   used: { hi: 'लगा (उपयोग)', en: 'Used' },
