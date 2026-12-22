@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import { engineLoaders } from '../../generated/engine-loaders.ts';
 import * as runtime from '../../packages/runtime/src/index.ts';
+import { roomHeights } from '../../packages/ui/src/toolkit/construction-planner/drawingRooms.ts';
 import { createSampleProject } from '../../packages/ui/src/toolkit/construction-planner/sampleData.ts';
 
 function realWorkerHost(): runtime.WorkerHost {
@@ -158,4 +159,22 @@ it('filters a single room and checks its own slab plus shared walls with the #50
   expect(floorDetails({ rooms: [], parts: [col] }, 0)).toEqual({ base: '2875', height: '125' });
   expect(linkRooms([col], model.rooms)[0].roomIds).toEqual([living]);
   expect(linkRooms([{ ...col, level: 1 }], model.rooms)[0].roomIds).toEqual([]);
+});
+
+it('preserves shared heights and takes floor overrides into account in the architectural review', async () => {
+  const project = empty();
+  const sheetHeights = {
+    plinthMm: 450,
+    depthMm: 1050,
+    typicalMm: 3000,
+    floors: { 0: { storeyHeightMm: 3100 } },
+  };
+  const p = { ...project, sheetHeights };
+  const heights = roomHeights(p, 1);
+  expect(heights).toEqual({ base: '3100', height: '3000' });
+  const plan = await readRooms(page, { ...heights, thickness: '230' });
+  const model = confirmedModel(p, plan, 1, all);
+  expect(model.rooms[0].box?.z).toEqual(3100);
+  expect(saveRooms(p, p, model).sheetHeights).toEqual(sheetHeights);
+  expect(() => saveRooms(project, p, model)).toThrow();
 });

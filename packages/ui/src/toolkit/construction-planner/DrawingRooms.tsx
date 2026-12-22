@@ -3,9 +3,16 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { type Fields, readPage } from './drawingPlacement.ts';
-import { confirmedModel, type Plan, readRooms, roomId, saveRooms } from './drawingRooms.ts';
+import {
+  confirmedModel,
+  type Plan,
+  readRooms,
+  roomHeights,
+  roomId,
+  saveRooms,
+} from './drawingRooms.ts';
 import css from './placement.module.css';
-import { floorDetails } from './roomLinks.ts';
+
 import { roomText } from './roomStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { floorLabel } from './site/stageStrings.ts';
@@ -27,7 +34,7 @@ function retained(fields: Fields, plan: Plan | undefined, selected: Set<string>)
 }
 function useRoomForm(p: Props) {
   const [level, choose] = useState(0);
-  const [fields, set] = useState<Fields>(() => floorDetails(p.project.buildModel, 0));
+  const [fields, set] = useState<Fields>(() => roomHeights(p.project, 0));
 
   const [plan, show] = useState<Plan>();
   const [selected, check] = useState(new Set<string>());
@@ -43,7 +50,7 @@ function useRoomForm(p: Props) {
   }
   function floor(n: number) {
     choose(n);
-    set(floorDetails(p.project.buildModel, n));
+    set(roomHeights(p.project, n));
     preview(undefined);
     message('');
   }

@@ -6,7 +6,19 @@ import {
   getWorkerHost,
 } from '@mangotools/runtime';
 import { type Fields, readLayout, type TextPage } from './drawingPlacement.ts';
-import { linkRooms } from './roomLinks.ts';
+import { floorDetails, linkRooms } from './roomLinks.ts';
+import { floorFields, savedHeights } from './sheetHeights.ts';
+export function roomHeights(p: ConstructionProject, level: number): Fields {
+  const columns = floorDetails(p.buildModel, level);
+  if (!p.sheetHeights) return columns;
+  const floor = floorFields(savedHeights(p.sheetHeights), level);
+  if (
+    columns.height &&
+    (columns.height !== floor.storeyHeightMm || columns.base !== floor.floorTopMm)
+  )
+    return {};
+  return { base: floor.floorTopMm, height: floor.storeyHeightMm };
+}
 export interface Room {
   id: string;
   name: string;
@@ -158,6 +170,7 @@ export function saveRooms(
 ) {
   if (
     p.id !== snapshot.id ||
+    JSON.stringify(p.sheetHeights) !== JSON.stringify(snapshot.sheetHeights) ||
     p.currentRevisionNumber !== snapshot.currentRevisionNumber ||
     JSON.stringify(p.buildModel) !== JSON.stringify(snapshot.buildModel)
   )
