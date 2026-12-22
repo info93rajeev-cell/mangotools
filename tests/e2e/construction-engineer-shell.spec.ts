@@ -64,6 +64,15 @@ test.describe('EV-1 Engineer Shell & Full Sample Project', () => {
     await page.reload();
     await expect(page.getByText('P01 · Residence + Office (G+3)').first()).toBeVisible();
 
+    // Tablet 768px: all 5 tabs fit within viewport without clipping
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const revTabBox = await page
+      .getByRole('tab', { name: 'बदलाव और रिपोर्ट', exact: true })
+      .boundingBox();
+    expect(revTabBox).not.toBeNull();
+    expect((revTabBox?.x ?? 0) + (revTabBox?.width ?? 0)).toBeLessThanOrEqual(768);
+    await expectAccessible(page, 768);
+
     // Desktop 1366px: 5 segmented tabs in each group + English switch
     await page.setViewportSize({ width: 1366, height: 800 });
     await expect(page.getByRole('tab', { name: 'प्रोजेक्ट', exact: true })).toBeVisible();

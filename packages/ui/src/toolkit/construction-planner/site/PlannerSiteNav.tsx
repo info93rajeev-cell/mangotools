@@ -1,4 +1,5 @@
 import type { SiteRole } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
@@ -42,8 +43,11 @@ export function PlannerSiteNav({
   isOwnerView: boolean;
   projectTools: ProjectMenuTools;
 }) {
+  const [dismissedSampleId, setDismissedSampleId] = useState<string | null>(null);
   const showPending = !isOwnerView && p.sheets.some((sheet) => sheet.status === 'Pending');
-  const showSampleBanner = !isOwnerView && Boolean(p.project?.id.startsWith('sample-'));
+  const projectId = p.project?.id ?? '';
+  const showSampleBanner =
+    !isOwnerView && projectId.startsWith('sample-') && dismissedSampleId !== projectId;
 
   return (
     <>
@@ -69,8 +73,18 @@ export function PlannerSiteNav({
       )}
       {showSampleBanner && (
         <div class={`${shellCss.sampleBanner} no-print`} role="note">
-          <Icon name="folder-open" />
-          <span>{engineerText(es.sampleOpenNotice, p.siteLang)}</span>
+          <span class={shellCss.sampleBannerText}>
+            <Icon name="folder-open" />
+            <span>{engineerText(es.sampleOpenNotice, p.siteLang)}</span>
+          </span>
+          <button
+            type="button"
+            class={shellCss.bannerCloseBtn}
+            aria-label={engineerText(es.dismissBtn, p.siteLang)}
+            onClick={() => setDismissedSampleId(projectId)}
+          >
+            <Icon name="x" />
+          </button>
         </div>
       )}
       {showPending && (

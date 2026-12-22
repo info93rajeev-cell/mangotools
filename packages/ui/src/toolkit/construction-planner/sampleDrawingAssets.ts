@@ -55,7 +55,7 @@ function sheetBorderOps(sheet: SheetMetadata): string {
     10,
     'SAMPLE (UDAHARAN) · ORIGINAL SCHEMATIC · Verify dimensions with structural engineer',
   );
-  out += pdfText(680, 48, 10, `Category: ${sheet.category.toUpperCase()}`, true);
+  out += pdfText(630, 48, 9, `Category: ${sheet.category.toUpperCase()}`, true);
   return out;
 }
 
@@ -106,7 +106,7 @@ function structuralPlanOps(sheet: SheetMetadata, cols: number[], rows: number[])
   return out;
 }
 
-function architecturalPlanOps(sheet: SheetMetadata, cols: number[], rows: number[]): string {
+function architecturalPlanOps(_sheet: SheetMetadata, cols: number[], rows: number[]): string {
   let out = gridAndBayOps(cols, rows);
   out += '1.6 w 0.09 0.16 0.30 RG 0.96 0.98 1.0 rg\n';
   out += pdfRect(cols[0], rows[0], cols[3] - cols[0], rows[2] - rows[0], 'B');
@@ -114,10 +114,10 @@ function architecturalPlanOps(sheet: SheetMetadata, cols: number[], rows: number
   out += pdfLine(cols[1], rows[0], cols[1], rows[2]);
   out += pdfLine(cols[0], rows[1], cols[3], rows[1]);
   out += '0.08 0.15 0.30 rg\n';
-  out += pdfText(cols[0] + 35, rows[1] + 55, 12, `${sheet.name} - Main Hall`, true);
-  out += pdfText(cols[1] + 35, rows[1] + 55, 12, 'Office & Work Zone (S2)', true);
-  out += pdfText(cols[0] + 35, rows[0] + 50, 11, 'Lobby / Reception', false);
-  out += pdfText(cols[2] + 30, rows[0] + 50, 11, 'Stair Core UP', false);
+  out += pdfText(cols[0] + 18, rows[1] + 55, 11, 'Main Hall', true);
+  out += pdfText(cols[1] + 18, rows[1] + 55, 11, 'Office (S2)', true);
+  out += pdfText(cols[0] + 18, rows[0] + 50, 10, 'Lobby / Entry', false);
+  out += pdfText(cols[2] + 18, rows[0] + 50, 10, 'Stair Core UP', false);
   out += '0.14 0.39 0.92 rg\n';
   for (const x of cols) {
     for (const y of rows) out += pdfRect(x - 6, y - 8, 12, 16, 'f');

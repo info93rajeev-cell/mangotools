@@ -120,11 +120,17 @@ describe('EV-1 Engineer Shell & Full Sample Project', () => {
     const result = await runMemberProgress(session.project);
     expect(result.available).toBe(true);
     if (!result.available) return;
+    expect(result.uncalculatedMemberIds).toEqual([]);
     expect(result.output.overall.count).toBe(124);
     expect(result.output.overall.done).toBe(34);
     expect(result.output.overall.remaining).toBe(90);
     const footing = result.output.members.find((m) => m.memberId === 'f1-footing-set');
     expect(footing?.done).toBe(8);
     expect(footing?.remaining).toBe(4);
+
+    // Uncalculated projects return uncalculatedMemberIds rather than sending 0 m3 / 0 kg
+    const uncalcResult = await runMemberProgress(createSampleProject());
+    expect(uncalcResult.available).toBe(false);
+    expect(uncalcResult.uncalculatedMemberIds).toHaveLength(4);
   });
 });

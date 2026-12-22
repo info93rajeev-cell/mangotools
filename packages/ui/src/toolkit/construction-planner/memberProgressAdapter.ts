@@ -40,8 +40,13 @@ export type MemberProgressTotals = z.infer<typeof memberTotalsSchema>;
 export type MemberProgressOutput = z.infer<typeof memberProgressOutputSchema>;
 
 export type MemberProgressResult =
-  | { available: true; output: MemberProgressOutput; warningCodes: string[] }
-  | { available: false; errorMessage?: string };
+  | {
+      available: true;
+      output: MemberProgressOutput;
+      uncalculatedMemberIds: string[];
+      warningCodes: string[];
+    }
+  | { available: false; uncalculatedMemberIds: string[]; errorMessage?: string };
 
 function buildProgressInput(project: ConstructionProject) {
   const rev = project.revisions.find((r) => r.revisionNumber === project.currentRevisionNumber);
@@ -49,51 +54,61 @@ function buildProgressInput(project: ConstructionProject) {
   const calcByMember = new Map((rev?.calculationOutput?.members ?? []).map((m) => [m.memberId, m]));
   const links = project.memberLinks ?? [];
   const linkByMember = new Map(links.map((l) => [l.memberId, l]));
-  const knownIds = new Set<string>();
+  const calculatedIds = new Set<string>();
+  const uncalculatedMemberIds: string[] = [];
 
   const members = membersList
     .filter((m) => Number.isInteger(m.count.value) && m.count.value > 0)
-    .map((m) => {
-      knownIds.add(m.id);
+    .flatMap((m) => {
       const calc = calcByMember.get(m.id);
+      if (!calc) {
+        uncalculatedMemberIds.push(m.id);
+        return [];
+      }
+      calculatedIds.add(m.id);
       const link = linkByMember.get(m.id);
-      return {
-        memberId: m.id,
-        ...(link?.stageId ? { stageId: link.stageId } : {}),
-        count: m.count.value,
-        concreteM3: calc?.totalConcreteVolumeM3 ?? '0',
-        steelKg: calc?.totalRebarWeightKg ?? '0',
-      };
+      return [
+        {
+          memberId: m.id,
+          ...(link?.stageId ? { stageId: link.stageId } : {}),
+          count: m.count.value,
+          concreteM3: calc.totalConcreteVolumeM3,
+          steelKg: calc.totalRebarWeightKg,
+        },
+      ];
     });
 
   const done = links
-    .filter((link) => knownIds.has(link.memberId))
+    .filter((link) => calculatedIds.has(link.memberId))
     .flatMap((link) =>
       link.done
         .filter((entry) => Number.isInteger(entry.count) && entry.count > 0)
         .map((entry) => ({ memberId: link.memberId, count: entry.count })),
     );
 
-  return { members, done };
+  return { members, done, uncalculatedMemberIds };
 }
 
 export async function runMemberProgress(
   project: ConstructionProject | null,
 ): Promise<MemberProgressResult> {
-  if (!project) return { available: false };
-  const input = buildProgressInput(project);
-  if (input.members.length === 0) return { available: false };
+  if (!project) return { available: false, uncalculatedMemberIds: [] };
+  const { members, done, uncalculatedMemberIds } = buildProgressInput(project);
+  if (members.length === 0) return { available: false, uncalculatedMemberIds };
   try {
-    const res = await getWorkerHost().run(OP_ID, input, {});
-    if (!res.ok) return { available: false, errorMessage: res.error.code };
+    const res = await getWorkerHost().run(OP_ID, { members, done }, {});
+    if (!res.ok) {
+      return { available: false, uncalculatedMemberIds, errorMessage: res.error.code };
+    }
     const parsed = memberProgressOutputSchema.safeParse(res.value);
-    if (!parsed.success) return { available: false };
+    if (!parsed.success) return { available: false, uncalculatedMemberIds };
     return {
       available: true,
       output: parsed.data,
+      uncalculatedMemberIds,
       warningCodes: (res.warnings ?? []).map((w) => w.code),
     };
   } catch {
-    return { available: false };
+    return { available: false, uncalculatedMemberIds };
   }
 }

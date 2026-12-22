@@ -3,12 +3,14 @@ import type { BiText, SiteLanguage } from './siteStrings.ts';
 export const engineerStrings = {
   projectMenuTitle: { hi: 'प्रोजेक्ट बार और मेनू', en: 'Project bar and menu' },
   startBarTitle: { hi: 'नया या सहेजा प्रोजेक्ट चुनें', en: 'Start or open a project' },
-  localSaveShort: { hi: 'ब्राउज़र में सुरक्षित', en: 'Saved on device' },
+  localSaveShort: { hi: 'इसी ब्राउज़र में सेव', en: 'Saved in this browser' },
   samplePill: { hi: 'उदाहरण', en: 'Sample' },
   sampleOpenNotice: {
-    hi: 'यह उदाहरण प्रोजेक्ट (Sample) है — इसमें नक्शे, हिस्से, सरिया और चरण जुड़े हैं। असली काम के लिए मेनू से नया प्रोजेक्ट शुरू करें।',
-    en: 'Sample project loaded with schematic drawings, linked members, stages and progress. Start a New project for your real site.',
+    hi: 'उदाहरण डेटा खुला है — असली काम के लिए मेनू से नया प्रोजेक्ट चुनें।',
+    en: 'Sample data open — start a New project from Menu for your site.',
   },
+  dismissBtn: { hi: 'बंद करें', en: 'Dismiss' },
+  notCalculatedYet: { hi: 'हिसाब अभी नहीं हुआ', en: 'Not calculated yet' },
   metadataMissingNotice: {
     hi: 'कुछ ड्रॉइंग शीट में फ़ाइल संलग्न नहीं है — बैकअप निर्यात से पहले उन्हें दोबारा जोड़ें।',
     en: 'Some drawing references have no attached file. Reattach them before exporting with drawing content.',
