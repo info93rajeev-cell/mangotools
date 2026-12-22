@@ -1,0 +1,89 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.panel h3,
+.panel h4,
+.panel p,
+.panel ul {
+  margin: 0;
+}
+.panel label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.panel input:not([type="checkbox"]),
+.panel select,
+.panel button {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  background: var(--surface-1, #fff);
+  color: var(--text-color, #112735);
+  border: 1px solid var(--border-color, #8493a2);
+  border-radius: 6px;
+  font: inherit;
+}
+.panel button {
+  cursor: pointer;
+  min-height: 42px;
+  background: #07655b;
+  color: white;
+  font-weight: 600;
+}
+.panel button:disabled {
+  opacity: 0.65;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.panel fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color, #ced6de);
+  border-radius: 8px;
+}
+.panel legend {
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 8px;
+}
+.grid input {
+  width: 100%;
+}
+.sheet {
+  width: 100%;
+  display: block;
+  max-height: 460px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  outline: 1px solid var(--border-color, #cad3df);
+}
+.layer {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.report {
+  padding: 12px;
+  border-inline-start: 4px solid #159e91;
+  display: grid;
+  gap: 10px;
+}

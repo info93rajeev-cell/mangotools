@@ -1,3 +1,7 @@
+## Construction Planner #513, DXF review
+
+Upload one ASCII DXF per floor. Select the plan area, confirm scale and vertical sizes, check the room and opening review and save to 3D. Window overrides are available after the first review. A different floor layout cannot overwrite recorded work. Sample rooms have separate Hindi labels. Older combined labels are recognised only for exact sample IDs and names.
+
 # @mangotools/ui
 
 Shared UI primitives, discovery/layout components and tool archetypes. UI reaches operations

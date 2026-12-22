@@ -65,7 +65,7 @@ export function DrawingUploadModal({
               <input
                 type="file"
                 multiple={!existingSheet}
-                accept=".pdf,.png,.jpg,.jpeg,.webp"
+                accept=".dxf,.pdf,.png,.jpg,.jpeg,.webp"
                 onChange={(event) => void state.selectFiles([...(event.currentTarget.files ?? [])])}
               />
             </label>

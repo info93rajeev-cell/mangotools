@@ -19,7 +19,13 @@ const boxSchema = z.strictObject({
   dz: size,
 });
 
-const roomSchema = z.strictObject({ id, name: text, level, box: boxSchema.optional() });
+const roomSchema = z.strictObject({
+  id,
+  name: text,
+  nameHi: text.optional(),
+  level,
+  box: boxSchema.optional(),
+});
 
 const logSchema = z.strictObject({
   id,
@@ -37,6 +43,7 @@ const partSchema = z.strictObject({
   level,
   roomIds: z.array(id).max(50),
   memberId: id.optional(),
+  dxfDrawingId: id.optional(),
   source: drawingMarkSchema.optional(),
   schematic: z.literal(true).optional(),
   boxes: z.array(boxSchema).max(50),
