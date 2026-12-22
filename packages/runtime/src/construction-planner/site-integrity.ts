@@ -41,7 +41,7 @@ function validContracts(site: SiteManagement) {
   return true;
 }
 export function isSiteConsistent(site: SiteManagement): boolean {
-  if (!validContracts(site)) return false;
+  if (!hasUniqueIds(site.extraWork ?? []) || !validContracts(site)) return false;
   const lists = [site.stages, site.workers, site.workerPayments, site.materials, site.expenses];
   if (!lists.every(hasUniqueIds)) return false;
   const workers = new Set(site.workers.map((worker) => worker.id));

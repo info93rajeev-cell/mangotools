@@ -93,3 +93,53 @@ it('open faults advise only and due payments do not require a reason', () => {
   expect(pay(done, term.id, { ...entry, reason: '' }).expenses).toHaveLength(1);
   expect(stageComplete({ ...stage, status: 'in-progress', checksDone })).toBe(false);
 });
+
+import { assertRevisionsImmutable } from '../../packages/runtime/src/construction-planner/storage.ts';
+import { createSampleProject } from '../../packages/ui/src/toolkit/construction-planner/sampleData.ts';
+import {
+  decide,
+  propose,
+  signedPrice,
+  totals,
+} from '../../packages/ui/src/toolkit/construction-planner/site/extraWork.ts';
+
+it('applies signed approvals once to the original budget without booking expenses and locks approved records', async () => {
+  const plan = {
+    builtUpAreaSqFtPerFloor: '1000',
+    storeys: 1,
+    startDate: '2026-12-01',
+    totalBudget: '500.00',
+  };
+  const item: runtime.ExtraWork = {
+    id: 'change',
+    status: 'proposed',
+    pricePaise: '101',
+    extraDays: 2,
+    change: 'Tiles',
+    why: 'Size',
+    date: '2026-12-01',
+    askedBy: 'Owner',
+  };
+  const pending = propose({ ...base, plan }, item);
+  const d = { id: item.id, decidedBy: 'Owner', decidedOn: item.date, status: 'approved' as const };
+  expect(signedPrice('-0.01')).toBe(-1n);
+  expect(signedPrice('+10')).toBe(1000n);
+  expect(totals(pending)).toMatchObject({ changes: 0n, total: 10001n, budget: 50000n });
+  expect(totals(decide(pending, { ...d, status: 'refused' })).changes).toBe(0n);
+  expect(decide(pending, { ...d, decidedBy: '' })).toBe(pending);
+  const approved = decide(pending, d);
+  expect(decide(approved, { ...d, status: 'refused' })).toBe(approved);
+  const follow = propose(approved, { ...item, id: 'correction', pricePaise: '-20' });
+  const revised = decide(follow, { ...d, id: 'correction' });
+  expect(totals(revised)).toEqual({ agreed: 10001n, changes: 81n, total: 10082n, budget: 50081n });
+  expect(await runSiteLedger(revised)).toMatchObject({
+    ok: true,
+    output: { budgetRemaining: '500.81', expense: '0.00', cashPaid: '0.00' },
+  });
+  const project = { ...createSampleProject(), site: approved };
+  expect(() => assertRevisionsImmutable(project, { ...project, site: pending })).toThrow(
+    'APPROVED_CHANGE_LOCKED',
+  );
+  expect(() => assertRevisionsImmutable(project, { ...project, site: revised })).not.toThrow();
+  expect(runtime.siteManagementSchema.safeParse(revised).success).toBe(true);
+});

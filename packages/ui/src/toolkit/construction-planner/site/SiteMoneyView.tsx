@@ -4,6 +4,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
+import { ExtraPanel } from './ExtraPanel.tsx';
+import { adjustedPlan } from './extraWork.ts';
 import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
@@ -211,7 +213,7 @@ export function SiteMoneyView({
         </div>
       </section>
       {subTab === 'first-budget' ? (
-        <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
+        <SiteHomePlanPanel plan={adjustedPlan(site)} lang={lang} onStartPlan={onStartPlan} />
       ) : (
         <>
           <LedgerSummaryCards
@@ -219,6 +221,7 @@ export function SiteMoneyView({
             hasBudget={Boolean(site.plan?.totalBudget)}
             lang={lang}
           />
+          <ExtraPanel {...{ project, site, lang, busy, onUpdateSite }} />
           <ContractPanel {...{ project, site, lang, busy, onUpdateSite }} />
           <SiteExpenseForm
             stages={site.stages}

@@ -103,7 +103,20 @@ export interface SiteExpense {
   stageId?: string;
 }
 
+export interface ExtraWork {
+  id: string;
+  change: string;
+  why: string;
+  pricePaise: string;
+  extraDays: number;
+  askedBy: string;
+  date: string;
+  status: 'proposed' | 'approved' | 'refused';
+  decidedBy?: string;
+  decidedOn?: string;
+}
 export interface SiteManagement {
+  extraWork?: ExtraWork[];
   role: SiteRole;
   plan?: HomePlanInput;
   stages: SiteStage[];

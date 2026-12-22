@@ -98,7 +98,26 @@ const expenseSchema = z.strictObject({
   stageId: id.optional(),
 });
 
+const extraSchema = z
+  .strictObject({
+    id,
+    change: text.trim().min(1),
+    why: text.trim().min(1),
+    askedBy: text.trim().min(1),
+    date,
+    pricePaise: z.string().regex(/^(?:0|-?[1-9]\d{0,13})$/),
+    extraDays: z.int().min(0).max(36500),
+    status: z.enum(['proposed', 'approved', 'refused']),
+    decidedBy: text.trim().min(1).optional(),
+    decidedOn: date.optional(),
+  })
+  .refine((e) =>
+    e.status === 'proposed'
+      ? !e.decidedBy && !e.decidedOn
+      : !!e.decidedBy && !!e.decidedOn && e.decidedOn >= e.date,
+  );
 export const siteManagementSchema = z.strictObject({
+  extraWork: z.array(extraSchema).optional(),
   role: z.enum(['owner', 'engineer']),
   plan: planSchema.optional(),
   stages: z.array(stageSchema),

@@ -1,4 +1,5 @@
 import { getWorkerHost, type SiteManagement, type SiteStage } from '@mangotools/runtime';
+import { adjustedPlan } from './extraWork.ts';
 import {
   type HomePlanOutput,
   homePlanOutputSchema,
@@ -71,6 +72,7 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
 }
 
 function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
+  const budget = adjustedPlan(site)?.totalBudget;
   const attendance = Object.entries(site.attendance).flatMap(([date, byWorker]) =>
     Object.entries(byWorker).map(([workerId, mark]) => ({ date, workerId, ...mark })),
   );
@@ -81,7 +83,7 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     materials: site.materials,
     // Agreements are not costs. Each actual payment is already one ordinary expense.
     expenses: site.expenses.map(({ contractStageId, earlyReason, ...entry }) => entry),
-    ...(site.plan?.totalBudget ? { totalBudget: site.plan.totalBudget } : {}),
+    ...(budget ? { totalBudget: budget } : {}),
     ...(range?.from ? { from: range.from } : {}),
     ...(range?.to ? { to: range.to } : {}),
   };

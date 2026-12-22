@@ -50,6 +50,11 @@ export function assertRevisionsImmutable(
   existing: ConstructionProject,
   candidate: ConstructionProject,
 ): void {
+  const next = new Map(candidate.site?.extraWork?.map((e) => [e.id, e]));
+  for (const entry of existing.site?.extraWork ?? []) {
+    if (entry.status === 'approved' && JSON.stringify(entry) !== JSON.stringify(next.get(entry.id)))
+      throw new Error('APPROVED_CHANGE_LOCKED');
+  }
   for (const oldRev of existing.revisions) {
     const candidateRev = candidate.revisions.find(
       (r) => r.revisionNumber === oldRev.revisionNumber,
