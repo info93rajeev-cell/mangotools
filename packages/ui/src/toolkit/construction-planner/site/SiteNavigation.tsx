@@ -8,7 +8,11 @@ import { MobileBottomBar, type SiteNavItem } from './MobileSiteBar.tsx';
 import type { ProjectMenuTools } from './SiteModeBar.tsx';
 import { type BiText, pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
-const SITE_TABS: { id: Exclude<SiteTab, 'site-drawings'>; text: BiText; icon: string }[] = [
+const SITE_TABS: {
+  id: Exclude<SiteTab, 'site-drawings' | 'model-3d'>;
+  text: BiText;
+  icon: string;
+}[] = [
   { id: 'today', text: s.tabToday, icon: 'calendar' },
   { id: 'work', text: s.tabWork, icon: 'route' },
   { id: 'labour', text: s.tabLabour, icon: 'users' },
@@ -20,6 +24,12 @@ const EXTRA_SITE_TAB = {
   id: 'site-drawings' as const,
   text: s.tabSiteDrawings,
   icon: 'file-text',
+};
+
+const MODEL_3D_TAB = {
+  id: 'model-3d' as const,
+  text: s.tab3dModel,
+  icon: 'box',
 };
 
 const ENGINEERING_TABS: {
@@ -84,12 +94,17 @@ function buildNavItems(role: SiteRole, group: EngineerGroup, lang: SiteLanguage)
     label: pickText(EXTRA_SITE_TAB.text, lang),
     icon: EXTRA_SITE_TAB.icon,
   };
+  const modelTab: SiteNavItem = {
+    id: MODEL_3D_TAB.id,
+    label: pickText(MODEL_3D_TAB.text, lang),
+    icon: MODEL_3D_TAB.icon,
+  };
 
   if (role === 'owner') {
     return {
-      desktopTabs: [...siteDesktop, ownerExtra],
+      desktopTabs: [...siteDesktop, modelTab, ownerExtra],
       mobilePrimary: siteDesktop,
-      overflowItems: [ownerExtra],
+      overflowItems: [modelTab, ownerExtra],
     };
   }
   if (group === 'engineering') {
@@ -102,13 +117,13 @@ function buildNavItems(role: SiteRole, group: EngineerGroup, lang: SiteLanguage)
     return {
       desktopTabs: engDesktop,
       mobilePrimary,
-      overflowItems: [revTab, ...siteDesktop],
+      overflowItems: [revTab, modelTab, ...siteDesktop],
     };
   }
   return {
-    desktopTabs: siteDesktop,
+    desktopTabs: [...siteDesktop, modelTab],
     mobilePrimary: siteDesktop,
-    overflowItems: engDesktop,
+    overflowItems: [modelTab, ...engDesktop],
   };
 }
 

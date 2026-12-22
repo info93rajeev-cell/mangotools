@@ -137,6 +137,7 @@ export const siteStrings = {
   tabMaterials: { hi: 'सामान', en: 'Materials' },
   tabMoney: { hi: 'पैसा', en: 'Money' },
   tabSiteDrawings: { hi: 'ड्रॉइंग', en: 'Drawings' },
+  tab3dModel: { hi: '3D प्रगति', en: '3D progress' },
   tabMore: { hi: 'और', en: 'More' },
   moreMenuTitle: { hi: 'अन्य विभाग', en: 'More sections' },
   engineerTabsTitle: { hi: 'इंजीनियर टूल', en: 'Engineer tools' },
