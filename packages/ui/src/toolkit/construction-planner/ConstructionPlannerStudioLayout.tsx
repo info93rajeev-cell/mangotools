@@ -264,8 +264,14 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
       <DrawingViewer
         project={p.project}
         store={p.store}
+        mode={p.activeTab === 'drawings' ? 'workspace' : 'embedded'}
+        lang={p.siteLang}
         onAttach={p.openDrawingUpload}
         onReattach={p.reattachDrawing}
+        onUpdateProject={p.updateProject}
+        onEditMember={p.openEditMember}
+        onViewBbs={() => p.setActiveTab('bbs')}
+        onStartNewMember={p.startNewMemberFromDrawing}
       />
     );
   return (

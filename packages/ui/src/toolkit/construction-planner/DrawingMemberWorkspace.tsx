@@ -27,6 +27,7 @@ export function DrawingMemberWorkspace({
         {split && (
           <div class={css.drawing}>
             <DrawingViewer
+              mode="embedded"
               project={p.project}
               store={p.store}
               onAttach={p.openDrawingUpload}

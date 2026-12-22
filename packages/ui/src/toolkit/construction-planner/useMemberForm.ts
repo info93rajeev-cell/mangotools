@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { addMarkToProjectLinks } from './drawingLinkHelpers.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
-import type { MemberDraft } from './memberDraft.ts';
+import { draftFromMember, type MemberDraft } from './memberDraft.ts';
 import { editedMembers, nextMemberDraft } from './memberEditing.ts';
 import { memberStrings as t } from './memberStrings.ts';
 import {
@@ -59,7 +60,25 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
     setMessage('');
     try {
       const existing = currentRevision(p.session.project)?.members ?? [];
-      await saveMemberRevision(p.session, editedMembers(existing, form.draft, removeId));
+      const nextMembers = editedMembers(existing, form.draft, removeId);
+      const savedId =
+        form.draft.id ||
+        nextMembers.find((m) => !existing.some((e) => e.id === m.id))?.id ||
+        nextMembers[nextMembers.length - 1]?.id;
+      await saveMemberRevision(p.session, nextMembers);
+      if (!removeId && !form.draft.id && p.pendingNewMember && savedId) {
+        const seed = p.pendingNewMember;
+        await p.updateProject((proj) => ({
+          ...proj,
+          memberLinks: addMarkToProjectLinks(
+            proj.memberLinks ?? [],
+            savedId,
+            seed.mark,
+            seed.stageId,
+          ),
+        }));
+        p.setPendingNewMember(null);
+      }
       form.setDraft(form.resetDraft());
       setMessage(t.saved);
     } catch (error) {
@@ -74,6 +93,33 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
 export function useMemberForm(p: Planner, type: MemberType) {
   const form = useMemberDraft(p, type);
   const action = useMemberRun(p, form, type);
+  const appliedSeedRef = useRef<typeof p.pendingNewMember>(null);
+  const { setDraft, resetDraft } = form;
+  const resetRef = useRef(resetDraft);
+  resetRef.current = resetDraft;
+
+  useEffect(() => {
+    if (p.editingMember && p.editingMember.memberType === type) {
+      setDraft(draftFromMember(p.editingMember));
+      p.setEditingMember(null);
+      return;
+    }
+    if (!p.pendingNewMember) {
+      appliedSeedRef.current = null;
+      return;
+    }
+    if (p.pendingNewMember.memberType === type && appliedSeedRef.current !== p.pendingNewMember) {
+      const seed = p.pendingNewMember;
+      appliedSeedRef.current = seed;
+      const base = resetRef.current();
+      setDraft({
+        ...base,
+        label: seed.label,
+        values: { ...base.values, count: String(seed.count) },
+      });
+    }
+  }, [p.editingMember, p.pendingNewMember, p.setEditingMember, setDraft, type]);
+
   const updateDraft = (next: MemberDraft) => {
     form.setDraft(next);
     action.clear();
