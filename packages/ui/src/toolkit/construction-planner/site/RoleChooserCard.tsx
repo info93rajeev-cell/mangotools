@@ -1,6 +1,5 @@
 import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
-import { SiteLangSwitch } from './SiteLangSwitch.tsx';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
@@ -8,7 +7,6 @@ interface RoleChooserCardProps {
   lang: SiteLanguage;
   busy: boolean;
   storageAvailable: boolean;
-  onChangeLang: (lang: SiteLanguage) => void;
   onChooseOwner: () => void;
   onChooseEngineer: () => void;
   onOpenBackup: () => void;
@@ -18,7 +16,6 @@ export function RoleChooserCard({
   lang,
   busy,
   storageAvailable,
-  onChangeLang,
   onChooseOwner,
   onChooseEngineer,
   onOpenBackup,
@@ -32,7 +29,6 @@ export function RoleChooserCard({
           </h2>
           <p class={css.leadText}>{pickText(s.roleIntro, lang)}</p>
         </div>
-        <SiteLangSwitch lang={lang} onChange={onChangeLang} />
       </div>
 
       <div class={css.roleChoices}>

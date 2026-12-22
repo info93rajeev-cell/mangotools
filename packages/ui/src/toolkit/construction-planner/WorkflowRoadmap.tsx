@@ -1,70 +1,63 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { PlannerTab } from './types.ts';
 
 interface WorkflowRoadmapProps {
+  lang?: SiteLanguage;
   onStepClick: (tab: PlannerTab) => void;
 }
 
-interface StepItem {
-  num: number;
-  icon: 'layers' | 'box' | 'table-2' | 'files' | 'circle-check' | 'file-text';
-  title: string;
-  desc: string;
-  targetTab: PlannerTab;
-  isReady: boolean;
-}
-
-export function WorkflowRoadmap({ onStepClick }: WorkflowRoadmapProps) {
-  const steps: StepItem[] = [
+export function WorkflowRoadmap({ lang = 'en', onStepClick }: WorkflowRoadmapProps) {
+  const steps = [
     {
       num: 1,
-      icon: 'layers',
-      title: t.step1Title,
-      desc: t.step1Desc,
-      targetTab: 'setup',
+      icon: 'layers' as const,
+      title: engineerText(es.step1Title, lang),
+      desc: engineerText(es.step1Desc, lang),
+      targetTab: 'setup' as const,
       isReady: true,
     },
     {
       num: 2,
-      icon: 'box',
-      title: t.step2Title,
-      desc: t.step2Desc,
-      targetTab: 'drawings',
-      isReady: false,
+      icon: 'box' as const,
+      title: engineerText(es.step2Title, lang),
+      desc: engineerText(es.step2Desc, lang),
+      targetTab: 'drawings' as const,
+      isReady: true,
     },
     {
       num: 3,
-      icon: 'table-2',
-      title: t.step3Title,
-      desc: t.step3Desc,
-      targetTab: 'concrete-rebar',
-      isReady: false,
+      icon: 'table-2' as const,
+      title: engineerText(es.step3Title, lang),
+      desc: engineerText(es.step3Desc, lang),
+      targetTab: 'concrete-rebar' as const,
+      isReady: true,
     },
     {
       num: 4,
-      icon: 'files',
-      title: t.step4Title,
-      desc: t.step4Desc,
-      targetTab: 'bbs',
-      isReady: false,
+      icon: 'files' as const,
+      title: engineerText(es.step4Title, lang),
+      desc: engineerText(es.step4Desc, lang),
+      targetTab: 'bbs' as const,
+      isReady: true,
     },
     {
       num: 5,
-      icon: 'circle-check',
-      title: t.step5Title,
-      desc: t.step5Desc,
-      targetTab: 'revisions',
-      isReady: false,
+      icon: 'circle-check' as const,
+      title: engineerText(es.step5Title, lang),
+      desc: engineerText(es.step5Desc, lang),
+      targetTab: 'revisions' as const,
+      isReady: true,
     },
     {
       num: 6,
-      icon: 'file-text',
-      title: t.step6Title,
-      desc: t.step6Desc,
-      targetTab: 'revisions',
-      isReady: false,
+      icon: 'file-text' as const,
+      title: engineerText(es.step6Title, lang),
+      desc: engineerText(es.step6Desc, lang),
+      targetTab: 'revisions' as const,
+      isReady: true,
     },
   ];
 
@@ -77,9 +70,9 @@ export function WorkflowRoadmap({ onStepClick }: WorkflowRoadmapProps) {
           </span>
           <div>
             <h2 id="roadmap-heading" class={styles.cardTitle}>
-              {t.workflowRoadmapTitle}
+              {engineerText(es.roadmapTitle, lang)}
             </h2>
-            <p class={styles.cardSubtitle}>{t.workflowRoadmapSubtitle}</p>
+            <p class={styles.cardSubtitle}>{engineerText(es.roadmapSubtitle, lang)}</p>
           </div>
         </div>
       </div>

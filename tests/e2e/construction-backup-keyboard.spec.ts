@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('the backup dialog accepts Escape as soon as it enters the DOM', async ({ page }) => {
   await page.goto('/construction-project-planner', { waitUntil: 'networkidle' });
-  const trigger = page.getByRole('button', { name: 'Backup / Restore', exact: true });
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  const trigger = page.getByRole('button', { name: 'Open saved backup (.json)', exact: true });
   await trigger.focus();
   await trigger.evaluate(
     (button) =>

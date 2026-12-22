@@ -1,10 +1,16 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+
+async function openMenuAction(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name, exact: true }).click();
+}
 
 test('construction schedules and reports show readable labels', async ({ page }, info) => {
   const camelCaseKey = /\b[a-z]+[A-Z][a-zA-Z]*:/;
   await page.goto('/construction-project-planner');
-  await page.getByRole('button', { name: 'Sample Project', exact: true }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await openMenuAction(page, 'Sample Project');
   const bbs = page.getByRole('tab', { name: 'BBS & Quantities', exact: true });
   await bbs.click();
   const desktop = page.getByRole('table', { name: 'BBS & Quantities', exact: true });
@@ -30,7 +36,8 @@ test('construction schedules and reports show readable labels', async ({ page },
 
 test('revision comparison uses the member form label and a single unit', async ({ page }) => {
   await page.goto('/construction-project-planner');
-  await page.getByRole('button', { name: 'Sample Project', exact: true }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await openMenuAction(page, 'Sample Project');
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await page.getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true }).click();
   await page.getByLabel('Identical member count', { exact: true }).fill('13');
@@ -47,7 +54,8 @@ test('revision comparison uses the member form label and a single unit', async (
 
 test('saved calculation versions agree across print, revisions and CSV', async ({ page }) => {
   await page.goto('/construction-project-planner');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await openMenuAction(page, 'New project');
   const print = page.locator('section[data-construction-report]');
   await expect(print).toContainText('No calculation in this revision');
   const revisions = page.getByRole('tab', { name: 'Revisions & Reports', exact: true });
@@ -55,7 +63,7 @@ test('saved calculation versions agree across print, revisions and CSV', async (
   await revisions.click();
   await expect(history.getByText('No calculation in this revision', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sample Project', exact: true }).click();
+  await openMenuAction(page, 'Sample Project');
   await expect(print).toContainText(/Engine version: \d+\.\d+\.\d+/);
   await expect(print).toContainText(/Reference data version: sha256:[a-f0-9]{64}/);
   const engine = (await print.getByText(/^Engine version:/).textContent())?.split(': ')[1];

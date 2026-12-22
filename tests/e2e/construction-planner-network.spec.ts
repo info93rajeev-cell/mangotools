@@ -9,7 +9,8 @@ async function expectNoAnalytics(page: Page, url: string, observeForMs = 0) {
     if (ANALYTICS_URL.test(request.url())) requests.push(request.url());
   });
   await page.goto(url);
-  await expect(page.getByRole('button', { name: 'Sample Project' })).toBeVisible();
+  await page.getByRole('button', { name: 'मेनू', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'उदाहरण प्रोजेक्ट', exact: true })).toBeVisible();
   await page.waitForLoadState('networkidle');
   if (observeForMs > 0) await page.waitForTimeout(observeForMs);
   expect(requests).toEqual([]);

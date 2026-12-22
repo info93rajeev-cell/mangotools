@@ -1,5 +1,4 @@
-import { createPortal } from 'preact/compat';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BbsPanel } from './BbsPanel.tsx';
@@ -18,7 +17,7 @@ import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
-import { buildOwnerMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
+import { buildProjectMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
 import { SiteTodayHome } from './site/SiteTodayHome.tsx';
@@ -34,14 +33,6 @@ export interface ConstructionPlannerStudioLayoutProps {
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-interface HeaderActionsProps {
-  saveStatus: 'saved' | 'saving' | 'error' | 'unavailable';
-  neutralPrint: boolean;
-  onLoadSample: () => void;
-  onPrint: () => void;
-  onOpenExport: () => void;
-}
-
 function asEngineerTab(tab: WorkspaceTab): PlannerTab {
   if (
     tab === 'setup' ||
@@ -55,98 +46,23 @@ function asEngineerTab(tab: WorkspaceTab): PlannerTab {
   return 'setup';
 }
 
-function HeaderBadgesActions({
-  saveStatus: _saveStatus,
-  neutralPrint,
-  onLoadSample,
-  onPrint,
-  onOpenExport,
-}: HeaderActionsProps) {
-  return (
-    <div class={styles.headerActionsCluster}>
-      <span class={styles.devicePrivacyBadge} title="Runs locally in your browser">
-        <Icon name="lock" />
-        <span>{t.runsOnDevice}</span>
-      </span>
-      <button
-        type="button"
-        class={styles.headerBtnSample}
-        onClick={onLoadSample}
-        title="Load residential + office sample project"
-      >
-        <Icon name="folder-open" />
-        <span>{t.sampleProject}</span>
-      </button>
-      <button
-        type="button"
-        class={neutralPrint ? styles.headerBtnShare : styles.headerBtnPrint}
-        onClick={onPrint}
-        title="Print or export PDF summary"
-      >
-        <Icon name="printer" />
-        <span>{t.printSavePdf}</span>
-      </button>
-      <button
-        type="button"
-        class={styles.headerBtnShare}
-        onClick={onOpenExport}
-        title={t.backupHint}
-      >
-        <Icon name="share-2" />
-        <span>{t.share}</span>
-      </button>
-    </div>
-  );
-}
-
-function useHeaderBadgesSlot(): HTMLElement | null {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const badges = document.querySelector('.tool-header .header-badges');
-    if (!badges) return;
-    const container = document.createElement('div');
-    container.className = styles.headerSlotWrap;
-    badges.append(container);
-    setSlot(container);
-    return () => {
-      container.remove();
-    };
-  }, []);
-  return slot;
-}
-
 export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerStudioLayoutProps) {
   const p = useConstructionPlanner(notify);
-  const headerSlot = useHeaderBadgesSlot();
   const navigation = useTabNavigation(p.activeTab);
   const hasSiteNav = Boolean(p.project) && !p.wizardOpen;
   const isOwnerView = Boolean(p.project) && p.siteRole === 'owner' && !p.wizardOpen;
-  const ownerTools = buildOwnerMenuTools(p);
-  const actionsProps: HeaderActionsProps = {
-    saveStatus: p.saveStatus,
-    neutralPrint: !p.project || p.wizardOpen || isOwnerView,
-    onLoadSample: p.loadSample,
-    onPrint: p.handlePrint,
-    onOpenExport: () => p.setIsExportModalOpen(true),
-  };
+  const projectTools = buildProjectMenuTools(p);
+  const siteMode = isOwnerView ? 'owner' : p.project ? 'engineer' : 'start';
 
   return (
     <div
       class={`${styles.plannerContainer} ${hasSiteNav ? siteCss.hasMobileNav : ''}`}
       data-planner-root=""
-      data-site-mode={isOwnerView ? 'owner' : undefined}
+      data-site-mode={siteMode}
     >
-      {!isOwnerView &&
-        (headerSlot ? (
-          createPortal(<HeaderBadgesActions {...actionsProps} />, headerSlot)
-        ) : (
-          <div class={styles.headerFallbackActions}>
-            <HeaderBadgesActions {...actionsProps} />
-          </div>
-        ))}
       <StorageWarningBanner planner={p} />
       <div class="no-print" ref={navigation} style={{ scrollMarginTop: '80px' }}>
-        <PlannerSiteNav planner={p} isOwnerView={isOwnerView} ownerTools={ownerTools} />
+        <PlannerSiteNav planner={p} isOwnerView={isOwnerView} projectTools={projectTools} />
       </div>
       <PlannerBodyRegion planner={p} />
       {hasSiteNav && (
@@ -154,7 +70,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
           role={p.siteRole}
           activeTab={p.activeTab}
           lang={p.siteLang}
-          ownerTools={ownerTools}
+          menuTools={projectTools}
           onSwitchRole={p.switchSiteRole}
           onSelectTab={p.setActiveTab}
           placement="bottom"
@@ -201,7 +117,6 @@ function PlannerBodyRegion({ planner: p }: { planner: Planner }) {
         lang={p.siteLang}
         busy={p.isProjectChanging}
         storageAvailable={p.isStorageAvailable}
-        onChangeLang={p.setSiteLang}
         onChooseOwner={() => p.openWizard('create')}
         onChooseEngineer={() => void p.createProject()}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
@@ -255,27 +170,38 @@ function EngineerSetupView({ planner: p }: { planner: Planner }) {
             disabled={p.isProjectChanging}
             style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
           >
-            <ProjectOverviewCard overview={p.overview} onChangeField={p.setOverviewField} />
+            <ProjectOverviewCard
+              overview={p.overview}
+              lang={p.siteLang}
+              onChangeField={p.setOverviewField}
+            />
           </fieldset>
         )}
         <DrawingPackageCard
           sheets={p.sheets}
+          lang={p.siteLang}
           onOpenUpload={p.openDrawingUpload}
           onViewCategory={() => p.setActiveTab('drawings')}
         />
         <ProjectSummaryCard
           metrics={p.metrics}
           sitePortion={p.overview.sitePortion}
+          lang={p.siteLang}
           onChangePortion={(val) => p.setOverviewField('sitePortion', val)}
         />
       </div>
       <div class={styles.middleRow}>
-        <WorkflowRoadmap onStepClick={p.setActiveTab} />
+        <WorkflowRoadmap lang={p.siteLang} onStepClick={p.setActiveTab} />
       </div>
       <div class={styles.bottomCardsRow}>
-        <RecentWorkCard items={p.recentWork} onOpenItem={() => p.setActiveTab('concrete-rebar')} />
+        <RecentWorkCard
+          items={p.recentWork}
+          lang={p.siteLang}
+          onOpenItem={() => p.setActiveTab('concrete-rebar')}
+        />
         <GettingStartedCard
           sitePortion={p.overview.sitePortion}
+          lang={p.siteLang}
           onChangePortion={(val) => p.setOverviewField('sitePortion', val)}
           onAttachDrawings={p.openDrawingUpload}
           onSelectMemberType={p.chooseMemberType}
@@ -346,6 +272,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
     <div class="no-print">
       <StageNoticeCard
         activeTab={asEngineerTab(p.activeTab)}
+        lang={p.siteLang}
         onReturnToSetup={() => p.setActiveTab('setup')}
       />
     </div>

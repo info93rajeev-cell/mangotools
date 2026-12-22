@@ -1,14 +1,20 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { ProjectOverviewState } from './types.ts';
 
 interface ProjectOverviewCardProps {
   overview: ProjectOverviewState;
+  lang?: SiteLanguage;
   onChangeField: (key: keyof ProjectOverviewState, value: string) => void;
 }
 
-export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverviewCardProps) {
+export function ProjectOverviewCard({
+  overview,
+  lang = 'en',
+  onChangeField,
+}: ProjectOverviewCardProps) {
   return (
     <section class={styles.overviewCard} aria-labelledby="overview-heading">
       <div class={styles.cardHeader}>
@@ -17,48 +23,46 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
             <Icon name="box" />
           </span>
           <h2 id="overview-heading" class={styles.cardTitle}>
-            {t.projectOverviewTitle}
+            {engineerText(es.setupOverviewTitle, lang)}
           </h2>
         </div>
       </div>
 
       <div class={styles.overviewFormRows}>
-        {/* Row 1: Project name, Location */}
         <div class={styles.formRowTwoCols}>
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-project-name">
-              Project name
+              {engineerText(es.projectNameLabel, lang)}
             </label>
             <input
               id="cp-project-name"
               class={styles.formInput}
               type="text"
               value={overview.projectName}
-              placeholder="e.g., P01 · Residence + Office (G+3)"
+              placeholder={engineerText(es.projectNamePlaceholder, lang)}
               onInput={(e) => onChangeField('projectName', (e.target as HTMLInputElement).value)}
             />
           </div>
 
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-location">
-              Location
+              {engineerText(es.locationLabel, lang)}
             </label>
             <input
               id="cp-location"
               class={styles.formInput}
               type="text"
               value={overview.location}
-              placeholder="e.g., Bengaluru, KA"
+              placeholder={engineerText(es.locationPlaceholder, lang)}
               onInput={(e) => onChangeField('location', (e.target as HTMLInputElement).value)}
             />
           </div>
         </div>
 
-        {/* Row 2: Project type, Floors, Site / Portion */}
         <div class={styles.formRowThreeColsRow2}>
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-project-type">
-              Project type
+              {engineerText(es.projectTypeLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <span class={styles.selectPrefixIcon}>
@@ -72,12 +76,22 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
                   onChangeField('projectType', (e.target as HTMLSelectElement).value)
                 }
               >
-                <option value="">-- Select project type --</option>
-                <option value="Mixed Use (House + Office)">Mixed Use (House + Office)</option>
-                <option value="Residential Individual House">Residential Individual House</option>
-                <option value="Residential Apartment">Residential Apartment</option>
-                <option value="Commercial Office Building">Commercial Office Building</option>
-                <option value="Industrial Shed / Warehouse">Industrial Shed / Warehouse</option>
+                <option value="">{engineerText(es.selectTypePlaceholder, lang)}</option>
+                <option value="Mixed Use (House + Office)">
+                  {engineerText(es.typeMixed, lang)}
+                </option>
+                <option value="Residential Individual House">
+                  {engineerText(es.typeHouse, lang)}
+                </option>
+                <option value="Residential Apartment">
+                  {engineerText(es.typeApartment, lang)}
+                </option>
+                <option value="Commercial Office Building">
+                  {engineerText(es.typeCommercial, lang)}
+                </option>
+                <option value="Industrial Shed / Warehouse">
+                  {engineerText(es.typeIndustrial, lang)}
+                </option>
               </select>
               <span class={styles.selectArrow}>
                 <Icon name="chevron-down" />
@@ -87,7 +101,7 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
 
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-floors">
-              Floors (above ground)
+              {engineerText(es.floorsLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <select
@@ -96,8 +110,8 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
                 value={overview.floors}
                 onChange={(e) => onChangeField('floors', (e.target as HTMLSelectElement).value)}
               >
-                <option value="">-- Select floors --</option>
-                <option value="G (Ground only)">G (Ground only)</option>
+                <option value="">{engineerText(es.selectFloorsPlaceholder, lang)}</option>
+                <option value="G (Ground only)">{engineerText(es.floorG, lang)}</option>
                 <option value="1 (G + 1)">1 (G + 1)</option>
                 <option value="2 (G + 2)">2 (G + 2)</option>
                 <option value="3 (G + 3)">3 (G + 3)</option>
@@ -112,7 +126,7 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
 
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-site-portion">
-              Site / Portion
+              {engineerText(es.sitePortionLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <span class={styles.selectPrefixIcon}>
@@ -126,11 +140,11 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
                   onChangeField('sitePortion', (e.target as HTMLSelectElement).value)
                 }
               >
-                <option value="">-- Select portion --</option>
-                <option value="Site A / Block 1">Site A / Block 1</option>
-                <option value="Site B / Block 2">Site B / Block 2</option>
-                <option value="Main Tower">Main Tower</option>
-                <option value="Entire Site">Entire Site</option>
+                <option value="">{engineerText(es.selectPortionPlaceholder, lang)}</option>
+                <option value="Site A / Block 1">{engineerText(es.portionBlockA, lang)}</option>
+                <option value="Site B / Block 2">{engineerText(es.portionBlockB, lang)}</option>
+                <option value="Main Tower">{engineerText(es.portionMainTower, lang)}</option>
+                <option value="Entire Site">{engineerText(es.portionEntireSite, lang)}</option>
               </select>
               <span class={styles.selectArrow}>
                 <Icon name="chevron-down" />
@@ -139,11 +153,10 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
           </div>
         </div>
 
-        {/* Row 3: Unit system, Concrete standard, Rebar standard */}
         <div class={styles.formRowThreeColsRow3}>
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-unit-system">
-              Unit system
+              {engineerText(es.unitSystemLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <select
@@ -162,7 +175,7 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
 
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-concrete-std">
-              Concrete standard
+              {engineerText(es.concreteStandardLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <select
@@ -183,7 +196,7 @@ export function ProjectOverviewCard({ overview, onChangeField }: ProjectOverview
 
           <div class={styles.formGroup}>
             <label class={styles.formLabel} for="cp-rebar-std">
-              Rebar standard
+              {engineerText(es.rebarStandardLabel, lang)}
             </label>
             <div class={styles.selectWrap}>
               <select

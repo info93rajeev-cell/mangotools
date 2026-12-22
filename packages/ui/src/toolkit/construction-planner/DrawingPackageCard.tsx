@@ -1,7 +1,6 @@
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import {
   ArchBlueprint,
   DetailsBlueprint,
@@ -10,10 +9,13 @@ import {
 } from './DrawingBlueprints.tsx';
 import { drawingGroupStatus } from './drawingGroupStatus.ts';
 import css from './drawingPackage.module.css';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { DrawingCategory, SheetMetadata } from './types.ts';
 
 interface DrawingPackageCardProps {
   sheets: SheetMetadata[];
+  lang?: SiteLanguage;
   onOpenUpload: () => void;
   onViewCategory: (cat: DrawingCategory) => void;
 }
@@ -22,11 +24,12 @@ interface GroupBoxProps {
   id: DrawingCategory;
   title: string;
   sheets: SheetMetadata[];
+  lang: SiteLanguage;
   onView: () => void;
   children: preact.JSX.Element;
 }
 
-function DrawingGroupBox({ id, title, sheets, onView, children }: GroupBoxProps) {
+function DrawingGroupBox({ id, title, sheets, lang, onView, children }: GroupBoxProps) {
   const hasSheets = sheets.length > 0;
   const isUploaded = hasSheets && sheets.every((sheet) => sheet.status === 'Uploaded');
   const preview = sheets.slice(0, 4);
@@ -45,7 +48,7 @@ function DrawingGroupBox({ id, title, sheets, onView, children }: GroupBoxProps)
           data-drawing-status=""
           class={`${isUploaded ? styles.sheetCountBadge : styles.sheetCountPending} ${css.status}`}
         >
-          {drawingGroupStatus(sheets)}
+          {drawingGroupStatus(sheets, lang)}
         </span>
       </div>
       <div class={styles.drawingBoxBody}>
@@ -62,20 +65,20 @@ function DrawingGroupBox({ id, title, sheets, onView, children }: GroupBoxProps)
                 ))}
                 {extra > 0 && (
                   <li class={styles.sheetExtra}>
-                    + {extra} {t.moreSheets}
+                    + {extra} {engineerText(es.moreSheets, lang)}
                   </li>
                 )}
               </ul>
               <button type="button" class={styles.viewSheetsBtn} onClick={onView}>
                 <Icon name="eye" />
                 <span>
-                  {t.viewSheetsBtn} ({sheets.length})
+                  {engineerText(es.viewSheetsBtn, lang)} ({sheets.length})
                 </span>
               </button>
             </>
           ) : (
             <div class={styles.noSheetsMsg}>
-              <span>{t.noSheets}</span>
+              <span>{engineerText(es.noSheets, lang)}</span>
             </div>
           )}
         </div>
@@ -86,6 +89,7 @@ function DrawingGroupBox({ id, title, sheets, onView, children }: GroupBoxProps)
 
 export function DrawingPackageCard({
   sheets,
+  lang = 'en',
   onOpenUpload,
   onViewCategory,
 }: DrawingPackageCardProps) {
@@ -99,43 +103,47 @@ export function DrawingPackageCard({
             <Icon name="file-text" />
           </span>
           <h2 id="drawing-heading" class={styles.cardTitle}>
-            {t.drawingPackageTitle}
+            {engineerText(es.drawingPackageTitle, lang)}
           </h2>
         </div>
         <Button variant="secondary" icon="file-plus" onClick={onOpenUpload}>
-          {t.uploadDrawingsBtn}
+          {engineerText(es.uploadDrawingsBtn, lang)}
         </Button>
       </div>
 
       <div class={styles.drawingGrid}>
         <DrawingGroupBox
           id="architectural"
-          title={t.archPlanLabel}
+          title={engineerText(es.archPlanLabel, lang)}
           sheets={byCategory('architectural')}
+          lang={lang}
           onView={() => onViewCategory('architectural')}
         >
           <ArchBlueprint />
         </DrawingGroupBox>
         <DrawingGroupBox
           id="structural"
-          title={t.structPlanLabel}
+          title={engineerText(es.structPlanLabel, lang)}
           sheets={byCategory('structural')}
+          lang={lang}
           onView={() => onViewCategory('structural')}
         >
           <StructBlueprint />
         </DrawingGroupBox>
         <DrawingGroupBox
           id="section-elevation"
-          title={t.secElevLabel}
+          title={engineerText(es.secElevLabel, lang)}
           sheets={byCategory('section-elevation')}
+          lang={lang}
           onView={() => onViewCategory('section-elevation')}
         >
           <SectionBlueprint />
         </DrawingGroupBox>
         <DrawingGroupBox
           id="member-details"
-          title={t.memberDetailsLabel}
+          title={engineerText(es.memberDetailsLabel, lang)}
           sheets={byCategory('member-details')}
+          lang={lang}
           onView={() => onViewCategory('member-details')}
         >
           <DetailsBlueprint />

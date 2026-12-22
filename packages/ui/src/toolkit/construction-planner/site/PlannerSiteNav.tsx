@@ -1,22 +1,29 @@
 import type { SiteRole } from '@mangotools/runtime';
+import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
-import { ProjectActions } from '../ProjectActions.tsx';
+import { Icon } from '../../../primitives/Icon.tsx';
+import { constructionPlannerStrings as t } from '../constructionPlannerStrings.ts';
 import type { WorkspaceTab } from '../types.ts';
 import type { useConstructionPlanner } from '../useConstructionPlanner.ts';
-import { type OwnerMenuTools, SiteModeBar } from './SiteModeBar.tsx';
+import shellCss from './engineerShell.module.css';
+import { engineerText, engineerStrings as es } from './engineerStrings.ts';
+import { deriveFloorBadge, type ProjectMenuTools, SiteModeBar } from './SiteModeBar.tsx';
 import { SiteNavigation } from './SiteNavigation.tsx';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-export function buildOwnerMenuTools(p: Planner): OwnerMenuTools | undefined {
-  if (!p.project || p.siteRole !== 'owner') return undefined;
+export function buildProjectMenuTools(p: Planner): ProjectMenuTools {
   return {
-    projectId: p.project.id,
-    projectName: p.project.name,
+    hasProject: Boolean(p.project),
+    projectId: p.project?.id ?? '',
+    projectName: p.project?.name ?? '',
+    isSample: Boolean(p.project?.id.startsWith('sample-')),
+    floorLabel: deriveFloorBadge(p.project, p.siteLang),
     projects: p.projects.map((proj) => ({ id: proj.id, name: proj.name })),
     saveStatus: p.saveStatus,
+    changing: p.isProjectChanging,
     onSelectProject: (id) => void p.selectProject(id),
-    onNewProject: () => p.openWizard('create'),
+    onNewProject: () => (p.siteRole === 'owner' ? p.openWizard('create') : void p.createProject()),
     onEditPlan: () => p.openWizard('edit'),
     onLoadSample: p.loadSample,
     onPrint: p.handlePrint,
@@ -24,39 +31,59 @@ export function buildOwnerMenuTools(p: Planner): OwnerMenuTools | undefined {
   };
 }
 
+export const buildOwnerMenuTools = buildProjectMenuTools;
+
 export function PlannerSiteNav({
   planner: p,
   isOwnerView,
-  ownerTools,
+  projectTools,
 }: {
   planner: Planner;
   isOwnerView: boolean;
-  ownerTools?: OwnerMenuTools;
+  projectTools: ProjectMenuTools;
 }) {
+  const showPending = !isOwnerView && p.sheets.some((sheet) => sheet.status === 'Pending');
+  const showSampleBanner = !isOwnerView && Boolean(p.project?.id.startsWith('sample-'));
+
   return (
     <>
-      {!isOwnerView && !p.wizardOpen && <ProjectActions planner={p} showEmptyCard={false} />}
-      {isOwnerView && p.error && (
-        <InlineAlert tone="danger" role="alert">
-          <p>{p.error}</p>
-        </InlineAlert>
-      )}
-      {p.project && !p.wizardOpen && (
+      {!p.wizardOpen && (
         <SiteModeBar
           role={p.siteRole}
           lang={p.siteLang}
           busy={p.isProjectChanging}
-          ownerTools={ownerTools}
+          tools={projectTools}
           onChangeLang={p.setSiteLang}
           onSwitchRole={(role: SiteRole) => p.switchSiteRole(role)}
         />
+      )}
+      {p.error && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{p.error}</p>
+          {p.project && !isOwnerView && (
+            <Button variant="secondary" onClick={() => void p.selectProject(p.project?.id ?? '')}>
+              {t.reloadSaved}
+            </Button>
+          )}
+        </InlineAlert>
+      )}
+      {showSampleBanner && (
+        <div class={`${shellCss.sampleBanner} no-print`} role="note">
+          <Icon name="folder-open" />
+          <span>{engineerText(es.sampleOpenNotice, p.siteLang)}</span>
+        </div>
+      )}
+      {showPending && (
+        <InlineAlert tone="warning" role="status">
+          <p>{engineerText(es.metadataMissingNotice, p.siteLang)}</p>
+        </InlineAlert>
       )}
       {p.project && !p.wizardOpen && (
         <SiteNavigation
           role={p.siteRole}
           activeTab={p.activeTab}
           lang={p.siteLang}
-          ownerTools={ownerTools}
+          menuTools={projectTools}
           onSwitchRole={p.switchSiteRole}
           onSelectTab={(tab: WorkspaceTab) => p.setActiveTab(tab)}
           placement="top"
