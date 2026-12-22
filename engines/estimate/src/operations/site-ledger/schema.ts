@@ -104,6 +104,8 @@ export const ledgerOutput = z.strictObject({
   totalCost: amount,
   cashPaid: amount,
   payable: amount,
+  dueToPay: amount,
+  workerAdvance: amount,
   budgetRemaining: amount.nullable(),
   budgetUsedPercent: amount.nullable(),
   working: z.array(

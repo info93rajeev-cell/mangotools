@@ -99,12 +99,19 @@ function tapArea(box: Omit<PdfTextItemBox, 'text'>) {
   };
 }
 
+/** A sheet called S-01 prints its own number as a title. That is not a slab. */
+function isSheetCode(mark: string, sheetNumber: string): boolean {
+  const code = sheetNumber.trim().toUpperCase();
+  return /^[A-Z]+-\d{2,}[A-Z]?$/.test(code) && mark.trim().toUpperCase() === code;
+}
+
 /** Every printed mark is its own part: four beams marked B1 give four proposals. */
 export async function findProposedParts(
   items: PdfTextItemBox[],
   drawingId: string,
   page: number,
   pageSize: { width: number; height: number },
+  sheetNumber = '',
 ): Promise<FindPartsResult> {
   if (!items.length) return { status: 'no-text', proposals: [] };
   const input = { pageWidth: pageSize.width, pageHeight: pageSize.height, items };
@@ -112,7 +119,7 @@ export async function findProposedParts(
   if (!result.ok) throw new Error(result.error.code);
   const proposals = tagsSchema.parse(result.value).proposals.flatMap((tag, index) => {
     const kind = PART_KINDS[tag.kind];
-    if (!kind) return [];
+    if (!kind || isSheetCode(tag.mark, sheetNumber)) return [];
     const source = { drawingId, page, ...tapArea(tag.box) };
     return [{ id: `${kind}-${drawingId}-p${page}-${index}`, mark: tag.mark, kind, source }];
   });

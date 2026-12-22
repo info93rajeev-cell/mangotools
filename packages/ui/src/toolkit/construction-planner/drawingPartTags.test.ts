@@ -70,4 +70,12 @@ describe('finding parts on a drawing', () => {
     const found = await findProposedParts([item('F1', 0.3, 0.3)], 's-01', 1, size);
     expect(acceptProposalsIntoModel(undefined, found.proposals, 2).parts[0]?.level).toBe(-1);
   });
+
+  it('does not offer the sheet number printed in the title as a slab', async () => {
+    const items = [item('S-01', 0.1, 0.05), item('S1', 0.4, 0.4), item('F1', 0.3, 0.3)];
+    const own = await findProposedParts(items, 'd', 1, size, 'S-01');
+    expect(own.proposals.map((part) => part.mark)).toEqual(['S1', 'F1']);
+    const plain = await findProposedParts(items, 'd', 1, size, 'S1');
+    expect(plain.proposals.map((part) => part.mark)).toContain('S1');
+  });
 });

@@ -71,6 +71,7 @@ export function SitePrintSummary({
               <th>{my.totalCostLabel[lang]}</th>
               <th>{my.cashPaidLabel[lang]}</th>
               <th>{my.payableLabel[lang]}</th>
+              <th>{my.workerAdvanceLabel[lang]}</th>
               <th>{my.labourSplitLabel[lang]}</th>
               <th>{my.materialSplitLabel[lang]}</th>
               <th>{my.otherSplitLabel[lang]}</th>
@@ -80,7 +81,8 @@ export function SitePrintSummary({
             <tr>
               <td>{formatInr(out.totalCost)}</td>
               <td>{formatInr(out.cashPaid)}</td>
-              <td>{formatInr(out.payable)}</td>
+              <td>{formatInr(out.dueToPay)}</td>
+              <td>{formatInr(out.workerAdvance)}</td>
               <td>{formatInr(out.labour)}</td>
               <td>{formatInr(out.material)}</td>
               <td>{formatInr(out.expense)}</td>
