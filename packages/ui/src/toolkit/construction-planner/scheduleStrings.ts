@@ -1,7 +1,7 @@
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 const labels: Record<string, [string, string]> = {
-  start: ['Read member schedule', 'सदस्यों की तालिका पढ़ें'],
+  start: ['Read member schedule', 'तालिका से माप पढ़ें'],
   read: ['Read this page', 'यह पन्ना पढ़ें'],
   help: [
     'Check every printed value in mm against the sheet. Use the site notes for missing inputs.',
@@ -13,10 +13,10 @@ const labels: Record<string, [string, string]> = {
   ],
   empty: [
     'No supported structural table found on this page.',
-    'इस पन्ने पर कोई समर्थित संरचनात्मक तालिका नहीं मिली।',
+    'इस पन्ने पर फुटिंग, कॉलम, बीम या छत की तालिका नहीं मिली।',
   ],
-  saved: ['Saved in a new revision.', 'नया संशोधन सहेजा गया।'],
-  select: ['Select all complete new marks', 'सभी पूरे नए मार्क चुनें'],
+  saved: ['Saved in a new revision.', 'नए रिवीज़न में सहेजा गया।'],
+  select: ['Select all complete new marks', 'सभी नए और पूरे हिस्से चुनें'],
   mark: ['Mark', 'मार्क'],
   printed: ['Printed values', 'छपे मान'],
   missing: ['Missing or conflicting', 'कमी या अंतर'],
@@ -34,8 +34,8 @@ const labels: Record<string, [string, string]> = {
   top: ['Top', 'ऊपर'],
   bottom: ['Bottom', 'नीचे'],
   stirrups: ['Stirrups', 'रिंग'],
-  main: ['Main', 'मुख्य'],
-  distribution: ['Distribution', 'वितरण'],
+  main: ['Main', 'मुख्य सरिया'],
+  distribution: ['Distribution', 'डिस्ट्रीब्यूशन सरिया'],
   footing: ['Footing', 'फुटिंग'],
   column: ['Column', 'कॉलम'],
   beam: ['Beam', 'बीम'],
@@ -45,9 +45,12 @@ const labels: Record<string, [string, string]> = {
   heading: ['No heading', 'शीर्षक नहीं'],
   blank: ['Blank', 'खाली'],
   ambiguous: ['Overlapping cells', 'एक जगह कई मान'],
-  unreadable: ['Unreadable', 'अपठनीय'],
+  unreadable: ['Unreadable', 'पढ़ा नहीं जा सका'],
   conflict: ['Conflicting sizes or marks', 'माप या मार्क में अंतर'],
-  replace: ['Replace this saved member and its detailing', 'सहेजे सदस्य और उसके विवरण को बदलें'],
+  replace: [
+    'Replace this saved member and its detailing',
+    'पहले से सहेजे हिस्से और उसके सरिये की जगह यह रखें',
+  ],
   axis: ['Main bars along', 'मुख्य सरिये की दिशा'],
   concreteGrade: ['Concrete grade', 'कंक्रीट ग्रेड'],
   steelGrade: ['Steel grade', 'स्टील ग्रेड'],
@@ -60,9 +63,9 @@ const labels: Record<string, [string, string]> = {
   total: ['Total', 'कुल'],
   confirm: [
     'I checked the selected marks, total counts, directions and site notes. Save using Method A without extra laps.',
-    'मैंने चुने मार्क, कुल संख्या, दिशा और साइट नोट्स जाँचे हैं। अतिरिक्त लैप के बिना विधि A से सहेजें।',
+    'मैंने चुने हिस्से, कुल संख्या, दिशा और साइट नोट्स जाँचे हैं। अतिरिक्त लैप के बिना विधि A से सहेजें।',
   ],
-  save: ['Save selected members', 'चुने सदस्य सहेजें'],
+  save: ['Save selected members', 'चुने हिस्से सहेजें'],
 };
 export function scheduleText(key: string, lang: SiteLanguage) {
   return labels[key]?.[lang === 'hi' ? 1 : 0] ?? key;
