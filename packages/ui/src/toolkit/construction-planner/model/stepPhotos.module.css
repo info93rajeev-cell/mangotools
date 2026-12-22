@@ -1,0 +1,56 @@
+.picker {
+  min-width: 0;
+  padding: 10px;
+  margin: 4px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.picker label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 8px 0;
+}
+.picker input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.picker p {
+  font-size: 0.875rem;
+  margin: 4px 0;
+}
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.photos > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.photos summary {
+  cursor: pointer;
+}
+.photos img {
+  display: block;
+  width: 92px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.photos details[open] img {
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+}
+.photos button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}

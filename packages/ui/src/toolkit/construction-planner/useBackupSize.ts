@@ -1,6 +1,7 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatBackupSize } from './backupPresentation.ts';
+import { localizeBackupError } from './backupStrings.ts';
 import { backupSizeStrings as bs } from './drawingUploadStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
@@ -26,7 +27,7 @@ export function useBackupSize(
       .catch((error: unknown) => {
         if (active)
           setLabel(
-            `${bs.unavailable[lang]}: ${error instanceof Error ? error.message : bs.exportFailure[lang]}`,
+            `${bs.unavailable[lang]}: ${error instanceof Error ? localizeBackupError(error.message, lang) : bs.exportFailure[lang]}`,
           );
       });
     return () => {
