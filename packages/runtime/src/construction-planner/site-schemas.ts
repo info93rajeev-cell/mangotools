@@ -79,7 +79,16 @@ const materialSchema = z.strictObject({
   note: text.optional(),
 });
 
+const contractStage = z.strictObject({
+  id,
+  name: text.trim().min(1),
+  amountPaise: z.string().regex(/^[1-9]\d{0,13}$/),
+  stageIds: z.array(id).min(1),
+  partIds: z.array(id).optional(),
+});
 const expenseSchema = z.strictObject({
+  contractStageId: id.optional(),
+  earlyReason: text.trim().min(1).optional(),
   id,
   date,
   category: z.enum(['contractor', 'professional', 'approval', 'equipment', 'transport', 'other']),
@@ -98,4 +107,5 @@ export const siteManagementSchema = z.strictObject({
   workerPayments: z.array(paymentSchema),
   materials: z.array(materialSchema),
   expenses: z.array(expenseSchema),
+  contractStages: z.array(contractStage).optional(),
 });

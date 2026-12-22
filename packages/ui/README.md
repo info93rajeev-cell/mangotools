@@ -441,3 +441,7 @@ In Drawings open Rooms, walls and openings on the architectural PDF. Confirm the
 ## Construction Planner #511, room work
 
 After confirming rooms, open Add the other work of this room in Drawings. Select work and optionally type details. Repeat on explicitly selected rooms on other floors. Review removals before saving. The schematic markers have no measured routes or quantities. Recorded steps stay attached to retained parts. Order checks still come from estimate.site.part-guards@1.
+
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.

@@ -3,6 +3,7 @@ import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { ContractPanel } from './ContractPanel.tsx';
 import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
@@ -218,6 +219,7 @@ export function SiteMoneyView({
             hasBudget={Boolean(site.plan?.totalBudget)}
             lang={lang}
           />
+          <ContractPanel {...{ project, site, lang, busy, onUpdateSite }} />
           <SiteExpenseForm
             stages={site.stages}
             todayIso={todayIso}
