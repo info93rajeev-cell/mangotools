@@ -16,6 +16,7 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_INVALID_QUANTITY: 'Enter a whole number of units from 1 to 10,000.',
   ESTIMATE_PERCENT_OUT_OF_RANGE: 'The percentage must be between 0% and 100%.',
   ESTIMATE_DISCOUNT_EXCEEDS_VALUE: 'Discounts and coupons cannot be more than the selling value.',
+  ESTIMATE_PART_STEP_RANGE: 'The number of completed steps exceeds the steps for this part.',
   ESTIMATE_DUPLICATE_ID: 'Each row needs a different id.',
   ESTIMATE_TOO_MANY_ITEMS: 'Use at most 20 rows here.',
   ESTIMATE_MISSING_FEE_VALUE: 'This fee needs a value for this setting.',

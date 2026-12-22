@@ -1,0 +1,66 @@
+import { z } from 'zod';
+
+// Keep the LM-1 step order here so the pure engine does not depend on runtime storage.
+const windowKind = 'window';
+export const BUILD_PART_STEPS = {
+  footing: ['bars-formwork', 'cast', 'cured'],
+  column: ['bars-formwork', 'cast', 'cured'],
+  beam: ['bars-formwork', 'cast', 'cured'],
+  slab: ['formwork', 'bars', 'cast', 'deshuttered'],
+  wall: ['masonry', 'plaster', 'paint'],
+  floor: ['base', 'tile'],
+  door: ['frame', 'shutter'],
+  [windowKind]: ['frame', 'shutter'],
+  'light-circuit': ['conduit', 'wire', 'fittings-test'],
+  'power-circuit': ['conduit', 'wire', 'fittings-test'],
+  'ac-circuit': ['conduit', 'wire', 'fittings-test'],
+  'distribution-board': ['conduit', 'wire', 'fittings-test'],
+  earthing: ['pit', 'connected', 'fittings-test'],
+  'cold-water': ['pipe', 'pressure-test', 'fixtures'],
+  'hot-water': ['pipe', 'pressure-test', 'fixtures'],
+  waste: ['pipe', 'pressure-test', 'fixtures'],
+  soil: ['pipe', 'pressure-test', 'fixtures'],
+  vent: ['pipe', 'pressure-test'],
+  rainwater: ['pipe', 'pressure-test'],
+  tank: ['base', 'placed', 'connected'],
+} as const;
+
+export type BuildPartKind = keyof typeof BUILD_PART_STEPS;
+const kinds = Object.keys(BUILD_PART_STEPS) as [BuildPartKind, ...BuildPartKind[]];
+const id = z
+  .string()
+  .min(1)
+  .max(120)
+  .refine((s) => s.trim().length > 0);
+const part = z.strictObject({
+  id,
+  kind: z.enum(kinds),
+  level: z.int().min(-1).max(60),
+  roomIds: z.array(id).max(50),
+  stepsDone: z.int().nonnegative(),
+});
+export type Part = z.infer<typeof part>;
+export const guardInput = z.strictObject({ parts: z.array(part).max(5000) });
+export type GuardInput = z.infer<typeof guardInput>;
+const guard = z.strictObject({
+  code: z.enum(['slab-deshuttered', 'conduit-and-boxes', 'pressure-test', 'prop-removal']),
+  canOverride: z.boolean(),
+});
+export type Guard = z.infer<typeof guard>;
+export const guardOutput = z.strictObject({
+  parts: z.array(
+    z.strictObject({
+      id,
+      nextStep: z.enum(Object.values(BUILD_PART_STEPS).flat() as [string, ...string[]]).nullable(),
+      openGuards: z.array(guard),
+    }),
+  ),
+  working: z.array(
+    z.strictObject({
+      ref: z.string(),
+      formulaKey: z.string(),
+      variables: z.record(z.string(), z.string()),
+      result: z.string(),
+    }),
+  ),
+});

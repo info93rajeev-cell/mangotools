@@ -33,7 +33,23 @@ Each member's completed quantity uses its full-precision total and the completed
 Remaining quantity is the difference from its rounded total. Stage and project quantities
 sum the displayed member amounts. Percentages use the combined piece counts.
 
+## Order checks
+
+`estimate.site.part-guards@1` takes confirmed parts with id, kind, level, roomIds and
+stepsDone (the length of the ordered LM-1 log). Results follow input order. nextStep is
+null when finished. openGuards lists the checks still needed for that step.
+
+The overhead slab belongs to the room's level as in the CP-17 prototype. Masonry needs
+all covering slabs deshuttered. Plaster needs conduits and boxes fixed and pipes tested.
+Tile needs the pipe test. Each shared room needs evidence. Missing evidence stays open
+for review, including rooms without recorded services. An unassigned pending prerequisite
+can affect any room on its level. Earthing and tanks have their own steps.
+Only the calling app can record an engineer's name and reason on an overridable check.
+Prop removal always needs the separate schedule safety check (#473). This operation has
+no dates, never clears that check and accepts no overrides.
+
 ## Changelog
+- CP-17 — added order checks for build parts (#489).
 - CP-15 — added `estimate.site.member-progress@1` for drawing-linked progress (#466).
 - #444 — `estimate.site.schedule@1` accepts `waitOverrides` by expanded item ID. A nonnegative integer replaces every incoming wait for that item in baseline, forecast, waiting lists and slack. Omission keeps the template waits. Hold confirmation stays with the engineer.
 - CP-2 — Added site scheduling with exclusive finishes. Waiting lists include unfinished predecessors and pending waits for unstarted items. A finish alone caps the inferred start at that finish. Actual dates anchor the forecast. Delay is floored at zero.
