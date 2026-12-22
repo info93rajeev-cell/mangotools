@@ -2,6 +2,7 @@ import type { EngineModule } from '@mangotools/core';
 import { messages } from './errors.ts';
 import { brickworkQuantity } from './operations/brickwork-quantity/operation.ts';
 import { brickworkQuantityV2 } from './operations/brickwork-quantity-v2/operation.ts';
+import { buildingPartBoxes } from './operations/building-part-boxes/operation.ts';
 import { concreteQuantity } from './operations/concrete-quantity/operation.ts';
 import { concreteQuantityV2 } from './operations/concrete-quantity-v2/operation.ts';
 import { constructionPlanner } from './operations/construction-planner/operation.ts';
@@ -21,6 +22,7 @@ export const engine: EngineModule = {
   engineId: 'civil',
   operations: [
     drawingGridLayout,
+    buildingPartBoxes,
     drawingPartTags,
     concreteQuantity,
     concreteQuantityV2,
@@ -54,6 +56,7 @@ export type {
 export {
   brickworkQuantity,
   brickworkQuantityV2,
+  buildingPartBoxes,
   concreteQuantity,
   concreteQuantityV2,
   constructionPlanner,
