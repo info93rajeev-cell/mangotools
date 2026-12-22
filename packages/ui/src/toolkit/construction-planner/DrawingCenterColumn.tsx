@@ -17,6 +17,7 @@ import { DrawingStepsBar } from './DrawingStepsBar.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
 import { DRAWING_BASE_WIDTH } from './drawingViewGeometry.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
+import { DxfColumn } from './dxf/DxfColumn.tsx';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { useDrawingProposals } from './useDrawingProposals.ts';
@@ -111,7 +112,14 @@ function DrawingStageArea({
   );
 }
 
-export function WorkspaceCenterColumn({
+export function WorkspaceCenterColumn(props: Parameters<typeof SheetColumn>[0]) {
+  return props.drawing?.mimeType === 'application/dxf' ? (
+    <DxfColumn {...props} drawing={props.drawing} />
+  ) : (
+    <SheetColumn {...props} />
+  );
+}
+function SheetColumn({
   project,
   drawings,
   drawing,

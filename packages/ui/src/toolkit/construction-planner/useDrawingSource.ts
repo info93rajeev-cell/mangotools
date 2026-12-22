@@ -5,6 +5,7 @@ import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts
 import { openDrawingPdf } from './drawingPdf.ts';
 
 interface DrawingResource {
+  dxf?: string;
   pdf: PDFDocumentProxy | null;
   imageUrl: string;
   release: () => void;
@@ -17,6 +18,8 @@ async function drawingResource(
   const data = await store.getDrawing(projectId, drawing.id);
   if (!data) throw new Error(t.missingDrawing);
   const bytes = data instanceof Blob ? await data.arrayBuffer() : data;
+  if (drawing.mimeType === 'application/dxf')
+    return { dxf: new TextDecoder().decode(bytes), pdf: null, imageUrl: '', release: () => {} };
   if (drawing.mimeType === 'application/pdf') {
     const loaded = await openDrawingPdf(bytes);
     return { pdf: loaded.document, imageUrl: '', release: loaded.release };
@@ -66,6 +69,7 @@ export function useDrawingSource(
     };
   }, [projectId, drawingId, mimeType, uploadedAt, fileSizeBytes, store]);
   return {
+    dxf: resource?.dxf,
     pdf: resource?.pdf ?? null,
     imageUrl: resource?.imageUrl ?? '',
     error,

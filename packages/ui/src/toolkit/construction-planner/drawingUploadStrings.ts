@@ -9,15 +9,15 @@ export const uploadModalStrings = {
   attachOne: { hi: 'शीट जोड़ें', en: t.attachSheet },
   attachMany: { hi: 'शीट जोड़ें', en: t.attachSheets },
   dwgNotice: {
-    hi: 'DWG फ़ाइल सीधे नहीं खुलती। कृपया PDF या इमेज ड्रॉइंग (PNG, JPG, WebP) अपलोड करें।',
-    en: t.dwgNotSupportedNotice,
+    hi: 'ASCII DXF (8 MB), PDF, PNG, JPG या WebP चुनें। DWG या बाइनरी DXF पहले ASCII DXF में सहेजें।',
+    en: 'ASCII DXF (8 MB), PDF, PNG, JPG or WebP. Save DWG or binary DXF as ASCII DXF first.',
   },
   reattachNotice: {
     hi: 'यह चुनी हुई शीट की फ़ाइल बदल देता है और उसकी पहचान व जानकारी सुरक्षित रखता है।',
     en: t.reattachNotice,
   },
   selectFile: {
-    hi: 'PDF या इमेज फ़ाइल चुनें (अधिकतम 15 MB)',
+    hi: 'DXF, PDF या इमेज फ़ाइल चुनें',
     en: t.selectDrawing,
   },
   category: { hi: 'ड्रॉइंग का प्रकार', en: t.drawingCategory },

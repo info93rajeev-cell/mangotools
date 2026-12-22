@@ -16,12 +16,8 @@ const COLUMN_SPEC: Record<number, [number, number, string]> = {
   2: [230, 380, '6-16 mm, 8 @ 150'],
   3: [300, 380, '8-16 mm, 8 @ 150'],
 };
-const ROOM_DEFS = [
-  { id: 'r0', name: 'Kitchen / रसोई', i: 0, j: 0 },
-  { id: 'r1', name: 'Living / बैठक', i: 1, j: 0 },
-  { id: 'r2', name: 'Stair + toilet / सीढ़ी व बाथरूम', i: 0, j: 1 },
-  { id: 'r3', name: 'Bedroom / सोने का कमरा', i: 1, j: 1 },
-] as const;
+
+import { ROOM_DEFS } from './roomNames.ts';
 
 const gridKind = (i: number, j: number) => (i === 1 && j === 1 ? 3 : i !== 1 && j !== 1 ? 1 : 2);
 const gridLabel = (i: number, j: number) => `${'ABC'[j]}${i + 1}`;
@@ -238,6 +234,7 @@ export function createSampleBuildModel(referenceDate = new Date()): BuildModel {
   const rooms: BuildRoom[] = ROOM_DEFS.map((r) => ({
     id: r.id,
     name: r.name,
+    nameHi: r.nameHi,
     level: 0,
     box: makeBox(X[r.i], Y[r.j], 0, X[r.i + 1] - X[r.i], Y[r.j + 1] - Y[r.j], FH),
   }));

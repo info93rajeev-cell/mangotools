@@ -63,6 +63,7 @@ export interface BuildBox {
 }
 
 export interface BuildRoom {
+  nameHi?: string;
   id: string;
   name: string;
   /** -1 foundation, 0 ground, 1 first floor and so on. */
@@ -84,6 +85,7 @@ export interface BuildPartLogEntry {
 }
 
 export interface BuildPart {
+  dxfDrawingId?: string;
   id: string;
   /** Mark on the drawing, for example "B2", or a short name for parts without one. */
   mark: string;

@@ -258,7 +258,7 @@ export function DrawingsStep({
           id="cp-wizard-drawings"
           type="file"
           multiple
-          accept=".pdf,.png,.jpg,.jpeg,.webp"
+          accept=".dxf,.pdf,.png,.jpg,.jpeg,.webp"
           onChange={(e) => onSelectFiles([...(e.currentTarget.files ?? [])])}
         />
       </div>

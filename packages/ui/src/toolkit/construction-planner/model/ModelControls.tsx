@@ -10,6 +10,7 @@ import {
   modelStrings as ms,
   zoneLabel,
 } from './modelStrings.ts';
+import { roomName } from './roomNames.ts';
 import { workSlipStrings as ws } from './workSlipStrings.ts';
 
 export function ModelEmptyState({
@@ -77,7 +78,7 @@ export function ModelFilterBar(props: {
           <option value="">{modelText(ms.allRooms, lang)}</option>
           {rooms.map((r) => (
             <option key={r.id} value={r.id}>
-              {lang === 'hi' ? (r.name.split(' / ')[1] ?? r.name) : r.name.split(' / ')[0]}
+              {roomName(r, lang)}
               {rooms.some((other) => other.id !== r.id && other.name === r.name) &&
                 ` · ${zoneLabel(String(r.level), parts, lang)}`}
             </option>

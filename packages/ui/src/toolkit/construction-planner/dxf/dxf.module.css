@@ -1,0 +1,96 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.panel h3,
+.panel h4,
+.panel p,
+.panel ul {
+  margin: 0;
+}
+.panel label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.panel input:not([type="checkbox"]),
+.panel select {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+}
+.panel button {
+  justify-self: start;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.panel fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.panel legend {
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 8px;
+}
+.grid input {
+  width: 100%;
+}
+.sheet {
+  width: 100%;
+  display: block;
+  max-height: 460px;
+  cursor: crosshair;
+  /* The page scrolls over the drawing until the person chooses to draw a box. */
+  touch-action: pan-x pan-y;
+  user-select: none;
+  outline: 1px solid var(--color-border);
+}
+.layer {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.report {
+  padding: 12px;
+  border-inline-start: 4px solid var(--color-primary);
+  display: grid;
+  gap: 10px;
+}
+.drawing {
+  touch-action: none;
+  outline: 3px solid var(--color-primary);
+}
+.panel .check {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}

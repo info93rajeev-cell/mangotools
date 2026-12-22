@@ -16,6 +16,7 @@ import {
   modelText,
   zoneLabel,
 } from './modelStrings.ts';
+import { roomName } from './roomNames.ts';
 
 export const TRADE_ORDER: readonly BuildTrade[] = [
   'structure',
@@ -58,9 +59,8 @@ export function shortRoomName(
   lang: SiteLanguage,
 ): string {
   if (!roomId) return '';
-  const name = rooms.find((r) => r.id === roomId)?.name ?? '';
-  const parts = name.split(' / ');
-  return lang === 'hi' ? (parts[1] ?? name) : (parts[0] ?? name);
+  const room = rooms.find((r) => r.id === roomId);
+  return room ? roomName(room, lang) : '';
 }
 
 export function getPartDisplayName(
@@ -199,8 +199,7 @@ export function buildScopeLabel(
 ): string {
   const zoneText = zoneLabel(zone, parts, lang);
   if (!roomId) return zoneText;
-  const room = rooms.find((r) => r.id === roomId)?.name ?? '';
-  const shortRoom = lang === 'hi' ? (room.split(' / ')[1] ?? room) : room.split(' / ')[0];
+  const shortRoom = shortRoomName(rooms, roomId, lang);
   return shortRoom ? `${zoneText}, ${shortRoom}` : zoneText;
 }
 

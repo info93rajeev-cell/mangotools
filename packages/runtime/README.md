@@ -1,3 +1,7 @@
+## Construction Planner #513, DXF review
+
+Optional nameHi and dxfDrawingId preserve the original drawing name and associate accepted parts with one sheet. The original DXF follows the existing drawing backup choice.
+
 # @mangotools/runtime
 
 Runs tools in the browser. The only package through which `packages/ui` and `apps/web` reach engines.
