@@ -9,7 +9,6 @@ import {
   undoLastPartStep,
 } from './modelActions.ts';
 import { buildSceneBuffers, clipBoxToHeight, isWallCutLow } from './modelGeometry.ts';
-import { evaluatePartGuard } from './modelGuards.ts';
 import { modelZones, zoneLabel } from './modelStrings.ts';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
 
@@ -52,42 +51,6 @@ describe('CP-17 living model', () => {
     };
     const blocked = recordPartStep(unconfirmedModel, 'C1-A1@0', { date: '2026-12-22' });
     expect(blocked.parts.find((p) => p.id === 'C1-A1@0')?.log.length).toBe(0);
-  });
-
-  it('evaluates order guards and locks slab prop removal', () => {
-    const model = createSampleBuildModel(new Date('2026-12-22T09:00:00Z'));
-    const firstFloorWall = model.parts.find((p) => p.id === 'WALL-H00@1');
-    if (!firstFloorWall) throw new Error('Expected WALL-H00@1 in sample model');
-    const masonryGuard = evaluatePartGuard(firstFloorWall, model.parts, 'en');
-    expect(masonryGuard.blocked).toBe(true);
-    expect(masonryGuard.hardLock).toBe(false);
-
-    const slab = model.parts.find((p) => p.id === 'S1@1');
-    if (!slab) throw new Error('Expected S1@1 in sample model');
-    const slabAtPropStep = {
-      ...slab,
-      log: [
-        { id: 'x0', step: 0, date: '2026-12-20' },
-        { id: 'x1', step: 1, date: '2026-12-21' },
-        { id: 'x2', step: 2, date: '2026-12-22' },
-      ],
-    };
-    const propGuard = evaluatePartGuard(slabAtPropStep, model.parts, 'en');
-    expect(propGuard).toMatchObject({ hardLock: true, blocked: true });
-    const stage = (status: 'in-progress' | 'done') => [
-      {
-        id: 'prop-removal@1',
-        templateId: 'prop-removal',
-        floor: 1,
-        status,
-        progressPercent: 50,
-        checksDone: [],
-      },
-    ];
-    expect(evaluatePartGuard(slabAtPropStep, model.parts, 'en', stage('in-progress')).blocked).toBe(
-      true,
-    );
-    expect(evaluatePartGuard(slabAtPropStep, model.parts, 'en', stage('done')).blocked).toBe(false);
   });
 
   it('names levels from the parts, for houses of any height', () => {

@@ -66,13 +66,15 @@ export const guardOutput = z.strictObject({
         .array(
           z.strictObject({
             code: z.literal('not-recorded'),
-            check: z.enum(['pressure-test', 'conduit-and-boxes']),
+            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
             roomIds: z.array(id),
           }),
         )
         .optional(),
     }),
   ),
+  /** Recorded parts that hold a step up, at most 50 for each open check. */
+  heldUpBy: z.array(z.strictObject({ id, code: guard.shape.code, partIds: z.array(id).max(50) })),
   working: z.array(
     z.strictObject({
       ref: z.string(),
@@ -82,3 +84,4 @@ export const guardOutput = z.strictObject({
     }),
   ),
 });
+export type GuardOutput = z.infer<typeof guardOutput>;

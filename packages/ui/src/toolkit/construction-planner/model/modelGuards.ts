@@ -1,129 +1,162 @@
-/** Local order-guard rules (CP-17). Swaps to Codex's estimate.site.part-guards@1 later. */
-import { BUILD_PART_TRADE, type BuildPart, type SiteStage } from '@mangotools/runtime';
+/** Order checks for the 3D progress tab, worked out by estimate.site.part-guards@1 (CP-17). */
+import {
+  type BuildPart,
+  type BuildRoom,
+  type ConstructionProject,
+  getWorkerHost,
+  type SiteStage,
+} from '@mangotools/runtime';
+import { useEffect, useState } from 'preact/hooks';
+import { z } from 'zod';
 import type { SiteLanguage } from '../site/siteStrings.ts';
+import { shortRoomName } from './modelActions.ts';
+import { GUARD_NOTES, GUARD_TEXTS, modelGuardStrings as gs } from './modelGuardStrings.ts';
+import { modelText } from './modelStrings.ts';
+
+const OPERATION = 'estimate.site.part-guards@1';
+const PROP_STAGE = 'prop-removal@';
+const code = z.enum([
+  'slab-deshuttered',
+  'conduit-and-boxes',
+  'pressure-test',
+  'prop-removal',
+  'columns-cast',
+]);
+const outputSchema = z.object({
+  parts: z.array(
+    z.object({
+      id: z.string(),
+      openGuards: z.array(
+        z.object({
+          code,
+          canOverride: z.boolean(),
+        }),
+      ),
+      notes: z
+        .array(
+          z.object({
+            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
+            roomIds: z.array(z.string()),
+          }),
+        )
+        .optional(),
+    }),
+  ),
+  heldUpBy: z.array(z.object({ id: z.string(), code, partIds: z.array(z.string()) })),
+});
+type Answer = z.infer<typeof outputSchema>;
+
+export type PartGuards =
+  | { status: 'loading' | 'failed' }
+  | {
+      status: 'ready';
+      byId: ReadonlyMap<string, Answer['parts'][number]>;
+      heldUpBy: Answer['heldUpBy'];
+    };
 
 export interface PartGuardResult {
   blocked: boolean;
+  /** What must be finished first. */
   message: string;
+  /** A question for the site, which does not stop the work. */
+  note: string;
   /** True when even an engineer cannot override (slab prop removal, #473). */
   hardLock: boolean;
 }
 
-const CLEAR: PartGuardResult = { blocked: false, message: '', hardLock: false };
-
-function sharesRoom(a: BuildPart, b: BuildPart): boolean {
-  return a.level === b.level && a.roomIds.some((r) => b.roomIds.includes(r));
-}
-
-function formatMarks(parts: BuildPart[], lang: SiteLanguage): string {
-  const head = parts
-    .slice(0, 3)
-    .map((p) => p.mark)
-    .join(', ');
-  if (parts.length <= 3) return head;
-  const more = parts.length - 3;
-  return lang === 'hi' ? `${head} और ${more}` : `${head} +${more} more`;
-}
-
-function guardWallMasonry(part: BuildPart, all: BuildPart[], lang: SiteLanguage): PartGuardResult {
-  const pendingSlab = all.filter(
-    (q) => q.kind === 'slab' && sharesRoom(part, q) && q.log.length < 4,
-  );
-  if (!pendingSlab.length) return CLEAR;
-  return {
-    blocked: true,
-    hardLock: false,
-    message:
-      lang === 'hi'
-        ? 'चिनाई से पहले छत की ढलाई और बल्ली खुलना बाकी है'
-        : 'Wait until the slab above is cast and deshuttered before masonry.',
-  };
-}
-
-function guardWallPlaster(part: BuildPart, all: BuildPart[], lang: SiteLanguage): PartGuardResult {
-  const pending = all.filter((q) => {
-    if (!sharesRoom(part, q)) return false;
-    const trade = BUILD_PART_TRADE[q.kind];
-    if (trade === 'electrical') return q.log.length < 1;
-    if (trade === 'plumbing') return q.log.length < 2;
-    return false;
-  });
-  if (!pending.length) return CLEAR;
-  const list = formatMarks(pending, lang);
-  return {
-    blocked: true,
-    hardLock: false,
-    message:
-      lang === 'hi'
-        ? `प्लास्टर से पहले बाकी: ${list}`
-        : `Finish conduits and pipe tests before plaster: ${list}`,
-  };
-}
-
-function guardFloorBase(part: BuildPart, all: BuildPart[], lang: SiteLanguage): PartGuardResult {
-  const pending = all.filter(
-    (q) => BUILD_PART_TRADE[q.kind] === 'plumbing' && sharesRoom(part, q) && q.log.length < 2,
-  );
-  if (!pending.length) return CLEAR;
-  const list = formatMarks(pending, lang);
-  return {
-    blocked: true,
-    hardLock: false,
-    message:
-      lang === 'hi'
-        ? `फ़र्श से पहले पाइप का प्रेशर टेस्ट बाकी: ${list}`
-        : `Complete plumbing pressure tests before floor base: ${list}`,
-  };
-}
-
-function guardStructureAboveCols(
-  part: BuildPart,
-  all: BuildPart[],
-  lang: SiteLanguage,
-): PartGuardResult {
-  const pending = all.filter((q) => q.kind === 'column' && sharesRoom(part, q) && q.log.length < 2);
-  if (!pending.length) return CLEAR;
-  const list = formatMarks(pending, lang);
-  return {
-    blocked: true,
-    hardLock: false,
-    message: lang === 'hi' ? `पहले कॉलम ढलने बाकी हैं: ${list}` : `Columns must be cast first: ${list}`,
-  };
-}
-
-/** Props come down only through the site stage, which checks the wait, the slab above and the name. */
-function guardPropRemoval(
-  part: BuildPart,
+export async function runPartGuards(
+  parts: readonly BuildPart[],
   siteStages: readonly SiteStage[],
-  lang: SiteLanguage,
-): PartGuardResult {
-  const stage = siteStages.find((item) => item.id === `prop-removal@${part.level}`);
-  if (stage?.status === 'done') return CLEAR;
-  return {
-    blocked: true,
-    hardLock: true,
-    message:
-      lang === 'hi'
-        ? 'पहले “काम” में इस मंज़िल का “छत की बल्ली खोलना” चरण इंजीनियर की जाँच के साथ पूरा करें'
-        : 'First finish this floor’s prop removal stage under Work, with the engineer’s check',
+): Promise<PartGuards> {
+  const finishedPropRemovalLevels = siteStages
+    .filter((stage) => stage.id.startsWith(PROP_STAGE) && stage.status === 'done')
+    .map((stage) => Number(stage.id.slice(PROP_STAGE.length)));
+  const input = {
+    parts: parts
+      .filter((part) => part.confirmed)
+      .map(({ id, kind, level, roomIds, log }) => ({
+        id,
+        kind,
+        level,
+        roomIds,
+        stepsDone: log.length,
+      })),
+    finishedPropRemovalLevels,
   };
+  try {
+    const result = await getWorkerHost().run(OPERATION, input, {});
+    const parsed = outputSchema.safeParse(result.ok ? result.value : undefined);
+    if (!parsed.success) return { status: 'failed' };
+    const byId = new Map(parsed.data.parts.map((row) => [row.id, row]));
+    return { status: 'ready', byId, heldUpBy: parsed.data.heldUpBy };
+  } catch {
+    return { status: 'failed' };
+  }
 }
 
-export function evaluatePartGuard(
+const NO_PARTS: readonly BuildPart[] = [];
+const NO_STAGES: readonly SiteStage[] = [];
+
+export function usePartGuards(project: ConstructionProject | null): PartGuards {
+  const parts = project?.buildModel?.parts ?? NO_PARTS;
+  const siteStages = project?.site?.stages ?? NO_STAGES;
+  const [answer, setAnswer] = useState<{ parts: unknown; stages: unknown; guards: PartGuards }>();
+  useEffect(() => {
+    let alive = true;
+    void runPartGuards(parts, siteStages).then((guards) => {
+      if (alive) setAnswer({ parts, stages: siteStages, guards });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [parts, siteStages]);
+  // An answer about older records must never clear a newer step.
+  const current = answer?.parts === parts && answer.stages === siteStages;
+  return current ? answer.guards : { status: 'loading' };
+}
+
+function pendingMarks(ids: readonly string[], all: readonly BuildPart[], lang: SiteLanguage) {
+  const marks = ids.flatMap((id) => all.find((part) => part.id === id)?.mark ?? []);
+  if (!marks.length) return '';
+  const more = marks.length - 3;
+  const extra = more > 0 ? (lang === 'hi' ? ` और ${more}` : ` +${more} more`) : '';
+  return `: ${marks.slice(0, 3).join(', ')}${extra}`;
+}
+
+function roomPrefix(ids: readonly string[], rooms: BuildRoom[], lang: SiteLanguage) {
+  const names = ids.map((id) => shortRoomName(rooms, id, lang)).filter(Boolean);
+  return names.length ? `${names.join(', ')}: ` : '';
+}
+
+export function describePartGuard(
   part: BuildPart,
-  allParts: BuildPart[],
+  allParts: readonly BuildPart[],
+  rooms: BuildRoom[],
+  guards: PartGuards,
   lang: SiteLanguage,
-  siteStages: readonly SiteStage[] = [],
 ): PartGuardResult {
-  const nextStep = part.log.length;
-  if (part.kind === 'slab' && nextStep === 3) {
-    return guardPropRemoval(part, siteStages, lang);
+  if (!part.confirmed) return { blocked: false, message: '', note: '', hardLock: false };
+  if (guards.status !== 'ready') {
+    const message = guards.status === 'failed' ? modelText(gs.failed, lang) : '';
+    return { blocked: true, message, note: '', hardLock: true };
   }
-  if (part.kind === 'wall' && nextStep === 0) return guardWallMasonry(part, allParts, lang);
-  if (part.kind === 'wall' && nextStep === 1) return guardWallPlaster(part, allParts, lang);
-  if (part.kind === 'floor' && nextStep === 0) return guardFloorBase(part, allParts, lang);
-  if ((part.kind === 'beam' || part.kind === 'slab') && nextStep === 0) {
-    return guardStructureAboveCols(part, allParts, lang);
-  }
-  return CLEAR;
+  const checks = guards.byId.get(part.id);
+  const open = checks?.openGuards ?? [];
+  const held = guards.heldUpBy.filter((row) => row.id === part.id);
+  return {
+    blocked: open.length > 0,
+    hardLock: open.some((guard) => !guard.canOverride),
+    message: open
+      .map(
+        (guard) =>
+          modelText(GUARD_TEXTS[guard.code], lang) +
+          pendingMarks(held.find((row) => row.code === guard.code)?.partIds ?? [], allParts, lang),
+      )
+      .join(' · '),
+    // While pipes of one room are pending, a question about the other room would only confuse.
+    note: (checks?.notes ?? [])
+      .filter((row) => !open.some((guard) => guard.code === row.check))
+      .map((row) => roomPrefix(row.roomIds, rooms, lang) + modelText(GUARD_NOTES[row.check], lang))
+      .join(' '),
+  };
 }

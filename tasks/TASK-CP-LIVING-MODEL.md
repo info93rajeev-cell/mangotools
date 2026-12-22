@@ -14,7 +14,7 @@ The drawing stays the reference. The model is the working page.
 ## Rules
 - One part list feeds the drawing, model, quantities and schedule. Progress is never entered twice.
 - A part moves one step at a time. Undo adds or removes only the last entry.
-- **Order guards.** No plaster before conduits and boxes are fixed and pipes have passed the pressure test. No masonry before the slab above is deshuttered. No floor finish before the pipe test. The engineer can pass a guard with name and reason, except prop removal (#473).
+- **Order guards.** No plaster before conduits and boxes are fixed and pipes have passed the pressure test. No masonry before the slab above is deshuttered. No floor base or finish before the pipe test. The engineer can pass a guard with name and reason, except prop removal (#473).
 - Positions, heights and sizes come from drawings or are asked. A guessed part is dashed and marked "not confirmed".
 - Owner sees plain words. Engineer sees sizes, circuits, codes and tests.
 - MEP values in the prototype are samples, not design advice.

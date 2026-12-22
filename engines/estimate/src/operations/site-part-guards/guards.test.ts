@@ -44,7 +44,8 @@ it('checks all local circuits and pipes before plaster but only pipes before til
   ).toEqual([]);
   expect(await checks(tile, ac, water)).toEqual([]);
   expect(await checks(tile, water, pipe)).toEqual(['pressure-test']);
-  expect(await checks(make('floor', 0), pipe)).toEqual([]);
+  expect(await checks(make('floor', 0), pipe)).toEqual(['pressure-test']);
+  expect(await checks(make('tank', 0), pipe)).toEqual([]);
 });
 it('keeps unlocated work open and lists absent services separately', async () => {
   const wall = make('wall', 1);
@@ -114,9 +115,14 @@ it('checks columns supporting the beam or slab before work through casting', asy
     const cast = make('column', 2, [], 1);
     expect(await checks(part, cast, make('column', 1, [], 0, 'ground'))).toEqual([]);
     expect(await checks(part, cast, make('column', 1, [], 1, 'second'))).toEqual(['columns-cast']);
-    expect(
-      await checks({ ...part, stepsDone: kind === 'beam' ? 1 : 2 }, make('column', 2, [], 0)),
-    ).toEqual(['columns-cast']);
+    const casting = { ...part, stepsDone: kind === 'beam' ? 1 : 2 };
+    expect(await checks(casting, make('column', 1, [], 1))).toEqual(['columns-cast']);
+    // No column recorded on this level: a brick house, or a sheet not read yet.
+    const none = await run(casting, make('column', 1, [], 0));
+    expect(none.ok && none.value.parts[0]).toMatchObject({
+      openGuards: [],
+      notes: [{ code: 'not-recorded', check: 'columns-cast' }],
+    });
   }
 });
 it('clears prop removal only with the correct finished stage level', async () => {
@@ -130,5 +136,17 @@ it('clears prop removal only with the correct finished stage level', async () =>
   expect(r.ok && r.value.parts.map((x) => x.openGuards)).toEqual([
     [],
     [{ code: 'prop-removal', canOverride: false }],
+  ]);
+});
+
+it('names the parts that hold the work up', async () => {
+  const r = await run(
+    make('wall', 1, ['a']),
+    make('hot-water', 1, ['a'], 0, 'HW1'),
+    make('soil', 0, [], 0, 'unplaced'),
+    make('vent', 0, ['b'], 0, 'elsewhere'),
+  );
+  expect(r.ok && r.value.heldUpBy).toEqual([
+    { id: 'wall', code: 'pressure-test', partIds: ['HW1', 'unplaced'] },
   ]);
 });
