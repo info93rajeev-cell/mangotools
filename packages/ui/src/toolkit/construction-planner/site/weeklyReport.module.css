@@ -178,4 +178,7 @@
   .noPrint {
     display: none;
   }
+  .photoPick[aria-pressed="false"] {
+    display: none;
+  }
 }

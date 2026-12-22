@@ -86,8 +86,8 @@ it('open faults advise only and due payments do not require a reason', () => {
   expect(paise('0.001')).toBeNull();
   expect(paise('999999999999.99')).toBe(99999999999999n);
   const faults = [
-    { partId: 'wall', description: 'crack', status: 'open' },
-    { partId: 'wall', description: 'finish', status: 'closed' },
+    { id: 'f1', partId: 'wall', description: 'crack', status: 'fixed' as const, history: [] },
+    { id: 'f2', partId: 'wall', description: 'finish', status: 'closed' as const, history: [] },
   ];
   expect(openFaults(term, { rooms: [], parts: [], faults })).toHaveLength(1);
   expect(pay(done, term.id, { ...entry, reason: '' }).expenses).toHaveLength(1);

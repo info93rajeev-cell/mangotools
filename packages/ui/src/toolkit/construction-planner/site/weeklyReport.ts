@@ -18,7 +18,8 @@ export interface WeeklyReportData {
   includeMoney: boolean;
   workDone: string[];
   workRunning: string[];
-  lateItems: { label: string; daysLate: number }[];
+  /** Null when no schedule could be worked out, which is not the same as nothing late. */
+  lateItems: { label: string; daysLate: number }[] | null;
   workerDaysText: string;
   materials: string[];
   moneyPaidText: string | null;
@@ -139,21 +140,25 @@ function collectWorkItems(
 function resolveMoneyTexts(
   project: ConstructionProject,
   ledger: SiteLedgerOutput | null,
+  weekLedger: SiteLedgerOutput | null,
+  week: { from: string; to: string },
   includeMoney: boolean,
   lang: SiteLanguage,
 ) {
   if (!includeMoney) return { moneyPaidText: null, moneyDueText: null };
   const site = project.site;
-  const hasMoney = Boolean(
-    site &&
-      (site.workerPayments.length > 0 ||
-        site.expenses.length > 0 ||
-        site.materials.some((m) => m.amount)),
-  );
-  if (!ledger || !hasMoney) {
-    return { moneyPaidText: wr.notRecorded[lang], moneyDueText: wr.notRecorded[lang] };
-  }
-  return { moneyPaidText: formatInr(ledger.cashPaid), moneyDueText: formatInr(ledger.dueToPay) };
+  const inWeek = (date: string) => date >= week.from && date <= week.to;
+  const all = [
+    ...(site?.workerPayments ?? []),
+    ...(site?.expenses ?? []),
+    ...(site?.materials ?? []).filter((m) => m.amount),
+  ];
+  const missing = wr.notRecorded[lang];
+  return {
+    moneyPaidText:
+      weekLedger && all.some((e) => inWeek(e.date)) ? formatInr(weekLedger.cashPaid) : missing,
+    moneyDueText: ledger && all.length ? formatInr(ledger.dueToPay) : missing,
+  };
 }
 
 export function buildWeeklyReportData(opts: {
@@ -161,7 +166,10 @@ export function buildWeeklyReportData(opts: {
   weekStart: string;
   includeMoney: boolean;
   schedule: SiteScheduleOutput | null;
+  /** The whole project, for what is still to pay. */
   ledger: SiteLedgerOutput | null;
+  /** Only the chosen week, for what was paid. */
+  weekLedger: SiteLedgerOutput | null;
   lang: SiteLanguage;
 }): WeeklyReportData {
   const { project, includeMoney, schedule, ledger, lang } = opts;
@@ -176,19 +184,28 @@ export function buildWeeklyReportData(opts: {
     weekEnd,
     lang,
   );
-  const lateItems = (schedule?.items ?? [])
-    .filter((item) => item.forecastFinish > item.baselineFinish)
-    .map((item) => {
-      const st = stageById.get(item.id);
-      return {
-        label: st ? stageLabel(st, lang, role) : item.templateId,
-        daysLate: item.forecastFinish - item.baselineFinish,
-      };
-    });
+  const lateItems = !schedule?.items.length
+    ? null
+    : schedule.items
+        .filter((item) => item.forecastFinish > item.baselineFinish)
+        .map((item) => {
+          const st = stageById.get(item.id);
+          return {
+            label: st ? stageLabel(st, lang, role) : item.templateId,
+            daysLate: item.forecastFinish - item.baselineFinish,
+          };
+        });
   const materials = (site?.materials ?? [])
     .filter((m) => m.kind === 'received' && m.date >= weekStart && m.date <= weekEnd)
     .map((m) => `${m.material}: ${m.quantity} ${m.unit}`);
-  const { moneyPaidText, moneyDueText } = resolveMoneyTexts(project, ledger, includeMoney, lang);
+  const { moneyPaidText, moneyDueText } = resolveMoneyTexts(
+    project,
+    ledger,
+    opts.weekLedger,
+    { from: weekStart, to: weekEnd },
+    includeMoney,
+    lang,
+  );
   const openFaults = (project.buildModel?.faults ?? [])
     .filter((f) => f.status !== 'closed')
     .map((f) => f.description);
@@ -210,99 +227,39 @@ export function buildWeeklyReportData(opts: {
   };
 }
 
-export function buildWeeklyReportText(report: WeeklyReportData, lang: SiteLanguage): string {
-  const lines = [
-    `${wr.title[lang]} · ${report.projectName}`,
-    `${formatSiteDate(report.weekStart, lang)} – ${formatSiteDate(report.weekEnd, lang)}`,
-    '',
-    `${wr.workDone[lang]}: ${report.workDone.length ? report.workDone.join(', ') : wr.notRecorded[lang]}`,
-    `${wr.workRunning[lang]}: ${report.workRunning.length ? report.workRunning.join(', ') : wr.notRecorded[lang]}`,
-    `${wr.lateWork[lang]}: ${
-      report.lateItems.length
-        ? report.lateItems
-            .map((i) => `${i.label} (${i.daysLate} ${wr.daysLateSuffix[lang]})`)
-            .join(', ')
-        : wr.emptyLate[lang]
-    }`,
-    `${wr.workerDays[lang]}: ${report.workerDaysText}`,
-    `${wr.materialsReceived[lang]}: ${report.materials.length ? report.materials.join(', ') : wr.notRecorded[lang]}`,
+/** The report as titled rows, used by the text, the picture and the screen alike. */
+export function weeklyReportRows(report: WeeklyReportData, lang: SiteLanguage): [string, string][] {
+  const list = (items: string[], empty: string) => (items.length ? items.join(', ') : empty);
+  const late = report.lateItems?.map(
+    (i) => `${i.label} (${i.daysLate} ${wr.daysLateSuffix[lang]})`,
+  );
+  const rows: [string, string][] = [
+    [wr.workDone[lang], list(report.workDone, wr.notRecorded[lang])],
+    [wr.workRunning[lang], list(report.workRunning, wr.notRecorded[lang])],
+    [wr.lateWork[lang], late ? list(late, wr.emptyLate[lang]) : wr.notRecorded[lang]],
+    [wr.workerDays[lang], report.workerDaysText],
+    [wr.materialsReceived[lang], list(report.materials, wr.notRecorded[lang])],
   ];
   if (report.includeMoney) {
-    lines.push(`${wr.moneyPaid[lang]}: ${report.moneyPaidText ?? wr.notRecorded[lang]}`);
-    lines.push(`${wr.moneyDue[lang]}: ${report.moneyDueText ?? wr.notRecorded[lang]}`);
+    rows.push([wr.moneyPaid[lang], report.moneyPaidText ?? wr.notRecorded[lang]]);
+    rows.push([wr.moneyDue[lang], report.moneyDueText ?? wr.notRecorded[lang]]);
   }
-  lines.push(
-    `${wr.openFaults[lang]}: ${report.openFaults.length ? report.openFaults.join(', ') : wr.none[lang]}`,
-    `${wr.nextWeekPlan[lang]}: ${report.nextWeekPlan.length ? report.nextWeekPlan.join(', ') : wr.emptyPlan[lang]}`,
-  );
-  return lines.join('\n');
+  rows.push([wr.openFaults[lang], list(report.openFaults, wr.none[lang])]);
+  rows.push([wr.nextWeekPlan[lang], list(report.nextWeekPlan, wr.emptyPlan[lang])]);
+  return rows;
 }
 
-export function renderWeeklyReportJpeg(
+export function weeklyReportHeading(
   report: WeeklyReportData,
   lang: SiteLanguage,
-): string | null {
-  try {
-    const textLines = buildWeeklyReportText(report, lang).split('\n');
-    const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = Math.max(420, 120 + textLines.length * 38);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#1665f5';
-    ctx.fillRect(0, 0, canvas.width, 16);
-    ctx.fillStyle = '#0b1736';
-    textLines.forEach((line, idx) => {
-      ctx.font = idx === 0 ? 'bold 28px sans-serif' : '20px sans-serif';
-      ctx.fillText(line.slice(0, 72), 40, 70 + idx * 36);
-    });
-    return canvas.toDataURL('image/jpeg', 0.86);
-  } catch {
-    return null;
-  }
+): [string, string] {
+  return [
+    `${wr.title[lang]} · ${report.projectName}`,
+    `${formatSiteDate(report.weekStart, lang)} – ${formatSiteDate(report.weekEnd, lang)}`,
+  ];
 }
 
-export async function shareWeeklyReport(
-  report: WeeklyReportData,
-  lang: SiteLanguage,
-): Promise<'shared' | 'downloaded-copied' | 'copied' | 'failed'> {
-  const text = buildWeeklyReportText(report, lang);
-  const dataUrl = renderWeeklyReportJpeg(report, lang);
-  const fileName = `weekly-report-${report.weekStart}.jpg`;
-  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  let file: File | null = null;
-  if (dataUrl) {
-    try {
-      const bin = atob(dataUrl.split(',')[1] ?? '');
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      file = new File([bytes], fileName, { type: 'image/jpeg' });
-    } catch {
-      file = null;
-    }
-  }
-  if (nav?.share && file && nav.canShare?.({ files: [file] })) {
-    try {
-      await nav.share({ title: wr.title[lang], text, files: [file] });
-      return 'shared';
-    } catch {
-      /* fallback */
-    }
-  }
-  let copied = false;
-  try {
-    await nav?.clipboard?.writeText(text);
-    copied = true;
-  } catch {
-    copied = false;
-  }
-  if (dataUrl) {
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = fileName;
-    a.click();
-    return copied ? 'downloaded-copied' : 'failed';
-  }
-  return copied ? 'copied' : 'failed';
+export function buildWeeklyReportText(report: WeeklyReportData, lang: SiteLanguage): string {
+  const rows = weeklyReportRows(report, lang).map(([title, value]) => `${title}: ${value}`);
+  return [...weeklyReportHeading(report, lang), '', ...rows].join('\n');
 }

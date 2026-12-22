@@ -1,8 +1,9 @@
 import type { ConstructionProject } from '@mangotools/runtime';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { usePlannerDialog } from '../usePlannerDialog.ts';
+import { runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput, SiteScheduleOutput } from './siteEngineSchemas.ts';
-import { formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import css from './weeklyReport.module.css';
 import {
@@ -10,42 +11,15 @@ import {
   buildWeeklyReportText,
   collectReportPhotos,
   type ReportPhotoChoice,
-  shareWeeklyReport,
   type WeeklyReportData,
+  weeklyReportRows,
   weekStartMonday,
 } from './weeklyReport.ts';
+import { shareWeeklyReport } from './weeklyReportShare.ts';
 import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
 function ReportCards({ report, lang }: { report: WeeklyReportData; lang: SiteLanguage }) {
-  const cells: [string, string][] = [
-    [wr.workDone[lang], report.workDone.length ? report.workDone.join(', ') : wr.emptyDone[lang]],
-    [
-      wr.workRunning[lang],
-      report.workRunning.length ? report.workRunning.join(', ') : wr.emptyRunning[lang],
-    ],
-    [
-      wr.lateWork[lang],
-      report.lateItems.length
-        ? report.lateItems
-            .map((i) => `${i.label} (${i.daysLate} ${wr.daysLateSuffix[lang]})`)
-            .join(', ')
-        : wr.emptyLate[lang],
-    ],
-    [wr.workerDays[lang], report.workerDaysText],
-    [
-      wr.materialsReceived[lang],
-      report.materials.length ? report.materials.join(', ') : wr.notRecorded[lang],
-    ],
-    [wr.openFaults[lang], report.openFaults.length ? report.openFaults.join(', ') : wr.none[lang]],
-    [
-      wr.nextWeekPlan[lang],
-      report.nextWeekPlan.length ? report.nextWeekPlan.join(', ') : wr.emptyPlan[lang],
-    ],
-  ];
-  if (report.includeMoney) {
-    cells.push([wr.moneyPaid[lang], report.moneyPaidText ?? wr.notRecorded[lang]]);
-    cells.push([wr.moneyDue[lang], report.moneyDueText ?? wr.notRecorded[lang]]);
-  }
+  const cells = weeklyReportRows(report, lang);
   return (
     <div class={css.grid}>
       {cells.map(([title, value]) => (
@@ -179,6 +153,23 @@ function ReportHeader(props: {
   );
 }
 
+/** What was paid in the chosen week. Null while it is worked out, so an old week never shows. */
+function useWeekLedger(project: ConstructionProject, weekStart: string) {
+  const [found, setFound] = useState<{ week: string; ledger: SiteLedgerOutput } | null>(null);
+  const site = project.site;
+  useEffect(() => {
+    if (!site) return;
+    let active = true;
+    void runSiteLedger(site, { from: weekStart, to: addCalendarDays(weekStart, 6) }).then((res) => {
+      if (active && res.ok) setFound({ week: weekStart, ledger: res.output });
+    });
+    return () => {
+      active = false;
+    };
+  }, [site, weekStart]);
+  return found?.week === weekStart ? found.ledger : null;
+}
+
 function useWeeklyReportModalState(
   project: ConstructionProject,
   schedule: SiteScheduleOutput | null,
@@ -190,12 +181,14 @@ function useWeeklyReportModalState(
   const [includeMoney, setIncludeMoney] = useState(true);
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [status, setStatus] = useState('');
+  const weekLedger = useWeekLedger(project, weekStart);
   const report = buildWeeklyReportData({
     project,
     weekStart,
     includeMoney,
     schedule,
     ledger,
+    weekLedger,
     lang,
   });
   const togglePhoto = (id: string) =>
@@ -215,11 +208,14 @@ function useWeeklyReportModalState(
     }
   };
   const handleShare = async () => {
-    const out = await shareWeeklyReport(report, lang);
+    const photos = collectReportPhotos(project)
+      .filter((photo) => selectedPhotos.includes(photo.id))
+      .map((photo) => photo.base64);
+    const out = await shareWeeklyReport(report, photos, lang);
+    if (out === 'cancelled') return;
     const map = {
       shared: wr.statusShared,
-      'downloaded-copied': wr.statusDownloadedCopied,
-      copied: wr.statusCopied,
+      downloaded: wr.statusDownloaded,
       failed: wr.statusFailed,
     } as const;
     setStatus(map[out][lang]);
@@ -261,6 +257,7 @@ export function WeeklyReportModal({
       ref={dialogRef}
       class={css.backdrop}
       role="dialog"
+      data-print-alone=""
       aria-modal="true"
       aria-labelledby="weekly-report-heading"
     >

@@ -1815,3 +1815,13 @@
     padding-top: 8px;
   }
 }
+
+/* A slip or a report opened in a window prints alone, without the project papers behind it. */
+@media print {
+  :global(
+    body:has([data-print-alone])
+      *:not(:has([data-print-alone]), [data-print-alone], [data-print-alone] *)
+  ) {
+    display: none !important;
+  }
+}

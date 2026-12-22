@@ -107,6 +107,7 @@ export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSl
       ref={dialogRef}
       class={css.backdrop}
       role="dialog"
+      data-print-alone=""
       aria-modal="true"
       aria-labelledby="work-slip-heading"
     >

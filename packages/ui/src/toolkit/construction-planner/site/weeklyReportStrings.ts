@@ -14,8 +14,8 @@ export const weeklyReportStrings = {
   lateWork: { hi: 'देरी से चल रहा काम', en: 'Late work' },
   workerDays: { hi: 'मज़दूर दिन', en: 'Worker days' },
   materialsReceived: { hi: 'आया हुआ सामान', en: 'Material received' },
-  moneyPaid: { hi: 'दिया गया पैसा', en: 'Money paid' },
-  moneyDue: { hi: 'देना बाकी', en: 'Still to pay' },
+  moneyPaid: { hi: 'इस हफ़्ते दिया पैसा', en: 'Paid this week' },
+  moneyDue: { hi: 'अब तक का कुल देना बाकी', en: 'Still to pay in total' },
   openFaults: { hi: 'खुली कमियाँ', en: 'Open faults' },
   nextWeekPlan: { hi: 'अगले हफ़्ते की योजना', en: 'Plan for next week' },
   photosHeading: { hi: 'तस्वीरें (अधिकतम 4 चुनें)', en: 'Photos (pick up to 4)' },
@@ -27,9 +27,9 @@ export const weeklyReportStrings = {
   copyTextBtn: { hi: 'टेक्स्ट कॉपी करें', en: 'Copy text' },
   closeBtn: { hi: 'बंद करें', en: 'Close' },
   statusShared: { hi: 'रिपोर्ट शेयर की गई।', en: 'Report shared.' },
-  statusDownloadedCopied: {
-    hi: 'चित्र डाउनलोड हो गया और टेक्स्ट कॉपी हो गया। अब WhatsApp में भेजें।',
-    en: 'Picture downloaded and text copied. Paste it into WhatsApp.',
+  statusDownloaded: {
+    hi: 'चित्र डाउनलोड हो गया। अब WhatsApp में भेजें।',
+    en: 'Picture downloaded. You can send it on WhatsApp.',
   },
   statusCopied: { hi: 'टेक्स्ट कॉपी हो गया।', en: 'Text copied.' },
   statusFailed: {
@@ -41,8 +41,6 @@ export const weeklyReportStrings = {
     en: 'This report is built locally on your device — nothing is uploaded.',
   },
   none: { hi: 'कोई नहीं', en: 'None' },
-  emptyDone: { hi: 'इस हफ़्ते कोई पूरा काम दर्ज नहीं।', en: 'No completed work recorded this week.' },
-  emptyRunning: { hi: 'कोई चालू काम दर्ज नहीं।', en: 'No running work recorded.' },
   emptyLate: { hi: 'कोई देरी नहीं।', en: 'Nothing late.' },
   emptyPlan: { hi: 'अगले हफ़्ते का काम तय नहीं है।', en: 'No work planned for next week yet.' },
 } as const satisfies Readonly<Record<string, BiText>>;

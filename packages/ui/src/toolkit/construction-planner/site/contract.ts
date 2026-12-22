@@ -69,17 +69,12 @@ export function pay(site: SiteManagement, termId: string, p: Payment) {
   };
   return { ...site, expenses: [...site.expenses, entry] };
 }
-// #523 attaches faults to model parts. Older projects have no faults collection.
-type Fault = { partId: string; status: string; description: string };
-export function openFaults(
-  term: ContractStage,
-  model?: BuildModel & { faults?: Fault[] },
-  links: MemberSiteLink[] = [],
-) {
+/** A fault counts until someone has checked the repair and closed it. */
+export function openFaults(term: ContractStage, model?: BuildModel, links: MemberSiteLink[] = []) {
   const members = new Set(
     links.filter((l) => l.stageId && term.stageIds.includes(l.stageId)).map((l) => l.memberId),
   );
   const ids = new Set(term.partIds);
   for (const p of model?.parts ?? []) if (p.memberId && members.has(p.memberId)) ids.add(p.id);
-  return (model?.faults ?? []).filter((f) => f.status === 'open' && ids.has(f.partId));
+  return (model?.faults ?? []).filter((f) => f.status !== 'closed' && ids.has(f.partId));
 }

@@ -1,6 +1,7 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
 import { buildWeeklyReportData, buildWeeklyReportText, weekStartMonday } from './weeklyReport.ts';
+import { wrapWords } from './weeklyReportShare.ts';
 
 function baseProject(): ConstructionProject {
   return {
@@ -47,6 +48,7 @@ describe('weeklyReport', () => {
       includeMoney: false,
       schedule: null,
       ledger: null,
+      weekLedger: null,
       lang: 'hi',
     });
     expect(reportOff.workerDaysText).toBe('दर्ज नहीं');
@@ -61,9 +63,31 @@ describe('weeklyReport', () => {
       includeMoney: true,
       schedule: null,
       ledger: null,
+      weekLedger: null,
       lang: 'en',
     });
     expect(reportOn.moneyPaidText).toBe('Not recorded');
     expect(reportOn.moneyDueText).toBe('Not recorded');
+  });
+
+  it('says not recorded, not "nothing late", when there is no schedule', () => {
+    const report = buildWeeklyReportData({
+      project: baseProject(),
+      weekStart: '2026-12-21',
+      includeMoney: false,
+      schedule: null,
+      ledger: null,
+      weekLedger: null,
+      lang: 'en',
+    });
+    expect(report.lateItems).toBeNull();
+    expect(buildWeeklyReportText(report, 'en')).toContain('Late work: Not recorded');
+  });
+
+  it('keeps every word of a long line', () => {
+    const text = 'one two three four five six seven';
+    const lines = wrapWords(text, 10, (part) => part.length);
+    expect(lines.join(' ')).toBe(text);
+    expect(lines.every((line) => line.length <= 10)).toBe(true);
   });
 });
