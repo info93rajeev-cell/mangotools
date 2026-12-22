@@ -217,6 +217,10 @@
   font-weight: 700;
 }
 
+:global([data-theme="dark"]) .stepDone {
+  color: #4ade80;
+}
+
 .stepNext {
   font-weight: 700;
 }
@@ -226,6 +230,10 @@
   font-weight: 600;
   font-size: 14px;
   margin: 0;
+}
+
+:global([data-theme="dark"]) .guardAlert {
+  color: #ff9b8f;
 }
 
 .form {
