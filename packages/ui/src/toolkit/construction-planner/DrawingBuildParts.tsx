@@ -14,6 +14,7 @@ import {
   tomorrowIsoDate,
   undoLastPartStep,
 } from './model/modelActions.ts';
+import { usePartGuards } from './model/modelGuards.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { floorLabel } from './site/stageStrings.ts';
 
@@ -95,6 +96,7 @@ export function BuildPartsPanel({
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const guards = usePartGuards(project);
   const model = project?.buildModel;
   if (!model || !view.parts.length || !onUpdateProject) return null;
   const update = async (change: (current: BuildModel) => BuildModel) => {
@@ -141,7 +143,7 @@ export function BuildPartsPanel({
           lang={lang}
           role={project?.site?.role ?? 'engineer'}
           busy={busy}
-          siteStages={project?.site?.stages ?? []}
+          guards={guards}
           onRecordStep={(entry) => update((m) => recordPartStep(m, entry.partId, entry))}
           onUndo={(id) => update((m) => undoLastPartStep(m, id))}
           onToggleTomorrow={(id) => update((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}

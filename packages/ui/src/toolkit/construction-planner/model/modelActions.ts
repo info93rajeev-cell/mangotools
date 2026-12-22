@@ -52,7 +52,11 @@ export function filterVisibleParts(
   );
 }
 
-function shortRoomName(rooms: BuildRoom[], roomId: string | undefined, lang: SiteLanguage): string {
+export function shortRoomName(
+  rooms: BuildRoom[],
+  roomId: string | undefined,
+  lang: SiteLanguage,
+): string {
   if (!roomId) return '';
   const name = rooms.find((r) => r.id === roomId)?.name ?? '';
   const parts = name.split(' / ');
