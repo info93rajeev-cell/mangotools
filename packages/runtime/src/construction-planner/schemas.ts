@@ -4,6 +4,7 @@
 
 import { constructionPlannerProvenance } from '@mangotools/engine-civil';
 import { z } from 'zod';
+import { buildModelSchema } from './build-part-schemas.ts';
 import { memberLinksSchema } from './member-link-schemas.ts';
 import { siteManagementSchema } from './site-schemas.ts';
 
@@ -39,6 +40,8 @@ export const drawingAttachmentSchema = drawingReferenceSchema.extend({
 });
 
 export const projectRevisionSchema = z.object({
+  plannerVersion: z.literal(2).optional(),
+  memberQueries: z.record(z.string(), z.string().max(500)).optional(),
   revisionNumber: z.number().int().positive(),
   createdAt: z.string(),
   comment: z.string(),
@@ -50,6 +53,7 @@ export const projectRevisionSchema = z.object({
 export const constructionProjectSchema = z.object({
   site: siteManagementSchema.optional(),
   memberLinks: memberLinksSchema.optional(),
+  buildModel: buildModelSchema.optional(),
   overview: projectOverviewSchema.optional(),
   schemaVersion: z.number().int().positive(),
   version: z.number().int().positive().default(1),

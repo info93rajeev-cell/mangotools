@@ -2,6 +2,10 @@
 
 Runs tools in the browser. The only package through which `packages/ui` and `apps/web` reach engines.
 
+## Construction Planner change #475
+
+The optional plannerVersion flag selects the v2 input and output checks on restore. Existing unmarked revisions keep the v1 checks. The worker saves provenance separately. A revision can carry engineer questions keyed by its own member IDs.
+
 | Module | Purpose |
 |---|---|
 | `worker-host.ts` | One module worker per engine, created on first use. `run(operationId, input, params, signal)` → outcome. Aborting resolves `ABORTED` and tells the worker. |

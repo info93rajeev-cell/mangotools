@@ -119,18 +119,21 @@ function WorkerAttendanceRow({
       <fieldset class={css.fieldsetReset}>
         <legend class="visually-hidden">{worker.name}</legend>
         <div class={css.statusBtnGroup}>
-          {statuses.map((st) => (
-            <button
-              key={st.id}
-              type="button"
-              class={css.statusChoiceBtn}
-              aria-pressed={mark?.status === st.id}
-              disabled={busy}
-              onClick={() => onSelectStatus(st.id)}
-            >
-              {st.label}
-            </button>
-          ))}
+          {statuses.map((st) => {
+            const selected = mark?.status === st.id;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                class={css.statusChoiceBtn}
+                aria-pressed={selected}
+                disabled={busy}
+                onClick={() => onSelectStatus(st.id)}
+              >
+                {selected ? `✓ ${st.label}` : st.label}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
       {otOpen && (

@@ -1,0 +1,108 @@
+/** Living model: every buildable part of the house, where it is, and its dated history (CP-17). */
+import type { DrawingMark } from './member-link-types.ts';
+
+/** Steps of each part kind, in the only order they can be recorded. */
+export const BUILD_PART_STEPS = {
+  footing: ['bars-formwork', 'cast', 'cured'],
+  column: ['bars-formwork', 'cast', 'cured'],
+  beam: ['bars-formwork', 'cast', 'cured'],
+  slab: ['formwork', 'bars', 'cast', 'deshuttered'],
+  wall: ['masonry', 'plaster', 'paint'],
+  floor: ['base', 'tile'],
+  door: ['frame', 'shutter'],
+  window: ['frame', 'shutter'],
+  'light-circuit': ['conduit', 'wire', 'fittings-test'],
+  'power-circuit': ['conduit', 'wire', 'fittings-test'],
+  'ac-circuit': ['conduit', 'wire', 'fittings-test'],
+  'distribution-board': ['conduit', 'wire', 'fittings-test'],
+  earthing: ['pit', 'connected', 'fittings-test'],
+  'cold-water': ['pipe', 'pressure-test', 'fixtures'],
+  'hot-water': ['pipe', 'pressure-test', 'fixtures'],
+  waste: ['pipe', 'pressure-test', 'fixtures'],
+  soil: ['pipe', 'pressure-test', 'fixtures'],
+  vent: ['pipe', 'pressure-test'],
+  rainwater: ['pipe', 'pressure-test'],
+  tank: ['base', 'placed', 'connected'],
+} as const;
+
+export type BuildPartKind = keyof typeof BUILD_PART_STEPS;
+
+export type BuildTrade = 'structure' | 'finishes' | 'openings' | 'electrical' | 'plumbing';
+
+export const BUILD_PART_TRADE: Readonly<Record<BuildPartKind, BuildTrade>> = {
+  footing: 'structure',
+  column: 'structure',
+  beam: 'structure',
+  slab: 'structure',
+  wall: 'finishes',
+  floor: 'finishes',
+  door: 'openings',
+  window: 'openings',
+  'light-circuit': 'electrical',
+  'power-circuit': 'electrical',
+  'ac-circuit': 'electrical',
+  'distribution-board': 'electrical',
+  earthing: 'electrical',
+  'cold-water': 'plumbing',
+  'hot-water': 'plumbing',
+  waste: 'plumbing',
+  soil: 'plumbing',
+  vent: 'plumbing',
+  rainwater: 'plumbing',
+  tank: 'plumbing',
+};
+
+/** Whole millimetres from the plan's grid origin; z is height above plinth level. */
+export interface BuildBox {
+  x: number;
+  y: number;
+  z: number;
+  dx: number;
+  dy: number;
+  dz: number;
+}
+
+export interface BuildRoom {
+  id: string;
+  name: string;
+  /** -1 foundation, 0 ground, 1 first floor and so on. */
+  level: number;
+  box?: BuildBox;
+}
+
+export interface BuildPartLogEntry {
+  id: string;
+  /** Index into the kind's steps. Entries are stored in step order with no gaps. */
+  step: number;
+  date: string;
+  by?: string;
+  note?: string;
+  /** Set when the engineer allowed this step although an order guard was open. */
+  allowedBy?: { name: string; reason: string };
+}
+
+export interface BuildPart {
+  id: string;
+  /** Mark on the drawing, for example "B2", or a short name for parts without one. */
+  mark: string;
+  kind: BuildPartKind;
+  level: number;
+  roomIds: string[];
+  /** Calculated member with the same mark: sizes, bars and quantities come from there. */
+  memberId?: string;
+  source?: DrawingMark;
+  /** Empty until positions are known; the part then shows in lists and on the drawing only. */
+  boxes: BuildBox[];
+  /** False for anything proposed by software until a person accepts it. */
+  confirmed: boolean;
+  /** Entered facts, for example { wire: "2.5 mm²", breaker: "16 A" }. */
+  facts?: Record<string, string>;
+  /** Next step is planned for this date ("do tomorrow"). */
+  plannedFor?: string;
+  log: BuildPartLogEntry[];
+}
+
+export interface BuildModel {
+  rooms: BuildRoom[];
+  parts: BuildPart[];
+}

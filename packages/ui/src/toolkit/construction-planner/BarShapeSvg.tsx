@@ -1,71 +1,82 @@
-import type { BbsItem } from './bbsReport.ts';
-import { formatQuantity } from './quantityFormat.ts';
+import type { SavedBar } from '@mangotools/runtime';
+import { legs, type Shape } from './barReview.ts';
 import { ev3Ui } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
-
-type ShapeType = BbsItem['shapeDetails']['shapeType'];
-
-function shapePath(shape: ShapeType): string {
-  switch (shape) {
-    case 'straight':
-      return 'M 14 28 L 86 28';
-    case 'bent-up':
-      return 'M 12 38 L 32 38 L 44 16 L 68 16 L 78 38 L 88 38';
-    case 'u-shape':
-      return 'M 16 14 L 16 38 L 84 38 L 84 14';
-    case 'l-shape':
-      return 'M 16 12 L 16 40 L 84 40';
-    case 'closed-tie':
-      return 'M 26 12 L 74 12 L 74 42 L 26 42 Z M 30 18 L 38 12';
-  }
-}
-
-export function shapeLabel(shape: ShapeType, lang: SiteLanguage): string {
+export function shapeLabel(shape: Shape, lang: SiteLanguage): string {
   return ev3Ui.shapeNames[shape][lang];
 }
-
+const paths: Record<Shape, string> = {
+  straight: 'M18 32 H128',
+  'l-shape': 'M18 12 V44 H125',
+  'u-shape': 'M18 12 V44 H125 V12',
+  'closed-tie': 'M44 12 H107 V44 H44 Z M44 12 L58 26',
+  'bent-up': 'M18 44 H38 L55 15 H95 L109 44 H126',
+};
+function pathFor(shape: Shape, end: SavedBar['endCondition']) {
+  if (end === 'u-both') return 'M45 14 H24 A15 15 0 0 0 24 44 H122 A15 15 0 0 0 122 14 H101';
+  if (end === 'u') return 'M45 14 H24 A15 15 0 0 0 24 44 H125';
+  return paths[shape];
+}
 export function BarShapeSvg({
-  shapeType,
-  dimensionsMm,
+  shapeType: shape,
+  endCondition,
+  dimensionsMm = {},
   lang = 'en',
   compact = false,
 }: {
-  shapeType: ShapeType;
-  dimensionsMm?: Record<string, string>;
+  shapeType: Shape;
+  endCondition?: SavedBar['endCondition'];
+  dimensionsMm?: SavedBar['shapeDetails']['dimensionsMm'];
   lang?: SiteLanguage;
   compact?: boolean;
 }) {
-  const path = shapePath(shapeType);
-  const label = shapeLabel(shapeType, lang);
-  const primaryDim =
-    dimensionsMm?.span ??
-    dimensionsMm?.length ??
-    dimensionsMm?.a_out ??
-    dimensionsMm?.A_inside ??
-    '';
-
+  const dims = legs(shape, dimensionsMm, endCondition);
+  const label = shapeLabel(shape, lang);
+  const singleReturn = endCondition === 'u';
+  const u = shape === 'u-shape' && !singleReturn;
+  const tie = shape === 'closed-tie';
+  const values = Object.entries(dims)
+    .map(([k, n]) => k + ' = ' + (n ?? '?'))
+    .join(' · ');
   return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox="0 0 100 52"
-      width={compact ? '72' : '96'}
-      height={compact ? '36' : '48'}
-      style={{ display: 'block', color: 'var(--color-text)' }}
-    >
-      <path
-        d={path}
-        fill="none"
-        stroke="#1665f5"
-        stroke-width="3"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      {primaryDim && (
-        <text x="50" y="50" text-anchor="middle" font-size="8.5" fill="currentColor">
-          {formatQuantity(primaryDim, 0)}
-        </text>
-      )}
-    </svg>
+    <div style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>
+      <svg
+        role="img"
+        aria-label={label + ' · ' + values + ' mm'}
+        viewBox="0 0 146 62"
+        width={compact ? '110' : '145'}
+        style={{ display: 'block', maxWidth: '100%' }}
+      >
+        <path
+          d={pathFor(shape, endCondition)}
+          fill="none"
+          stroke="#1665f5"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <g font-size="14" fill="currentColor" text-anchor="middle">
+          <text x="73" y="59">
+            {u || tie ? 'b' : 'a'}
+          </text>
+          {shape !== 'straight' && (
+            <text x={tie ? 31 : singleReturn || endCondition === 'u-both' ? 25 : 7} y="31">
+              {shape === 'l-shape' || singleReturn ? 'b' : 'a'}
+            </text>
+          )}
+          {u && (
+            <text x={endCondition === 'u-both' ? 121 : 137} y="31">
+              c
+            </text>
+          )}
+          {tie && (
+            <text x="66" y="34">
+              c
+            </text>
+          )}
+        </g>
+      </svg>
+      <span>{values} mm</span>
+    </div>
   );
 }

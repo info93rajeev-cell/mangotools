@@ -1,4 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { addBarInputs, readBarInputs } from './barInputs.ts';
 import { type MemberField, memberFields } from './memberFields.ts';
 import { memberStrings as t } from './memberStrings.ts';
 import type { MemberType } from './types.ts';
@@ -10,6 +11,7 @@ export interface MemberDraft {
   method: string;
   factor: string;
   confirmed: boolean;
+  query?: string;
   values: Record<string, string>;
 }
 export function emptyMember(type: MemberType = 'footing'): MemberDraft {
@@ -21,6 +23,7 @@ export function draftFromMember(member: MemberInput): MemberDraft {
     if (typeof field === 'object' && field !== null && 'value' in field)
       values[key] = String(field.value);
   }
+  readBarInputs(member, values);
   return {
     id: member.id,
     label: member.label,
@@ -55,6 +58,7 @@ export function memberFromDraft(draft: MemberDraft, id: string): MemberInput {
     if (!raw && field.optional) continue;
     result[field.key] = tracked(parseField(field, raw));
   }
+  addBarInputs(draft, result);
   // The existing worker operation validates this complete union before calculation or persistence.
   return result as unknown as MemberInput;
 }

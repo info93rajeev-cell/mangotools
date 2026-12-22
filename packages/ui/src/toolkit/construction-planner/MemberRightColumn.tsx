@@ -1,6 +1,7 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { barText } from './barStrings.ts';
 import { memberDimensionSummary, memberTypeLabel } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
@@ -19,6 +20,7 @@ function SavedMemberRow({
   calcRow,
   busy,
   lang,
+  onCopy,
   onSelect,
   onRemove,
   onOpenDrawing,
@@ -28,6 +30,7 @@ function SavedMemberRow({
   calcRow?: NonNullable<Revision['calculationOutput']>['members'][number];
   busy: boolean;
   lang: SiteLanguage;
+  onCopy: () => void;
   onSelect: () => void;
   onRemove: () => void;
   onOpenDrawing: (drawingId: string, memberId: string) => void;
@@ -39,6 +42,10 @@ function SavedMemberRow({
         <strong>
           {member.label} · {memberTypeLabel(member.memberType, lang)} ({member.count.value})
         </strong>
+        <span class={evCss.savedSub}>{memberDimensionSummary(member).size}</span>
+        {member.memberType === 'slab' && !member.mainBarsRunAlong && (
+          <strong>{barText('confirm', lang)}</strong>
+        )}
         {calcRow && (
           <span class={evCss.savedSub}>
             {formatQuantity(calcRow.totalConcreteVolumeM3, 3)} m³ ·{' '}
@@ -64,6 +71,9 @@ function SavedMemberRow({
       <div class={evCss.savedActions}>
         <Button type="button" variant="secondary" disabled={busy} onClick={onSelect}>
           {memberStr('edit', lang)} {member.label}
+        </Button>
+        <Button type="button" variant="secondary" disabled={busy} onClick={onCopy}>
+          {barText('copy', lang)} {member.label}
         </Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={onRemove}>
           {memberStr('remove', lang)} {member.label}
@@ -176,6 +186,7 @@ export function MemberRightColumn({
                 calcRow={calcMap.get(member.id)}
                 busy={busy}
                 lang={lang}
+                onCopy={() => onSelectMember({ ...draftFromMember(member), id: '', label: '' })}
                 onSelect={() => onSelectMember(draftFromMember(member))}
                 onRemove={() => onRemoveMember(member.id)}
                 onOpenDrawing={onOpenDrawing}

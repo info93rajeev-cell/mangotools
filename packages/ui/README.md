@@ -3,6 +3,10 @@
 Shared UI primitives, discovery/layout components and tool archetypes. UI reaches operations
 through runtime; UI code and tests do not import engines directly.
 
+## Construction Planner change #475
+
+New calculations use planner v2. Pick the slab direction and beam end condition from the drawing. Stored v1 results remain visible until a new revision is saved. Copying a member requires a new mark or explicit duplicate confirmation. Laps are entered per bar group. Method A records the drawing angle separately from the fixed rectangular link allowance. A question mark on a sketch means the engineer must supply that dimension before bending. Print and CSV include member details, linked sheet revisions and saved questions.
+
 ## Manual-profitability fee adapter core
 
 `src/toolkit/amazonManualProfitabilityInput.ts` exports

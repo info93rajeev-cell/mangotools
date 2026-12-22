@@ -7,7 +7,10 @@ import type {
   ConstructionMemberInput,
   ConstructionPlannerEngineOutput,
   ConstructionPlannerProvenance,
+  ConstructionPlannerV2Input,
+  ConstructionPlannerV2Output,
 } from '@mangotools/engine-civil';
+import type { BuildModel } from './build-part-types.ts';
 import type { MemberSiteLink } from './member-link-types.ts';
 import type { SiteManagement } from './site-types.ts';
 
@@ -44,12 +47,23 @@ export interface DrawingBinaryRecord {
   data: Blob | ArrayBuffer;
 }
 
+type V2Member = ConstructionPlannerV2Input['members'][number];
+export type SavedMember = ConstructionMemberInput & {
+  mainBarsRunAlong?: 'length' | 'width';
+  hangerEnds?: 'straight' | 'l-both' | 'u-both';
+  laps?: V2Member['laps'];
+  dowels?: Extract<V2Member, { memberType: 'column' }>['dowels'];
+};
+export type SavedBar = ConstructionPlannerEngineOutput['bbsItems'][number] &
+  Partial<Pick<ConstructionPlannerV2Output['bbsItems'][number], 'group' | 'lap' | 'endCondition'>>;
 export interface ProjectRevision {
+  plannerVersion?: 2;
+  memberQueries?: Record<string, string>;
   revisionNumber: number;
   createdAt: string;
   comment: string;
-  members: ConstructionMemberInput[];
-  calculationOutput?: ConstructionPlannerEngineOutput;
+  members: SavedMember[];
+  calculationOutput?: ConstructionPlannerEngineOutput & { bbsItems: SavedBar[] };
   provenance?: ConstructionPlannerProvenance;
 }
 
@@ -58,6 +72,7 @@ export interface ConstructionProject {
   site?: SiteManagement;
   /** Where each member is drawn, its stage and the pieces done. Kept outside revisions. */
   memberLinks?: MemberSiteLink[];
+  buildModel?: BuildModel;
   overview?: ProjectOverview;
   schemaVersion: number;
   version: number;

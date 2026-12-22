@@ -65,7 +65,7 @@ test('saved calculation versions agree across print, revisions and CSV', async (
 
   await openMenuAction(page, 'Sample Project');
   await expect(print).toContainText(/Engine version: \d+\.\d+\.\d+/);
-  await expect(print).toContainText(/Reference data version: sha256:[a-f0-9]{64}/);
+  await expect(print).toContainText('Reference data version: planner-v2-is2502-1963-r3');
   const engine = (await print.getByText(/^Engine version:/).textContent())?.split(': ')[1];
   const reference = (await print.getByText(/^Reference data version:/).textContent())?.split(
     ': ',
@@ -84,4 +84,52 @@ test('saved calculation versions agree across print, revisions and CSV', async (
   expect(header).toMatch(/,"Shape dimensions \(mm\)","Engine version","Reference data version"$/);
   expect(rows.length).toBeGreaterThan(0);
   for (const row of rows) expect(row.endsWith(`,"${engine}","${reference}"`)).toBe(true);
+});
+
+test('slab direction, drawing question and duplicate warning survive the editor flow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1536, height: 900 });
+  await page.goto('/construction-project-planner');
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await openMenuAction(page, 'Sample Project');
+  await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  const confirm = page.getByRole('checkbox', { name: /I checked all member inputs/ });
+  const save = page.getByRole('button', { name: 'Calculate and save new revision' });
+  await page.getByRole('button', { name: /^Copy member F1/ }).click();
+  const label = page.locator('#member-label');
+  await expect(label).toBeFocused();
+  await label.fill('F1 - Footing Set (F1-F6)');
+  await confirm.check();
+  let message = '';
+  page.once('dialog', async (dialog) => {
+    message = dialog.message();
+    await dialog.dismiss();
+  });
+  await save.click();
+  expect(message).toContain('counts both quantities');
+  await page.getByRole('button', { name: /^Edit S2 - Slab Zone/ }).click();
+  const axis = page.getByLabel('Main bars run along');
+  await expect(axis).toHaveValue('width');
+  await axis.selectOption('length');
+  const note = 'S-04 says 120 mm, schedule says 125 mm.';
+  await page.getByLabel('Ask the engineer (saved note)').fill(note);
+  await confirm.check();
+  await save.click();
+  await expect(page.getByText('Calculation saved as a new revision.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
+  const table = page.getByRole('table', { name: 'BBS & Quantities', exact: true });
+  await expect(table).toContainText('Lap/anchorage not included');
+  expect(
+    await table.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth + 1 &&
+        el.getBoundingClientRect().right <= window.innerWidth,
+    ),
+  ).toBe(true);
+  const print = page.locator('section[data-construction-report]');
+  await expect(print).toContainText(note);
+  await expect(print).toContainText('Main bars run along Length');
+  await expect(print).toContainText('Hook angle 135°');
 });

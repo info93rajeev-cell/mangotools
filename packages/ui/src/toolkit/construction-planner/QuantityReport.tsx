@@ -2,13 +2,14 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
 import { BbsSchedule } from './BbsSchedule.tsx';
+import { displayedShape } from './barReview.ts';
 import type { SavedOutput } from './bbsReport.ts';
 import { DiameterDonutSvg } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatQuantity } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
-import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import { ev3Ui, memberStr, reportStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
 
@@ -56,14 +57,11 @@ function SummaryTable({
 }
 
 function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLanguage }) {
-  const uniqueShapes = new Map<
-    SavedOutput['bbsItems'][number]['shapeDetails']['shapeType'],
-    Record<string, string>
-  >();
+  const uniqueShapes = new Map<string, SavedOutput['bbsItems'][number]>();
   for (const item of output.bbsItems) {
-    if (!uniqueShapes.has(item.shapeDetails.shapeType)) {
-      uniqueShapes.set(item.shapeDetails.shapeType, item.shapeDetails.dimensionsMm);
-    }
+    const shape = displayedShape(item.shapeDetails);
+    const key = shape + '-' + (item.endCondition ?? '');
+    if (!uniqueShapes.has(key)) uniqueShapes.set(key, item);
   }
   if (uniqueShapes.size === 0) return null;
 
@@ -78,10 +76,15 @@ function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLan
         </div>
       </div>
       <div class={evCss.shapeGalleryGrid}>
-        {Array.from(uniqueShapes.entries()).map(([shapeType, dims]) => (
-          <div key={shapeType} class={evCss.shapeTile}>
-            <BarShapeSvg shapeType={shapeType} dimensionsMm={dims} lang={lang} />
-            <span>{shapeLabel(shapeType, lang)}</span>
+        {Array.from(uniqueShapes.entries()).map(([key, item]) => (
+          <div key={key} class={evCss.shapeTile}>
+            <BarShapeSvg
+              shapeType={displayedShape(item.shapeDetails)}
+              endCondition={item.endCondition}
+              dimensionsMm={item.shapeDetails.dimensionsMm}
+              lang={lang}
+            />
+            <span>{shapeLabel(displayedShape(item.shapeDetails), lang)}</span>
           </div>
         ))}
       </div>
@@ -160,7 +163,7 @@ export function QuantityReport({
               reportStr('tonnes', lang),
             ]}
             rows={output.summaryByMemberType.map((s) => [
-              s.memberType.charAt(0).toUpperCase() + s.memberType.slice(1),
+              memberStr(s.memberType, lang),
               s.concreteVolumeM3,
               s.totalRebarWeightKg,
               s.totalRebarWeightTonnes,

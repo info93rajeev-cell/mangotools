@@ -84,7 +84,21 @@ The BBS row's `lap` reports the physical lap length and weight over all instance
 cl. 5.1.1 for Method A). The row total already includes the lap. Do not add it again.
 No splice placement, required length or structural suitability is inferred.
 
+## Drawing marks
+
+`civil.drawing.part-tags@1` takes positive pageWidth and pageHeight, items (text and a top-left
+x, y, width, height box in page fractions) and optional gridLabels to exclude by name.
+Positions are page coordinates, not building measurements. Supply one item per label.
+Results are unconfirmed proposals in input order, including repeated marks. V and ST need a
+kind check. Ignored entries refer to zero-based input indices. The table check looks for
+aligned nearby rows with different marks and numbers to the right. Sheet numbers use a
+lower-right title block heuristic. Check unusual layouts manually. No OCR or file access.
+The test house samples use pdf.js 6.5.438 getTextContent on page 1, nonblank items, scale 1,
+x = transform[4] / page width, y = 1 − (transform[5] + height) / page height, and fractional
+width and height rounded with the positions to seven places.
+
 ## Changelog
+- CP-17 — Suggest part marks from CAD PDF text and flag schedule rows (#489).
 - CP-9c — added explicit per-group laps and their length, weight and rounding impact.
 - CP-9b — added measured hanger ends and a separate optional column dowel group.
 - CP-9a — added `civil.construction.planner@2` validation and slab direction without changing v1.

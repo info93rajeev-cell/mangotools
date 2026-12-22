@@ -3,6 +3,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   createEmptySite,
 } from '@mangotools/runtime';
+import { createSampleBuildModel } from './model/sampleBuildModel.ts';
 import { createSampleMemberLinks, createSampleStages } from './sampleDrawingAssets.ts';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
@@ -205,7 +206,12 @@ export const SAMPLE_SHEETS: SheetMetadata[] = [
 ];
 
 export function createSampleProject(): ConstructionProject {
-  const members = [sampleFooting(), sampleColumn(), sampleBeam(), sampleSlab()];
+  const members = [
+    sampleFooting(),
+    sampleColumn(),
+    { ...sampleBeam(), hangerEnds: 'straight' as const },
+    { ...sampleSlab(), mainBarsRunAlong: 'width' as const },
+  ];
   const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -227,11 +233,13 @@ export function createSampleProject(): ConstructionProject {
       stages: createSampleStages(),
     },
     memberLinks: createSampleMemberLinks(),
+    buildModel: createSampleBuildModel(),
     revisions: [
       {
         revisionNumber: 1,
         createdAt: '2026-11-15T08:00:00.000Z',
         comment: 'Initial structural design intake',
+        plannerVersion: 2,
         members,
       },
     ],

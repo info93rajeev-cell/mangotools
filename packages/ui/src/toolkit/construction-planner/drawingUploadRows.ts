@@ -13,7 +13,7 @@ export function emptyDrawingRow(existing?: SheetMetadata): DrawingUploadRow {
       name: '',
       sheetNumber: '',
       category: 'structural',
-      revision: 'R1',
+      revision: '',
       uploadedAt: '',
       status: 'Draft',
     },
