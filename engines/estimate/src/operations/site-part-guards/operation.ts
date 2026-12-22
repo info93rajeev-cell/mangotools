@@ -66,7 +66,8 @@ function roomCheck(part: Part, evidence: Evidence, code: Check): CheckResult {
   const missing = part.roomIds.filter((room) => !rooms.has(room));
   const pending = pendingFor(part, rooms);
   const unplaced = part.roomIds.length === 0;
-  if (code === 'slab-deshuttered')
+  // With no slab recorded on the level there is nothing to wait for, only something to ask.
+  if (code === 'slab-deshuttered' && rooms.size)
     return unplaced || pending.length || missing.length ? { open: { code, pending } } : {};
   const absent = missing.length > 0 || rooms.size === 0;
   return {

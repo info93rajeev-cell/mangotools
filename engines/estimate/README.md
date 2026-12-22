@@ -43,7 +43,8 @@ The overhead slab belongs to the room's level as in the CP-17 prototype. Masonry
 all covering slabs deshuttered. Plaster needs conduits and boxes fixed and pipes tested.
 Floor base and tile need the pipe test. For each assigned room, unrecorded services
 produce a not-recorded note. Pending services still block work. Unlocated pending work
-can affect any room on the level. A missing slab stays open.
+can affect any room on the level. A room without a slab stays open
+when the level has other slabs. A level with no slab recorded gets a not-recorded note.
 Before starting or casting a beam or slab, all columns in its storey must be cast.
 A level with no column recorded (a load-bearing house) gets a not-recorded note.
 heldUpBy names the recorded parts behind each open check.

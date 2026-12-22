@@ -83,7 +83,9 @@ function combine(existing: BuildPart[], next: BuildPart) {
     existing.push(next);
     return;
   }
-  if (old.kind !== next.kind || old.mark !== next.mark) throw Error('CONFLICT');
+  // A wall keeps the name it was first saved with. Its position is in the id.
+  const renamed = next.kind !== 'wall' && old.mark !== next.mark;
+  if (old.kind !== next.kind || renamed) throw Error('CONFLICT');
   if (JSON.stringify(old.boxes) !== JSON.stringify(next.boxes)) {
     if (old.log.length || old.kind !== 'wall' || old.boxes.length !== 1) throw Error('CONFLICT');
     old.boxes = next.boxes;
@@ -99,7 +101,7 @@ function reuseCuts(model: BuildModel, id: string, roomIds: string[]) {
   return true;
 }
 function walls(model: BuildModel, plan: Plan, level: number, selected: Set<string>) {
-  for (const wall of plan.walls) {
+  for (const [i, wall] of plan.walls.entries()) {
     const roomIds = wall.rooms
       .filter((id) => selected.has(id))
       .map((id) => roomId(level, plan.rooms.find((r) => r.id === id) as Room));
@@ -111,7 +113,7 @@ function walls(model: BuildModel, plan: Plan, level: number, selected: Set<strin
     const common = { level, confirmed: true, log: [], roomIds };
     const id = partId(level, wall.id);
     if (!openings.length && reuseCuts(model, id, roomIds)) continue;
-    combine(model.parts, { ...common, id, mark: wall.id, kind: 'wall', boxes: wall.boxes });
+    combine(model.parts, { ...common, id, mark: `Wall ${i + 1}`, kind: 'wall', boxes: wall.boxes });
     insertOpenings(model, level, id, openings);
   }
 }

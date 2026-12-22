@@ -106,8 +106,12 @@ it('cuts entered doors and windows and rejects overlap, unknown walls or out-of-
     dy: 1200,
     dz: 1200,
   });
-  expect(model.parts.find((x) => x.mark === choices['D1-1'])?.boxes).toHaveLength(3);
-  expect(model.parts.find((x) => x.mark === choices['W1-1'])?.boxes).toHaveLength(4);
+  expect(
+    model.parts.find((x) => x.kind === 'wall' && x.id.includes(choices['D1-1']))?.boxes,
+  ).toHaveLength(3);
+  expect(
+    model.parts.find((x) => x.kind === 'wall' && x.id.includes(choices['W1-1']))?.boxes,
+  ).toHaveLength(4);
   for (const f of [{ 'D1-1': 'unknown' }, { 'W1-1sill': '2100' }, { 'W1-1': choices['D1-1'] }]) {
     const bad = await readRooms(page, { ...fields, ...choices, ...f }, initial);
     expect(bad.issues).toContain('position');
@@ -147,8 +151,8 @@ it('filters a single room and checks its own slab plus shared walls with the #50
   expect(visible.some((p) => p.id === 'pipe')).toBe(true);
   const guards = await runPartGuards(model.parts, []);
   if (guards.status !== 'ready') throw Error('guard');
-  const exterior = visible.find((p) => p.mark === 'x:3500:0:4000');
-  const shared = visible.find((p) => p.mark === 'y:0:3500:4000');
+  const exterior = visible.find((p) => p.kind === 'wall' && p.id.includes('x:3500:0:4000'));
+  const shared = visible.find((p) => p.kind === 'wall' && p.id.includes('y:0:3500:4000'));
   expect(guards.byId.get(exterior?.id ?? '')?.openGuards).toEqual([]);
   expect(guards.heldUpBy).toContainEqual({
     id: shared?.id,
