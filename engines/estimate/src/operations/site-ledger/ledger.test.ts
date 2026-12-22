@@ -126,3 +126,30 @@ it.each([
 ] as const)('rejects invalid rows at their field path %o', async (input, path) => {
   expect(await run(input)).toMatchObject({ ok: false, error: { path } });
 });
+
+it('never lets one worker advance reduce what is owed to suppliers or other workers', async () => {
+  const other = { ...worker, id: 'x', name: 'Ram' };
+  const changes = {
+    workers: [worker, other],
+    attendance: [
+      { ...mark, status: 'present', dailyWage: '900' },
+      { ...mark, workerId: 'x', status: 'present', dailyWage: '400' },
+    ],
+    workerPayments: [{ id: 'p', date, workerId: 'w', kind: 'advance', amount: '1500' }],
+    materials: [{ ...bag, amount: '5000', paidAmount: '3000' }],
+    expenses: [{ ...bill, amount: '2000', paidAmount: '1000' }],
+  };
+  expect(await run(changes)).toMatchObject({
+    ok: true,
+    value: { payable: '2800.00', dueToPay: '3400.00', workerAdvance: '600.00' },
+  });
+  // Dues are a position at the end date, so a later start date does not hide them.
+  expect(await run({ ...changes, from: '2026-01-03', to: '2026-01-03' })).toMatchObject({
+    ok: true,
+    value: { payable: '0.00', dueToPay: '3400.00', workerAdvance: '600.00' },
+  });
+  expect(await run({ ...changes, to: '2026-01-01' })).toMatchObject({
+    ok: true,
+    value: { dueToPay: '0.00', workerAdvance: '0.00' },
+  });
+});
