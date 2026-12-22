@@ -1,5 +1,6 @@
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { BarInputs } from './BarInputs.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { MemberInputs } from './MemberInputs.tsx';
 import { MemberRightColumn } from './MemberRightColumn.tsx';
@@ -12,7 +13,7 @@ import { ev3Ui, memberStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
-import { useMemberForm } from './useMemberForm.ts';
+import { focusEditor, useMemberForm } from './useMemberForm.ts';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
@@ -132,7 +133,10 @@ export function MemberEditor({
               planner={p}
               draft={draft}
               lang={lang}
-              onSelectDraft={updateDraft}
+              onSelectDraft={(next) => {
+                updateDraft(next);
+                focusEditor();
+              }}
             />
 
             <form
@@ -149,6 +153,14 @@ export function MemberEditor({
                 errors={errors}
                 warnings={warnings}
                 lang={lang}
+              />
+              <BarInputs
+                draft={draft}
+                change={updateDraft}
+                members={revision?.members ?? []}
+                lang={lang}
+                busy={busy}
+                error={errors.find((e) => e.key === 'bar-review')?.message}
               />
               <label class={styles.confirm}>
                 <input
@@ -181,7 +193,10 @@ export function MemberEditor({
             draft={draft}
             busy={busy}
             lang={lang}
-            onSelectMember={updateDraft}
+            onSelectMember={(next) => {
+              updateDraft(next);
+              focusEditor();
+            }}
             onRemoveMember={(id) => void run(id)}
             onOpenDrawing={p.openDrawingAt}
           />

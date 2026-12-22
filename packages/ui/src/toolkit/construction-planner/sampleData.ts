@@ -205,7 +205,12 @@ export const SAMPLE_SHEETS: SheetMetadata[] = [
 ];
 
 export function createSampleProject(): ConstructionProject {
-  const members = [sampleFooting(), sampleColumn(), sampleBeam(), sampleSlab()];
+  const members = [
+    sampleFooting(),
+    sampleColumn(),
+    { ...sampleBeam(), hangerEnds: 'straight' as const },
+    { ...sampleSlab(), mainBarsRunAlong: 'width' as const },
+  ];
   const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -232,6 +237,7 @@ export function createSampleProject(): ConstructionProject {
         revisionNumber: 1,
         createdAt: '2026-11-15T08:00:00.000Z',
         comment: 'Initial structural design intake',
+        plannerVersion: 2,
         members,
       },
     ],

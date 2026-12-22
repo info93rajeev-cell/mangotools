@@ -1,235 +1,129 @@
 import type { ConstructionProject } from '@mangotools/runtime';
-import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
+import { dimLabel, displayedShape, fieldValue, header, rowNotes } from './barReview.ts';
+
 import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { drawingLinksForMember } from './memberPreviewHelper.ts';
-import { QuantityValue } from './QuantityValue.tsx';
-import { formatBbsValue } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
-import { shapeDimensionLabel } from './reportLabels.ts';
-import { reportStrings as t } from './reportStrings.ts';
 import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 export const SCREEN_BBS_COLUMNS = BBS_COLUMNS.filter(([key]) => key !== 'memberId');
-const CARD_COLUMNS = SCREEN_BBS_COLUMNS.filter(([key]) =>
-  [
-    'memberLabel',
-    'diameterMm',
-    'singleBarCuttingLengthMm',
-    'totalBarCount',
-    'totalLengthM',
-    'totalWeightKg',
-  ].includes(key),
-);
+const primary = [
+  'barMark',
+  'memberLabel',
+  'diameterMm',
+  'singleBarCuttingLengthMm',
+  'totalBarCount',
+  'totalLengthM',
+  'totalWeightKg',
+];
+const main = SCREEN_BBS_COLUMNS.filter(([k]) => primary.includes(k));
 
-function MemberDrawingChips({
-  project,
-  memberId,
-  onOpenDrawingMark,
-}: {
-  project: ConstructionProject | null;
-  memberId: string;
-  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-}) {
-  const links = drawingLinksForMember(project, memberId);
-  if (!links.length) return <span>—</span>;
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-      {links.map((chip) => (
-        <button
-          key={chip.drawingId}
-          type="button"
-          class={evCss.chipBtn}
-          onClick={() => onOpenDrawingMark?.(chip.drawingId, memberId)}
-        >
-          <Icon name="file-text" />
-          <span>{chip.sheetNumber}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function BbsSchedule({
-  output,
-  project = null,
-  lang = 'en',
-  onOpenDrawingMark,
-}: {
-  output: SavedOutput;
+interface Options {
   project?: ConstructionProject | null;
   lang?: SiteLanguage;
   onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-}) {
+}
+interface Row extends Options {
+  item: BbsItem;
+  mobile?: boolean;
+}
+
+export function BbsSchedule({ output, ...options }: Options & { output: SavedOutput }) {
+  const lang = options.lang ?? 'en';
+  const title = reportStr('bbs', lang);
   return (
     <>
-      <DesktopSchedule
-        output={output}
-        project={project}
-        lang={lang}
-        onOpenDrawingMark={onOpenDrawingMark}
-      />
-      <BbsCards
-        output={output}
-        project={project}
-        lang={lang}
-        onOpenDrawingMark={onOpenDrawingMark}
-      />
+      <section class={styles.schedule}>
+        <table>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              {main.map(([k, label]) => (
+                <th key={k} scope="col">
+                  {header(label, lang)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {output.bbsItems.map((item) => (
+            <tbody key={item.memberId + '-' + item.barMark}>
+              <tr>
+                {main.map(([key]) => (
+                  <td key={key} data-value={item[key]} title={item[key]}>
+                    {fieldValue(item, key, lang)}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td colSpan={main.length}>
+                  <Details item={item} {...options} />
+                </td>
+              </tr>
+            </tbody>
+          ))}
+        </table>
+      </section>
+      <section class={styles.cards} aria-label={title}>
+        {output.bbsItems.map((item) => (
+          <article key={item.memberId + '-' + item.barMark}>
+            <h3>{item.barMark}</h3>
+            <Details mobile item={item} {...options} />
+          </article>
+        ))}
+      </section>
     </>
   );
 }
 
-function DesktopSchedule({
-  output,
-  project,
-  lang,
-  onOpenDrawingMark,
-}: {
-  output: SavedOutput;
-  project: ConstructionProject | null;
-  lang: SiteLanguage;
-  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-}) {
-  return (
-    <section
-      aria-label={reportStr('bbs', lang)}
-      class={`${styles.scroll} ${styles.schedule}`}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to horizontal schedule.
-      tabIndex={0}
-    >
-      <table>
-        <caption>{reportStr('bbs', lang)}</caption>
-        <thead>
-          <tr>
-            {SCREEN_BBS_COLUMNS.map(([key, label]) => (
-              <th key={key} scope="col">
-                {label}
-              </th>
-            ))}
-            <th scope="col">{reportStr('shape', lang)}</th>
-            <th scope="col">{reportStr('dimensions', lang)}</th>
-            <th scope="col">{studioText(ev3Ui.openDrawingCol, lang)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {output.bbsItems.map((item) => (
-            <BbsRow
-              key={`${item.memberId}-${item.barMark}`}
-              item={item}
-              project={project}
-              lang={lang}
-              onOpenDrawingMark={onOpenDrawingMark}
-            />
-          ))}
-        </tbody>
-      </table>
-    </section>
+function Details({ item, project, lang = 'en', mobile, onOpenDrawingMark }: Row) {
+  const shape = displayedShape(item.shapeDetails);
+  const dims = item.shapeDetails.dimensionsMm;
+  const columns = SCREEN_BBS_COLUMNS.filter(([key]) =>
+    mobile ? key !== 'barMark' : !primary.includes(key),
   );
-}
-
-function BbsCards({
-  output,
-  project,
-  lang,
-  onOpenDrawingMark,
-}: {
-  output: SavedOutput;
-  project: ConstructionProject | null;
-  lang: SiteLanguage;
-  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-}) {
+  const links = drawingLinksForMember(project ?? null, item.memberId);
   return (
-    <section class={styles.cards} aria-label={reportStr('bbs', lang)}>
-      {output.bbsItems.map((item) => (
-        <article key={`${item.memberId}-${item.barMark}`}>
-          <h3>{item.barMark}</h3>
-          <BarShapeSvg
-            shapeType={item.shapeDetails.shapeType}
-            dimensionsMm={item.shapeDetails.dimensionsMm}
-            lang={lang}
-            compact
-          />
-          <dl>
-            {CARD_COLUMNS.map(([key, label]) => (
-              <div key={key}>
-                <dt>{label}</dt>
-                <dd data-value={item[key]} title={item[key]}>
-                  {formatBbsValue(key, item[key])}
-                </dd>
-              </div>
-            ))}
-            <div>
-              <dt>{t.shape}</dt>
-              <dd>{shapeLabel(item.shapeDetails.shapeType, lang)}</dd>
-            </div>
-          </dl>
-          <ShapeDimensions item={item} />
-          <div style={{ marginTop: '8px' }}>
-            <MemberDrawingChips
-              project={project}
-              memberId={item.memberId}
-              onOpenDrawingMark={onOpenDrawingMark}
-            />
+    <div class={styles.barDetails}>
+      <div>
+        <BarShapeSvg shapeType={shape} dimensionsMm={dims} lang={lang} />
+        <strong>{shapeLabel(shape, lang)}</strong>
+        {Object.entries(dims).map(([key, value]) => (
+          <div key={key}>
+            {dimLabel(key, lang)}: {value}
           </div>
-        </article>
-      ))}
-    </section>
-  );
-}
-
-function BbsRow({
-  item,
-  project,
-  lang,
-  onOpenDrawingMark,
-}: {
-  item: BbsItem;
-  project: ConstructionProject | null;
-  lang: SiteLanguage;
-  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-}) {
-  return (
-    <tr>
-      {SCREEN_BBS_COLUMNS.map(([key]) => (
-        <td key={key} data-value={item[key]} title={item[key]}>
-          {formatBbsValue(key, item[key])}
-        </td>
-      ))}
-      <td>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <BarShapeSvg
-            shapeType={item.shapeDetails.shapeType}
-            dimensionsMm={item.shapeDetails.dimensionsMm}
-            lang={lang}
-            compact
-          />
-          <span>{item.shapeDetails.shapeType}</span>
-        </div>
-      </td>
-      <td>
-        <ShapeDimensions item={item} />
-      </td>
-      <td>
-        <MemberDrawingChips
-          project={project}
-          memberId={item.memberId}
-          onOpenDrawingMark={onOpenDrawingMark}
-        />
-      </td>
-    </tr>
-  );
-}
-
-function ShapeDimensions({ item }: { item: BbsItem }) {
-  return (
-    <div>
-      {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
-        <div key={key}>
-          {shapeDimensionLabel(key)}: <QuantityValue value={value} decimals={0} />
-        </div>
-      ))}
+        ))}
+      </div>
+      <div>
+        <dl>
+          {columns.map(([key, label]) => (
+            <div key={key}>
+              <dt>{header(label, lang)}</dt>
+              <dd data-value={item[key]} title={item[key]}>
+                {fieldValue(item, key, lang)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <strong>{rowNotes(item, lang)}</strong>
+        {links.length > 0 && (
+          <div>
+            {studioText(ev3Ui.openDrawingCol, lang)}{' '}
+            {links.map((s) => (
+              <button
+                key={s.drawingId}
+                type="button"
+                class={evCss.chipBtn}
+                onClick={() => onOpenDrawingMark?.(s.drawingId, item.memberId)}
+              >
+                {s.sheetNumber}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

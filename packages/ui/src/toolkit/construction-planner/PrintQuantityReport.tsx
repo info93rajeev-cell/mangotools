@@ -1,4 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { memberNotes } from './barReview.ts';
 import { PrintBbsSchedule } from './PrintBbsSchedule.tsx';
 import css from './printReport.module.css';
 import { printProvenance } from './printReport.ts';
@@ -25,6 +26,11 @@ export function PrintQuantityReport({ project }: { project: ConstructionProject 
       <PrintRevisionHeader project={project} />
       <p>{t.review}</p>
       <QuantityReport output={revision.calculationOutput} includeSchedule={false} />
+      {revision.members.map((m) => (
+        <p key={m.id}>
+          <strong>{m.label}</strong> · {memberNotes(project, revision, m.id)}
+        </p>
+      ))}
       <PrintBbsSchedule output={revision.calculationOutput} />
       <footer class={css.signatures}>
         {[t.prepared, t.checked, t.approved].map((label) => (

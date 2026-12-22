@@ -1,4 +1,6 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { displayedShape, memberNotes, rowNotes } from './barReview.ts';
+import { barText } from './barStrings.ts';
 import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { localFileDate, projectFileSlug } from './projectFileName.ts';
 import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
@@ -38,6 +40,7 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     t.projectName,
     t.revision,
     ...BBS_COLUMNS.map(([, label]) => label),
+    barText('details'),
     t.shape,
     t.dimensions,
     ...PROVENANCE_COLUMNS,
@@ -47,7 +50,8 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     project.name,
     String(revisionNumber),
     ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
-    item.shapeDetails.shapeType,
+    [memberNotes(project, revision, item.memberId), rowNotes(item)].filter(Boolean).join(' · '),
+    displayedShape(item.shapeDetails),
     Object.entries(item.shapeDetails.dimensionsMm)
       .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
       .join('; '),

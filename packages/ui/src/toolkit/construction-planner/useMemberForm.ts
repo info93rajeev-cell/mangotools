@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { duplicateMark, queriesFor, withChoices } from './barInputs.ts';
+import { barText } from './barStrings.ts';
 import { addMarkToProjectLinks } from './drawingLinkHelpers.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
@@ -18,6 +20,13 @@ import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
+export function focusEditor() {
+  requestAnimationFrame(() => {
+    const field = document.getElementById('member-label');
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: 'center' });
+  });
+}
 function useMemberDraft(p: Planner, type: MemberType) {
   const standard = p.project?.overview?.rebarStandard ?? '';
   const [draft, setDraft] = useState(() => nextMemberDraft(standard, undefined, type));
@@ -87,8 +96,25 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
     setMessage('');
     try {
       const existing = currentRevision(p.session.project)?.members ?? [];
-      const nextMembers = editedMembers(existing, form.draft, removeId);
-      await saveMemberRevision(p.session, nextMembers);
+      if (
+        !removeId &&
+        duplicateMark(existing, form.draft) &&
+        !window.confirm(barText('duplicate', p.siteLang))
+      )
+        return;
+      const nextMembers = withChoices(
+        editedMembers(existing, form.draft, removeId),
+        form.draft,
+        p.siteLang,
+      );
+      const queries = queriesFor(
+        currentRevision(p.session.project)?.memberQueries,
+        existing,
+        nextMembers,
+        form.draft,
+        removeId,
+      );
+      await saveMemberRevision(p.session, nextMembers, queries);
       if (!removeId) await syncSavedMemberLinks(p, nextMembers, form.draft.id, existing);
       form.setDraft(form.resetDraft());
       setMessage(memberStr('saved', p.siteLang));
@@ -111,7 +137,11 @@ export function useMemberForm(p: Planner, type: MemberType) {
 
   useEffect(() => {
     if (p.editingMember && p.editingMember.memberType === type) {
-      setDraft(draftFromMember(p.editingMember));
+      setDraft({
+        ...draftFromMember(p.editingMember),
+        query: currentRevision(p.project)?.memberQueries?.[p.editingMember.id],
+      });
+      focusEditor();
       p.setEditingMember(null);
       return;
     }
@@ -132,7 +162,11 @@ export function useMemberForm(p: Planner, type: MemberType) {
   }, [p.editingMember, p.pendingNewMember, p.setEditingMember, setDraft, type]);
 
   const updateDraft = (next: MemberDraft) => {
-    form.setDraft(next);
+    form.setDraft(
+      next.id && next.query === undefined
+        ? { ...next, query: currentRevision(p.project)?.memberQueries?.[next.id] ?? '' }
+        : next,
+    );
     action.clear();
   };
   return { ...form, ...action, updateDraft, warnings: memberWarnings(form.draft, p.siteLang) };

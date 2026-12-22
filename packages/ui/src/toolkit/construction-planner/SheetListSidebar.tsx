@@ -56,7 +56,7 @@ function SheetRowItem({
           {sheet.title ?? sheet.fileName}
         </span>
         <span class={wsCss.sheetSubLine}>
-          {sheet.revision ?? 'R1'}
+          {sheet.revision || '—'}
           {count > 0 ? ` · ${count} ${countWord}` : ''}
         </span>
       </span>

@@ -2,13 +2,14 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
 import { BbsSchedule } from './BbsSchedule.tsx';
+import { displayedShape } from './barReview.ts';
 import type { SavedOutput } from './bbsReport.ts';
 import { DiameterDonutSvg } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
 import { formatQuantity } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
-import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import { ev3Ui, memberStr, reportStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
 
@@ -61,8 +62,9 @@ function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLan
     Record<string, string>
   >();
   for (const item of output.bbsItems) {
-    if (!uniqueShapes.has(item.shapeDetails.shapeType)) {
-      uniqueShapes.set(item.shapeDetails.shapeType, item.shapeDetails.dimensionsMm);
+    const shape = displayedShape(item.shapeDetails);
+    if (!uniqueShapes.has(shape)) {
+      uniqueShapes.set(shape, item.shapeDetails.dimensionsMm);
     }
   }
   if (uniqueShapes.size === 0) return null;
@@ -160,7 +162,7 @@ export function QuantityReport({
               reportStr('tonnes', lang),
             ]}
             rows={output.summaryByMemberType.map((s) => [
-              s.memberType.charAt(0).toUpperCase() + s.memberType.slice(1),
+              memberStr(s.memberType, lang),
               s.concreteVolumeM3,
               s.totalRebarWeightKg,
               s.totalRebarWeightTonnes,
