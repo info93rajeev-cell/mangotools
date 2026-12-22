@@ -81,7 +81,12 @@ export const siteMoneyStrings = {
   tabFirstBudget: { hi: 'पहला बजट अनुमान', en: 'First budget estimate' },
   totalCostLabel: { hi: 'कुल खर्च (लागत)', en: 'Total cost' },
   cashPaidLabel: { hi: 'नकद भुगतान', en: 'Cash paid' },
-  payableLabel: { hi: 'बकाया (देना बाकी)', en: 'Payable balance' },
+  payableLabel: { hi: 'बकाया (देना बाकी)', en: 'Still to pay' },
+  workerAdvanceLabel: { hi: 'मज़दूरों के पास एडवांस', en: 'Advance with workers' },
+  workerAdvanceNote: {
+    hi: 'एडवांस मज़दूर की आगे की मज़दूरी में कटेगा। यह दुकानदार के बकाया से नहीं घटाया गया है।',
+    en: 'The advance comes off that worker’s future wages. It is not taken off what you owe others.',
+  },
   budgetLeftLabel: { hi: 'बचा बजट', en: 'Budget remaining' },
   labourSplitLabel: { hi: 'मज़दूरी खर्च', en: 'Labour cost' },
   materialSplitLabel: { hi: 'सामान खर्च', en: 'Material cost' },

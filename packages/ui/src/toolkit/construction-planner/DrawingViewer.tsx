@@ -57,6 +57,7 @@ function useDrawingViewerController(props: Props) {
   const ws = useDrawingWorkspace(project, drawing?.id, nav.page, props.onUpdateProject);
   const proposals = useDrawingProposals({
     drawingId: drawing?.id,
+    sheetNumber: drawing?.sheetNumber,
     page: nav.page,
     pdf: source.pdf,
     imageUrl: source.imageUrl,

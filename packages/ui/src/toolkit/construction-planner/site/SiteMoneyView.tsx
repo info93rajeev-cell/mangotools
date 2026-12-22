@@ -6,6 +6,7 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
+import { LedgerSummaryCards } from './SiteMoneySummary.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
   attendanceCsv,
@@ -27,60 +28,6 @@ import type { SiteLanguage } from './siteStrings.ts';
 import { floorLabel, stageTemplateById } from './stageStrings.ts';
 
 type MoneySubTab = 'spending' | 'first-budget';
-
-function LedgerSummaryCards({
-  ledgerRes,
-  hasBudget,
-  lang,
-}: {
-  ledgerRes: EngineResponse<SiteLedgerOutput> | null;
-  hasBudget: boolean;
-  lang: SiteLanguage;
-}) {
-  const out = ledgerRes?.ok ? ledgerRes.output : null;
-  return (
-    <section class={css.summaryPanel} aria-labelledby="money-summary-heading">
-      <h3 id="money-summary-heading" class={css.summaryPanelTitle}>
-        {my.tabSpending[lang]}
-      </h3>
-      {ledgerRes && !ledgerRes.ok && (
-        <InlineAlert tone="danger" role="alert">
-          <p>{ledgerRes.errorMessage}</p>
-        </InlineAlert>
-      )}
-      <div class={css.kpiGrid}>
-        <div class={css.kpiCard}>
-          <span class={css.kpiLabel}>{my.totalCostLabel[lang]}</span>
-          <strong class={css.kpiValue}>{out ? formatInr(out.totalCost) : '—'}</strong>
-        </div>
-        <div class={css.kpiCard}>
-          <span class={css.kpiLabel}>{my.cashPaidLabel[lang]}</span>
-          <strong class={css.kpiValue}>{out ? formatInr(out.cashPaid) : '—'}</strong>
-        </div>
-        <div class={css.kpiCard}>
-          <span class={css.kpiLabel}>{my.payableLabel[lang]}</span>
-          <strong class={css.kpiValue}>{out ? formatInr(out.payable) : '—'}</strong>
-        </div>
-        {hasBudget && (
-          <div class={css.kpiCard}>
-            <span class={css.kpiLabel}>{my.budgetLeftLabel[lang]}</span>
-            <strong class={css.kpiValue}>
-              {out?.budgetRemaining ? formatInr(out.budgetRemaining) : '—'}
-            </strong>
-          </div>
-        )}
-      </div>
-      <div class={css.workerRowCard}>
-        <p class={css.stageDateLine}>
-          {my.labourSplitLabel[lang]}: <strong>{out ? formatInr(out.labour) : '—'}</strong> ·{' '}
-          {my.materialSplitLabel[lang]}: <strong>{out ? formatInr(out.material) : '—'}</strong> ·{' '}
-          {my.otherSplitLabel[lang]}: <strong>{out ? formatInr(out.expense) : '—'}</strong>
-        </p>
-      </div>
-      <p class={css.leadText}>{my.wageNotExtraNote[lang]}</p>
-    </section>
-  );
-}
 
 function ExpensesListCard({
   site,
