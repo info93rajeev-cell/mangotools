@@ -1,0 +1,11 @@
+id: 001-office
+operation: civil.building.dxf-plan@1
+source:
+  type: hand-verified
+  citation: "Issue #513. Hand drawn 4000 mm square, paired 200 mm wall faces. Clear side 4000 minus 400 mm."
+input: {"level":0,"layers":[{"layer":"A","role":"walls"}],"area":{"min":{"x":"0","y":"0"},"max":{"x":"4000","y":"4000"}},"known":{"confirmed":true,"drawingLength":"4","actualMm":"4"},"heights":{"baseMm":"0","wallMm":"3048","doorMm":"2134","windowSize":{"sillMm":"914","headMm":"2134"},"confirmed":true},"text":"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n0\n20\n0\n11\n4000\n21\n0\n0\nLINE\n8\nA\n10\n4000\n20\n0\n11\n4000\n21\n4000\n0\nLINE\n8\nA\n10\n4000\n20\n4000\n11\n0\n21\n4000\n0\nLINE\n8\nA\n10\n0\n20\n4000\n11\n0\n21\n0\n0\nLINE\n8\nA\n10\n200\n20\n200\n11\n3800\n21\n200\n0\nLINE\n8\nA\n10\n3800\n20\n200\n11\n3800\n21\n3800\n0\nLINE\n8\nA\n10\n3800\n20\n3800\n11\n200\n21\n3800\n0\nLINE\n8\nA\n10\n200\n20\n3800\n11\n200\n21\n200\n0\nTEXT\n8\nTEXT\n10\n1000\n20\n1000\n1\nOFFICE\n0\nENDSEC\n0\nEOF"}
+match: subset
+expected:
+  rooms:
+    - {id: "dxf:0:200:200:3800:3800", name: OFFICE, level: 0, box: {x: 200, y: 200, z: 0, dx: 3600, dy: 3600, dz: 3048}, shared: false, outside: false, door: false, differs: false}
+expectedWarnings: [CIVIL_ESTIMATION_AID_ONLY, CIVIL_LOCAL_PRACTICE_VARIES, CIVIL_NOT_PROFESSIONAL_REPLACEMENT, CIVIL_VERIFY_BEFORE_CONSTRUCTION]

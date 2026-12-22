@@ -20,6 +20,20 @@ const DEVICE = {
   webkit: devices['Desktop Safari'],
 } as const;
 
+/** The planner guide opens by itself for new people. Only its own spec starts without this. */
+const tourAlreadySeen = (origin: string) => ({
+  cookies: [],
+  origins: [
+    {
+      origin,
+      localStorage: ['owner', 'engineer'].map((role) => ({
+        name: `construction-tour-v1:${role}`,
+        value: '1',
+      })),
+    },
+  ],
+});
+
 function use(browser: string, baseURL: string): Project['use'] {
   const device = DEVICE[browser as keyof typeof DEVICE];
   if (!device) throw new Error(`Unknown browser "${browser}" in PW_BROWSERS.`);
@@ -27,7 +41,7 @@ function use(browser: string, baseURL: string): Project['use'] {
     browser === 'chromium' && chromiumPath
       ? { launchOptions: { executablePath: chromiumPath } }
       : {};
-  return { ...device, ...launch, baseURL };
+  return { ...device, ...launch, baseURL, storageState: tourAlreadySeen(baseURL) };
 }
 
 const perBrowser = (
