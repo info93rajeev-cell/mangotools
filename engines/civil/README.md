@@ -97,7 +97,13 @@ The test house samples use pdf.js 6.5.438 getTextContent on page 1, nonblank ite
 x = transform[4] / page width, y = 1 − (transform[5] + height) / page height, and fractional
 width and height rounded with the positions to seven places.
 
+`civil.drawing.grid-layout@1` uses the same page fractions as part-tags. Positions start at the first numbered or lettered label even on reversed drawings. Millimetres are decimal strings. Correct labels with corrections.lines or supply corrections.spacing by axis, from, to and distanceMm. Missing distances remain null. Check ready and issues before confirming. A common page scale is checked within 1% for text alignment only. No dimension is inferred from pixels.
+
+`civil.building.part-boxes@1` reads a confirmed grid, accepted page boxes, member sizes and levels in whole mm strings. The first label is the origin. Footing depth is to the underside from plinth. Floor top is the column base and beam top is an absolute elevation. The slab top is one storey above the base. Column width runs along x. Supply previously placed column boxes as supports when working sheet by sheet. Crossing marks must be within 22% of the adjacent bay. Ambiguous supports, sizes or placements require review. A beam uses the clear distance between column faces and reports differences from the written length. Output boxes use the whole-number BuildBox format.
+
 ## Changelog
+- CP-17 — Place accepted structural marks on a checked grid (#498).
+- CP-17 — Read written grid spacing from plan text (#498).
 - CP-17 — Suggest part marks from CAD PDF text and flag schedule rows (#489).
 - CP-9c — added explicit per-group laps and their length, weight and rounding impact.
 - CP-9b — added measured hanger ends and a separate optional column dowel group.
