@@ -11,6 +11,7 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { OpenFaultsTodayCard } from './OpenFaultsTodayCard.tsx';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
@@ -141,6 +142,7 @@ export function SiteTodayHome({
           onOpenTab={onOpenTab}
           onOpenBackup={onOpenBackup}
         />
+        <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
         <section class={css.heroStage} aria-labelledby="today-empty-plan">
           <h2 id="today-empty-plan" class={css.heroHeading}>
             {pickText(s.noPlanYetTitle, lang)}
@@ -168,6 +170,7 @@ export function SiteTodayHome({
         onOpenTab={onOpenTab}
         onOpenBackup={onOpenBackup}
       />
+      <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
       <CurrentStageHero
         role={site.role}
         plan={site.plan}

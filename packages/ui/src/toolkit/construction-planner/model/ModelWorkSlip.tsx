@@ -3,6 +3,7 @@ import type { SiteLanguage } from '../site/siteStrings.ts';
 import { usePlannerDialog } from '../usePlannerDialog.ts';
 import { formatIsoDate } from './modelActions.ts';
 import { modelText } from './modelStrings.ts';
+import { partFaultStrings as fs } from './partFaultStrings.ts';
 import css from './workSlip.module.css';
 import {
   shareWorkSlip,
@@ -160,6 +161,27 @@ export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSl
             items={slip.tomorrow}
             lang={lang}
           />
+          {slip.openFaults.length > 0 && (
+            <section>
+              <h3 class={css.sectionHeading}>
+                ⚠ {fs.workSlipHeading[lang]} ({slip.openFaults.length})
+              </h3>
+              <ul class={css.list}>
+                {slip.openFaults.map((f) => (
+                  <li key={f.id} class={css.item}>
+                    <div class={css.itemTitle}>
+                      {f.mark ? `${f.mark}: ` : ''}
+                      {f.description}
+                    </div>
+                    <p class={css.blocked}>
+                      {f.status}
+                      {f.dueDate ? ` · ${fs.duePrefix[lang]}${formatIsoDate(f.dueDate)}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
         <p class={css.footerNote}>{modelText(ws.footerNote, lang)}</p>
       </div>

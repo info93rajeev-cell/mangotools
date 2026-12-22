@@ -1,7 +1,9 @@
 import {
   BUILD_PART_STEPS,
+  type BuildModel,
   type BuildPart,
   type BuildRoom,
+  type PartFault,
   type SiteRole,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
@@ -12,12 +14,15 @@ import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './modelStrings.ts';
 
 import { PartActionForm } from './PartActionForm.tsx';
+import { PartFaultsPanel } from './PartFaultsPanel.tsx';
+import { openFaultGuardWarning } from './partFaults.ts';
 import { workText } from './roomWorkStrings.ts';
 import { PhotoList } from './StepPhotos.tsx';
 export interface ModelPartPanelProps {
   part: BuildPart | null;
   allParts: BuildPart[];
   rooms: BuildRoom[];
+  faults?: readonly PartFault[];
   lang: SiteLanguage;
   role: SiteRole;
   busy: boolean;
@@ -32,6 +37,7 @@ export interface ModelPartPanelProps {
   }) => Promise<void>;
   onUndo: (partId: string, photoStepId?: string) => Promise<void>;
   onToggleTomorrow: (partId: string) => Promise<void>;
+  onUpdateModel?: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
 }
 
 function PartFacts({ part, lang }: { part: BuildPart; lang: SiteLanguage }) {
@@ -142,10 +148,16 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
 
   const steps = BUILD_PART_STEPS[part.kind];
   const doneCount = part.log.length;
-  const guard =
+  const baseGuard =
     doneCount < steps.length
       ? describePartGuard(part, allParts, rooms, props.guards, lang)
       : { blocked: false, message: '', note: '', hardLock: false };
+  const faultGuard = openFaultGuardWarning(part, allParts, props.faults, lang);
+  const guard = {
+    ...baseGuard,
+    blocked: baseGuard.blocked || faultGuard.blocked,
+    message: [baseGuard.message, faultGuard.message].filter(Boolean).join(' · '),
+  };
   const zoneText = zoneLabel(String(part.level), allParts, lang);
 
   return (
@@ -186,6 +198,15 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
         onWarn={setWarnText}
       />
       <PartHistoryList part={part} role={role} lang={lang} />
+      {props.onUpdateModel && (
+        <PartFaultsPanel
+          part={part}
+          faults={props.faults}
+          lang={lang}
+          busy={busy}
+          onUpdateModel={props.onUpdateModel}
+        />
+      )}
     </aside>
   );
 }
