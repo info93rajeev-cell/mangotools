@@ -5,16 +5,41 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
 }
-.picker label {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 8px 0;
 }
-.picker input {
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The real control covers the button, so touch, keyboard and screen readers keep working. */
+.choice input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.picker:disabled .choice {
+  opacity: 0.55;
 }
 .picker p {
   font-size: 0.875rem;

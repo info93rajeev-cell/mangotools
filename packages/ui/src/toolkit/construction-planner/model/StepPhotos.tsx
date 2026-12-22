@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { Icon } from '../../../primitives/Icon.tsx';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { targetSize } from './photoSize.ts';
 import { photoText } from './photoStrings.ts';
@@ -102,9 +103,10 @@ export function PhotoPicker({
       <legend>{t('title')}</legend>
       <p>{t('local')}</p>
       {draft.photos.length < 3 && (
-        <>
-          <label>
-            {t('camera')}
+        <div class={css.choices}>
+          <label class={css.choice}>
+            <Icon name="camera" />
+            <span>{t('camera')}</span>
             <input
               type="file"
               accept="image/*"
@@ -112,8 +114,9 @@ export function PhotoPicker({
               onChange={(e) => void draft.add(e.currentTarget)}
             />
           </label>
-          <label>
-            {t('gallery')}
+          <label class={css.choice}>
+            <Icon name="images" />
+            <span>{t('gallery')}</span>
             <input
               type="file"
               accept="image/*"
@@ -121,7 +124,7 @@ export function PhotoPicker({
               onChange={(e) => void draft.add(e.currentTarget)}
             />
           </label>
-        </>
+        </div>
       )}
       {draft.reading && <p role="status">{t('busy')}</p>}
       {draft.error && <p role="alert">{t(draft.error)}</p>}
