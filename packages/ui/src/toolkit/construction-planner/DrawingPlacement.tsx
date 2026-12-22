@@ -4,11 +4,9 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import {
   applyPositions,
-  checkPositions,
   type Fields,
   gapKey,
   type Layout,
-  modelInput,
   type Placement,
   readLayout,
   readPage,
@@ -17,6 +15,8 @@ import {
 import { PlacementReview } from './PlacementReview.tsx';
 import css from './placement.module.css';
 import { placementText } from './placementStrings.ts';
+import { SheetLevels } from './SheetLevels.tsx';
+import { keys, placeFloors, savedHeights, storeHeights } from './sheetHeights.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 interface Props {
@@ -28,10 +28,53 @@ interface Props {
   project: ConstructionProject;
   update: (fn: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
 }
+
+function useLevelForm(p: Props, reset: () => void) {
+  const [levels, setLevels] = useState([p.level]);
+  const choices = [...new Set(p.parts.map((part) => part.level))].sort((a, b) => a - b);
+  const parts = p.parts.filter((part) => levels.includes(part.level));
+  const [values, setValues] = useState<Fields>(() => savedHeights(p.project.sheetHeights));
+  function edit(key: string, value: string) {
+    reset();
+    setValues({ ...values, [key]: value });
+  }
+  function resetLevel(n: number) {
+    reset();
+    const next = { ...values };
+    for (const k of keys) delete next[n + k];
+    setValues(next);
+  }
+  function toggle(n: number) {
+    reset();
+    if (levels.includes(n)) resetLevelFromSaved(n);
+    setLevels(
+      levels.includes(n) ? levels.filter((l) => l !== n) : [...levels, n].sort((a, b) => a - b),
+    );
+  }
+  function resetLevelFromSaved(n: number) {
+    const next = { ...values };
+    const saved = savedHeights(p.project.sheetHeights);
+    for (const k of keys) {
+      delete next[n + k];
+      if (saved[n + k]) next[n + k] = saved[n + k];
+    }
+    setValues(next);
+  }
+  return {
+    levels,
+    choices,
+    parts,
+    toggle,
+    resetLevel,
+    values,
+    edit,
+  };
+}
 function usePlacement(p: Props) {
+  const form = useLevelForm(p, reset);
+  const { values, parts } = form;
   const [page, setPage] = useState<TextPage>();
   const [grid, setGrid] = useState<Layout>();
-  const [values, setValues] = useState<Fields>({});
   const [review, setReview] = useState<{ snapshot: ConstructionProject; result: Placement }>();
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,8 +93,7 @@ function usePlacement(p: Props) {
       setGrid(found);
       setPage(text);
       if (!grid || !found.ready) return;
-      const input = modelInput(p.project, p.parts, p.level, found, values);
-      const result = await checkPositions(input);
+      const result = await placeFloors(p.project, parts, found, values);
       setReview({ snapshot: p.project, result });
     } catch {
       setStatus('failed');
@@ -63,7 +105,10 @@ function usePlacement(p: Props) {
     if (!review || !checked || busy) return;
     setBusy(true);
     try {
-      await p.update((current) => applyPositions(current, review.snapshot, review.result));
+      await p.update((current) => ({
+        ...applyPositions(current, review.snapshot, review.result),
+        sheetHeights: storeHeights(values),
+      }));
       reset();
       setStatus('saved');
     } catch {
@@ -73,19 +118,15 @@ function usePlacement(p: Props) {
       setBusy(false);
     }
   }
-  function edit(key: string, value: string) {
-    reset();
-    setValues({ ...values, [key]: value });
-  }
-  return { grid, values, review, status, busy, checked, confirm, run, save, edit };
+  return { ...form, grid, values, review, status, busy, checked, confirm, run, save };
 }
 type State = ReturnType<typeof usePlacement>;
 
-function GridFields({ form, level, lang }: { form: State; level: number; lang: SiteLanguage }) {
+function GridFields({ form, lang }: { form: State; lang: SiteLanguage }) {
   const { grid, values, edit } = form;
   if (!grid) return null;
   const t = (key: string) => placementText(key, lang);
-  const keys = level === -1 ? ['foundationDepthMm'] : ['floorTopMm', 'storeyHeightMm', 'beamTopMm'];
+
   return (
     <>
       {(['x', 'y'] as const).map((axis) => (
@@ -93,7 +134,7 @@ function GridFields({ form, level, lang }: { form: State; level: number; lang: S
           <strong>{axis.toUpperCase()} · </strong>
           {grid.lines
             .filter((l) => l.axis === axis)
-            .map((l) => l.label + ' = ' + (l.positionMm ?? '?'))
+            .map((l) => `${l.label} = ${l.positionMm ?? '?'}`)
             .join(' · ')}{' '}
           mm
         </div>
@@ -117,20 +158,6 @@ function GridFields({ form, level, lang }: { form: State; level: number; lang: S
             />
           </label>
         ))}
-        {keys.map((k) => (
-          <label key={k}>
-            {t(k)}
-            <input
-              required
-              type="number"
-              min={k === 'floorTopMm' ? 0 : 1}
-              max="1000000"
-              step="1"
-              value={values[k] ?? ''}
-              onInput={(e) => edit(k, e.currentTarget.value)}
-            />
-          </label>
-        ))}
       </div>
     </>
   );
@@ -139,11 +166,11 @@ function GridFields({ form, level, lang }: { form: State; level: number; lang: S
 export function DrawingPlacement(p: Props) {
   const form = usePlacement(p);
   const t = (key: string) => placementText(key, p.lang);
-  const title = p.level < 0 ? t('foundation') : t('level') + ' ' + p.level;
+  const title = form.levels.map((l) => (l < 0 ? t('foundation') : `${t('level')} ${l}`)).join(', ');
   return (
     <details class={css.panel}>
       <summary>
-        {t('start')} · {title} ({p.parts.length})
+        {t('start')} · {title} ({form.parts.length})
       </summary>
       <p>{t('help')}</p>
       <form
@@ -153,13 +180,16 @@ export function DrawingPlacement(p: Props) {
         }}
       >
         <fieldset disabled={form.busy}>
-          <GridFields form={form} level={p.level} lang={p.lang} />
-          <Button type="submit" disabled={form.busy}>
+          <GridFields form={form} lang={p.lang} />
+          {form.grid && <SheetLevels {...form} lang={p.lang} />}
+          <Button type="submit" disabled={form.busy || !form.parts.length}>
             {t(form.grid ? 'review' : 'read')}
           </Button>
         </fieldset>
       </form>
-      {form.review && <PlacementReview lang={p.lang} parts={p.parts} result={form.review.result} />}
+      {form.review && (
+        <PlacementReview lang={p.lang} parts={form.parts} result={form.review.result} />
+      )}
       {!!form.review?.result.placed.length && (
         <>
           <label class={css.confirm}>

@@ -72,6 +72,7 @@ export interface ConstructionProject {
   site?: SiteManagement;
   /** Where each member is drawn, its stage and the pieces done. Kept outside revisions. */
   memberLinks?: MemberSiteLink[];
+  sheetHeights?: import('./schemas.ts').SheetHeights;
   buildModel?: BuildModel;
   overview?: ProjectOverview;
   schemaVersion: number;

@@ -93,3 +93,7 @@ Atomic normal drawing saves (#377): ProjectStore.saveProject accepts an optional
 Construction provenance (#432): IndexedDB and backup schema v2 preserve optional, immutable engine and reference-data versions on saved revisions. The v1 migration changes the project format without assigning versions to historical calculations, altering their results or rewriting drawing binaries. JSON imports still accept v1 backups and retain version metadata on copy and replace.
 
 Construction site management: IndexedDB and backup schema v3 add one optional `site` record per project (role, plan inputs, stages, workers, attendance, worker payments, materials, expenses). v1 and v2 projects migrate without a site record and without changes to saved calculations. Amounts are decimal strings, attendance keeps the wage of that day, and totals are never stored. Imports reject unknown keys, impossible dates, unsafe amounts, duplicate ids and attendance for unknown workers. No new dependencies or engine changes.
+
+## Construction Planner #505, shared sheet heights
+
+Optional sheetHeights stores whole millimetres and explicit overrides by floor. Existing projects need no migration.

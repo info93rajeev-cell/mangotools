@@ -427,3 +427,7 @@ Construction project/backup presentation (#398): explicit create/open-backup sta
 Construction drawing workflow (#400): 500% visual zoom with bounded raster memory, fit controls, Ctrl-wheel and pointer panning. Wide screens can show drawings beside the existing mounted member draft. Multiple files retain individual sheet fields and commit atomically; the existing 15MB/file and 25MB serialized-bundle limits are checked before saving.
 
 Construction responsiveness (#402): regression covers Backup / Restore → Escape → Sample Project five times with an existing sample and five times in a fresh profile. On the deployed correction-7 preview all ten responded within three seconds; the reported freeze was not reproduced, so no speculative UI fix was applied. Timing attachments distinguish responsiveness from background calculation completion.
+
+## Construction Planner #505, repeated floors
+
+Choose floors when accepting marks and again when placing the sheet. Footings are accepted once. Enter plinth above ground, storey height and foundation depth below ground. Model elevations remain relative to plinth. Saving positions remembers the defaults and individual overrides. Changing defaults does not move earlier placements until reconfirmed.

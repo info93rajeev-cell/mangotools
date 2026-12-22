@@ -8,7 +8,8 @@ import {
 } from './drawingPartTags.ts';
 import { applyPositions, checkPositions, modelInput, readLayout } from './drawingPlacement.ts';
 import { createSampleProject } from './sampleData.ts';
-import { sampleFooting } from './sampleMembers.ts';
+import { sampleColumn, sampleFooting } from './sampleMembers.ts';
+import { floorFields, placeFloors, savedHeights, storeHeights } from './sheetHeights.ts';
 
 function realWorkerHost(): runtime.WorkerHost {
   const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
@@ -76,6 +77,47 @@ describe('finding parts on a drawing', () => {
     expect(saved.buildModel.parts[0].boxes).toEqual([r.placed[0].box]);
     expect(saved.buildModel.parts[1]).toBe(model.parts[1]);
     expect(() => applyPositions(saved, project, r)).toThrow();
+  });
+  it('accepts and places shared floors once with one foundation and independent overrides', async () => {
+    const items = [
+      item('1', 0.2, 0.1),
+      item('2', 0.6, 0.1),
+      item('A', 0.1, 0.6),
+      item('B', 0.1, 0.2),
+      item('4000', 0.06, 0.4),
+      item('C1', 0.2, 0.6),
+      item('F1', 0.6, 0.6),
+    ];
+    const page = { items, pageWidth: 1000, pageHeight: 1000 };
+    const grid = await readLayout(page, await readLayout(page), { 'x-1-2': '4000' });
+    const { proposals } = await findProposedParts(items, 's-01', 1, size);
+    const project = createSampleProject();
+    project.revisions[0].members = [
+      { ...sampleColumn(), label: 'C1' },
+      { ...sampleFooting(), label: 'F1' },
+    ];
+    const model = acceptProposalsIntoModel(undefined, proposals, [0, 1, 0]);
+    project.buildModel = acceptProposalsIntoModel(model, proposals, [0, 1]);
+    expect(project.buildModel.parts).toHaveLength(3);
+    const fields = {
+      plinthMm: '450',
+      depthMm: '1050',
+      typicalMm: '3000',
+      '0storeyHeightMm': '3100',
+      '1beamTopMm': '6050',
+    };
+    expect(savedHeights(storeHeights(fields))).toEqual(fields);
+    expect(floorFields(fields, 1)).toEqual({
+      foundationDepthMm: '1500',
+      floorTopMm: '3100',
+      beamTopMm: '6050',
+      storeyHeightMm: '3000',
+    });
+    const result = await placeFloors(project, model.parts, grid, fields);
+    expect(result.unplaced).toEqual([]);
+    expect(result.placed.map((x) => x.box.z).sort((a, b) => a - b)).toEqual([-1500, 0, 3100]);
+    const saved = { ...project, sheetHeights: storeHeights(fields) };
+    expect(() => applyPositions(saved, project, result)).toThrow();
   });
   it('says when the page has no text, as in scans', async () => {
     expect(await findProposedParts([], 's-01', 1, size)).toEqual({

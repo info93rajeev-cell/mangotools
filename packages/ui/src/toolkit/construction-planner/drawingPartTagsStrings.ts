@@ -25,11 +25,14 @@ export const partTagStrings = {
     hi: 'हिस्से ढूँढने में दिक्कत आई। दोबारा कोशिश करें या हाथ से मार्क करें।',
     en: 'Finding parts did not work. Try again or mark parts by hand.',
   },
-  floorLabel: { hi: 'यह ड्रॉइंग किस मंज़िल की है?', en: 'Which floor is this drawing for?' },
+  floorLabel: {
+    hi: 'इस शीट की एक या अधिक मंज़िलें चुनें',
+    en: 'Choose one or more floors for this sheet',
+  },
   floorPlaceholder: { hi: 'मंज़िल चुनें', en: 'Choose the floor' },
   chooseFloorFirst: {
-    hi: 'पहले ऊपर से मंज़िल चुनें। एक ही ड्रॉइंग कई मंज़िलों की हो तो हर मंज़िल के लिए दोबारा ढूँढें।',
-    en: 'Choose the floor first. If one drawing serves several floors, find parts again for each floor.',
+    hi: 'पहले इस ड्रॉइंग की एक या अधिक मंज़िलें चुनें। फुटिंग केवल नींव में जुड़ती हैं।',
+    en: 'Choose one or more floors first. Footings go into the foundation only once.',
   },
   partsOnSheet: { hi: 'इस ड्रॉइंग के हिस्से', en: 'Parts on this drawing' },
   tapPartHint: {

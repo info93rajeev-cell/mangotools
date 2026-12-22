@@ -23,12 +23,12 @@ export function useDrawingProposals(opts: {
   const [proposals, setProposals] = useState<ProposedPart[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [finding, setFinding] = useState(false);
-  const [level, setLevel] = useState<number | null>(null);
+  const [level, setLevel] = useState<number[]>([]);
 
   useEffect(() => {
     setProposals([]);
     setStatusMsg('');
-    setLevel(null);
+    setLevel([]);
   }, [drawingId, page]);
 
   const findParts = async () => {
@@ -58,7 +58,7 @@ export function useDrawingProposals(opts: {
   };
 
   const commitAccepted = async (batch: ProposedPart[]) => {
-    const floor = level ?? (batch.every((p) => p.kind === 'footing') ? -1 : null);
+    const floor = level.length ? level : batch.every((p) => p.kind === 'footing') ? -1 : null;
     if (floor === null) return setStatusMsg(partTagText(ps.chooseFloorFirst, lang));
     if (!batch.length || !onUpdateProject) return;
     const ids = new Set(batch.map((p) => p.id));

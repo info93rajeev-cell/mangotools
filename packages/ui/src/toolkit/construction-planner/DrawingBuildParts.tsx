@@ -46,7 +46,7 @@ export function useDrawingBuildParts(
   const level = chosenLevel !== null && levels.includes(chosenLevel) ? chosenLevel : levels[0];
   const parts = all.filter((part) => part.level === level);
   const selected = parts.find((part) => part.id === selectedId) ?? null;
-  return { parts, levels, level, setLevel, selected, select: setSelectedId };
+  return { all, parts, levels, level, setLevel, selected, select: setSelectedId };
 }
 
 export type DrawingBuildParts = ReturnType<typeof useDrawingBuildParts>;

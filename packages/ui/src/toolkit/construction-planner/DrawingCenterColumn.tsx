@@ -253,14 +253,14 @@ function DrawingPartTools({
               page,
               buildParts.level,
               project.currentRevisionNumber,
-              buildParts.parts.length,
+              buildParts.all.length,
             ].join('/')}
             project={project}
             update={onUpdateProject}
             pdf={source.pdf}
             page={page}
             level={buildParts.level}
-            parts={buildParts.parts}
+            parts={buildParts.all}
             lang={lang}
           />
         )}
