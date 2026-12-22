@@ -7,9 +7,10 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { backupFileName } from './backupPresentation.ts';
+import { backupModalStrings as bs, localizeBackupError } from './backupStrings.ts';
 import styles from './constructionPlanner.module.css';
-import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { recordBackupDownload } from './site/backupReminder.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import { useBackupSize } from './useBackupSize.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
 
@@ -21,6 +22,7 @@ interface ExportImportModalProps {
   onExportProject: (includeDrawings: boolean) => Promise<string>;
   onExported?: (projectId: string) => void;
   existingProjectIds: string[];
+  lang?: SiteLanguage;
 }
 
 type ImportConflict = Extract<ImportProjectResult, { status: 'conflict' }>;
@@ -36,10 +38,12 @@ function triggerDownload(blob: Blob, filename: string) {
 
 function ConflictView({
   conflict,
+  lang,
   onResolve,
   onCancel,
 }: {
   conflict: ImportConflict;
+  lang: SiteLanguage;
   onResolve: (res: 'replace' | 'copy') => void;
   onCancel: () => void;
 }) {
@@ -49,21 +53,30 @@ function ConflictView({
         <span class={styles.noticeIcon}>
           <Icon name="triangle-alert" />
         </span>
-        <h3 class={styles.conflictTitle}>{t.importConflictTitle}</h3>
+        <h3 class={styles.conflictTitle}>{bs.conflictTitle[lang]}</h3>
       </div>
       <p class={styles.conflictDesc}>
-        Project <strong>{conflict.existingProjectName}</strong> (ID: {conflict.existingProjectId})
-        already exists.
+        {lang === 'hi' ? (
+          <>
+            प्रोजेक्ट <strong>{conflict.existingProjectName}</strong> (ID: {conflict.existingProjectId}
+            ) पहले से मौजूद है।
+          </>
+        ) : (
+          <>
+            Project <strong>{conflict.existingProjectName}</strong> (ID:{' '}
+            {conflict.existingProjectId}) already exists.
+          </>
+        )}
       </p>
       <div class={styles.conflictActions}>
         <Button variant="primary" onClick={() => onResolve('replace')}>
-          {t.btnReplace}
+          {bs.replaceBtn[lang]}
         </Button>
         <Button variant="secondary" onClick={() => onResolve('copy')}>
-          {t.btnCopy}
+          {bs.copyBtn[lang]}
         </Button>
         <Button variant="ghost" onClick={onCancel}>
-          {t.btnCancel}
+          {bs.cancelBtn[lang]}
         </Button>
       </div>
     </div>
@@ -73,6 +86,7 @@ function ConflictView({
 interface ExportImportSectionsProps {
   project: ConstructionProject | null;
   includeDrawings: boolean;
+  lang: SiteLanguage;
   onToggleDrawings: (val: boolean) => void;
   onExport: () => void;
   sizeLabel: string;
@@ -82,6 +96,7 @@ interface ExportImportSectionsProps {
 function ExportImportSections({
   project,
   includeDrawings,
+  lang,
   onToggleDrawings,
   onExport,
   onFileSelected,
@@ -90,28 +105,34 @@ function ExportImportSections({
   return (
     <div class={styles.exportImportBody}>
       <section class={styles.modalSection}>
-        <h3 class={styles.sectionSubtitle}>{t.exportSection}</h3>
-        <p class={styles.sectionHelp}>{t.exportHelp}</p>
+        <h3 class={styles.sectionSubtitle}>{bs.exportSection[lang]}</h3>
+        <p class={styles.sectionHelp}>{bs.exportHelp[lang]}</p>
         <label class={styles.checkboxLabel}>
           <input
             type="checkbox"
             checked={includeDrawings}
             onChange={(e) => onToggleDrawings((e.target as HTMLInputElement).checked)}
           />
-          <span>{t.includeDrawings}</span>
+          <span>{bs.includeDrawings[lang]}</span>
         </label>
         {project && <p role="status">{sizeLabel}</p>}
         <Button variant="primary" icon="download" onClick={onExport} disabled={!project}>
-          {t.exportButton}
+          {bs.exportBtn[lang]}
         </Button>
       </section>
 
       <hr class={styles.modalDivider} />
 
       <section class={styles.modalSection}>
-        <h3 class={styles.sectionSubtitle}>{t.importSection}</h3>
-        <p class={styles.sectionHelp}>{t.importHelp}</p>
-        <input type="file" accept=".json" class={styles.fileInput} onChange={onFileSelected} />
+        <h3 class={styles.sectionSubtitle}>{bs.importSection[lang]}</h3>
+        <p class={styles.sectionHelp}>{bs.importHelp[lang]}</p>
+        <input
+          type="file"
+          accept=".json"
+          aria-label={bs.importInputLabel[lang]}
+          class={styles.fileInput}
+          onChange={onFileSelected}
+        />
       </section>
     </div>
   );
@@ -120,6 +141,7 @@ function ExportImportSections({
 function useExportImportState(
   project: ConstructionProject | null,
   existingProjectIds: string[],
+  lang: SiteLanguage,
   onProjectImported: (result: ImportProjectResult) => Promise<void>,
   onClose: () => void,
   onExportProject: (includeDrawings: boolean) => Promise<string>,
@@ -139,7 +161,9 @@ function useExportImportState(
       recordBackupDownload(project.id);
       onExported?.(project.id);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t.exportFailure);
+      setErrorMsg(
+        err instanceof Error ? localizeBackupError(err.message, lang) : bs.exportFail[lang],
+      );
     }
   };
 
@@ -158,7 +182,9 @@ function useExportImportState(
         onClose();
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t.importFailure);
+      setErrorMsg(
+        err instanceof Error ? localizeBackupError(err.message, lang) : bs.importFail[lang],
+      );
     }
   };
 
@@ -175,7 +201,9 @@ function useExportImportState(
         onClose();
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Import resolution failed.');
+      setErrorMsg(
+        err instanceof Error ? localizeBackupError(err.message, lang) : bs.importFail[lang],
+      );
     }
   };
 
@@ -199,10 +227,12 @@ export function ExportImportModal({
   existingProjectIds,
   onExportProject,
   onExported,
+  lang = 'hi',
 }: ExportImportModalProps) {
   const state = useExportImportState(
     project,
     existingProjectIds,
+    lang,
     onProjectImported,
     onClose,
     onExportProject,
@@ -227,14 +257,14 @@ export function ExportImportModal({
               <Icon name="share-2" />
             </span>
             <h2 id="share-modal-title" class={styles.modalTitle}>
-              {t.exportImport}
+              {bs.title[lang]}
             </h2>
           </div>
           <button
             type="button"
             class={styles.modalCloseBtn}
             onClick={onClose}
-            aria-label={t.btnClose}
+            aria-label={bs.close[lang]}
           >
             <Icon name="x" />
           </button>
@@ -250,12 +280,14 @@ export function ExportImportModal({
         {state.conflict ? (
           <ConflictView
             conflict={state.conflict}
+            lang={lang}
             onResolve={state.handleResolve}
             onCancel={() => state.setConflict(null)}
           />
         ) : (
           <ExportImportSections
             project={project}
+            lang={lang}
             sizeLabel={sizeLabel}
             includeDrawings={state.includeDrawings}
             onToggleDrawings={state.setIncludeDrawings}

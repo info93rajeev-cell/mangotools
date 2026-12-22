@@ -6,7 +6,7 @@ import { weekBoundsForDate } from './labourActions.ts';
 import { formatWorkerBalanceLabel } from './SitePaymentsPanel.tsx';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
-import { addCalendarDays, formatInr, formatSiteDate } from './siteFormat.ts';
+import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -41,7 +41,7 @@ function WeeklyWageRow({
 export function SiteWeeklyWageSheet({
   projectName,
   site,
-  selectedDate,
+  selectedDate: _selectedDate,
   lang,
   onPrint,
 }: {
@@ -51,7 +51,7 @@ export function SiteWeeklyWageSheet({
   lang: SiteLanguage;
   onPrint: () => void;
 }) {
-  const [weekStart, setWeekStart] = useState(() => weekBoundsForDate(selectedDate).from);
+  const [weekStart, setWeekStart] = useState(() => weekBoundsForDate(localTodayIso()).from);
   const weekEnd = addCalendarDays(weekStart, 6);
   const [weeklyRes, setWeeklyRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
