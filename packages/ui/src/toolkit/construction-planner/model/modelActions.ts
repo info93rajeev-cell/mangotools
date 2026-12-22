@@ -7,6 +7,7 @@ import {
   type BuildTrade,
   type SiteRole,
 } from '@mangotools/runtime';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import {
   MODEL_KIND_LABELS,
   MODEL_TRADE_LABELS,
@@ -15,7 +16,6 @@ import {
   modelStepLabel,
   modelText,
 } from './modelStrings.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 
 export const TRADE_ORDER: readonly BuildTrade[] = [
   'structure',

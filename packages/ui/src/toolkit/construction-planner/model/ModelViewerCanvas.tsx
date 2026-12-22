@@ -1,10 +1,10 @@
 import type { BuildPart, BuildTrade } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import { buildSceneBuffers, type Vec3 } from './modelGeometry.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelStrings as ms } from './modelStrings.ts';
 import { buildCameraFrame, type CameraFrame, projectPoint } from './modelWebgl.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 import { useCanvasInteractions, useWebglLifecycle } from './useModelCanvas.ts';
 
 interface ModelViewerCanvasProps {
@@ -163,10 +163,12 @@ function useRenderLoop(opts: {
     const ctrl = ctrlRef.current;
     if (!canvas || !ctrl) return;
     const raf = requestAnimationFrame(() => {
+      const cam = camRef.current;
+      if (!cam) return;
       const w = canvas.clientWidth || 1;
       const h = canvas.clientHeight || 1;
       const dark = document.documentElement.dataset.theme === 'dark';
-      const frame = buildCameraFrame(camRef.current, w, h);
+      const frame = buildCameraFrame(cam, w, h);
       frameRef.current = frame;
       ctrl.draw(
         buildSceneBuffers({
@@ -176,7 +178,7 @@ function useRenderLoop(opts: {
           selectedId,
           statusLook,
           dark,
-          yaw: camRef.current.yaw,
+          yaw: cam.yaw,
         }),
         frame,
         w,

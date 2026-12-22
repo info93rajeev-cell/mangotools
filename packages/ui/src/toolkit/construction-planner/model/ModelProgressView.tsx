@@ -8,6 +8,7 @@ import {
   type SiteRole,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import { ModelListFallback } from './ModelListFallback.tsx';
 import { ModelPartPanel } from './ModelPartPanel.tsx';
 import { ModelReportSection } from './ModelReportSection.tsx';
@@ -30,7 +31,6 @@ import {
   modelStrings as ms,
 } from './modelStrings.ts';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 
 export interface ModelProgressViewProps {
   project: ConstructionProject;

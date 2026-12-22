@@ -4,10 +4,10 @@ import {
   type BuildRoom,
   type SiteRole,
 } from '@mangotools/runtime';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import { getPartDisplayName } from './modelActions.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 
 interface ModelListFallbackProps {
   parts: BuildPart[];

@@ -44,16 +44,17 @@ function createKeyHandler(
   scheduleDraw: () => void,
 ) {
   return (e: KeyboardEvent) => {
+    const cam = camRef.current;
     const delta = {
       ArrowLeft: [0.1, 0],
       ArrowRight: [-0.1, 0],
       ArrowUp: [0, 0.1],
       ArrowDown: [0, -0.1],
     }[e.key];
-    if (!delta) return;
+    if (!delta || !cam) return;
     e.preventDefault();
-    camRef.current.yaw += delta[0];
-    camRef.current.pitch = Math.max(0.08, Math.min(1.5, camRef.current.pitch + delta[1]));
+    cam.yaw += delta[0];
+    cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + delta[1]));
     scheduleDraw();
   };
 }
@@ -72,7 +73,9 @@ export function useCanvasInteractions(props: {
   const pointersRef = useRef<Map<number, [number, number]>>(new Map());
   const dragRef = useRef({ moved: 0, pinchGap: 0 });
   const zoomBy = (factor: number) => {
-    props.camRef.current.dist = Math.min(45000, Math.max(3500, props.camRef.current.dist * factor));
+    const cam = props.camRef.current;
+    if (!cam) return;
+    cam.dist = Math.min(45000, Math.max(3500, cam.dist * factor));
     props.scheduleDraw();
   };
   const onPointerDown = (e: PointerEvent) => {
@@ -94,26 +97,25 @@ export function useCanvasInteractions(props: {
       return;
     }
     dragRef.current.moved += Math.abs(dx) + Math.abs(dy);
-    if (dragRef.current.moved < 5) return;
-    props.camRef.current.yaw -= dx * 0.008;
-    props.camRef.current.pitch = Math.max(
-      0.08,
-      Math.min(1.5, props.camRef.current.pitch + dy * 0.008),
-    );
+    const cam = props.camRef.current;
+    if (dragRef.current.moved < 5 || !cam) return;
+    cam.yaw -= dx * 0.008;
+    cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + dy * 0.008));
     props.scheduleDraw();
   };
   const onPointerUp = (e: PointerEvent) => {
     pointersRef.current.delete(e.pointerId);
     const frame = props.frameRef.current;
     const canvas = props.canvasRef.current;
-    if (dragRef.current.moved >= 5 || !frame || !canvas) return;
+    const cam = props.camRef.current;
+    if (dragRef.current.moved >= 5 || !frame || !canvas || !cam) return;
     const dir = rayFromScreen(frame, e.offsetX, e.offsetY, canvas.clientWidth, canvas.clientHeight);
     const hit = pickPartAtRay({
       parts: props.parts,
       zone: props.zone,
       trade: props.trade,
       selectedId: props.selectedId,
-      yaw: props.camRef.current.yaw,
+      yaw: cam.yaw,
       eye: frame.eye,
       dir,
     });

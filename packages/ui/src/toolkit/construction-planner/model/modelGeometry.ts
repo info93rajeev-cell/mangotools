@@ -6,126 +6,21 @@ import {
   type BuildPart,
   type BuildTrade,
 } from '@mangotools/runtime';
+import {
+  type Color3,
+  MODEL_COLORS,
+  pushBox,
+  pushSteelBars,
+  pushWire,
+  type SceneBuffers,
+  type Vec3,
+} from './modelPrimitives.ts';
 import type { ModelZone } from './modelStrings.ts';
 
-export type Vec3 = readonly [number, number, number];
-export type Color3 = readonly [number, number, number];
+export type { Color3, SceneBuffers, Vec3 };
+export { MODEL_COLORS };
 
 const FH = 3450;
-
-function hex(value: string): Color3 {
-  return [
-    Number.parseInt(value.slice(1, 3), 16) / 255,
-    Number.parseInt(value.slice(3, 5), 16) / 255,
-    Number.parseInt(value.slice(5, 7), 16) / 255,
-  ];
-}
-
-export const MODEL_COLORS = {
-  brick: hex('#b5532f'),
-  plaster: hex('#a9adb0'),
-  paint: hex('#f3e3bd'),
-  concrete: hex('#b9bec4'),
-  wetConcrete: hex('#8d959c'),
-  wood: hex('#b98b4e'),
-  steel: hex('#8a3b1e'),
-  door: hex('#7a4522'),
-  glass: hex('#7cc4ea'),
-  tile: hex('#e9e6df'),
-  screed: hex('#8f8a80'),
-  done: hex('#19a35b'),
-  running: hex('#ffb400'),
-  pending: hex('#8fa0be'),
-  selected: hex('#1665f5'),
-  unconfirmed: hex('#d97706'),
-  groundLight: hex('#c9d9bd'),
-  groundDark: hex('#1b2c4d'),
-  fixture: hex('#fafafa'),
-  elLight: hex('#ff8a00'),
-  elPower: hex('#e5342b'),
-  elAc: hex('#c026d3'),
-  plCold: hex('#1f7ae0'),
-  plHot: hex('#e5342b'),
-  plWaste: hex('#6b7a99'),
-} as const;
-
-const FACES: readonly [Vec3, readonly Vec3[]][] = [
-  [
-    [1, 0, 0],
-    [
-      [1, 0, 0],
-      [1, 1, 0],
-      [1, 1, 1],
-      [1, 0, 1],
-    ],
-  ],
-  [
-    [-1, 0, 0],
-    [
-      [0, 0, 0],
-      [0, 0, 1],
-      [0, 1, 1],
-      [0, 1, 0],
-    ],
-  ],
-  [
-    [0, 1, 0],
-    [
-      [0, 1, 0],
-      [0, 1, 1],
-      [1, 1, 1],
-      [1, 1, 0],
-    ],
-  ],
-  [
-    [0, -1, 0],
-    [
-      [0, 0, 0],
-      [1, 0, 0],
-      [1, 0, 1],
-      [0, 0, 1],
-    ],
-  ],
-  [
-    [0, 0, 1],
-    [
-      [0, 0, 1],
-      [1, 0, 1],
-      [1, 1, 1],
-      [0, 1, 1],
-    ],
-  ],
-  [
-    [0, 0, -1],
-    [
-      [0, 0, 0],
-      [0, 1, 0],
-      [1, 1, 0],
-      [1, 0, 0],
-    ],
-  ],
-];
-
-const EDGES: readonly [number, number][] = [
-  [0, 1],
-  [1, 3],
-  [3, 2],
-  [2, 0],
-  [4, 5],
-  [5, 7],
-  [7, 6],
-  [6, 4],
-  [0, 4],
-  [1, 5],
-  [3, 7],
-  [2, 6],
-];
-
-export interface SceneBuffers {
-  opaque: number[];
-  transparent: number[];
-  lines: number[];
-}
 
 export interface SceneBuildOptions {
   parts: BuildPart[];
@@ -142,8 +37,7 @@ type DrawBoxFn = (b: BuildBox, c: Color3, a: number, m: number) => void;
 function parseOutVector(out: string | undefined): [number, number] | null {
   if (!out) return null;
   const [x, y] = out.split(',').map(Number);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  return [x, y];
+  return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null;
 }
 
 export function isWallCutLow(part: BuildPart, zone: ModelZone, yaw: number): boolean {
@@ -155,129 +49,6 @@ export function isWallCutLow(part: BuildPart, zone: ModelZone, yaw: number): boo
 export function clipBoxToHeight(b: BuildBox, maxZ: number): BuildBox | null {
   if (b.z >= maxZ) return null;
   return { x: b.x, y: b.y, z: b.z, dx: b.dx, dy: b.dy, dz: Math.min(b.dz, maxZ - b.z) };
-}
-
-function pushBox(buf: SceneBuffers, b: BuildBox, c: Color3, alpha: number, mat: number): void {
-  const target = alpha < 1 ? buf.transparent : buf.opaque;
-  for (const [n, quad] of FACES) {
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      const v = quad[i];
-      target.push(
-        b.x + v[0] * b.dx,
-        b.y + v[1] * b.dy,
-        b.z + v[2] * b.dz,
-        n[0],
-        n[1],
-        n[2],
-        c[0],
-        c[1],
-        c[2],
-        alpha,
-        mat,
-      );
-    }
-  }
-}
-
-function corner(b: BuildBox, i: number): Vec3 {
-  return [b.x + (i & 1 ? b.dx : 0), b.y + (i & 2 ? b.dy : 0), b.z + (i & 4 ? b.dz : 0)];
-}
-
-function pushDashedEdge(buf: SceneBuffers, a: Vec3, e: Vec3, c: Color3, alpha: number): void {
-  const len = Math.hypot(e[0] - a[0], e[1] - a[1], e[2] - a[2]);
-  const segs = Math.max(2, Math.min(18, Math.round(len / 280)));
-  for (let s = 0; s < segs; s += 2) {
-    const t0 = s / segs;
-    const t1 = Math.min(1, (s + 1) / segs);
-    buf.lines.push(
-      a[0] + (e[0] - a[0]) * t0,
-      a[1] + (e[1] - a[1]) * t0,
-      a[2] + (e[2] - a[2]) * t0,
-      0,
-      0,
-      1,
-      c[0],
-      c[1],
-      c[2],
-      alpha,
-      9,
-      a[0] + (e[0] - a[0]) * t1,
-      a[1] + (e[1] - a[1]) * t1,
-      a[2] + (e[2] - a[2]) * t1,
-      0,
-      0,
-      1,
-      c[0],
-      c[1],
-      c[2],
-      alpha,
-      9,
-    );
-  }
-}
-
-function pushWire(buf: SceneBuffers, b: BuildBox, c: Color3, alpha: number, dashed = false): void {
-  for (const [i0, i1] of EDGES) {
-    const a = corner(b, i0);
-    const e = corner(b, i1);
-    if (dashed) {
-      pushDashedEdge(buf, a, e, c, alpha);
-    } else {
-      buf.lines.push(a[0], a[1], a[2], 0, 0, 1, c[0], c[1], c[2], alpha, 9);
-      buf.lines.push(e[0], e[1], e[2], 0, 0, 1, c[0], c[1], c[2], alpha, 9);
-    }
-  }
-}
-
-function stirrupBox(b: BuildBox, kind: BuildPart['kind'], offset: number): BuildBox {
-  const isBeamX = kind === 'beam' && b.dx > b.dy;
-  const isBeamY = kind === 'beam' && b.dy >= b.dx;
-  if (isBeamX) {
-    return {
-      x: b.x + offset,
-      y: b.y + 35,
-      z: b.z + 35,
-      dx: 14,
-      dy: Math.max(10, b.dy - 70),
-      dz: Math.max(10, b.dz - 70),
-    };
-  }
-  if (isBeamY) {
-    return {
-      x: b.x + 35,
-      y: b.y + offset,
-      z: b.z + 35,
-      dx: Math.max(10, b.dx - 70),
-      dy: 14,
-      dz: Math.max(10, b.dz - 70),
-    };
-  }
-  return {
-    x: b.x + 35,
-    y: b.y + 35,
-    z: b.z + offset,
-    dx: Math.max(10, b.dx - 70),
-    dy: Math.max(10, b.dy - 70),
-    dz: 14,
-  };
-}
-
-function pushSteelBars(buf: SceneBuffers, part: BuildPart, b: BuildBox): void {
-  const c = MODEL_COLORS.steel;
-  const t = 26;
-  if (part.kind === 'slab') {
-    for (let x = b.x + 100; x < b.x + b.dx; x += 300) {
-      pushBox(buf, { x, y: b.y, z: b.z + 30, dx: t, dy: b.dy, dz: t }, c, 1, 0);
-    }
-    for (let y = b.y + 100; y < b.y + b.dy; y += 400) {
-      pushBox(buf, { x: b.x, y, z: b.z + 56, dx: b.dx, dy: t, dz: t }, c, 1, 0);
-    }
-    return;
-  }
-  const len = part.kind === 'beam' ? Math.max(b.dx, b.dy) : b.dz;
-  for (let a = 80; a < len; a += 300) {
-    pushWire(buf, stirrupBox(b, part.kind, a), c, 1);
-  }
 }
 
 function mepColor(part: BuildPart): Color3 {
@@ -321,12 +92,10 @@ function renderConcretePart(
 
 function renderOpeningPart(part: BuildPart, pd: DrawBoxFn): void {
   const leafIdx = part.boxes.length - 1;
-  const done = part.log.length;
   const isWin = part.kind === 'window';
   part.boxes.forEach((b, idx) => {
-    if (idx < leafIdx) {
-      pd(b, MODEL_COLORS.door, 1, 0);
-    } else if (done >= 2) {
+    if (idx < leafIdx) pd(b, MODEL_COLORS.door, 1, 0);
+    else if (part.log.length >= 2) {
       pd(b, isWin ? MODEL_COLORS.glass : MODEL_COLORS.door, isWin ? 0.5 : 1, isWin ? 0 : 4);
     }
   });
@@ -372,10 +141,13 @@ function renderPartReal(
     return;
   }
   if (k === 'floor') {
-    const done = part.log.length;
-    for (const b of part.boxes) {
-      pd(b, done >= 2 ? MODEL_COLORS.tile : MODEL_COLORS.screed, 1, done >= 2 ? 3 : 2);
-    }
+    for (const b of part.boxes)
+      pd(
+        b,
+        part.log.length >= 2 ? MODEL_COLORS.tile : MODEL_COLORS.screed,
+        1,
+        part.log.length >= 2 ? 3 : 2,
+      );
     return;
   }
   if (k === 'door' || k === 'window') {
@@ -432,17 +204,6 @@ function renderWirePart(
   }
 }
 
-function renderStatusPart(part: BuildPart, pd: DrawBoxFn): void {
-  const total = BUILD_PART_STEPS[part.kind].length;
-  const done = part.log.length;
-  const col = done >= total ? MODEL_COLORS.done : MODEL_COLORS.running;
-  const isOpening = part.kind === 'door' || part.kind === 'window';
-  part.boxes.forEach((b, idx) => {
-    const skipLeaf = isOpening && idx === part.boxes.length - 1 && done < total;
-    if (!skipLeaf) pd(b, col, 1, 0);
-  });
-}
-
 function renderSinglePart(buf: SceneBuffers, part: BuildPart, opts: SceneBuildOptions): void {
   if (!part.boxes.length || isPartHidden(part, opts)) return;
   const isSelected = part.id === opts.selectedId;
@@ -460,8 +221,17 @@ function renderSinglePart(buf: SceneBuffers, part: BuildPart, opts: SceneBuildOp
     pushBox(buf, b, c, off ? Math.min(a, 0.1) : a, m);
     if (isSelected) pushWire(buf, b, MODEL_COLORS.selected, 1);
   };
-  if (opts.statusLook) renderStatusPart(part, pd);
-  else renderPartReal(buf, part, pd, low, off, opts);
+  if (opts.statusLook) {
+    const total = BUILD_PART_STEPS[part.kind].length;
+    const col = part.log.length >= total ? MODEL_COLORS.done : MODEL_COLORS.running;
+    const isOpening = part.kind === 'door' || part.kind === 'window';
+    part.boxes.forEach((b, idx) => {
+      if (!(isOpening && idx === part.boxes.length - 1 && part.log.length < total))
+        pd(b, col, 1, 0);
+    });
+    return;
+  }
+  renderPartReal(buf, part, pd, low, off, opts);
 }
 
 export function buildSceneBuffers(opts: SceneBuildOptions): SceneBuffers {
@@ -496,13 +266,12 @@ function scorePartHit(
 ): number | null {
   const trade = BUILD_PART_TRADE[part.kind];
   const thin = trade === 'electrical' || trade === 'plumbing';
-  const pad = thin ? 70 : 0;
   const bias = (part.log.length === 0 ? 2500 : 0) - (thin ? 600 : 0);
   const low = isWallCutLow(part, zone, yaw) ? part.level * FH + 900 : 1e9;
   let best = Number.POSITIVE_INFINITY;
   for (const b0 of part.boxes) {
     const c = clipBoxToHeight(b0, low);
-    const dist = c ? rayHitBoxDistance(c, pad, eye, dir) : null;
+    const dist = c ? rayHitBoxDistance(c, thin ? 70 : 0, eye, dir) : null;
     if (dist !== null) best = Math.min(best, dist + bias);
   }
   return Number.isFinite(best) ? best : null;

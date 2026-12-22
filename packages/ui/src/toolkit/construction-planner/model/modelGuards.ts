@@ -1,6 +1,6 @@
 /** Local order-guard rules (CP-17). Swaps to Codex's estimate.site.part-guards@1 later. */
 import { BUILD_PART_TRADE, type BuildPart } from '@mangotools/runtime';
-import type { SiteLanguage } from './site/siteStrings.ts';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 
 export interface PartGuardResult {
   blocked: boolean;

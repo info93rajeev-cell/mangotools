@@ -5,6 +5,7 @@ import {
   type SiteRole,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import { formatIsoDate, getPartDisplayName, todayIsoDate } from './modelActions.ts';
 import { evaluatePartGuard } from './modelGuards.ts';
 import css from './modelProgress.module.css';
@@ -15,7 +16,6 @@ import {
   modelText,
   modelStrings as ms,
 } from './modelStrings.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 
 interface ModelPartPanelProps {
   part: BuildPart | null;

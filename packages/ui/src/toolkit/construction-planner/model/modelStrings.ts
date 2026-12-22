@@ -1,5 +1,5 @@
 import type { BuildPartKind, BuildTrade, SiteRole } from '@mangotools/runtime';
-import type { BiText, SiteLanguage } from './site/siteStrings.ts';
+import type { BiText, SiteLanguage } from '../site/siteStrings.ts';
 
 export function modelText(text: BiText, lang: SiteLanguage): string {
   return text[lang];

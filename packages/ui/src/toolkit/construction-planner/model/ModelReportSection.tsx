@@ -5,6 +5,7 @@ import {
   type SiteRole,
 } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
+import type { SiteLanguage } from '../site/siteStrings.ts';
 import {
   buildScopeLabel,
   buildSectionReportText,
@@ -23,7 +24,6 @@ import {
   modelText,
   modelStrings as ms,
 } from './modelStrings.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
 
 interface ModelReportSectionProps {
   visibleParts: BuildPart[];
