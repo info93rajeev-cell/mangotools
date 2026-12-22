@@ -98,6 +98,10 @@ Construction site management: IndexedDB and backup schema v3 add one optional `s
 
 Optional sheetHeights stores whole millimetres and explicit overrides by floor. Existing projects need no migration.
 
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
+
 ## Construction Planner #511
 
 Optional schematic flag on a part identifies display-only positions. Existing models without the flag are unchanged.
