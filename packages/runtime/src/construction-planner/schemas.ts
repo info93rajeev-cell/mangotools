@@ -50,7 +50,25 @@ export const projectRevisionSchema = z.object({
   provenance: constructionPlannerProvenance.optional(),
 });
 
+const sizeMm = z.int().positive().max(1000000);
+const elevation = z.int().min(0).max(1000000);
+const overrides = z.strictObject({
+  floorTopMm: elevation.optional(),
+  storeyHeightMm: sizeMm.optional(),
+  beamTopMm: sizeMm.optional(),
+});
+export const sheetHeightsSchema = z
+  .strictObject({
+    plinthMm: elevation,
+    typicalMm: sizeMm,
+    depthMm: sizeMm,
+    floors: z.record(z.string().regex(/^(?:[0-9]|[1-5][0-9]|60)$/), overrides),
+  })
+  .refine((h) => h.plinthMm + h.depthMm <= 1000000);
+export type SheetHeights = z.infer<typeof sheetHeightsSchema>;
+
 export const constructionProjectSchema = z.object({
+  sheetHeights: sheetHeightsSchema.optional(),
   site: siteManagementSchema.optional(),
   memberLinks: memberLinksSchema.optional(),
   buildModel: buildModelSchema.optional(),

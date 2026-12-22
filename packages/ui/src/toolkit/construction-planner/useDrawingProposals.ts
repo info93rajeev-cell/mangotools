@@ -23,12 +23,12 @@ export function useDrawingProposals(opts: {
   const [proposals, setProposals] = useState<ProposedPart[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [finding, setFinding] = useState(false);
-  const [level, setLevel] = useState<number | null>(null);
+  const [level, setLevel] = useState<number[]>([]);
 
   useEffect(() => {
     setProposals([]);
     setStatusMsg('');
-    setLevel(null);
+    setLevel([]);
   }, [drawingId, page]);
 
   const findParts = async () => {
@@ -58,14 +58,19 @@ export function useDrawingProposals(opts: {
   };
 
   const commitAccepted = async (batch: ProposedPart[]) => {
-    const floor = level ?? (batch.every((p) => p.kind === 'footing') ? -1 : null);
+    const floor = level.length ? level : batch.every((p) => p.kind === 'footing') ? -1 : null;
     if (floor === null) return setStatusMsg(partTagText(ps.chooseFloorFirst, lang));
     if (!batch.length || !onUpdateProject) return;
     const ids = new Set(batch.map((p) => p.id));
-    await onUpdateProject((curr) => ({
-      ...curr,
-      buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
-    }));
+    try {
+      await onUpdateProject((curr) => ({
+        ...curr,
+        buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
+      }));
+    } catch (error) {
+      setStatusMsg(partTagText(error instanceof RangeError ? ps.tooMany : ps.saveFailed, lang));
+      return;
+    }
     setProposals((prev) => prev.filter((p) => !ids.has(p.id)));
     setStatusMsg(partTagText(ps.acceptedStatus, lang));
   };

@@ -49,3 +49,22 @@ test('finds all beams and slabs in a CAD PDF and keeps dated work on the drawing
     .click();
   await expect(page.getByRole('button', { name: 'B1: चालू' })).toHaveCount(1);
 });
+
+test('accepts both floors from one search and offers both to place', async ({ page }) => {
+  await openEngineerDrawings(page, 'S-01.pdf');
+  await page.getByRole('button', { name: 'हिस्से ढूँढें' }).click();
+  await page.getByLabel('यह ड्रॉइंग किस मंज़िल की है?').selectOption('0');
+  await page
+    .getByRole('group', { name: 'इसी शीट की अतिरिक्त मंज़िलें' })
+    .getByRole('checkbox')
+    .first()
+    .check();
+  await page.getByRole('button', { name: /सभी स्वीकारें: .*9 × 2/ }).click();
+  await page.locator('summary').filter({ hasText: '3D में रखें' }).click();
+  await page.getByRole('button', { name: 'ग्रिड पढ़ें' }).click();
+  const levels = page.getByRole('group', { name: 'इस शीट से इन मंज़िलों पर रखें' });
+  await expect(levels.getByRole('checkbox')).toHaveCount(2);
+  await levels.getByRole('checkbox').last().check();
+  await page.getByLabel('सामान्य मंज़िल की ऊँचाई').fill('3000');
+  await expect(page.getByLabel('प्लिंथ से बीम के ऊपर तक').last()).toHaveValue('6000');
+});

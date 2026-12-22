@@ -1,6 +1,16 @@
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 const labels = {
+  choose: ['Levels to place on this sheet', 'इस शीट से इन मंज़िलों पर रखें'],
+  defaults: ['Project heights (mm)', 'प्रोजेक्ट की ऊँचाइयाँ (मिमी)'],
+  plinthMm: ['Plinth above ground', 'ज़मीन से प्लिंथ की ऊँचाई'],
+  typicalMm: ['Typical storey height', 'सामान्य मंज़िल की ऊँचाई'],
+  depthMm: ['Foundation depth below ground', 'ज़मीन से नींव की गहराई'],
+  reset: ['Use calculated heights', 'गणना की ऊँचाइयाँ लें'],
+  hint: [
+    'Model zero is plinth. Changes apply only to the positions you confirm. Recheck other sheets if the heights change.',
+    'मॉडल में प्लिंथ शून्य है। केवल पुष्टि किए स्थान बदलेंगे। ऊँचाई बदलने पर बाकी शीटें फिर जाँचें।',
+  ],
   start: ['Place in 3D', '3D में रखें'],
   read: ['Read grid', 'ग्रिड पढ़ें'],
   level: ['Level', 'मंज़िल'],

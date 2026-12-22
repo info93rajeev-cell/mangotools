@@ -133,6 +133,7 @@ export function applyPositions(
   if (
     !model ||
     project.id !== snapshot.id ||
+    JSON.stringify(project.sheetHeights) !== JSON.stringify(snapshot.sheetHeights) ||
     project.currentRevisionNumber !== snapshot.currentRevisionNumber ||
     JSON.stringify(model.parts) !== JSON.stringify(snapshot.buildModel?.parts)
   )

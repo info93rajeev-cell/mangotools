@@ -14,7 +14,12 @@ export function PlacementReview({
   lang: SiteLanguage;
 }) {
   const t = (key: string) => placementText(key, lang);
-  const labels = new Map(parts.map((p, i) => [p.id, p.mark + ' #' + (i + 1)]));
+  const labels = new Map(
+    parts.map((p, i) => [
+      p.id,
+      `${p.level < 0 ? t('foundation') : `${t('level')} ${p.level}`} · ${p.mark} #${i + 1}`,
+    ]),
+  );
   return (
     <div class={css.review} aria-live="polite">
       <strong>

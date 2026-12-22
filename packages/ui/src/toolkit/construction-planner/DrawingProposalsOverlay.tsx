@@ -60,8 +60,8 @@ export function DrawingProposalsBar({
   statusMsg: string;
   lang: SiteLanguage;
   storeys: number;
-  level: number | null;
-  onLevel: (level: number | null) => void;
+  level: number[];
+  onLevel: (level: number[]) => void;
   onAcceptOne: (prop: ProposedPart) => void;
   onAcceptKind: (kind: BuildPartKind) => void;
   onRemoveOne: (id: string) => void;
@@ -78,19 +78,42 @@ export function DrawingProposalsBar({
             <strong>{partTagText(ps.floorLabel, lang)}</strong>
             <select
               class={css.actionBtn}
-              value={level === null ? '' : String(level)}
+              value={level[0] ?? ''}
               onChange={(e) =>
-                onLevel(e.currentTarget.value ? Number(e.currentTarget.value) : null)
+                onLevel(e.currentTarget.value ? [Number(e.currentTarget.value)] : [])
               }
             >
               <option value="">{partTagText(ps.floorPlaceholder, lang)}</option>
               {Array.from({ length: storeys }, (_, floor) => (
-                <option key={floorLabel(floor, 'en')} value={String(floor)}>
+                <option key={floor} value={floor}>
                   {floorLabel(floor, lang)}
                 </option>
               ))}
             </select>
           </label>
+          {level.length > 0 && storeys > 1 && (
+            <fieldset class={css.row}>
+              <legend>{partTagText(ps.extraFloors, lang)}</legend>
+              {Array.from({ length: storeys }, (_, floor) =>
+                floor === level[0] ? null : (
+                  <label key={floor}>
+                    <input
+                      type="checkbox"
+                      checked={level.includes(floor)}
+                      onChange={(e) =>
+                        onLevel(
+                          e.currentTarget.checked
+                            ? [...level, floor]
+                            : level.filter((x) => x !== floor),
+                        )
+                      }
+                    />
+                    {floorLabel(floor, lang)}
+                  </label>
+                ),
+              )}
+            </fieldset>
+          )}
           <div class={css.row}>
             <strong>
               {partTagText(ps.proposalsBarTitle, lang)} {proposals.length}
@@ -106,7 +129,8 @@ export function DrawingProposalsBar({
                   onClick={() => onAcceptKind(kind)}
                 >
                   {partTagText(ps.acceptAllPrefix, lang)}
-                  {label ? partTagText(label, lang) : kind} ({count})
+                  {label ? partTagText(label, lang) : kind} ({count}
+                  {kind !== 'footing' && level.length > 1 && ` × ${level.length}`})
                 </button>
               );
             })}

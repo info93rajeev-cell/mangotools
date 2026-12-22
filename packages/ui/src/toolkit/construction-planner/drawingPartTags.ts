@@ -130,14 +130,22 @@ export async function findProposedParts(
 export function acceptProposalsIntoModel(
   current: BuildModel | undefined,
   proposals: ProposedPart[],
-  level: number,
+  level: number | number[],
 ): BuildModel {
+  if (Array.isArray(level)) {
+    const base: BuildModel = current ?? { rooms: [], parts: [] };
+    return [...new Set(level)].reduce(
+      (model, l) => acceptProposalsIntoModel(model, proposals, l),
+      base,
+    );
+  }
   const base: BuildModel = current ?? { rooms: [], parts: [] };
   const existing = new Set(base.parts.map((part) => part.id));
   const added = proposals.flatMap((prop): BuildPart[] => {
     const partLevel = prop.kind === 'footing' ? -1 : level;
     const id = `${prop.id}@${partLevel}`;
     if (existing.has(id)) return [];
+    existing.add(id);
     const { mark, kind, source } = prop;
     return [
       {
@@ -153,5 +161,6 @@ export function acceptProposalsIntoModel(
       },
     ];
   });
+  if (base.parts.length + added.length > 5000) throw new RangeError('PART_LIMIT');
   return { ...base, parts: [...base.parts, ...added] };
 }
