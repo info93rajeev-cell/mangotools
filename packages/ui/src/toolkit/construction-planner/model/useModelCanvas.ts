@@ -1,7 +1,6 @@
 import type { BuildPart, BuildTrade } from '@mangotools/runtime';
 import { useEffect, useRef } from 'preact/hooks';
-import { pickPartAtRay, type Vec3 } from './modelGeometry.ts';
-import type { ModelZone } from './modelStrings.ts';
+import { pickPartAtRay, type SceneView, type Vec3 } from './modelGeometry.ts';
 import {
   type CameraFrame,
   createWebglController,
@@ -64,7 +63,7 @@ export function useCanvasInteractions(props: {
   camRef: preact.RefObject<{ yaw: number; pitch: number; dist: number; mid: Vec3 }>;
   frameRef: preact.RefObject<CameraFrame | null>;
   parts: BuildPart[];
-  zone: ModelZone;
+  view: Omit<SceneView, 'yaw'>;
   trade: '' | BuildTrade;
   selectedId: string;
   onSelectPart: (id: string) => void;
@@ -72,10 +71,17 @@ export function useCanvasInteractions(props: {
 }) {
   const pointersRef = useRef<Map<number, [number, number]>>(new Map());
   const dragRef = useRef({ moved: 0, pinchGap: 0 });
+  const turn = (dx: number, dy: number) => {
+    const cam = props.camRef.current;
+    if (!cam) return;
+    cam.yaw -= dx * 0.008;
+    cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + dy * 0.008));
+    props.scheduleDraw();
+  };
   const zoomBy = (factor: number) => {
     const cam = props.camRef.current;
     if (!cam) return;
-    cam.dist = Math.min(45000, Math.max(3500, cam.dist * factor));
+    cam.dist = Math.min(70000, Math.max(1500, cam.dist * factor));
     props.scheduleDraw();
   };
   const onPointerDown = (e: PointerEvent) => {
@@ -94,14 +100,12 @@ export function useCanvasInteractions(props: {
       const gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (dragRef.current.pinchGap > 0) zoomBy(dragRef.current.pinchGap / gap);
       dragRef.current.pinchGap = gap;
+      // One finger up or down scrolls the page, so two fingers tilt the house.
+      turn(0, dy / 2);
       return;
     }
     dragRef.current.moved += Math.abs(dx) + Math.abs(dy);
-    const cam = props.camRef.current;
-    if (dragRef.current.moved < 5 || !cam) return;
-    cam.yaw -= dx * 0.008;
-    cam.pitch = Math.max(0.08, Math.min(1.5, cam.pitch + dy * 0.008));
-    props.scheduleDraw();
+    if (dragRef.current.moved >= 5) turn(dx, dy);
   };
   const onPointerUp = (e: PointerEvent) => {
     pointersRef.current.delete(e.pointerId);
@@ -111,8 +115,8 @@ export function useCanvasInteractions(props: {
     if (dragRef.current.moved >= 5 || !frame || !canvas || !cam) return;
     const dir = rayFromScreen(frame, e.offsetX, e.offsetY, canvas.clientWidth, canvas.clientHeight);
     const hit = pickPartAtRay({
+      ...props.view,
       parts: props.parts,
-      zone: props.zone,
       trade: props.trade,
       selectedId: props.selectedId,
       yaw: cam.yaw,

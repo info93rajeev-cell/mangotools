@@ -6,13 +6,14 @@ import {
   type ConstructionProject,
   type SiteRole,
 } from '@mangotools/runtime';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { ModelEmptyState, ModelFilterBar, ModelHeaderBar } from './ModelControls.tsx';
 import { ModelListFallback } from './ModelListFallback.tsx';
 import { ModelPartPanel } from './ModelPartPanel.tsx';
 import { ModelReportSection } from './ModelReportSection.tsx';
 import { ModelViewerCanvas } from './ModelViewerCanvas.tsx';
+import { ModelWorkSlip } from './ModelWorkSlip.tsx';
 import {
   filterVisibleParts,
   recordPartStep,
@@ -23,6 +24,7 @@ import {
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
+import { buildWorkSlipData } from './workSlip.ts';
 
 export interface ModelProgressViewProps {
   project: ConstructionProject;
@@ -52,6 +54,7 @@ function ModelContentGrid(props: {
   onToggleLook: () => void;
   onWebglFailed: () => void;
   onUpdateModel: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
+  snapshotRef: preact.RefObject<(() => string | null) | null>;
 }) {
   const { model, selectedId, lang, role, busy, onUpdateModel } = props;
   const selectedPart = props.filteredParts.find((p) => p.id === selectedId) ?? null;
@@ -70,6 +73,8 @@ function ModelContentGrid(props: {
       ) : (
         <ModelViewerCanvas
           parts={props.visibleParts}
+          allParts={model.parts}
+          rooms={model.rooms}
           zone={props.zone}
           roomId={props.roomId}
           trade={props.trade}
@@ -79,6 +84,7 @@ function ModelContentGrid(props: {
           onSelectPart={props.onSelect}
           onToggleLook={props.onToggleLook}
           onWebglUnavailable={props.onWebglFailed}
+          snapshotRef={props.snapshotRef}
         />
       )}
       <ModelPartPanel
@@ -124,6 +130,8 @@ function useModelViewState() {
   const [statusLook, setStatusLook] = useState(false);
   const [listMode, setListMode] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [slipOpen, setSlipOpen] = useState(false);
+  const [slipImage, setSlipImage] = useState<string | null>(null);
   return {
     zone,
     setZone,
@@ -139,10 +147,53 @@ function useModelViewState() {
     setListMode,
     webglFailed,
     setWebglFailed,
+    slipOpen,
+    setSlipOpen,
+    slipImage,
+    setSlipImage,
   };
 }
 
-function ModelActiveBody(props: {
+function modelNoticeText(webglFailed: boolean, noPositions: boolean, lang: SiteLanguage) {
+  if (webglFailed) return modelText(ms.webglUnavailable, lang);
+  if (noPositions) return modelText(ms.noPositionsNotice, lang);
+  return undefined;
+}
+
+function ModelWorkSlipPortal(props: {
+  open: boolean;
+  projectName: string;
+  model: BuildModel;
+  filteredParts: BuildModel['parts'];
+  state: ReturnType<typeof useModelViewState>;
+  guards: PartGuards;
+  lang: SiteLanguage;
+}) {
+  const { open, projectName, model, filteredParts, state: s, guards, lang } = props;
+  if (!open) return null;
+  const slip = buildWorkSlipData({
+    projectName,
+    filteredParts,
+    allParts: model.parts,
+    rooms: model.rooms,
+    zone: s.zone,
+    roomId: s.roomId,
+    trade: s.trade,
+    guards,
+    lang,
+  });
+  return (
+    <ModelWorkSlip
+      slip={slip}
+      imageDataUrl={s.slipImage}
+      lang={lang}
+      onClose={() => s.setSlipOpen(false)}
+    />
+  );
+}
+
+interface ActiveBodyProps {
+  projectName: string;
   model: BuildModel;
   visibleParts: BuildModel['parts'];
   filteredParts: BuildModel['parts'];
@@ -153,23 +204,28 @@ function ModelActiveBody(props: {
   isSample: boolean;
   guards: PartGuards;
   onUpdateProject: ModelProgressViewProps['onUpdateProject'];
-}) {
+}
+
+function ModelActiveContent(
+  props: ActiveBodyProps & {
+    showList: boolean;
+    noPositions: boolean;
+    notice: string | undefined;
+    snapshotRef: preact.RefObject<(() => string | null) | null>;
+    onOpenSlip: () => void;
+    onWebglFailed: () => void;
+    onUpdateModel: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
+  },
+) {
   const { model, visibleParts, filteredParts, state: s, lang, role, busy, isSample } = props;
-  const noPositions = !model.parts.some((part) => part.boxes.length > 0);
-  const showList = s.listMode || s.webglFailed || noPositions;
-  const onWebglFailed = () => {
-    s.setWebglFailed(true);
-    s.setListMode(true);
-  };
-  const onUpdateModel = (fn: (m: BuildModel) => BuildModel) =>
-    props.onUpdateProject((curr) => ({ ...curr, buildModel: fn(curr.buildModel ?? model) }));
   return (
-    <div class={css.root}>
+    <div class={`${css.root} ${s.slipOpen ? 'no-print' : ''}`}>
       <ModelHeaderBar
         lang={lang}
-        showList={showList}
-        webglFailed={s.webglFailed || noPositions}
+        showList={props.showList}
+        webglFailed={s.webglFailed || props.noPositions}
         onListMode={s.setListMode}
+        onOpenSlip={props.onOpenSlip}
       />
       <ModelFilterBar
         zone={s.zone}
@@ -183,14 +239,8 @@ function ModelActiveBody(props: {
         onTrade={s.setTrade}
       />
       <ModelContentGrid
-        showList={showList}
-        notice={
-          s.webglFailed
-            ? modelText(ms.webglUnavailable, lang)
-            : noPositions
-              ? modelText(ms.noPositionsNotice, lang)
-              : undefined
-        }
+        showList={props.showList}
+        notice={props.notice}
         guards={props.guards}
         filteredParts={filteredParts}
         visibleParts={visibleParts}
@@ -205,8 +255,9 @@ function ModelActiveBody(props: {
         busy={busy}
         onSelect={s.setSelectedId}
         onToggleLook={() => s.setStatusLook((v) => !v)}
-        onWebglFailed={onWebglFailed}
-        onUpdateModel={onUpdateModel}
+        onWebglFailed={props.onWebglFailed}
+        onUpdateModel={props.onUpdateModel}
+        snapshotRef={props.snapshotRef}
       />
       <ModelReportSection
         visibleParts={visibleParts}
@@ -220,6 +271,46 @@ function ModelActiveBody(props: {
         guards={props.guards}
       />
     </div>
+  );
+}
+
+function ModelActiveBody(props: ActiveBodyProps) {
+  const { model, filteredParts, state: s, lang } = props;
+  const snapshotRef = useRef<(() => string | null) | null>(null);
+  const noPositions = !model.parts.some((part) => part.boxes.length > 0);
+  const showList = s.listMode || s.webglFailed || noPositions;
+  const onWebglFailed = () => {
+    s.setWebglFailed(true);
+    s.setListMode(true);
+  };
+  const onUpdateModel = (fn: (m: BuildModel) => BuildModel) =>
+    props.onUpdateProject((curr) => ({ ...curr, buildModel: fn(curr.buildModel ?? model) }));
+  const onOpenSlip = () => {
+    s.setSlipImage(showList ? null : (snapshotRef.current?.() ?? null));
+    s.setSlipOpen(true);
+  };
+  return (
+    <>
+      <ModelActiveContent
+        {...props}
+        showList={showList}
+        noPositions={noPositions}
+        notice={modelNoticeText(s.webglFailed, noPositions, lang)}
+        snapshotRef={snapshotRef}
+        onOpenSlip={onOpenSlip}
+        onWebglFailed={onWebglFailed}
+        onUpdateModel={onUpdateModel}
+      />
+      <ModelWorkSlipPortal
+        open={s.slipOpen}
+        projectName={props.projectName}
+        model={model}
+        filteredParts={filteredParts}
+        state={s}
+        guards={props.guards}
+        lang={lang}
+      />
+    </>
   );
 }
 
@@ -247,6 +338,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
   }
   return (
     <ModelActiveBody
+      projectName={project.name}
       model={model}
       visibleParts={visibleParts}
       filteredParts={filteredParts}

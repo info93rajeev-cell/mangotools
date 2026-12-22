@@ -185,6 +185,7 @@ export const modelStrings = {
   allTrades: { hi: 'सब काम', en: 'All trades' },
   lookReal: { hi: 'असली रूप', en: 'Real look' },
   lookStatus: { hi: 'स्थिति के रंग', en: 'Status colours' },
+  viewWhole: { hi: 'पूरा दिखाएँ', en: 'Show all' },
   zoomIn: { hi: 'बड़ा करें', en: 'Zoom in' },
   zoomOut: { hi: 'छोटा करें', en: 'Zoom out' },
   view3d: { hi: '3D दृश्य', en: '3D view' },
@@ -246,7 +247,7 @@ export const modelStrings = {
   reportHeadingPrefix: { hi: 'रिपोर्ट: ', en: 'Report: ' },
   copyReport: { hi: 'रिपोर्ट कॉपी करें', en: 'Copy report' },
   reportCopied: {
-    hi: 'रिपोर्ट कॉपी हो गई। अब WhatsApp में paste करें।',
+    hi: 'रिपोर्ट कॉपी हो गई। अब WhatsApp में पेस्ट करें।',
     en: 'Report copied. Paste it into WhatsApp or notes.',
   },
   progressCol: { hi: 'कितना हुआ', en: 'Progress' },

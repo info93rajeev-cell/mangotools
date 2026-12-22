@@ -1,0 +1,216 @@
+import { BUILD_PART_STEPS, type BuildPart, type SiteRole } from '@mangotools/runtime';
+import { useEffect, useState } from 'preact/hooks';
+import type { SiteLanguage } from '../site/siteStrings.ts';
+import type { ModelPartPanelProps } from './ModelPartPanel.tsx';
+import { todayIsoDate } from './modelActions.ts';
+import css from './modelProgress.module.css';
+import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
+
+function PartOverrideFields(props: {
+  lang: SiteLanguage;
+  overrideOn: boolean;
+  overrideName: string;
+  overrideReason: string;
+  onToggle: (v: boolean) => void;
+  onName: (v: string) => void;
+  onReason: (v: string) => void;
+}) {
+  const { lang, overrideOn, overrideName, overrideReason, onToggle, onName, onReason } = props;
+  return (
+    <div class={css.overrideBox}>
+      <strong>{modelText(ms.overrideTitle, lang)}</strong>
+      <label class={css.checkboxRow}>
+        <input
+          type="checkbox"
+          checked={overrideOn}
+          onChange={(e) => onToggle(e.currentTarget.checked)}
+        />
+        <span>{modelText(ms.overrideCheckbox, lang)}</span>
+      </label>
+      {overrideOn && (
+        <>
+          <input
+            class={css.input}
+            type="text"
+            placeholder={modelText(ms.overrideNameLabel, lang)}
+            value={overrideName}
+            onInput={(e) => onName(e.currentTarget.value)}
+          />
+          <input
+            class={css.input}
+            type="text"
+            placeholder={modelText(ms.overrideReasonLabel, lang)}
+            value={overrideReason}
+            onInput={(e) => onReason(e.currentTarget.value)}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function PartFormButtons(props: {
+  part: BuildPart;
+  lang: SiteLanguage;
+  role: SiteRole;
+  busy: boolean;
+  onUndo: ModelPartPanelProps['onUndo'];
+  onToggleTomorrow: ModelPartPanelProps['onToggleTomorrow'];
+}) {
+  const { part, lang, role, busy, onUndo, onToggleTomorrow } = props;
+  const steps = BUILD_PART_STEPS[part.kind];
+  const doneCount = part.log.length;
+  const nextStepKey = steps[doneCount];
+  return (
+    <div class={css.row}>
+      <button
+        type="submit"
+        class={`${css.pillBtn} ${css.goBtn}`}
+        disabled={busy || !part.confirmed || doneCount >= steps.length}
+      >
+        {nextStepKey
+          ? `${modelText(ms.recordPrefix, lang)}${modelStepLabel(nextStepKey, role, lang)}`
+          : modelText(ms.allDone, lang)}
+      </button>
+      <button
+        type="button"
+        class={css.pillBtn}
+        aria-pressed={Boolean(part.plannedFor)}
+        disabled={busy || !part.confirmed || doneCount >= steps.length}
+        onClick={() => void onToggleTomorrow(part.id)}
+      >
+        {modelText(ms.doTomorrow, lang)}
+      </button>
+      <button
+        type="button"
+        class={css.pillBtn}
+        disabled={busy || doneCount === 0}
+        onClick={() => void onUndo(part.id)}
+      >
+        {modelText(ms.undoLast, lang)}
+      </button>
+    </div>
+  );
+}
+
+function PartMetaInputs(props: {
+  lang: SiteLanguage;
+  date: string;
+  by: string;
+  note: string;
+  onDate: (v: string) => void;
+  onBy: (v: string) => void;
+  onNote: (v: string) => void;
+}) {
+  const { lang, date, by, note, onDate, onBy, onNote } = props;
+  return (
+    <>
+      <div class={css.twoCols}>
+        <label class={css.fieldLabel}>
+          {modelText(ms.dateLabel, lang)}
+          <input
+            class={css.input}
+            type="date"
+            value={date}
+            onInput={(e) => onDate(e.currentTarget.value)}
+          />
+        </label>
+        <label class={css.fieldLabel}>
+          {modelText(ms.whoLabel, lang)}
+          <input
+            class={css.input}
+            type="text"
+            placeholder={modelText(ms.whoPlaceholder, lang)}
+            value={by}
+            onInput={(e) => onBy(e.currentTarget.value)}
+          />
+        </label>
+      </div>
+      <label class={css.fieldLabel}>
+        {modelText(ms.noteLabel, lang)}
+        <input
+          class={css.input}
+          type="text"
+          placeholder={modelText(ms.notePlaceholder, lang)}
+          value={note}
+          onInput={(e) => onNote(e.currentTarget.value)}
+        />
+      </label>
+    </>
+  );
+}
+
+export function PartActionForm(props: {
+  part: BuildPart;
+  lang: SiteLanguage;
+  role: SiteRole;
+  busy: boolean;
+  guardBlocked: boolean;
+  hardLock: boolean;
+  onRecord: ModelPartPanelProps['onRecordStep'];
+  onUndo: ModelPartPanelProps['onUndo'];
+  onToggleTomorrow: ModelPartPanelProps['onToggleTomorrow'];
+  onWarn: (msg: string) => void;
+  guardMessage: string;
+}) {
+  const { part, lang, role, busy, guardBlocked, hardLock, onWarn, guardMessage } = props;
+  const [date, setDate] = useState(() => todayIsoDate());
+  const [by, setBy] = useState('');
+  const [note, setNote] = useState('');
+  const [overrideOn, setOverrideOn] = useState(false);
+  const [overrideName, setOverrideName] = useState('');
+  const [overrideReason, setOverrideReason] = useState('');
+  useEffect(() => {
+    setNote('');
+  }, [part.id]);
+  useEffect(() => {
+    setOverrideOn(false);
+    setOverrideReason('');
+  }, [part.id, part.log.length]);
+  const canOverride = guardBlocked && !hardLock && role === 'engineer' && part.confirmed;
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    if (!part.confirmed || part.log.length >= BUILD_PART_STEPS[part.kind].length) return;
+    if (guardBlocked && !(canOverride && overrideOn))
+      return onWarn(`${modelText(ms.guardBlockedPrefix, lang)}${guardMessage}`);
+    if (guardBlocked && (!overrideName.trim() || !overrideReason.trim()))
+      return onWarn(modelText(ms.overrideMissingFields, lang));
+    const allowedBy = guardBlocked
+      ? { name: overrideName.trim(), reason: overrideReason.trim() }
+      : undefined;
+    await props.onRecord({ partId: part.id, date: date || todayIsoDate(), by, note, allowedBy });
+    setNote('');
+  };
+  return (
+    <form class={css.form} onSubmit={(e) => void submit(e)}>
+      <PartMetaInputs
+        lang={lang}
+        date={date}
+        by={by}
+        note={note}
+        onDate={setDate}
+        onBy={setBy}
+        onNote={setNote}
+      />
+      {canOverride && (
+        <PartOverrideFields
+          lang={lang}
+          overrideOn={overrideOn}
+          overrideName={overrideName}
+          overrideReason={overrideReason}
+          onToggle={setOverrideOn}
+          onName={setOverrideName}
+          onReason={setOverrideReason}
+        />
+      )}
+      <PartFormButtons
+        part={part}
+        lang={lang}
+        role={role}
+        busy={busy}
+        onUndo={props.onUndo}
+        onToggleTomorrow={props.onToggleTomorrow}
+      />
+    </form>
+  );
+}

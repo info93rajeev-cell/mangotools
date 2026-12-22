@@ -17,6 +17,7 @@ import { paintQuantity } from './operations/paint-quantity/operation.ts';
 import { paintQuantityV2 } from './operations/paint-quantity-v2/operation.ts';
 import { plasterQuantity } from './operations/plaster-quantity/operation.ts';
 import { plasterQuantityV2 } from './operations/plaster-quantity-v2/operation.ts';
+import { roomParts } from './operations/room-parts/operation.ts';
 import { tileQuantity } from './operations/tile-quantity/operation.ts';
 import { tileQuantityV2 } from './operations/tile-quantity-v2/operation.ts';
 
@@ -27,6 +28,7 @@ export const engine: EngineModule = {
     buildingPartBoxes,
     drawingSchedule,
     drawingRooms,
+    roomParts,
     drawingPartTags,
     concreteQuantity,
     concreteQuantityV2,
@@ -75,6 +77,7 @@ export {
   paintQuantityV2,
   plasterQuantity,
   plasterQuantityV2,
+  roomParts,
   tileQuantity,
   tileQuantityV2,
 };

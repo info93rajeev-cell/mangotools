@@ -6,6 +6,7 @@ import {
   type BuildPart,
   type BuildTrade,
 } from '@mangotools/runtime';
+import { type Bounds, outwardFace } from './modelBounds.ts';
 import {
   type Color3,
   MODEL_COLORS,
@@ -20,16 +21,25 @@ import type { ModelZone } from './modelStrings.ts';
 export type { Color3, SceneBuffers, Vec3 };
 export { MODEL_COLORS };
 
-const FH = 3450;
+/** Walls between the viewer and the rooms are drawn only this high. */
+const LOW_WALL_MM = 900;
 
-export interface SceneBuildOptions {
-  parts: BuildPart[];
+export interface SceneView {
   zone: ModelZone;
+  /** Set when one room is chosen. */
+  roomId: string;
+  yaw: number;
+  house: Bounds;
+  /** Standing height of the chosen floor. */
+  floorZ: number;
+}
+
+export interface SceneBuildOptions extends SceneView {
+  parts: BuildPart[];
   trade: '' | BuildTrade;
   selectedId: string;
   statusLook: boolean;
   dark: boolean;
-  yaw: number;
 }
 
 type DrawBoxFn = (b: BuildBox, c: Color3, a: number, m: number) => void;
@@ -40,8 +50,13 @@ function parseOutVector(out: string | undefined): [number, number] | null {
   return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null;
 }
 
-export function isWallCutLow(part: BuildPart, zone: ModelZone, yaw: number): boolean {
-  const out = parseOutVector(part.facts?.out);
+export function isWallCutLow(
+  part: BuildPart,
+  zone: ModelZone,
+  yaw: number,
+  house: Bounds,
+): boolean {
+  const out = parseOutVector(part.facts?.out) ?? outwardFace(part, house);
   if (!out || zone === 'all' || zone === '-1') return false;
   return out[0] * -Math.sin(yaw) + out[1] * -Math.cos(yaw) > 0.25;
 }
@@ -63,7 +78,8 @@ function mepColor(part: BuildPart): Color3 {
 }
 
 function isPartHidden(part: BuildPart, opts: SceneBuildOptions): boolean {
-  if (part.id === opts.selectedId || opts.zone === 'all' || opts.zone === '-1') return false;
+  const wholeHouse = opts.zone === 'all' && !opts.roomId;
+  if (part.id === opts.selectedId || wholeHouse || opts.zone === '-1') return false;
   if (opts.trade === 'structure') return false;
   return part.kind === 'slab' || (part.kind === 'beam' && part.log.length >= 2);
 }
@@ -157,25 +173,33 @@ function renderPartReal(
   renderMepPart(part, pd, opts);
 }
 
-function pushGroundSlab(buf: SceneBuffers, zone: ModelZone, dark: boolean): void {
-  const groundZ = Number(zone) > 0 ? Number(zone) * FH - 1 : -1;
-  if (groundZ < 0) {
+function lowLimit(part: BuildPart, opts: SceneView) {
+  return isWallCutLow(part, opts.zone, opts.yaw, opts.house) ? opts.floorZ + LOW_WALL_MM : 1e9;
+}
+
+function pushGroundSlab(buf: SceneBuffers, opts: SceneBuildOptions): void {
+  const { zone, dark, house } = opts;
+  const [x, y] = house.min;
+  const dx = Math.round(house.max[0] - x);
+  const dy = Math.round(house.max[1] - y);
+  if (!(Number(zone) > 0)) {
     pushBox(
       buf,
-      { x: -2600, y: -2600, z: -60 - (zone === '-1' ? 1300 : 0), dx: 12700, dy: 13700, dz: 50 },
+      {
+        x: x - 2600,
+        y: y - 2600,
+        z: -60 - (zone === '-1' ? 1300 : 0),
+        dx: dx + 5200,
+        dy: dy + 5200,
+        dz: 50,
+      },
       dark ? MODEL_COLORS.groundDark : MODEL_COLORS.groundLight,
       1,
       0,
     );
     return;
   }
-  pushBox(
-    buf,
-    { x: -115, y: -115, z: groundZ - 124, dx: 7730, dy: 8730, dz: 120 },
-    MODEL_COLORS.concrete,
-    1,
-    2,
-  );
+  pushBox(buf, { x, y, z: opts.floorZ - 125, dx, dy, dz: 120 }, MODEL_COLORS.concrete, 1, 2);
 }
 
 function wireColorFor(part: BuildPart, isSelected: boolean): Color3 {
@@ -208,7 +232,7 @@ function renderSinglePart(buf: SceneBuffers, part: BuildPart, opts: SceneBuildOp
   if (!part.boxes.length || isPartHidden(part, opts)) return;
   const isSelected = part.id === opts.selectedId;
   const off = Boolean(opts.trade && BUILD_PART_TRADE[part.kind] !== opts.trade);
-  const low = isWallCutLow(part, opts.zone, opts.yaw) ? part.level * FH + 900 : 1e9;
+  const low = lowLimit(part, opts);
   if (!part.confirmed || part.log.length === 0) {
     renderWirePart(buf, part, low, isSelected, off, opts.statusLook);
     return;
@@ -234,7 +258,7 @@ function renderSinglePart(buf: SceneBuffers, part: BuildPart, opts: SceneBuildOp
 
 export function buildSceneBuffers(opts: SceneBuildOptions): SceneBuffers {
   const buf: SceneBuffers = { opaque: [], transparent: [], lines: [] };
-  pushGroundSlab(buf, opts.zone, opts.dark);
+  pushGroundSlab(buf, opts);
   for (const part of opts.parts) renderSinglePart(buf, part, opts);
   return buf;
 }
@@ -255,17 +279,11 @@ function rayHitBoxDistance(b: BuildBox, pad: number, eye: Vec3, dir: Vec3): numb
   return lo < hi ? lo : null;
 }
 
-function scorePartHit(
-  part: BuildPart,
-  zone: ModelZone,
-  yaw: number,
-  eye: Vec3,
-  dir: Vec3,
-): number | null {
+function scorePartHit(part: BuildPart, opts: SceneView, eye: Vec3, dir: Vec3): number | null {
   const trade = BUILD_PART_TRADE[part.kind];
   const thin = trade === 'electrical' || trade === 'plumbing';
   const bias = (part.log.length === 0 ? 2500 : 0) - (thin ? 600 : 0);
-  const low = isWallCutLow(part, zone, yaw) ? part.level * FH + 900 : 1e9;
+  const low = lowLimit(part, opts);
   let best = Number.POSITIVE_INFINITY;
   for (const b0 of part.boxes) {
     const c = clipBoxToHeight(b0, low);
@@ -275,21 +293,15 @@ function scorePartHit(
   return Number.isFinite(best) ? best : null;
 }
 
-export function pickPartAtRay(opts: {
-  parts: BuildPart[];
-  zone: ModelZone;
-  trade: '' | BuildTrade;
-  selectedId: string;
-  yaw: number;
-  eye: Vec3;
-  dir: Vec3;
-}): BuildPart | null {
+export function pickPartAtRay(
+  opts: Omit<SceneBuildOptions, 'statusLook' | 'dark'> & { eye: Vec3; dir: Vec3 },
+): BuildPart | null {
   let hit: BuildPart | null = null;
   let bestDist = Number.POSITIVE_INFINITY;
   for (const part of opts.parts) {
     if (opts.trade && BUILD_PART_TRADE[part.kind] !== opts.trade) continue;
     if (isPartHidden(part, { ...opts, statusLook: false, dark: false })) continue;
-    const score = scorePartHit(part, opts.zone, opts.yaw, opts.eye, opts.dir);
+    const score = scorePartHit(part, opts, opts.eye, opts.dir);
     if (score !== null && score < bestDist) {
       bestDist = score;
       hit = part;

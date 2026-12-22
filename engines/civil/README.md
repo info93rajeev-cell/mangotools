@@ -105,7 +105,10 @@ width and height rounded with the positions to seven places.
 
 `civil.drawing.rooms@1` uses printed sizes and confirmed grid bays. Supply thickness, floor elevation and storey height in whole mm. Assign opening offsets from the lower grid coordinate and sill above floor. A missing or inconsistent size stays unresolved. No model length comes from page coordinates.
 
+`civil.building.room-parts@1` takes confirmed room boxes, storey heights, wall segments and explicit choices. Result boxes are schematic markers only. Do not use them for measurement, specifications or quantities. Optional facts are typed by the user.
+
 ## Changelog
+- CP-17 — Schematic room work (#511).
 - CP-17 — Read architectural rooms and openings (#505).
 - CP-17 — Read printed structural schedules for review (#505).
 - CP-17 — Place accepted structural marks on a checked grid (#498).

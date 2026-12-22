@@ -273,7 +273,6 @@
   border-radius: 10px;
   background: #eef3f9;
   cursor: grab;
-  overscroll-behavior: contain;
 }
 
 :global([data-theme="dark"]) .canvasViewport {

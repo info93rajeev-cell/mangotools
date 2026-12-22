@@ -238,7 +238,7 @@ export function ExportImportModal({
     onExportProject,
     onExported,
   );
-  const sizeLabel = useBackupSize(isOpen, state.includeDrawings, project, onExportProject);
+  const sizeLabel = useBackupSize(isOpen, state.includeDrawings, project, onExportProject, lang);
   const dialogRef = usePlannerDialog(isOpen, onClose);
   if (!isOpen) return null;
 

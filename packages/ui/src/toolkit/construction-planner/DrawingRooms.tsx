@@ -11,6 +11,7 @@ import {
   roomId,
   saveRooms,
 } from './drawingRooms.ts';
+import { RoomWork } from './model/RoomWork.tsx';
 import css from './placement.module.css';
 
 import { roomText } from './roomStrings.ts';
@@ -224,38 +225,43 @@ export function DrawingRooms(p: Props) {
   const form = useRoomForm(p);
   const { t, plan, status, level, busy, run } = form;
   return (
-    <details class={css.panel}>
-      <summary>{t('title')}</summary>
-      <p>{t('help')}</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(!!plan && !!form.selected.size);
-        }}
-      >
-        <fieldset disabled={busy}>
-          <div class={css.inputs}>
-            <label>
-              {t('level')}
-              <select value={level} onChange={(e) => form.floor(Number(e.currentTarget.value))}>
-                {Array.from({ length: p.project.site?.plan?.storeys ?? 5 }, (_, n) => (
-                  <option key={n} value={n}>
-                    {floorLabel(n, p.lang)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {['base', 'height', 'thickness'].map((k) => (
-              <NumberField form={form} name={k} key={k} />
-            ))}
-          </div>
-          <Button type="button" onClick={() => void run()}>
-            {t(form.fields.thickness ? 'review' : 'read')}
-          </Button>
-          {plan && <Review form={form} plan={plan} project={p.project} />}
-        </fieldset>
-      </form>
-      {status && <p role={status === 'failed' ? 'alert' : 'status'}>{t(status)}</p>}
-    </details>
+    <>
+      <details class={css.panel}>
+        <summary>{t('title')}</summary>
+        <p>{t('help')}</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(!!plan && !!form.selected.size);
+          }}
+        >
+          <fieldset disabled={busy}>
+            <div class={css.inputs}>
+              <label>
+                {t('level')}
+                <select value={level} onChange={(e) => form.floor(Number(e.currentTarget.value))}>
+                  {Array.from({ length: p.project.site?.plan?.storeys ?? 5 }, (_, n) => (
+                    <option key={n} value={n}>
+                      {floorLabel(n, p.lang)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {['base', 'height', 'thickness'].map((k) => (
+                <NumberField form={form} name={k} key={k} />
+              ))}
+            </div>
+            <Button type="button" onClick={() => void run()}>
+              {t(form.fields.thickness ? 'review' : 'read')}
+            </Button>
+            {plan && <Review form={form} plan={plan} project={p.project} />}
+          </fieldset>
+        </form>
+        {status && <p role={status === 'failed' ? 'alert' : 'status'}>{t(status)}</p>}
+      </details>
+      {p.project.buildModel && (
+        <RoomWork model={p.project.buildModel} update={p.update} lang={p.lang} />
+      )}
+    </>
   );
 }
