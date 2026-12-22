@@ -1,6 +1,7 @@
 /** Order checks for the 3D progress tab, worked out by estimate.site.part-guards@1 (CP-17). */
 import {
   type BuildPart,
+  type BuildRoom,
   type ConstructionProject,
   getWorkerHost,
   type SiteStage,
@@ -8,6 +9,7 @@ import {
 import { useEffect, useState } from 'preact/hooks';
 import { z } from 'zod';
 import type { SiteLanguage } from '../site/siteStrings.ts';
+import { shortRoomName } from './modelActions.ts';
 import { GUARD_NOTES, GUARD_TEXTS, modelGuardStrings as gs } from './modelGuardStrings.ts';
 import { modelText } from './modelStrings.ts';
 
@@ -28,20 +30,29 @@ const outputSchema = z.object({
         z.object({
           code,
           canOverride: z.boolean(),
-          pendingPartIds: z.array(z.string()).optional(),
         }),
       ),
       notes: z
-        .array(z.object({ check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']) }))
+        .array(
+          z.object({
+            check: z.enum(['pressure-test', 'conduit-and-boxes', 'columns-cast']),
+            roomIds: z.array(z.string()),
+          }),
+        )
         .optional(),
     }),
   ),
+  heldUpBy: z.array(z.object({ id: z.string(), code, partIds: z.array(z.string()) })),
 });
-type PartChecks = z.infer<typeof outputSchema>['parts'][number];
+type Answer = z.infer<typeof outputSchema>;
 
 export type PartGuards =
   | { status: 'loading' | 'failed' }
-  | { status: 'ready'; byId: ReadonlyMap<string, PartChecks> };
+  | {
+      status: 'ready';
+      byId: ReadonlyMap<string, Answer['parts'][number]>;
+      heldUpBy: Answer['heldUpBy'];
+    };
 
 export interface PartGuardResult {
   blocked: boolean;
@@ -76,7 +87,8 @@ export async function runPartGuards(
     const result = await getWorkerHost().run(OPERATION, input, {});
     const parsed = outputSchema.safeParse(result.ok ? result.value : undefined);
     if (!parsed.success) return { status: 'failed' };
-    return { status: 'ready', byId: new Map(parsed.data.parts.map((row) => [row.id, row])) };
+    const byId = new Map(parsed.data.parts.map((row) => [row.id, row]));
+    return { status: 'ready', byId, heldUpBy: parsed.data.heldUpBy };
   } catch {
     return { status: 'failed' };
   }
@@ -111,9 +123,15 @@ function pendingMarks(ids: readonly string[], all: readonly BuildPart[], lang: S
   return `: ${marks.slice(0, 3).join(', ')}${extra}`;
 }
 
+function roomPrefix(ids: readonly string[], rooms: BuildRoom[], lang: SiteLanguage) {
+  const names = ids.map((id) => shortRoomName(rooms, id, lang)).filter(Boolean);
+  return names.length ? `${names.join(', ')}: ` : '';
+}
+
 export function describePartGuard(
   part: BuildPart,
   allParts: readonly BuildPart[],
+  rooms: BuildRoom[],
   guards: PartGuards,
   lang: SiteLanguage,
 ): PartGuardResult {
@@ -124,6 +142,7 @@ export function describePartGuard(
   }
   const checks = guards.byId.get(part.id);
   const open = checks?.openGuards ?? [];
+  const held = guards.heldUpBy.filter((row) => row.id === part.id);
   return {
     blocked: open.length > 0,
     hardLock: open.some((guard) => !guard.canOverride),
@@ -131,9 +150,13 @@ export function describePartGuard(
       .map(
         (guard) =>
           modelText(GUARD_TEXTS[guard.code], lang) +
-          pendingMarks(guard.pendingPartIds ?? [], allParts, lang),
+          pendingMarks(held.find((row) => row.code === guard.code)?.partIds ?? [], allParts, lang),
       )
       .join(' · '),
-    note: (checks?.notes ?? []).map((row) => modelText(GUARD_NOTES[row.check], lang)).join(' '),
+    // While pipes of one room are pending, a question about the other room would only confuse.
+    note: (checks?.notes ?? [])
+      .filter((row) => !open.some((guard) => guard.code === row.check))
+      .map((row) => roomPrefix(row.roomIds, rooms, lang) + modelText(GUARD_NOTES[row.check], lang))
+      .join(' '),
   };
 }

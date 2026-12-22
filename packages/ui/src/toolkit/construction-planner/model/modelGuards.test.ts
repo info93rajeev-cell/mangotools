@@ -4,7 +4,7 @@ import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { describePartGuard, runPartGuards } from './modelGuards.ts';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
 
-const parts = createSampleBuildModel(new Date('2026-12-22T09:00:00Z')).parts;
+const { parts, rooms } = createSampleBuildModel(new Date('2026-12-22T09:00:00Z'));
 type Part = (typeof parts)[number];
 function find(id: string): Part {
   const part = parts.find((row) => row.id === id);
@@ -25,7 +25,7 @@ const propStage = (status: 'in-progress' | 'done') => [
 ];
 async function check(part: Part, others: Part[], stages: runtime.SiteStage[] = []) {
   const all = [part, ...others.filter((row) => row.id !== part.id)];
-  return describePartGuard(part, all, await runPartGuards(all, stages), 'en');
+  return describePartGuard(part, all, rooms, await runPartGuards(all, stages), 'en');
 }
 
 beforeEach(() => {
@@ -68,7 +68,7 @@ it('names what is pending, and never clears work when the check fails', async ()
   const guard = await check(wall, [pipe]);
   expect(guard.message).toContain('CW9');
   expect(guard.note).toContain('No electrical work');
-  expect(describePartGuard(wall, [], { status: 'failed' }, 'en')).toMatchObject({
+  expect(describePartGuard(wall, [], rooms, { status: 'failed' }, 'en')).toMatchObject({
     blocked: true,
     hardLock: true,
   });

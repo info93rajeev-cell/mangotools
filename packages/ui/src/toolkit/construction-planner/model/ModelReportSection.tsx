@@ -107,7 +107,7 @@ export function ModelReportSection(props: ModelReportSectionProps) {
               <li class={css.soft}>{modelText(ms.nothingTomorrow, lang)}</li>
             ) : (
               tomorrow.map((p) => {
-                const guard = describePartGuard(p, allParts, props.guards, lang);
+                const guard = describePartGuard(p, allParts, rooms, props.guards, lang);
                 const nextStep = BUILD_PART_STEPS[p.kind][p.log.length] ?? '';
                 return (
                   <li key={p.id}>

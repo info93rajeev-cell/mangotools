@@ -146,7 +146,7 @@ it('names the parts that hold the work up', async () => {
     make('soil', 0, [], 0, 'unplaced'),
     make('vent', 0, ['b'], 0, 'elsewhere'),
   );
-  expect(r.ok && r.value.parts[0]?.openGuards).toEqual([
-    { code: 'pressure-test', canOverride: true, pendingPartIds: ['HW1', 'unplaced'] },
+  expect(r.ok && r.value.heldUpBy).toEqual([
+    { id: 'wall', code: 'pressure-test', partIds: ['HW1', 'unplaced'] },
   ]);
 });

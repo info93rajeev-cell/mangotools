@@ -46,7 +46,7 @@ produce a not-recorded note. Pending services still block work. Unlocated pendin
 can affect any room on the level. A missing slab stays open.
 Before starting or casting a beam or slab, all columns in its storey must be cast.
 A level with no column recorded (a load-bearing house) gets a not-recorded note.
-pendingPartIds names the parts that hold the work up.
+heldUpBy names the recorded parts behind each open check.
 Only the calling app can record an engineer's name and reason for an override.
 Prop removal cannot be overridden. Supply finishedPropRemovalLevels only for
 levels whose prop removal stage is finished in the site schedule (#473).

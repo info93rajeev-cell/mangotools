@@ -54,8 +54,6 @@ const guard = z.strictObject({
     'columns-cast',
   ]),
   canOverride: z.boolean(),
-  /** Parts that hold this work up, at most 50. Missing when nothing is recorded yet. */
-  pendingPartIds: z.array(id).max(50).optional(),
 });
 export type Guard = z.infer<typeof guard>;
 export const guardOutput = z.strictObject({
@@ -75,6 +73,8 @@ export const guardOutput = z.strictObject({
         .optional(),
     }),
   ),
+  /** Recorded parts that hold a step up, at most 50 for each open check. */
+  heldUpBy: z.array(z.strictObject({ id, code: guard.shape.code, partIds: z.array(id).max(50) })),
   working: z.array(
     z.strictObject({
       ref: z.string(),

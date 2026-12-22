@@ -341,7 +341,7 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
   const doneCount = part.log.length;
   const guard =
     doneCount < steps.length
-      ? describePartGuard(part, allParts, props.guards, lang)
+      ? describePartGuard(part, allParts, rooms, props.guards, lang)
       : { blocked: false, message: '', note: '', hardLock: false };
   const zoneText = zoneLabel(String(part.level), allParts, lang);
 
