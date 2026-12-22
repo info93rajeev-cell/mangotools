@@ -324,6 +324,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenTab={p.setActiveTab}
         onStartPlan={() => p.setWizardOpen(true)}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
+        onPrint={p.handlePrint}
         onUpdateSite={p.updateSite}
       />
     );

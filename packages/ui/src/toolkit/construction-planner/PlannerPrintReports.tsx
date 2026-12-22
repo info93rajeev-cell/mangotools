@@ -1,5 +1,6 @@
 import { PrintQuantityReport } from './PrintQuantityReport.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { SitePrintSummary } from './site/SitePrintSummary.tsx';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 export function PlannerPrintReports({
@@ -17,6 +18,7 @@ export function PlannerPrintReports({
         recentWork={p.recentWork}
       />
       <PrintQuantityReport project={p.project} />
+      <SitePrintSummary project={p.project} lang={p.siteLang} />
     </>
   );
 }

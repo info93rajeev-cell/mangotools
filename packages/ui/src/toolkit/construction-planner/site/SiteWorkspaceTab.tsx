@@ -1,6 +1,8 @@
 import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import type { WorkspaceTab } from '../types.ts';
-import { SiteSectionStub } from './SiteSectionStub.tsx';
+import { SiteLabourView } from './SiteLabourView.tsx';
+import { SiteMaterialsView } from './SiteMaterialsView.tsx';
+import { SiteMoneyView } from './SiteMoneyView.tsx';
 import { SiteStagesView } from './SiteStagesView.tsx';
 import type { SiteLanguage } from './siteStrings.ts';
 
@@ -12,6 +14,7 @@ interface SiteWorkspaceTabProps {
   onOpenTab: (tab: WorkspaceTab) => void;
   onStartPlan: () => void;
   onOpenBackup: () => void;
+  onPrint: () => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
@@ -23,6 +26,7 @@ export function SiteWorkspaceTab({
   onOpenTab,
   onStartPlan,
   onOpenBackup,
+  onPrint,
   onUpdateSite,
 }: SiteWorkspaceTabProps) {
   if (tab === 'work') {
@@ -38,5 +42,38 @@ export function SiteWorkspaceTab({
       />
     );
   }
-  return <SiteSectionStub tab={tab} lang={lang} onBackToToday={() => onOpenTab('today')} />;
+  if (tab === 'labour') {
+    return (
+      <SiteLabourView
+        project={project}
+        lang={lang}
+        busy={busy}
+        onUpdateSite={onUpdateSite}
+        onOpenBackup={onOpenBackup}
+        onPrint={onPrint}
+      />
+    );
+  }
+  if (tab === 'materials') {
+    return (
+      <SiteMaterialsView
+        project={project}
+        lang={lang}
+        busy={busy}
+        onUpdateSite={onUpdateSite}
+        onOpenBackup={onOpenBackup}
+      />
+    );
+  }
+  return (
+    <SiteMoneyView
+      project={project}
+      lang={lang}
+      busy={busy}
+      onStartPlan={onStartPlan}
+      onUpdateSite={onUpdateSite}
+      onOpenBackup={onOpenBackup}
+      onPrint={onPrint}
+    />
+  );
 }

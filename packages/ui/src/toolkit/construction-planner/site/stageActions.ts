@@ -1,5 +1,5 @@
 import type { SiteStage } from '@mangotools/runtime';
-import { formatSiteDate } from './siteFormat.ts';
+import { addCalendarDays, formatSiteDate } from './siteFormat.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import {
@@ -41,6 +41,27 @@ export function unfinishedPredecessors(
     }
   }
   return Array.from(new Set(names));
+}
+
+/** Finished predecessors whose waiting period has not passed yet, each with its earliest date. */
+export function waitsNotOver(
+  stage: SiteStageRecord,
+  stages: SiteStage[],
+  storeys: number,
+  todayIso: string,
+  lang: SiteLanguage,
+): string[] {
+  const byId = new Map(stages.map((s) => [s.id, s]));
+  const pending: string[] = [];
+  for (const edge of expandPredecessorEdges(stage, storeys, stage.waitDays)) {
+    const parent = byId.get(edge.id);
+    if (parent?.status !== 'done' || !parent.actualFinish) continue;
+    const readyIso = addCalendarDays(parent.actualFinish, edge.wait);
+    if (readyIso <= todayIso) continue;
+    const date = formatSiteDate(readyIso, lang);
+    pending.push(`${stageFullName(parent, lang)} (${st.notBeforePrefix[lang]}: ${date})`);
+  }
+  return pending;
 }
 
 export function validateFinishStage(stage: SiteStage, lang: SiteLanguage): string | null {

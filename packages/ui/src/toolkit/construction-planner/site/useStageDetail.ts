@@ -1,10 +1,12 @@
 import type { SiteStage } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import {
   unfinishedPredecessors,
   validateFinishStage,
   validateStageTiming,
+  waitsNotOver,
 } from './stageActions.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
 import { stageTemplateById } from './stageStrings.ts';
@@ -59,17 +61,26 @@ function createStageCallbacks(
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
 ) {
   const commitStart = () => {
+    const eng = draft.engineerInput.trim();
     setPendingStartNames([]);
     setActionError('');
     onPatchStage((prev) => ({
       ...prev,
       status: 'in-progress',
       actualStart: prev.actualStart ?? todayIso,
+      ...(eng ? { holdPointConfirmedBy: eng } : {}),
     }));
   };
   const handleStartClick = () => {
     setActionError('');
-    const waiting = unfinishedPredecessors(stage, allStages, storeys, lang);
+    const waiting = [
+      ...unfinishedPredecessors(stage, allStages, storeys, lang),
+      ...waitsNotOver(stage, allStages, storeys, todayIso, lang),
+    ];
+    // Removing slab props early can bring the slab down, so a warning alone is not enough.
+    if (waiting.length > 0 && stage.templateId === 'prop-removal' && !draft.engineerInput.trim()) {
+      return setActionError(`${st.propEarlyStartError[lang]}: ${waiting.join(', ')}`);
+    }
     if (waiting.length > 0) setPendingStartNames(waiting);
     else commitStart();
   };

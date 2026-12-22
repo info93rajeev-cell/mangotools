@@ -1,5 +1,7 @@
 import { getWorkerHost, type SiteManagement, type SiteStage } from '@mangotools/runtime';
 import {
+  type HomePlanOutput,
+  homePlanOutputSchema,
   type SiteLedgerOutput,
   type SiteScheduleOutput,
   siteLedgerOutputSchema,
@@ -41,27 +43,27 @@ function validateStageActualDates(
   return null;
 }
 
+function stageActuals(stage: SiteStage, startDate: string) {
+  const actual: { startDay?: number; finishDay?: number } = {};
+  if (stage.actualStart) actual.startDay = calendarDaysBetween(startDate, stage.actualStart);
+  if (stage.actualFinish) actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
+  return actual;
+}
+
 function buildScheduleInput(site: SiteManagement, todayIso: string) {
   const startDate = site.plan?.startDate ?? todayIso;
   const overrides: Record<string, number> = {};
+  const waitOverrides: Record<string, number> = {};
   const actuals: Record<string, { startDay?: number; finishDay?: number }> = {};
   for (const stage of site.stages) {
     if (stage.durationDays !== undefined) overrides[stage.id] = stage.durationDays;
-    if (stage.actualStart || stage.actualFinish) {
-      actuals[stage.id] = {
-        ...(stage.actualStart
-          ? { startDay: calendarDaysBetween(startDate, stage.actualStart) }
-          : {}),
-        ...(stage.actualFinish
-          ? { finishDay: calendarDaysBetween(startDate, stage.actualFinish) }
-          : {}),
-      };
-    }
+    if (stage.waitDays !== undefined) waitOverrides[stage.id] = stage.waitDays;
+    if (stage.actualStart || stage.actualFinish) actuals[stage.id] = stageActuals(stage, startDate);
   }
-  // Send stage.waitDays as waitOverrides once #450 is merged to main.
   return {
     storeys: site.plan?.storeys ?? 1,
     overrides,
+    waitOverrides,
     actuals,
     today: Math.max(0, calendarDaysBetween(startDate, todayIso)),
   };
@@ -132,6 +134,57 @@ export async function runSiteLedger(
     return { ok: true, output: { ...parsed.data, warnings } };
   } catch {
     return { ok: false, errorMessage: pickText(s.ledgerLoadError, lang) };
+  }
+}
+
+export interface HomePlanEngineInput {
+  builtUpAreaSqFtPerFloor: string;
+  storeys: number;
+  totalBudget?: string;
+  rates?: Record<string, string>;
+}
+
+function buildHomePlanPayload(input: HomePlanEngineInput) {
+  const cleanRates: Record<string, string> = {};
+  for (const [k, v] of Object.entries(input.rates ?? {})) {
+    const trimmed = v.trim();
+    if (trimmed) cleanRates[k] = trimmed;
+  }
+  return {
+    builtUpAreaSqFtPerFloor: input.builtUpAreaSqFtPerFloor,
+    storeys: input.storeys,
+    ...(input.totalBudget ? { totalBudget: input.totalBudget } : {}),
+    ...(Object.keys(cleanRates).length > 0 ? { rates: cleanRates } : {}),
+  };
+}
+
+function homePlanFailure(lang: SiteLanguage): EngineResponse<HomePlanOutput> {
+  return {
+    ok: false,
+    errorMessage:
+      lang === 'hi'
+        ? 'शुरुआती बजट अनुमान नहीं बन सका। कृपया क्षेत्रफल और दरें जाँचें।'
+        : 'Could not calculate first-budget ranges. Check area and rates.',
+  };
+}
+
+export async function runHomePlan(
+  input: HomePlanEngineInput,
+  lang: SiteLanguage = 'hi',
+): Promise<EngineResponse<HomePlanOutput>> {
+  try {
+    const result = await getWorkerHost().run(
+      'estimate.home.plan@1',
+      buildHomePlanPayload(input),
+      {},
+    );
+    if (!result.ok) return homePlanFailure(lang);
+    const parsed = homePlanOutputSchema.safeParse(result.value);
+    if (!parsed.success) return homePlanFailure(lang);
+    const warnings = (result.warnings ?? []).map((w) => w.messageKey);
+    return { ok: true, output: { ...parsed.data, warnings } };
+  } catch {
+    return homePlanFailure(lang);
   }
 }
 

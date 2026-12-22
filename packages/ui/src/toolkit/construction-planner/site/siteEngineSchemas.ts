@@ -96,9 +96,42 @@ export const siteLedgerOutputSchema = z.strictObject({
     .optional(),
 });
 
+const planInterval = z.strictObject({ low: z.string(), high: z.string() });
+const planRange = planInterval.extend({ unit: z.string(), cost: planInterval.optional() });
+
+export const homePlanOutputSchema = z.strictObject({
+  totalAreaSqFt: z.string(),
+  ranges: z.strictObject({
+    cement: planRange,
+    steel: planRange,
+    sand: planRange,
+    aggregate: planRange,
+    bricks: planRange,
+  }),
+  budgetByPhase: z
+    .strictObject({
+      prepare: z.string(),
+      foundation: z.string(),
+      structure: z.string(),
+      walls: z.string(),
+      finishing: z.string(),
+      handover: z.string(),
+    })
+    .optional(),
+  working: z.array(
+    z.strictObject({
+      ref: z.string(),
+      formulaKey: z.string(),
+      variables: z.record(z.string(), z.string()),
+      result: z.string(),
+    }),
+  ),
+});
+
 export type SiteScheduleItem = z.infer<typeof siteScheduleItemSchema>;
 export type SiteScheduleOutput = z.infer<typeof siteScheduleOutputSchema>;
 export type SiteLedgerOutput = z.infer<typeof siteLedgerOutputSchema> & { warnings: string[] };
 export type SiteLedgerWorkerSummary = SiteLedgerOutput['workers'][number];
 export type SiteLedgerStockItem = SiteLedgerOutput['stock'][number];
 export type SiteLedgerUnpricedOvertime = SiteLedgerOutput['unpricedOvertime'][number];
+export type HomePlanOutput = z.infer<typeof homePlanOutputSchema> & { warnings: string[] };
