@@ -1,5 +1,6 @@
 /** English messages for every error and warning code this engine can return. */
 export const messages: Readonly<Record<string, string>> = {
+  CIVIL_NO_TEXT: 'No text found. Mark the parts by hand or use a PDF with selectable text.',
   CIVIL_MISSING_INPUT: 'Enter a value here.',
   CIVIL_INVALID_NUMBER: 'Enter a number such as 4 or 4.5.',
   CIVIL_TOO_MANY_DECIMALS: 'Use at most {max} decimal places.',
