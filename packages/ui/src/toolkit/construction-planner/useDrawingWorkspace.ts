@@ -120,8 +120,8 @@ export function useDrawingWorkspace(
     visibleMarks,
     selectedMember: members.find((m) => m.id === effectiveMemberId) ?? null,
     selectedLink: project?.memberLinks?.find((l) => l.memberId === effectiveMemberId),
-    resetForSheet: () => {
-      setSelectedMemberId(null);
+    resetForSheet: (memberId: string | null = null) => {
+      setSelectedMemberId(memberId);
       setMobileSheetOpen(false);
       setMarkingMode(false);
       setPendingBox(null);

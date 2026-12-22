@@ -1,17 +1,20 @@
 import type { MemberDraft } from './memberDraft.ts';
-import { memberStrings as t } from './memberStrings.ts';
 import type { MemberNotice } from './memberValidation.ts';
+import { memberStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 
 interface Props {
   draft: MemberDraft;
   change: (patch: Partial<MemberDraft>) => void;
   errors: MemberNotice[];
+  lang?: SiteLanguage;
 }
-export function MemberMethodInputs({ draft, change, errors }: Props) {
+
+export function MemberMethodInputs({ draft, change, errors, lang = 'en' }: Props) {
   return (
     <>
       <label>
-        {t.method}
+        {memberStr('method', lang)}
         <select
           id="member-method"
           aria-invalid={errors.some((e) => e.key === 'method') || undefined}
@@ -22,9 +25,9 @@ export function MemberMethodInputs({ draft, change, errors }: Props) {
           value={draft.method}
           onChange={(e) => change({ method: e.currentTarget.value })}
         >
-          <option value="">{t.choose}</option>
-          <option value="is2502-method-a">{t.methodA}</option>
-          <option value="site-practice-method-b">{t.methodB}</option>
+          <option value="">{memberStr('choose', lang)}</option>
+          <option value="is2502-method-a">{memberStr('methodA', lang)}</option>
+          <option value="site-practice-method-b">{memberStr('methodB', lang)}</option>
         </select>
       </label>
       {errors
@@ -36,7 +39,7 @@ export function MemberMethodInputs({ draft, change, errors }: Props) {
         ))}
       {draft.method === 'is2502-method-a' && (
         <label>
-          {t.factor}
+          {memberStr('factor', lang)}
           <select
             id="member-factor"
             aria-invalid={errors.some((e) => e.key === 'factor') || undefined}
@@ -47,7 +50,7 @@ export function MemberMethodInputs({ draft, change, errors }: Props) {
             value={draft.factor}
             onChange={(e) => change({ factor: e.currentTarget.value })}
           >
-            <option value="">{t.choose}</option>
+            <option value="">{memberStr('choose', lang)}</option>
             {['2', '3', '4', '6'].map((factor) => (
               <option key={factor}>{factor}</option>
             ))}

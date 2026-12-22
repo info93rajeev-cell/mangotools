@@ -39,6 +39,7 @@ export function DrawingMemberWorkspace({
           key={`${p.project?.id}-${p.selectedMemberType}`}
           planner={p}
           initialType={p.selectedMemberType}
+          lang={p.siteLang}
         />
       </div>
     </section>

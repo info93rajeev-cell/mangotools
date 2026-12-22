@@ -4,6 +4,11 @@ import type { MemberInput } from './memberDraft.ts';
 import { readSiteLanguage, type SiteLanguage, writeSiteLanguage } from './site/siteStrings.ts';
 import type { MemberType, WorkspaceTab } from './types.ts';
 
+export interface FocusedDrawingTarget {
+  drawingId: string;
+  memberId?: string;
+}
+
 function createControlHandlers(state: {
   setUploadTarget: (id: string | null) => void;
   setIsUploadModalOpen: (open: boolean) => void;
@@ -11,6 +16,7 @@ function createControlHandlers(state: {
   setPendingNewMember: (seed: NewMemberSeed | null) => void;
   setSelectedMemberType: (t: MemberType) => void;
   setActiveTab: (tab: WorkspaceTab) => void;
+  setFocusedDrawing: (target: FocusedDrawingTarget | null) => void;
 }) {
   return {
     openDrawingUpload: () => {
@@ -39,6 +45,10 @@ function createControlHandlers(state: {
       state.setSelectedMemberType(seed.memberType);
       state.setActiveTab('concrete-rebar');
     },
+    openDrawingAt: (drawingId: string, memberId?: string) => {
+      state.setFocusedDrawing({ drawingId, memberId });
+      state.setActiveTab('drawings');
+    },
   };
 }
 
@@ -50,6 +60,7 @@ export function usePlannerControls() {
   const [selectedMemberType, setSelectedMemberType] = useState<MemberType>('footing');
   const [editingMember, setEditingMember] = useState<MemberInput | null>(null);
   const [pendingNewMember, setPendingNewMember] = useState<NewMemberSeed | null>(null);
+  const [focusedDrawing, setFocusedDrawing] = useState<FocusedDrawingTarget | null>(null);
   const [isProjectChanging, setIsProjectChanging] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardMode, setWizardMode] = useState<'create' | 'edit'>('edit');
@@ -71,6 +82,8 @@ export function usePlannerControls() {
     setEditingMember,
     pendingNewMember,
     setPendingNewMember,
+    focusedDrawing,
+    setFocusedDrawing,
     wizardOpen,
     setWizardOpen,
     wizardMode,
@@ -92,6 +105,7 @@ export function usePlannerControls() {
       setPendingNewMember,
       setSelectedMemberType,
       setActiveTab,
+      setFocusedDrawing,
     }),
   };
 }

@@ -150,29 +150,27 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
     await assignDialog.getByLabel('हिस्से का नाम (जैसे C4, B2)').fill('C4 Corner');
     await assignDialog.getByRole('button', { name: 'आगे: कंक्रीट व सरिया विवरण भरें' }).click();
 
-    await expect(page.getByRole('textbox', { name: 'Member label' })).toHaveValue('C4 Corner');
-    await page
-      .getByRole('combobox', { name: 'Cutting-length method' })
-      .selectOption('is2502-method-a');
-    await page.getByRole('combobox', { name: 'Explicit bend factor k' }).selectOption('3');
+    await expect(page.getByRole('textbox', { name: 'हिस्से का नाम' })).toHaveValue('C4 Corner');
+    await page.getByRole('combobox', { name: 'कटिंग-लंबाई विधि' }).selectOption('is2502-method-a');
+    await page.getByRole('combobox', { name: 'बेंड फ़ैक्टर k चुनें' }).selectOption('3');
     for (const [label, value] of [
-      ['Clear cover (mm)', '40'],
-      ['Width (mm)', '300'],
-      ['Depth (mm)', '450'],
-      ['Height (mm)', '3200'],
-      ['Main bar count', '8'],
-      ['Tie spacing (mm)', '150'],
+      ['क्लियर कवर (mm)', '40'],
+      ['चौड़ाई (mm)', '300'],
+      ['गहराई (mm)', '450'],
+      ['ऊँचाई (mm)', '3200'],
+      ['मुख्य सरियों की संख्या', '8'],
+      ['टाइ दूरी (mm)', '150'],
     ]) {
       await page.getByLabel(label, { exact: true }).fill(value);
     }
-    await page.getByLabel('Concrete grade', { exact: true }).selectOption('M25');
-    await page.getByLabel('Steel grade', { exact: true }).selectOption('Fe 500');
-    await page.getByLabel('Main bar diameter (mm)', { exact: true }).selectOption('16');
-    await page.getByLabel('Tie diameter (mm)', { exact: true }).selectOption('8');
-    await page.getByLabel('Tie hook angle (degrees)', { exact: true }).selectOption('135');
-    await page.getByLabel(/checked all member inputs/i).check();
-    await page.getByRole('button', { name: 'Calculate and save new revision' }).click();
-    await expect(page.getByText('Calculation saved as a new revision.')).toBeVisible({
+    await page.getByLabel('कंक्रीट ग्रेड', { exact: true }).selectOption('M25');
+    await page.getByLabel('सरिया ग्रेड', { exact: true }).selectOption('Fe 500');
+    await page.getByLabel('मुख्य सरिया व्यास (mm)', { exact: true }).selectOption('16');
+    await page.getByLabel('टाइ (रिंग) व्यास (mm)', { exact: true }).selectOption('8');
+    await page.getByLabel('टाइ हुक कोण (डिग्री)', { exact: true }).selectOption('135');
+    await page.getByLabel(/मैंने ड्रॉइंग से सभी इनपुट/).check();
+    await page.getByRole('button', { name: 'गणना करें और नया संस्करण सेव करें' }).click();
+    await expect(page.getByText('नया संस्करण गणना के साथ सेव हो गया।')).toBeVisible({
       timeout: 10000,
     });
 
@@ -187,7 +185,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
 
     // Verify Edit button opens preloaded member and View BBS jumps to BBS
     await partPanel.getByRole('button', { name: 'बदलें' }).click();
-    await expect(page.getByText(/Editing C4 Corner/)).toBeVisible();
+    await expect(page.getByText(/संपादन: C4 Corner/)).toBeVisible();
     await page.getByRole('tab', { name: 'ड्रॉइंग', exact: true }).click();
     await page.getByRole('combobox', { name: 'शीट चुनें' }).selectOption('s-02');
     await page
@@ -196,7 +194,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
       .click();
 
     await partPanel.getByRole('button', { name: 'सरिये की सूची देखें' }).click();
-    await expect(page.getByRole('heading', { name: 'BBS & Quantities' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'सरिये की सूची और मात्रा (BBS)' })).toBeVisible();
     await page.getByRole('tab', { name: 'ड्रॉइंग', exact: true }).click();
     await expectAccessible(page, 1366);
 

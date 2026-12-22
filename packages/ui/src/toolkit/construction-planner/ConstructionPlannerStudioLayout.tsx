@@ -221,6 +221,25 @@ function useTabNavigation(tab: string) {
   return navigation;
 }
 
+function EngineerDrawingStage({ planner: p }: { planner: Planner }) {
+  return (
+    <DrawingViewer
+      project={p.project}
+      store={p.store}
+      mode={p.activeTab === 'drawings' ? 'workspace' : 'embedded'}
+      lang={p.siteLang}
+      focusedDrawing={p.focusedDrawing}
+      onClearFocusedDrawing={() => p.setFocusedDrawing(null)}
+      onAttach={p.openDrawingUpload}
+      onReattach={p.reattachDrawing}
+      onUpdateProject={p.updateProject}
+      onEditMember={p.openEditMember}
+      onViewBbs={() => p.setActiveTab('bbs')}
+      onStartNewMember={p.startNewMemberFromDrawing}
+    />
+  );
+}
+
 function PlannerStage({ planner: p }: { planner: Planner }) {
   if (p.activeTab === 'today' && p.project) {
     return (
@@ -256,24 +275,20 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
     );
   }
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
-  if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
+  if (p.activeTab === 'bbs')
+    return (
+      <BbsPanel
+        key={revisionKey}
+        project={p.project}
+        lang={p.siteLang}
+        onOpenDrawingMark={p.openDrawingAt}
+        onPrint={p.handlePrint}
+      />
+    );
   if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
   if (p.activeTab === 'concrete-rebar') return null;
   if (p.activeTab === 'drawings' || p.activeTab === 'site-drawings')
-    return (
-      <DrawingViewer
-        project={p.project}
-        store={p.store}
-        mode={p.activeTab === 'drawings' ? 'workspace' : 'embedded'}
-        lang={p.siteLang}
-        onAttach={p.openDrawingUpload}
-        onReattach={p.reattachDrawing}
-        onUpdateProject={p.updateProject}
-        onEditMember={p.openEditMember}
-        onViewBbs={() => p.setActiveTab('bbs')}
-        onStartNewMember={p.startNewMemberFromDrawing}
-      />
-    );
+    return <EngineerDrawingStage planner={p} />;
   return (
     <div class="no-print">
       <StageNoticeCard

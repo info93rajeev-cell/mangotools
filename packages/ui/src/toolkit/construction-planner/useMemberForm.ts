@@ -3,7 +3,6 @@ import { addMarkToProjectLinks } from './drawingLinkHelpers.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
 import { draftFromMember, type MemberDraft } from './memberDraft.ts';
 import { editedMembers, nextMemberDraft } from './memberEditing.ts';
-import { memberStrings as t } from './memberStrings.ts';
 import {
   defaultSteelGrade,
   type MemberNotice,
@@ -11,6 +10,7 @@ import {
   validateMemberDraft,
 } from './memberValidation.ts';
 import { currentRevision } from './projectModel.ts';
+import { memberStr } from './site/engineerStudioStrings.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
@@ -80,9 +80,9 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
         p.setPendingNewMember(null);
       }
       form.setDraft(form.resetDraft());
-      setMessage(t.saved);
+      setMessage(memberStr('saved', p.siteLang));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t.failure);
+      setMessage(error instanceof Error ? error.message : memberStr('failure', p.siteLang));
     } finally {
       setBusy(false);
     }
