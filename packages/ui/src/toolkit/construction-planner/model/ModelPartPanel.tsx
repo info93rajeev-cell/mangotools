@@ -129,7 +129,8 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
 
   useEffect(() => {
     setWarnText('');
-  }, [part?.id, part?.log.length]);
+    // A rejected save also changes log length on rollback. Keep its warning visible.
+  }, [part?.id]);
 
   if (!part) {
     return (
