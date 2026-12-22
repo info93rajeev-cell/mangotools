@@ -19,6 +19,11 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_DUPLICATE_ID: 'Each row needs a different id.',
   ESTIMATE_TOO_MANY_ITEMS: 'Use at most 20 rows here.',
   ESTIMATE_MISSING_FEE_VALUE: 'This fee needs a value for this setting.',
+  ESTIMATE_UNKNOWN_MEMBER: 'Choose a member in this project.',
+  ESTIMATE_PROGRESS_COUNT_LIMIT:
+    'The total number of pieces exceeds the supported whole-number range.',
+  ESTIMATE_EXCESS_PROGRESS:
+    'Recorded work exceeds the member count. Only planned pieces are included.',
   ESTIMATE_UNKNOWN_WORKER: 'Choose a worker on this project.',
   ESTIMATE_DUPLICATE_MARK: 'A worker can have only one mark per day.',
   ESTIMATE_DATE_RANGE: 'End date must be on or after start date.',

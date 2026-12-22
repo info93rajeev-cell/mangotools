@@ -1,0 +1,33 @@
+id: 001-c1-progress
+operation: estimate.site.member-progress@1
+source:
+  type: hand-verified
+  citation: "tasks/TASK-CP-ENGINEER-VIEW.md, CP-15 (#466). C1 has 12 pieces, 4.200 m³ and 630 kg. Entries of 5 and 3 leave 4 pieces, 1.400 m³ and 210.000 kg."
+input:
+  members:
+    - { memberId: C1, stageId: columns@0, count: 12, concreteM3: "4.200", steelKg: "630" }
+  done:
+    - { memberId: C1, count: 5 }
+    - { memberId: C1, count: 3 }
+match: subset
+expected:
+  members:
+    - memberId: C1
+      stageId: columns@0
+      count: 12
+      done: 8
+      remaining: 4
+      percent: "66.67"
+      concreteDoneM3: "2.800"
+      concreteRemainingM3: "1.400"
+      steelDoneKg: "420.000"
+      steelRemainingKg: "210.000"
+  overall:
+    count: 12
+    done: 8
+    remaining: 4
+    percent: "66.67"
+    concreteDoneM3: "2.800"
+    concreteRemainingM3: "1.400"
+    steelDoneKg: "420.000"
+    steelRemainingKg: "210.000"

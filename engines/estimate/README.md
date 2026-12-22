@@ -7,6 +7,7 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 | `estimate.site.schedule@1` | Baseline, progress forecast and critical stages for 1–60 storeys |
 | `estimate.tax.gst@1` | Add or remove GST; CGST + SGST (intra-state) or IGST (inter-state) |
 | `estimate.pricing.margin@1` | Solve cost, price, profit, margin % and markup % from two known values |
+| `estimate.site.member-progress@1` | Completed pieces and remaining concrete and steel by member, stage and project |
 | `estimate.site.ledger@1` | Period earnings, stock, cost and cash with balances through the end date |
 | `estimate.seller.profitability@1` | Calculate seller economic profit, cash settlement, margin and markup from resolved costs |
 | `estimate.seller.unit-economics@1` | Profit, margin, payout, monthly totals, break-even and target prices for one product from price, GST, costs, fees and returns |
@@ -16,7 +17,24 @@ Pricing, tax and profitability calculations. All money is decimal strings via `e
 ## Home plan changelog
 - CP-4 — Added home planning ranges over all storeys. Quantities retain decimal precision. Only priced materials include cost. Optional phase budgets use the final non-zero share for the rounding remainder. Always show the planning warning.
 
+## Member progress
+
+Pass `members` with unique memberId, optional stageId, count and total concreteM3 and steelKg
+as decimal strings. Each row in `done` supplies memberId and a positive count for that entry.
+Counts accept whole numbers or digit strings. Omit entries for work that has not started.
+
+The operation returns `members`, `stages` (first-seen order), `overall` and `working`.
+Each result row has integer count, done and remaining, percent to two places, and
+concreteDoneM3, concreteRemainingM3, steelDoneKg and steelRemainingKg to three places.
+Missing stage IDs use `unassigned`. Excess work is capped per member, with a warning
+pointing to its first excess entry. An empty project shows 0.00 percent.
+
+Each member's completed quantity uses its full-precision total and the completed fraction.
+Remaining quantity is the difference from its rounded total. Stage and project quantities
+sum the displayed member amounts. Percentages use the combined piece counts.
+
 ## Changelog
+- CP-15 — added `estimate.site.member-progress@1` for drawing-linked progress (#466).
 - #444 — `estimate.site.schedule@1` accepts `waitOverrides` by expanded item ID. A nonnegative integer replaces every incoming wait for that item in baseline, forecast, waiting lists and slack. Omission keeps the template waits. Hold confirmation stays with the engineer.
 - CP-2 — Added site scheduling with exclusive finishes. Waiting lists include unfinished predecessors and pending waits for unstarted items. A finish alone caps the inferred start at that finish. Actual dates anchor the forecast. Delay is floored at zero.
 - 0.4.0 — added `estimate.seller.unit-economics@1`: the Seller Profitability Calculator's maths in decimal strings, with closed-form break-even and target prices. Existing operations and fixtures unchanged.
