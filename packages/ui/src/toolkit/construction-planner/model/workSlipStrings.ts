@@ -40,7 +40,7 @@ export const workSlipStrings = {
     en: 'Work list is shown below without a 3D picture.',
   },
   footerNote: {
-    hi: 'यह पर्ची केवल चुने हुए हिस्से के लिए है। कोई खर्च, मज़दूरी या फ़ोन नंबर इसमें नहीं है।',
-    en: 'This slip shows only the chosen scope. No money, wages or phone numbers are included.',
+    hi: 'यह पर्ची सिर्फ़ ऊपर लिखी जगह और काम के लिए है।',
+    en: 'This slip is only for the place and work written above.',
   },
 } as const satisfies Record<string, BiText>;

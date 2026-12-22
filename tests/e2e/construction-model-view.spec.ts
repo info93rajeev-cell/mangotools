@@ -25,8 +25,7 @@ test('the page scrolls over the 3D view and over a drawing, and the open tab is 
       })
       .toBeGreaterThan(before);
   };
-  const site = page.getByRole('button', { name: 'साइट', exact: true });
-  if (await site.isVisible()) await site.click();
+  await page.getByRole('button', { name: 'साइट', exact: true }).click();
   await page.getByRole('tab', { name: /3D/ }).click();
   await expect(page.getByRole('heading', { name: 'घर की प्रगति 3D में' })).toBeVisible();
   const view = page.locator('canvas[aria-label*="3D"]');
@@ -40,5 +39,5 @@ test('the page scrolls over the 3D view and over a drawing, and the open tab is 
   await page.getByRole('tab', { name: /ड्रॉइंग/ }).click();
   await expect(page.getByRole('tab', { selected: true })).toContainText('ड्रॉइंग');
   await expect(page.locator('canvas[aria-label="Page 1"]')).toBeVisible();
-  await wheelMovesPage('[class*="canvasViewport"]');
+  await wheelMovesPage('canvas[aria-label="Page 1"]');
 });

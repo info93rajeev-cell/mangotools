@@ -74,7 +74,9 @@ export function getPartDisplayName(
     const second = shortRoomName(rooms, part.roomIds[1], lang);
     return lang === 'hi' ? `${first} और ${second} की दीवार` : `Wall: ${first} / ${second}`;
   }
-  const hasRoomContext = Boolean(first) && part.mark !== 'DB';
+  // A slab over several rooms belongs to none of them alone.
+  const shared = part.kind === 'slab' && part.roomIds.length > 1;
+  const hasRoomContext = Boolean(first) && !shared && part.mark !== 'DB';
   if (hasRoomContext && part.kind !== 'footing' && part.kind !== 'column' && part.kind !== 'beam') {
     return `${first}: ${kindLabel}`;
   }

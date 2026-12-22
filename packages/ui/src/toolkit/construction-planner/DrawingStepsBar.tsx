@@ -1,5 +1,6 @@
-import type { BuildPart, ConstructionProject } from '@mangotools/runtime';
+import type { BuildPart, ConstructionProject, DrawingReference } from '@mangotools/runtime';
 import css from './drawingStepsBar.module.css';
+import { currentRevision } from './projectModel.ts';
 import type { BiText, SiteLanguage } from './site/siteStrings.ts';
 
 export type DrawingStepId = 'find' | 'sizes' | 'place' | 'rooms';
@@ -23,17 +24,27 @@ const BAR_LABEL: BiText = {
   en: 'Drawing next steps',
 };
 
+const plain = (mark: string) => mark.toUpperCase().replace(/[ -]/g, '');
+
 export function computeDrawingSteps(
   project: ConstructionProject | null,
   sheetParts: readonly BuildPart[],
+  category?: DrawingReference['category'],
 ): DrawingStepItem[] {
+  const members = new Set(currentRevision(project)?.members.map((m) => plain(m.label)));
   const doneFlags: Record<DrawingStepId, boolean> = {
     find: sheetParts.length > 0,
-    sizes: sheetParts.some((part) => Object.keys(part.facts ?? {}).length > 0),
+    sizes: sheetParts.some((part) => members.has(plain(part.mark))),
     place: sheetParts.some((part) => part.boxes.length > 0),
     rooms: (project?.buildModel?.rooms?.length ?? 0) > 0,
   };
-  const order: DrawingStepId[] = ['find', 'sizes', 'place', 'rooms'];
+  // An architect's plan has no footings or beams to find, and a structural sheet has no rooms.
+  const order: DrawingStepId[] =
+    category === 'architectural'
+      ? ['rooms']
+      : category === 'structural'
+        ? ['find', 'sizes', 'place']
+        : ['find', 'sizes', 'place', 'rooms'];
   let nextAssigned = false;
   return order.map((id) => {
     if (doneFlags[id]) return { id, label: STEP_LABELS[id], state: 'done' };
@@ -48,13 +59,15 @@ export function computeDrawingSteps(
 export function DrawingStepsBar({
   project,
   sheetParts,
+  drawing,
   lang,
 }: {
   project: ConstructionProject | null;
   sheetParts: readonly BuildPart[];
+  drawing: DrawingReference | undefined;
   lang: SiteLanguage;
 }) {
-  const steps = computeDrawingSteps(project, sheetParts);
+  const steps = computeDrawingSteps(project, sheetParts, drawing?.category);
   return (
     <ol class={css.bar} aria-label={BAR_LABEL[lang]}>
       {steps.map((step, index) => (

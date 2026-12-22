@@ -177,7 +177,7 @@ export function WorkspaceCenterColumn({
         onReattach={drawing ? () => onReattach(drawing.id) : undefined}
       />
       {drawings.length > 0 && (
-        <DrawingStepsBar project={project} sheetParts={buildParts.all} lang={lang} />
+        <DrawingStepsBar {...{ project, drawing, lang }} sheetParts={buildParts.all} />
       )}
       <DrawingProposalsBar
         proposals={proposals.proposals}
