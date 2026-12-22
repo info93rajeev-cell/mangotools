@@ -9,6 +9,7 @@ import { constructionPlanner } from './operations/construction-planner/operation
 import { constructionPlannerV2 } from './operations/construction-planner-v2/operation.ts';
 import { drawingGridLayout } from './operations/drawing-grid-layout/operation.ts';
 import { drawingPartTags } from './operations/drawing-part-tags/operation.ts';
+import { drawingSchedule } from './operations/drawing-schedule/operation.ts';
 import { excavationVolume } from './operations/excavation-volume/operation.ts';
 import { excavationVolumeV2 } from './operations/excavation-volume-v2/operation.ts';
 import { paintQuantity } from './operations/paint-quantity/operation.ts';
@@ -23,6 +24,7 @@ export const engine: EngineModule = {
   operations: [
     drawingGridLayout,
     buildingPartBoxes,
+    drawingSchedule,
     drawingPartTags,
     concreteQuantity,
     concreteQuantityV2,
@@ -63,6 +65,7 @@ export {
   constructionPlannerV2,
   drawingGridLayout,
   drawingPartTags,
+  drawingSchedule,
   excavationVolume,
   excavationVolumeV2,
   paintQuantity,
