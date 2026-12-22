@@ -6,6 +6,9 @@ import {
   findProposedParts,
   type PdfTextItemBox,
 } from './drawingPartTags.ts';
+import { applyPositions, checkPositions, modelInput, readLayout } from './drawingPlacement.ts';
+import { createSampleProject } from './sampleData.ts';
+import { sampleFooting } from './sampleMembers.ts';
 
 function realWorkerHost(): runtime.WorkerHost {
   const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
@@ -43,6 +46,37 @@ describe('finding parts on a drawing', () => {
   beforeEach(() => vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realWorkerHost));
   afterEach(() => vi.restoreAllMocks());
 
+  it('checks a missing distance, requires depth and updates only reviewed boxes', async () => {
+    const items = [
+      item('1', 0.2, 0.1),
+      item('2', 0.6, 0.1),
+      item('A', 0.1, 0.6),
+      item('B', 0.1, 0.2),
+      item('4000', 0.06, 0.4),
+      item('F1', 0.2, 0.6),
+      item('F2', 0.6, 0.6),
+    ];
+    const page = { items, pageWidth: 1000, pageHeight: 1000 };
+    const incomplete = await readLayout(page);
+    expect(incomplete.ready).toBe(false);
+    const grid = await readLayout(page, incomplete, { 'x-1-2': '4000' });
+    expect(grid.ready).toBe(true);
+    const found = await findProposedParts(items, 's-01', 1, size);
+    const project = createSampleProject();
+    project.revisions[0].members = [{ ...sampleFooting(), label: 'F1' }];
+    const model = acceptProposalsIntoModel(undefined, found.proposals, 0);
+    project.buildModel = model;
+    const input = modelInput(project, model.parts, -1, grid, {});
+    const missing = await checkPositions(input);
+    expect(missing.unplaced.map((m) => m.reason)).toEqual(['depth', 'member']);
+    const r = await checkPositions({ ...input, foundationDepthMm: '1500' });
+    expect(r.placed[0].box).toEqual({ x: -1000, y: -750, z: -1500, dx: 2000, dy: 1500, dz: 400 });
+    expect(model.parts[0].boxes).toEqual([]);
+    const saved = applyPositions(project, project, r);
+    expect(saved.buildModel.parts[0].boxes).toEqual([r.placed[0].box]);
+    expect(saved.buildModel.parts[1]).toBe(model.parts[1]);
+    expect(() => applyPositions(saved, project, r)).toThrow();
+  });
   it('says when the page has no text, as in scans', async () => {
     expect(await findProposedParts([], 's-01', 1, size)).toEqual({
       status: 'no-text',

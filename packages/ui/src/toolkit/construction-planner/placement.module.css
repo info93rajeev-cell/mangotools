@@ -1,0 +1,63 @@
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.panel summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 6px;
+}
+.panel fieldset {
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.inputs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  margin-block: 12px;
+}
+.inputs label {
+  font-size: 0.875rem;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+}
+.inputs input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text-muted);
+  padding: 8px;
+  border-radius: 6px;
+}
+.review {
+  padding: 10px 0;
+  font-size: 0.94rem;
+}
+.review ul {
+  max-height: 14rem;
+  overflow: auto;
+  padding-inline-start: 1.5rem;
+}
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block: 12px;
+}
+.confirm input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}

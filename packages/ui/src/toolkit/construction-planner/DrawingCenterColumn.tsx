@@ -9,6 +9,7 @@ import {
 import { DrawingControls } from './DrawingControls.tsx';
 import { DrawingMarkOverlay } from './DrawingMarkOverlay.tsx';
 import { DrawingPdfCanvas } from './DrawingPdfCanvas.tsx';
+import { DrawingPlacement } from './DrawingPlacement.tsx';
 import { DrawingProposalsBar, DrawingProposalsOverlay } from './DrawingProposalsOverlay.tsx';
 import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpanels.tsx';
 import wsCss from './drawingWorkspaceLayout.module.css';
@@ -210,13 +211,59 @@ export function WorkspaceCenterColumn({
           lang={lang}
         />
       )}
+      <DrawingPartTools
+        {...{ source, drawing, page, buildParts, project, lang, onUpdateProject }}
+      />
+      <p class={wsCss.manualNote}>{dwgText(ds.manualNotice, lang)}</p>
+    </div>
+  );
+}
+
+function DrawingPartTools({
+  source,
+  drawing,
+  page,
+  buildParts,
+  project,
+  lang,
+  onUpdateProject,
+}: Pick<
+  Parameters<typeof WorkspaceCenterColumn>[0],
+  'source' | 'drawing' | 'page' | 'buildParts' | 'project' | 'lang' | 'onUpdateProject'
+>) {
+  return (
+    <>
+      {' '}
       <BuildPartsPanel
         view={buildParts}
         project={project}
         lang={lang}
         onUpdateProject={onUpdateProject}
       />
-      <p class={wsCss.manualNote}>{dwgText(ds.manualNotice, lang)}</p>
-    </div>
+      {source.pdf &&
+        project &&
+        drawing &&
+        onUpdateProject &&
+        buildParts.parts.length > 0 &&
+        buildParts.level !== undefined && (
+          <DrawingPlacement
+            key={[
+              project.id,
+              drawing.id,
+              page,
+              buildParts.level,
+              project.currentRevisionNumber,
+              buildParts.parts.length,
+            ].join('/')}
+            project={project}
+            update={onUpdateProject}
+            pdf={source.pdf}
+            page={page}
+            level={buildParts.level}
+            parts={buildParts.parts}
+            lang={lang}
+          />
+        )}
+    </>
   );
 }
