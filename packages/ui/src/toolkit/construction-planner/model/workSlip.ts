@@ -1,0 +1,196 @@
+import {
+  BUILD_PART_STEPS,
+  type BuildPart,
+  type BuildRoom,
+  type BuildTrade,
+} from '@mangotools/runtime';
+import type { SiteLanguage } from '../site/siteStrings.ts';
+import { formatIsoDate, getPartDisplayName, shortRoomName, todayIsoDate } from './modelActions.ts';
+import { describePartGuard, type PartGuards } from './modelGuards.ts';
+import {
+  MODEL_TRADE_LABELS,
+  type ModelZone,
+  modelStepLabel,
+  modelText,
+  modelStrings as ms,
+  zoneLabel,
+} from './modelStrings.ts';
+import { workSlipStrings as ws } from './workSlipStrings.ts';
+
+export interface WorkSlipItem {
+  id: string;
+  mark: string;
+  name: string;
+  nextStep: string;
+  blockedBy: string;
+  stepsDone: number;
+  stepsTotal: number;
+}
+
+export interface WorkSlipData {
+  projectName: string;
+  floor: string;
+  room: string;
+  trade: string;
+  date: string;
+  done: WorkSlipItem[];
+  running: WorkSlipItem[];
+  tomorrow: WorkSlipItem[];
+}
+
+function toSlipItem(
+  part: BuildPart,
+  allParts: readonly BuildPart[],
+  rooms: BuildRoom[],
+  guards: PartGuards,
+  lang: SiteLanguage,
+): WorkSlipItem {
+  const steps = BUILD_PART_STEPS[part.kind];
+  const stepsDone = part.log.length;
+  const nextStepKey = steps[stepsDone];
+  const guard =
+    stepsDone < steps.length
+      ? describePartGuard(part, allParts, rooms, guards, lang)
+      : { blocked: false, message: '', note: '', hardLock: false };
+  return {
+    id: part.id,
+    mark: part.mark,
+    name: getPartDisplayName(part, rooms, lang),
+    nextStep: nextStepKey
+      ? modelStepLabel(nextStepKey, 'owner', lang)
+      : modelText(ms.allDone, lang),
+    blockedBy: guard.message,
+    stepsDone,
+    stepsTotal: steps.length,
+  };
+}
+
+export function buildWorkSlipData(opts: {
+  projectName: string;
+  filteredParts: readonly BuildPart[];
+  allParts: readonly BuildPart[];
+  rooms: BuildRoom[];
+  zone: ModelZone;
+  roomId: string;
+  trade: '' | BuildTrade;
+  guards: PartGuards;
+  lang: SiteLanguage;
+  date?: string;
+}): WorkSlipData {
+  const { projectName, filteredParts, allParts, rooms, zone, roomId, trade, guards, lang } = opts;
+  const date = opts.date ?? todayIsoDate();
+  const room = roomId
+    ? shortRoomName(rooms, roomId, lang) || modelText(ms.allRooms, lang)
+    : modelText(ms.allRooms, lang);
+  const tradeText = trade
+    ? modelText(MODEL_TRADE_LABELS[trade], lang)
+    : modelText(ms.allTrades, lang);
+  const done: WorkSlipItem[] = [];
+  const running: WorkSlipItem[] = [];
+  const tomorrow: WorkSlipItem[] = [];
+
+  for (const part of filteredParts) {
+    const stepsTotal = BUILD_PART_STEPS[part.kind].length;
+    const item = toSlipItem(part, allParts, rooms, guards, lang);
+    if (part.log.length >= stepsTotal) {
+      done.push(item);
+    } else {
+      if (part.log.length > 0) running.push(item);
+      if (part.plannedFor) tomorrow.push(item);
+    }
+  }
+
+  return {
+    projectName,
+    floor: zoneLabel(zone, allParts, lang),
+    room,
+    trade: tradeText,
+    date,
+    done,
+    running,
+    tomorrow,
+  };
+}
+
+function formatSlipList(
+  heading: string,
+  items: readonly WorkSlipItem[],
+  lang: SiteLanguage,
+): string {
+  if (!items.length) return `${heading}:\n- ${modelText(ws.emptyList, lang)}`;
+  const lines = items.map((item) => {
+    const base = `• ${item.name} (${item.mark}) — ${item.nextStep}`;
+    const blocked = item.blockedBy
+      ? `\n  ${modelText(ws.mustFinishFirstLabel, lang)}: ${item.blockedBy}`
+      : '';
+    return `${base}${blocked}`;
+  });
+  return `${heading}:\n${lines.join('\n')}`;
+}
+
+export function buildWorkSlipText(slip: WorkSlipData, lang: SiteLanguage): string {
+  const header = [
+    `${modelText(ws.title, lang)} · ${slip.projectName}`,
+    `${modelText(ws.floorLabel, lang)}: ${slip.floor} · ${modelText(ws.roomLabel, lang)}: ${slip.room}`,
+    `${modelText(ws.tradeLabel, lang)}: ${slip.trade} · ${modelText(ws.dateLabel, lang)}: ${formatIsoDate(slip.date)}`,
+  ].join('\n');
+  const sections = [
+    formatSlipList(modelText(ws.doneHeading, lang), slip.done, lang),
+    formatSlipList(modelText(ws.runningHeading, lang), slip.running, lang),
+    formatSlipList(modelText(ws.tomorrowHeading, lang), slip.tomorrow, lang),
+  ].join('\n\n');
+  return `${header}\n\n${sections}`;
+}
+
+function dataUrlToJpegFile(dataUrl: string, fileName: string): File | null {
+  try {
+    const [head, body] = dataUrl.split(',');
+    if (!head || !body) return null;
+    const binary = atob(body);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new File([bytes], fileName, { type: 'image/jpeg' });
+  } catch {
+    return null;
+  }
+}
+
+export function downloadDataUrl(dataUrl: string, fileName: string): void {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName;
+  a.click();
+}
+
+export type WorkSlipShareStatus = 'shared' | 'downloaded-copied' | 'copied' | 'failed';
+
+export async function shareWorkSlip(
+  slip: WorkSlipData,
+  imageDataUrl: string | null,
+  lang: SiteLanguage,
+): Promise<WorkSlipShareStatus> {
+  const text = buildWorkSlipText(slip, lang);
+  const fileName = `work-slip-${slip.date}.jpg`;
+  const file = imageDataUrl ? dataUrlToJpegFile(imageDataUrl, fileName) : null;
+  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+  if (nav?.share && file && nav.canShare?.({ files: [file] })) {
+    try {
+      await nav.share({ title: modelText(ws.title, lang), text, files: [file] });
+      return 'shared';
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return 'failed';
+    }
+  }
+  let copied = false;
+  try {
+    await nav?.clipboard?.writeText(text);
+    copied = true;
+  } catch {
+    copied = false;
+  }
+  if (imageDataUrl) {
+    downloadDataUrl(imageDataUrl, fileName);
+    return copied ? 'downloaded-copied' : 'failed';
+  }
+  return copied ? 'copied' : 'failed';
+}

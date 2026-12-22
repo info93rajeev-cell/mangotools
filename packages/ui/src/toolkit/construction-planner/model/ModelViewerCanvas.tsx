@@ -18,6 +18,7 @@ interface ModelViewerCanvasProps {
   onSelectPart: (id: string) => void;
   onToggleLook: () => void;
   onWebglUnavailable: () => void;
+  snapshotRef?: preact.RefObject<(() => string | null) | null>;
 }
 
 const FH = 3450;
@@ -124,6 +125,22 @@ function ViewerOverlays(props: {
   );
 }
 
+function captureCanvasJpeg(canvas: HTMLCanvasElement, dark: boolean): string | null {
+  try {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = dark ? '#101d35' : '#dfeafc';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+    return out.toDataURL('image/jpeg', 0.85);
+  } catch {
+    return null;
+  }
+}
+
 function useRenderLoop(opts: {
   canvasRef: preact.RefObject<HTMLCanvasElement>;
   ctrlRef: preact.RefObject<{
@@ -138,6 +155,7 @@ function useRenderLoop(opts: {
   statusLook: boolean;
   renderTick: number;
   setLabelPos: (pos: { text: string; left: number; top: number } | null) => void;
+  snapshotRef?: preact.RefObject<(() => string | null) | null>;
 }) {
   const {
     canvasRef,
@@ -151,43 +169,46 @@ function useRenderLoop(opts: {
     statusLook,
     renderTick,
     setLabelPos,
+    snapshotRef,
   } = opts;
-  useEffect(() => {
+  const drawNow = (capture: boolean): string | null => {
     const canvas = canvasRef.current;
     const ctrl = ctrlRef.current;
-    if (!canvas || !ctrl) return;
-    const raf = requestAnimationFrame(() => {
-      const cam = camRef.current;
-      if (!cam) return;
-      const w = canvas.clientWidth || 1;
-      const h = canvas.clientHeight || 1;
-      const dark = document.documentElement.dataset.theme === 'dark';
-      const frame = buildCameraFrame(cam, w, h);
-      frameRef.current = frame;
-      ctrl.draw(
-        buildSceneBuffers({
-          parts,
-          zone,
-          trade,
-          selectedId,
-          statusLook,
-          dark,
-          yaw: cam.yaw,
-        }),
-        frame,
-        w,
-        h,
-      );
-      const sel = parts.find((p) => p.id === selectedId);
-      const b = sel?.boxes[0];
-      if (!b || !sel) return setLabelPos(null);
+    const cam = camRef.current;
+    if (!canvas || !ctrl || !cam) return null;
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const frame = buildCameraFrame(cam, w, h);
+    frameRef.current = frame;
+    ctrl.draw(
+      buildSceneBuffers({ parts, zone, trade, selectedId, statusLook, dark, yaw: cam.yaw }),
+      frame,
+      w,
+      h,
+    );
+    const sel = parts.find((p) => p.id === selectedId);
+    const b = sel?.boxes[0];
+    if (!b || !sel) setLabelPos(null);
+    else {
       const [lx, ly] = projectPoint(frame.mv, [b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz], w, h);
       setLabelPos({
         text: sel.mark,
         left: Math.max(48, Math.min(w - 48, lx)),
         top: Math.max(32, Math.min(h - 10, ly)),
       });
-    });
+    }
+    return capture ? captureCanvasJpeg(canvas, dark) : null;
+  };
+  useEffect(() => {
+    if (!snapshotRef) return;
+    snapshotRef.current = () => drawNow(true);
+    return () => {
+      snapshotRef.current = null;
+    };
+  });
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => drawNow(false));
     return () => cancelAnimationFrame(raf);
   }, [parts, zone, trade, selectedId, statusLook, renderTick]);
 }
@@ -219,6 +240,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
     statusLook,
     renderTick,
     setLabelPos,
+    snapshotRef: props.snapshotRef,
   });
   const input = useCanvasInteractions({
     canvasRef,
