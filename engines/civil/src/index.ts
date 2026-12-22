@@ -6,6 +6,7 @@ import { concreteQuantity } from './operations/concrete-quantity/operation.ts';
 import { concreteQuantityV2 } from './operations/concrete-quantity-v2/operation.ts';
 import { constructionPlanner } from './operations/construction-planner/operation.ts';
 import { constructionPlannerV2 } from './operations/construction-planner-v2/operation.ts';
+import { drawingGridLayout } from './operations/drawing-grid-layout/operation.ts';
 import { drawingPartTags } from './operations/drawing-part-tags/operation.ts';
 import { excavationVolume } from './operations/excavation-volume/operation.ts';
 import { excavationVolumeV2 } from './operations/excavation-volume-v2/operation.ts';
@@ -19,6 +20,7 @@ import { tileQuantityV2 } from './operations/tile-quantity-v2/operation.ts';
 export const engine: EngineModule = {
   engineId: 'civil',
   operations: [
+    drawingGridLayout,
     drawingPartTags,
     concreteQuantity,
     concreteQuantityV2,
@@ -56,6 +58,7 @@ export {
   concreteQuantityV2,
   constructionPlanner,
   constructionPlannerV2,
+  drawingGridLayout,
   drawingPartTags,
   excavationVolume,
   excavationVolumeV2,

@@ -97,7 +97,10 @@ The test house samples use pdf.js 6.5.438 getTextContent on page 1, nonblank ite
 x = transform[4] / page width, y = 1 − (transform[5] + height) / page height, and fractional
 width and height rounded with the positions to seven places.
 
+`civil.drawing.grid-layout@1` uses the same page fractions as part-tags. Positions start at the first numbered or lettered label even on reversed drawings. Millimetres are decimal strings. Correct labels with corrections.lines or supply corrections.spacing by axis, from, to and distanceMm. Missing distances remain null. Check ready and issues before confirming. A common page scale is checked within 1% for text alignment only. No dimension is inferred from pixels.
+
 ## Changelog
+- CP-17 — Read written grid spacing from plan text (#498).
 - CP-17 — Suggest part marks from CAD PDF text and flag schedule rows (#489).
 - CP-9c — added explicit per-group laps and their length, weight and rounding impact.
 - CP-9b — added measured hanger ends and a separate optional column dowel group.
