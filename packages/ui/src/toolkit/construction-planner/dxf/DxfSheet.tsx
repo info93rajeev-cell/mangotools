@@ -46,10 +46,10 @@ function coords(el: SVGSVGElement, event: PointerEvent) {
 type Position = { x: number; y: number };
 function selection(a: Position, b: Position) {
   return {
-    left: String(Math.min(a.x, b.x)),
-    right: String(Math.max(a.x, b.x)),
-    bottom: String(Math.min(a.y, b.y)),
-    top: String(Math.max(a.y, b.y)),
+    left: String(Number(Math.min(a.x, b.x).toFixed(6))),
+    right: String(Number(Math.max(a.x, b.x).toFixed(6))),
+    bottom: String(Number(Math.min(a.y, b.y).toFixed(6))),
+    top: String(Number(Math.max(a.y, b.y).toFixed(6))),
   };
 }
 interface Props {

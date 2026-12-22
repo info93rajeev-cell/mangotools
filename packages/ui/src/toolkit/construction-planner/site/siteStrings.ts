@@ -138,8 +138,8 @@ export const siteStrings = {
     en: 'Files stay on your device. Drawings are not read automatically — keep them beside your plan.',
   },
   chooseFilesLabel: {
-    hi: 'PDF या फ़ोटो चुनें (अधिकतम 15 MB प्रति फ़ाइल)',
-    en: 'Choose PDF or image files (max 15 MB each)',
+    hi: 'ASCII DXF (8 MB), PDF या फ़ोटो (15 MB) चुनें',
+    en: 'Choose ASCII DXF (8 MB), PDF or image files (15 MB each)',
   },
   selectedFilesCount: { hi: 'चुनी हुई फ़ाइलें:', en: 'Selected files:' },
   navLabel: { hi: 'साइट नेविगेशन', en: 'Site navigation' },

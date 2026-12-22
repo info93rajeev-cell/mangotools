@@ -6,7 +6,10 @@ export const dwgStrings = {
   marksCountWord: { hi: 'हिस्से', en: 'marks' },
   markSingular: { hi: 'हिस्सा', en: 'mark' },
   uploadBtn: { hi: 'ड्रॉइंग जोड़ें', en: 'Upload Drawings' },
-  uploadHint: { hi: 'PDF, PNG, JPG, WebP · अधिकतम 15 MB', en: 'PDF, PNG, JPG, WebP · Max 15 MB' },
+  uploadHint: {
+    hi: 'ASCII DXF · 8 MB या PDF, PNG, JPG, WebP · अधिकतम 15 MB',
+    en: 'ASCII DXF · 8 MB or PDF, PNG, JPG, WebP · Max 15 MB',
+  },
   reattachBtn: { hi: 'फ़ाइल बदलें', en: 'Reattach selected drawing file' },
   selectSheetLabel: { hi: 'शीट चुनें', en: 'Drawing sheet' },
   manualNotice: {
@@ -80,8 +83,8 @@ export const dwgStrings = {
   closeSheetBtn: { hi: 'बंद करें', en: 'Close' },
   openSelectedSheetBtn: { hi: 'हिस्से का विवरण देखें', en: 'Inspect part details' },
   noDrawingFiles: {
-    hi: 'ड्रॉइंग देखने के लिए PDF या फ़ोटो अपलोड करें।',
-    en: 'Attach a PDF or image drawing to view it here.',
+    hi: 'ड्रॉइंग देखने के लिए ASCII DXF, PDF या फ़ोटो जोड़ें।',
+    en: 'Attach an ASCII DXF, PDF or image drawing to view it here.',
   },
   missingFileMsg: {
     hi: 'इस शीट की फ़ाइल अनुपस्थित है — दोबारा जोड़ने के लिए "फ़ाइल बदलें" दबाएँ।',

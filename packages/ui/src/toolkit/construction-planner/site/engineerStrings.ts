@@ -142,7 +142,7 @@ export const engineerStrings = {
     en: 'Label this project with its site or portion. Use separate projects for separate quantity scopes.',
   },
   gsStep2Title: { hi: 'स्ट्रक्चरल शीट जोड़ें', en: 'Attach structural sheets' },
-  gsStep2Desc: { hi: 'PDF या फ़ोटो (DWG समर्थित नहीं)', en: 'PDF or image; DWG not supported' },
+  gsStep2Desc: { hi: 'ASCII DXF, PDF या फ़ोटो', en: 'ASCII DXF, PDF or image' },
   attachSheetsBtn: { hi: 'शीट संलग्न करें', en: 'Attach Sheets' },
   downloadSamplePdf: {
     hi: 'उदाहरण ड्रॉइंग PDF डाउनलोड करें',

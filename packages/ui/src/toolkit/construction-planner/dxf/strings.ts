@@ -46,7 +46,10 @@ const words = {
   ],
   inspect: ['Review floor', 'मंज़िल जाँचें'],
   save: ['Confirm and save to 3D', 'पुष्टि करके 3D में सहेजें'],
-  saved: ['Saved. Open Site → 3D progress.', 'सहेजा गया। साइट → 3D प्रगति खोलें।'],
+  saved: [
+    'Saved. Open Site → 3D progress. On phones, use Site → More → 3D progress.',
+    'सहेजा गया। साइट → 3D प्रगति खोलें। फ़ोन पर साइट → और → 3D प्रगति खोलें।',
+  ],
   rooms: ['Rooms', 'कमरे'],
   parts: ['Parts', 'हिस्से'],
   slabs: ['Slabs', 'स्लैब'],

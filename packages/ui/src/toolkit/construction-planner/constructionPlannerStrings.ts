@@ -50,7 +50,7 @@ export const constructionPlannerStrings = {
   zoomOut: 'Zoom out',
   resetZoom: 'Reset zoom',
   drawingViewport: 'Drawing viewport — scroll to pan',
-  noDrawingFiles: 'Attach a PDF or image drawing to view it here.',
+  noDrawingFiles: 'Attach an ASCII DXF, PDF or image drawing to view it here.',
   missingDrawing:
     'This drawing is a reference only; its file is missing. Reattach the original file.',
   drawingTooLarge: 'This page exceeds the safe preview size. Reduce zoom.',
@@ -76,9 +76,9 @@ export const constructionPlannerStrings = {
   selectedScope: 'Project site / portion',
   reloadSaved: 'Reload saved project',
   saveFailure: 'Changes are not saved. Export a previous backup or reload the stored project.',
-  fileRequired: 'Select a PDF, PNG, JPEG or WebP file first.',
+  fileRequired: 'Select an ASCII DXF, PDF, PNG, JPEG or WebP file first.',
   fileTooLarge: 'Choose a drawing smaller than 15 MB.',
-  invalidDrawing: 'This file is not a supported PDF or image.',
+  invalidDrawing: 'Choose a supported ASCII DXF, PDF or image.',
   fileReadFailed: 'Drawing could not be saved. No successful attachment was recorded.',
   toolTitle: 'Construction Project Planner',
   toolSubtitle:
