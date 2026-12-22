@@ -445,3 +445,7 @@ After confirming rooms, open Add the other work of this room in Drawings. Select
 ## Construction Planner #511, step photos
 
 Camera and gallery files are decoded in this browser and redrawn as JPEG, long side at most 1600 px. Original file names and metadata are discarded. Expand a history thumbnail to see the picture. Removing a photographed step asks for confirmation. Choose a backup with attachments to keep the pictures.
+
+## Construction Planner, animated guide
+
+`tour/` holds a six-scene guide for each role. It opens once after a role is chosen (`construction-tour-v1:<role>` in localStorage) and again from the menu. It loads only when opened. The clock lives in `tourState.ts`; hold and continue pause every drawing in the stage. With reduced motion it waits for the person. When a screen in the planner changes, change its scene and caption too.

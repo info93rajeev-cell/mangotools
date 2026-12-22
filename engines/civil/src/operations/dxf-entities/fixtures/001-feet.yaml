@@ -1,0 +1,14 @@
+id: 001-feet
+operation: civil.drawing.dxf-entities@1
+source:
+  type: hand-verified
+  citation: "Issue #513, docs/construction-planner/dxf-sample/plan-1365.dxf, header and width dimension excerpt. 35 ft at 304.8 mm/ft."
+input:
+  text: "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n2\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nDIMENSIONS\n10\n0\n20\n-2.5\n11\n35\n21\n-2.5\n0\nTEXT\n8\nDIMENSIONS\n10\n17.5\n20\n-2.1\n1\n35'-0\"\n0\nENDSEC\n0\nEOF"
+match: subset
+expected:
+  insUnits: 2
+  mmPerUnit: "304.8"
+  requiresConfirmation: true
+  dimension: {drawingLength: "35", writtenMm: "10668", scaledMm: "10668", agrees: true}
+expectedWarnings: [CIVIL_ESTIMATION_AID_ONLY, CIVIL_LOCAL_PRACTICE_VARIES, CIVIL_NOT_PROFESSIONAL_REPLACEMENT, CIVIL_VERIFY_BEFORE_CONSTRUCTION]
