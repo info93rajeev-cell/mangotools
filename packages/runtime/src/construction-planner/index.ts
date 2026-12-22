@@ -16,6 +16,7 @@ export {
 } from '@mangotools/engine-civil';
 export * from './backup.ts';
 export * from './export.ts';
+export * from './member-link-types.ts';
 export * from './schemas.ts';
 export { siteManagementSchema } from './site-schemas.ts';
 export * from './site-types.ts';
