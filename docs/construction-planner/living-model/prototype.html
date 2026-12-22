@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>घर की प्रगति 3D में</title>
+<meta name="claude:search" content="Interactive 3D progress model of a small two-storey sample house. Pick a floor and a room, see brick, plaster, paint, doors, electrical conduits and water pipes as they are built, tap a part to record a finished step with date and note, plan tomorrow's work and copy a report. Hindi interface, similar to a simple BIM or site progress viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1526);--ink:light-dark(#0b1736,#eaf0fb);--soft:light-dark(#4b5876,#a9b6d0);--line:light-dark(#c9d4e8,#2b3a57);--blue:light-dark(#1665f5,#60a5fa);--on:light-dark(#fff,#0b1736);--yel:#ffb400;--stage:light-dark(#dfeafc,#101d35);--ok:light-dark(#0b7a40,#4ade80);--bad:light-dark(#b3261e,#ff9b8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px}
+button{font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.go{background:var(--yel);color:#0b1736;border-color:var(--yel)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1320px;margin:auto;padding:14px 16px 10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
+.bar{max-width:1320px;margin:auto;padding:0 16px 10px;display:grid;gap:8px}
+main{max-width:1320px;margin:auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px}
+#stage{position:relative;height:min(74vh,720px);background:var(--stage);border-radius:14px;overflow:hidden}
+#stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#lab{position:absolute;transform:translate(-50%,-130%);background:#1665f5;color:#fff;font-weight:700;font-size:14px;padding:2px 9px;border-radius:7px;pointer-events:none;white-space:nowrap}
+.zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}.zoom button{width:44px;padding:0;font-size:22px}
+#key{position:absolute;left:10px;bottom:10px;right:66px;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:600}
+#key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid #0004}
+aside h2{font-size:22px;line-height:1.2;margin:4px 0 2px}aside p{margin:4px 0}
+.soft{color:var(--soft)}.bad{color:var(--bad);font-weight:600}
+ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px 1fr auto;padding:5px 0;align-items:baseline}ol b{font-size:18px;line-height:1}
+.d b{color:var(--ok)}.n{font-weight:700}
+form{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}form input{width:100%}form label{font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hist{margin:10px 0;padding:0;list-style:none;font-size:15px}#hist li{padding:6px 0;border-top:1px solid var(--line)}
+section{max-width:1320px;margin:0 auto;padding:18px 16px}section h2{font-size:22px;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}.cols ul{margin:0;padding:0;list-style:none}.cols li{padding:6px 0;border-top:1px solid var(--line)}.cols h3{margin:0 0 4px;font-size:17px}
+.pg{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;padding:4px 0}.pg div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.pg div i{display:block;height:100%;background:var(--blue)}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr);padding:0;gap:0}#stage{height:54vh;border-radius:0}aside{padding:12px 16px}.cols{grid-template-columns:minmax(0,1fr)}#key{font-size:13px}}
+</style>
+<header><h1>घर की प्रगति 3D में</h1><div class="row" id="role"></div></header>
+<div class="bar"><div class="row" id="zones"></div><div class="row"><select id="room" aria-label="कमरा चुनें"></select><span class="row" id="trades"></span></div></div>
+<main><div id="stage"><canvas id="c" tabindex="0" aria-label="घर का 3D दृश्य। तीर वाले बटन से घुमाएँ।"></canvas><div id="lab" hidden></div><p id="key"></p>
+<div class="zoom"><button id="look" style="width:auto;padding:0 12px;font-size:14px"></button><button id="zi" style="justify-self:end" aria-label="बड़ा करें">+</button><button id="zo" style="justify-self:end" aria-label="छोटा करें">−</button></div></div>
+<aside id="side"><h2 id="nm"></h2><p id="sub" class="soft"></p><div id="spec"></div><ol id="steps"></ol><p id="warn" class="bad" role="alert"></p>
+<form id="f"><div class="two"><label>तारीख़<input type="date" id="dt"></label><label>किसने किया<input id="who" placeholder="जैसे: रामू मिस्त्री"></label></div><label>नोट<input id="nt" placeholder="क्या हुआ, क्या कमी रही"></label>
+<div class="row"><button class="go" id="next"></button><button type="button" id="tom" aria-pressed="false">कल करना है</button><button type="button" id="undo">एक कदम वापस</button></div></form>
+<ul id="hist"></ul></aside></main>
+<section><div class="row" style="justify-content:space-between"><h2 id="rt"></h2><button id="share">रिपोर्ट कॉपी करें</button></div><p id="said" role="status" class="soft"></p>
+<div class="cols"><div><h3>कितना हुआ</h3><div id="bars"></div></div><div><h3>हाल में हुआ</h3><ul id="done"></ul></div><div><h3>कल का काम</h3><ul id="plan"></ul></div></div>
+<p class="soft">यह नमूना है। घर, नाप, तारीख़ें और प्रगति जाँच के लिए बनाई गई हैं, इससे निर्माण न करें।</p></section>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
+// ---------- model: every part has a trade, floor, rooms, steps and boxes per look ----------
+const X=[0,3500,7500],Y=[0,4000,8500],FH=3450,parts=[];
+const ROOM=[['रसोई','Kitchen'],['बैठक','Living'],['सीढ़ी व बाथरूम','Stair + toilet'],['सोने का कमरा','Bedroom']];
+const TR={st:['ढाँचा','Structure'],wl:['दीवार','Masonry & finishes'],el:['बिजली','Electrical'],pl:['पानी','Plumbing'],dw:['दरवाज़े-खिड़की','Doors & windows']};
+const ST={
+ rcc:[['सरिया और शटरिंग','Reinforcement + formwork inspected'],['ढलाई','Concreting'],['तराई पूरी','Curing complete']],
+ slab:[['शटरिंग','Staging + formwork'],['सरिया','Reinforcement signed off'],['ढलाई','Concreting'],['बल्ली खुली','Deshuttered with permission']],
+ wall:[['ईंट की चिनाई','Masonry to beam soffit'],['प्लास्टर','Plaster 12/15 mm'],['पेंट','Putty, primer, 2 coats']],
+ dw:[['चौखट','Frame fixed, plumb'],['पल्ला और फिटिंग','Shutter + hardware']],
+ el:[['पाइप और बॉक्स','Conduit + boxes'],['तार','Wiring pulled'],['फिटिंग और जाँच','Fittings + IR/continuity test']],
+ pl:[['पाइप','Pipe laid'],['प्रेशर टेस्ट','Hydro test passed'],['नल और फिटिंग','Fixtures + leak test']],
+ fl:[['वॉटरप्रूफिंग / बेस','Waterproofing / screed'],['टाइल','Tiling + grouting']]};
+const add=p=>{p.id=p.m+'@'+p.fl;p.done=p.done||0;parts.push(p);return p};
+const F={1:[1200,350,'10 @ 150 दोनों तरफ़'],2:[1500,400,'12 @ 150 दोनों तरफ़'],3:[1800,450,'12 @ 125 दोनों तरफ़']},C={1:[230,300,'6-12 mm, 8 @ 150'],2:[230,380,'6-16 mm, 8 @ 150'],3:[300,380,'8-16 mm, 8 @ 150']};
+const kind=(i,j)=>i==1&&j==1?3:(i!=1&&j!=1?1:2),grid=(i,j)=>'ABC'[j]+(i+1);
+const near=(i,j)=>[0,1,2,3].filter(r=>{const a=r%2,b=r>>1;return(i==a||i==a+1)&&(j==b||j==b+1)});
+X.forEach((x,i)=>Y.forEach((y,j)=>{const k=kind(i,j),f=F[k],c=C[k];
+ add({m:'F'+k+'-'+grid(i,j),nm:'फुटिंग',t:'st',k:'rcc',fl:-1,r:near(i,j),done:3,spec:`${f[0]} × ${f[0]} × ${f[1]} mm · ${f[2]}`,b:[[x-f[0]/2,y-f[0]/2,-f[1]-900,f[0],f[0],f[1]],[x-c[0]/2,y-c[1]/2,-900,c[0],c[1],900]]});
+ for(let n=0;n<2;n++)add({m:'C'+k+'-'+grid(i,j),nm:'कॉलम',t:'st',k:'rcc',fl:n,r:near(i,j),done:n?(j<2?3:1):3,spec:`${c[0]} × ${c[1]} mm · ${c[2]}`,b:[[x-c[0]/2,y-c[1]/2,n*FH,c[0],c[1],3000]],bar:2})}));
+const wallDone=[[2,3,2,2],[0,0,0,0]];
+for(let n=0;n<2;n++){const z=n*FH,cs=(i,j,a)=>C[kind(i,j)][a]/2;
+ const beam=(m,r,b,s)=>add({m,nm:'बीम',t:'st',k:'rcc',fl:n,r,done:n?0:3,spec:s,b:[b],up:1,bar:b[3]>b[4]?0:1});
+ // walls along the grid with openings: [type,width,height,sill,offset]
+ const O={h00:['W1',1200,1200,900],h10:['D1',1000,2100,0],h01:['D2',900,2100,0],h11:['D2',900,2100,0,.75],h02:['V1',600,450,1650],h12:['W1',1200,1200,900],v00:['W1',1200,1200,900],v10:['D2',900,2100,0,.3],v20:['W1',1200,1200,900],v01:0,v11:0,v21:0};
+ const wall=(id,rs,ax,a,b,at,out)=>{const o=O[id],L=b-a,B=(s,e,z0,z1)=>ax?[at-115,a+s,z+z0,230,e-s,z1-z0]:[a+s,at-115,z+z0,e-s,230,z1-z0];let bx;
+  if(!o)bx=[B(0,L,0,3000)];else{const[,w,h,s,q]=o,p=(L-w)*(q||.5);bx=[B(0,p,0,3000),B(p+w,L,0,3000),B(p,p+w,s+h,3000)];if(s)bx.push(B(p,p+w,0,s));
+   const f=60,D=o[0][0]=='D',g=ax?(s0,e0,z0,z1,t)=>[at-t/2,a+s0,z+z0,t,e0-s0,z1-z0]:(s0,e0,z0,z1,t)=>[a+s0,at-t/2,z+z0,e0-s0,t,z1-z0];
+   add({m:o[0]+'-'+id,nm:D?'दरवाज़ा':'खिड़की',t:'dw',k:'dw',fl:n,r:rs,out,done:n?0:(id=='v10'||id=='h10'?1:id=='h11'||id=='h12'||id=='v21'?2:0),spec:`${w} × ${h} mm`,b:[g(p,p+f,s,s+h,120),g(p+w-f,p+w,s,s+h,120),g(p,p+w,s+h-f,s+h,120)],leaf:[g(p+f,p+w-f,s+(D?10:40),s+h-f,D?45:14)],glass:!D})}
+  add({m:'दीवार '+id.toUpperCase(),nm:'दीवार',t:'wl',k:'wall',fl:n,r:rs,out,done:n?0:({h00:2,v00:2,h10:3,v20:3,v10:3,h01:1,h11:3,h02:1,v01:1,v11:1,h12:3,v21:3}[id]),spec:'230 mm ईंट, 1:6 मसाला (नमूना)',b:bx})};
+ [0,1,2].forEach(j=>[0,1].forEach(i=>{const rs=[];if(j<2)rs.push(j*2+i);if(j>0)rs.push((j-1)*2+i);const a=X[i]+cs(i,j,0),b=X[i+1]-cs(i+1,j,0);
+  beam('B'+(i+1)+'-'+'ABC'[j]+(i+1),rs,[a,Y[j]-115,z+3000,b-a,230,380],'230 × 380 mm · ऊपर 2-12, नीचे '+(i?3:2)+'-16');wall('h'+i+j,rs,0,a,b,Y[j],j==0?[0,-1]:j==2?[0,1]:0)}));
+ [0,1,2].forEach(i=>[0,1].forEach(j=>{const rs=[];if(i<2)rs.push(j*2+i);if(i>0)rs.push(j*2+i-1);const a=Y[j]+cs(i,j,1),b=Y[j+1]-cs(i,j+1,1);
+  beam('B'+(j+3)+'-'+(i+1)+'AB'[j],rs,[X[i]-115,a,z+3000,230,b-a,450],'230 × 450 mm · ऊपर 2-'+(j?16:12)+', नीचे 3-16');wall('v'+i+j,rs,1,a,b,X[i],i==0?[-1,0]:i==2?[1,0]:0)}));
+ [0,1,2,3].forEach(r=>{const i=r%2,j=r>>1,x0=X[i]+115,x1=X[i+1]-115,y0=Y[j]+115,y1=Y[j+1]-115,cx=(x0+x1)/2,cy=(y0+y1)/2,top=z+2960,e=36,wet=r==0||r==2;
+  add({m:'S'+(r+1),nm:'छत',t:'st',k:'slab',fl:n,r:[r],done:n?0:4,spec:'125 mm मोटी · मुख्य 10 @ '+(r==3?125:150)+', दूसरा 8 @ 200',b:[[X[i],Y[j],z+3325,X[i+1]-X[i],Y[j+1]-Y[j],125]],roof:1,bar:3});
+  add({m:'फ़र्श '+(r+1),nm:'फ़र्श',t:'wl',k:'fl',fl:n,r:[r],done:n?0:[1,2,0,2][r],spec:wet?'पानी वाली जगह, ढाल जाली की ओर':'विट्रिफ़ाइड टाइल 600 × 600 (नमूना)',b:[[x0,y0,z,x1-x0,y1-y0,22]],floor:1});
+  const w1=y0+4,EL=n?0:[1,3,1,3][r],V=(x,y,a,b)=>[x-e/2,y-e/2,z+a,e,e,b-a],HX=(xa,xb,y,h)=>[Math.min(xa,xb),y-e/2,z+h,Math.abs(xb-xa),e,e],HY=(ya,yb,x,h)=>[x-e/2,Math.min(ya,yb),z+h,e,Math.abs(yb-ya),e],sx=x0+30,sy=y1-700;
+  add({m:'लाइट सर्किट L'+(r+1),nm:'लाइट-पंखा',t:'el',k:'el',fl:n,r:[r],done:EL,spec:'1.5 mm² FR, 6 A MCB, स्विच 1200 mm (नमूना)',b:[V(sx,sy,1200,2960),HX(sx,cx,sy,2940),HY(sy,cy,cx,2940)],pt:[[sx-12,sy-110,z+1130,24,220,150],[cx-90,cy-90,z+2900,180,180,50]],c:'#ff8a00'});
+  add({m:'पावर सर्किट P'+(r+1),nm:'सॉकेट',t:'el',k:'el',fl:n,r:[r],done:EL,spec:'2.5 mm² FR, 16 A MCB, सॉकेट 300 mm (नमूना)',b:[V(sx,sy+200,300,1200),HX(sx,x1-500,y1-30,300),HY(sy+200,y1-30,sx,300)],pt:[[sx-12,sy+110,z+240,24,180,130],[x1-600,y1-36,z+240,200,24,130]],c:'#e5342b'});
+  if(r==1||r==3)add({m:'AC सर्किट A'+(r+1),nm:'AC',t:'el',k:'el',fl:n,r:[r],done:EL,spec:'4 mm² FR, 20 A MCB, 2200 mm (नमूना)',b:[V(x1-30,cy,2200,2960),HY(cy,y1-30,x1-30,2940)],pt:[[x1-36,cy-70,z+2140,24,140,140],[x1-230,cy-420,z+2300,220,840,280]],c:'#c026d3'});
+  if(wet){const PL=n?0:(r?1:2),bx=x0+30;
+   add({m:'ठंडा पानी CW'+(r+1),nm:'ठंडा पानी',t:'pl',k:'pl',fl:n,r:[r],done:PL,spec:'CPVC 20 mm, टेस्ट प्रेशर specification से',b:[V(bx,y0+250,0,2900),HY(y0+250,y0+2200,bx,600)],pt:[[bx,y0+700,z+560,110,60,60],[bx,y0+2100,z+560,110,60,60]],c:'#1f7ae0'});
+   if(r==2)add({m:'गरम पानी HW3',nm:'गरम पानी',t:'pl',k:'pl',fl:n,r:[r],done:PL,spec:'CPVC 20 mm, गीज़र 25 L (नमूना)',b:[HY(y0+400,y0+1500,bx,750),V(bx,y0+400,750,2100)],pt:[[bx,y0+230,z+2000,340,340,480]],c:'#e5342b'});
+   add({m:'निकासी WW'+(r+1),nm:'निकासी',t:'pl',k:'pl',fl:n,r:[r],done:PL,spec:r?'uPVC 110 mm soil + 75 mm waste, ढाल drawing से':'uPVC 75 mm, ढाल drawing से',b:[[bx-20,y0+80,z,r?110:75,r?110:75,2950],[bx,y0+150,z+40,80,2100,75]],pt:r?[[bx+60,y0+900,z+20,560,380,400],[bx+60,y0+1750,z+780,420,500,140]]:[[bx+30,y0+800,z+780,500,900,160]],c:'#6b7a99'})}});
+}
+add({m:'DB',nm:'मुख्य बिजली बोर्ड',t:'el',k:'el',fl:0,r:[1],done:1,spec:'8-way TPN DB, RCCB 30 mA, अर्थिंग IS 3043 (नमूना)',b:[[7340,300,1500,40,380,480]],pt:[[7310,320,1520,40,340,440]],c:'#ff8a00'});
+add({m:'पानी की टंकी',nm:'छत की टंकी',t:'pl',k:'pl',fl:2,r:[2],done:0,spec:'1000 L, आधार structural drawing से (नमूना)',b:[[700,5600,6910,1200,1200,1100]],c:'#1f7ae0'});
+[0,1,2,3].forEach(k=>add({m:'मुंडेर '+(k+1),nm:'मुंडेर',t:'wl',k:'wall',fl:2,r:k<2?[k?2:0,k?3:1]:k==2?[0,2]:[1,3],done:0,spec:'115 mm ईंट, 1000 mm ऊँची (नमूना)',b:[[[-115,-115,6900,7730,115,1000],[-115,8500,6900,7730,115,1000],[-115,-115,6900,115,8730,1000],[7500,-115,6900,115,8730,1000]][k]],out:[[0,-1],[0,1],[-1,0],[1,0]][k]}));
+const by=id=>parts.find(p=>p.id==id);
+// sample history
+const day=n=>{const d=new Date;d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},fmt=s=>s.split('-').reverse().join('-');
+let log=[],plan=new Set(['दीवार H00@0','ठंडा पानी CW3@0','C1-C1@1']);
+[['दीवार V11@0',-6,'रामू मिस्त्री','लिंटल तक जाली लगाई'],['लाइट सर्किट L4@0',-4,'सलीम','सभी पॉइंट चालू, मेगर रीडिंग लिखी'],['ठंडा पानी CW1@0',-3,'मोहन','टेस्ट में लीकेज नहीं मिला'],['दीवार H12@0',-2,'रामू मिस्त्री','दूसरा कोट पूरा'],['C2-B1@1',-1,'सुरेश ठेकेदार','तराई के 7 दिन पूरे'],['दीवार V10@0',0,'रामू मिस्त्री','बैठक की तरफ़ पेंट पूरा']].forEach(([id,d,w,t])=>{const p=by(id);if(p)log.push({id,s:p.done-1,d:day(d),w,t})});
+let S={zone:'0',room:'',tr:'',role:0,look:0,sel:'दीवार H01@0'};
+try{const k=JSON.parse(localStorage.getItem('ghar3d')||'null');if(k){k.done.forEach(([i,n])=>{const p=by(i);if(p)p.done=n});log=k.log;plan=new Set(k.plan)}}catch{}
+const keep=()=>{try{localStorage.setItem('ghar3d',JSON.stringify({done:parts.map(p=>[p.id,p.done]),log,plan:[...plan]}))}catch{}};
+// ---------- webgl: boxes with brick, plaster, paint and concrete drawn in the shader ----------
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute vec4 c;attribute float m;uniform mat4 M;varying vec3 P;varying vec3 N;varying vec4 K;varying float T;void main(){P=p;N=n;K=c;T=m;gl_Position=M*vec4(p,1.);}`));
+gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 P;varying vec3 N;varying vec4 K;varying float T;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}
+void main(){vec3 c=K.rgb;vec2 u=abs(N.x)>.5?P.yz:abs(N.y)>.5?P.xz:P.xy;
+if(T>.5&&T<1.5){float r=floor(u.y/85.);vec2 b=vec2(u.x+mod(r,2.)*115.,u.y);vec2 f=fract(b/vec2(230.,85.));float w=smoothstep(.0,.05,f.x)*smoothstep(.0,.13,f.y);c=mix(vec3(.80,.77,.72),c*(.86+.28*h(floor(b/vec2(230.,85.)))),w);}
+else if(T>1.5&&T<2.5)c*=.94+.10*h(floor(u/28.));
+else if(T>2.5&&T<3.5){vec2 f=fract(u/600.);c*=mix(.82,1.,step(.012,f.x)*step(.012,f.y));}
+else if(T>3.5&&T<4.5){vec2 f=fract(u/120.);c*=.9+.14*step(.5,fract(u.x/240.));}
+float l=.70+.30*max(0.,dot(N,normalize(vec3(-.45,-.7,.55))))+.20*max(0.,N.z);if(T>8.5)l=1.;gl_FragColor=vec4(c*l,K.a);}`));gl.linkProgram(pg);gl.useProgram(pg);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);['p','n','c','m'].forEach((a,i)=>{const l=gl.getAttribLocation(pg,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,[3,3,4,1][i],gl.FLOAT,false,44,[0,12,24,40][i])});
+const uM=gl.getUniformLocation(pg,'M'),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const FC=[[[1,0,0],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[[0,1,0],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]],[[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[[0,0,1],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[[0,0,-1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]]];
+let O=[],TT=[],LN=[];
+const box=(b,c,a,m)=>{const o=a<1?TT:O;for(const[n,q]of FC)for(const i of[0,1,2,0,2,3]){const v=q[i];o.push(b[0]+v[0]*b[3],b[1]+v[1]*b[4],b[2]+v[2]*b[5],...n,...c,a,m)}};
+const EG=[[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[3,7],[2,6]],wire=(b,c,a)=>{const k=i=>[b[0]+(i&1?b[3]:0),b[1]+(i&2?b[4]:0),b[2]+(i&4?b[5]:0)];for(const e of EG)for(const i of e)LN.push(...k(i),0,0,1,...c,a,9)};
+const COL={brick:hex('#b5532f'),pl:hex('#a9adb0'),pa:hex('#f3e3bd'),con:hex('#b9bec4'),wet:hex('#8d959c'),wood:hex('#b98b4e'),steel:hex('#8a3b1e'),door:hex('#7a4522'),glass:hex('#7cc4ea'),tile:hex('#e9e6df'),scr:hex('#8f8a80'),ok:hex('#19a35b'),run:hex('#ffb400'),no:hex('#8fa0be'),sel:hex('#1665f5')};
+let yaw=-.62,pit=.72,dist=17000,mid=[3750,4250,1200],W=1,H=1,MV=null,eye=[0,0,0];
+const vis=()=>parts.filter(p=>(S.zone=='all'||p.fl==S.zone)&&(S.room===''||p.r.includes(+S.room)));
+const cut=p=>p.out&&S.zone!='all'&&S.zone!='-1'&&(p.out[0]*Math.sin(yaw)*-1+p.out[1]*-Math.cos(yaw))>.25;
+const steelBars=(p,b)=>{const c=COL.steel,t=26,n=4;if(p.bar==3){for(let x=b[0]+100;x<b[0]+b[3];x+=300)box([x,b[1],b[2]+30,t,b[4],t],c,1,0);for(let y=b[1]+100;y<b[1]+b[4];y+=400)box([b[0],y,b[2]+56,b[3],t,t],c,1,0);return}
+ const A=p.bar??2,U=A==0?1:0,V=A==2?1:2;for(const u of[45,b[3+U]-71])for(const v of[45,b[3+V]-71]){const q=[...b];q[U]+=u;q[V]+=v;q[3+U]=t;q[3+V]=t;box(q,c,1,0)}for(let a=80;a<b[3+A];a+=300){const q=[...b];q[A]+=a;q[3+A]=14;q[U]+=35;q[V]+=35;q[3+U]-=70;q[3+V]-=70;wire(q,c,1)}};
+const clip=(b,z)=>b[2]>=z?null:[b[0],b[1],b[2],b[3],b[4],Math.min(b[5],z-b[2])];
+function build(){O=[];TT=[];LN=[];const list=vis(),fade=S.tr;
+ const z0=S.zone=='-1'?-1:S.zone=='1'||S.zone=='2'?S.zone*FH-1:-1;if(z0<0)box([-2600,-2600,-60-(S.zone=='-1'?1300:0),12700,13700,50],S.dark?hex('#1b2c4d'):hex('#c9d9bd'),1,0);else box([-115,-115,z0-124,7730,8730,120],COL.con,1,2);
+ for(const p of list){const me=p.id==S.sel,off=fade&&p.t!=fade,n=ST[p.k].length;let hide=p.roof&&(S.zone!='all'&&!(S.zone=='1'&&p.done<3&&0)||0)&&!me;if(p.up&&S.zone!='all'&&S.zone!='-1'&&p.done>=2&&!me&&fade!='st')hide=1;if(p.roof&&S.zone!='all'&&fade!='st'&&!me)hide=1;
+  const low=cut(p)?p.fl*FH+900+(p.fl==2?-600:0):1e9;
+  if(hide)continue;
+  const pd=(b0,c,a,m)=>{const b=clip(b0,low);if(!b)return;box(b,c,off?Math.min(a,.10):a,m);if(me)wire(b,COL.sel,1)};
+  if(p.done==0){for(const b0 of p.b){const b=clip(b0,low);if(!b)continue;wire(b,me?COL.sel:S.look?COL.no:COL.no,me?1:off?.25:.8);if(me||S.look)box(b,me?COL.sel:COL.no,off?.04:.10,9)}continue}
+  if(S.look){const c=p.done==n?COL.ok:COL.run;for(const b of p.b)pd(b,c,1,0);if(p.leaf&&p.done==n)for(const b of p.leaf)pd(b,c,1,0);continue}
+  if(p.k=='rcc'||p.k=='slab'){const cast=p.k=='slab'?3:2;for(const b of p.b){if(p.done>=cast)pd(b,p.done==n?COL.con:COL.wet,1,2);else{if(!off)steelBars(p,b);pd(p.k=='slab'?[b[0],b[1],b[2]-30,b[3],b[4],26]:b,COL.wood,p.k=='slab'?1:.32,4)}}}
+  else if(p.k=='wall')for(const b of p.b)pd(b,[0,COL.brick,COL.pl,COL.pa][p.done],fade=='el'||fade=='pl'?.16:1,[0,1,2,0][p.done]);
+  else if(p.k=='fl')for(const b of p.b)pd(b,p.done==2?COL.tile:COL.scr,1,p.done==2?3:2);
+  else if(p.k=='dw'){for(const b of p.b)pd(b,COL.door,1,0);if(p.done==2)for(const b of p.leaf)pd(b,p.glass?COL.glass:COL.door,p.glass?.5:1,p.glass?0:4)}
+  else{const buried=S.tr!=p.t&&!me&&p.r.some(()=>1)&&p.done>=n&&S.zone!='all';if(!buried||p.fl==2)for(const b of p.b)pd(b,hex(p.c),1,0);if(p.done>=3&&p.pt)for(const b of p.pt)pd(b,hex('#fafafa'),1,0)}}
+}
+const mul=(a,b)=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[i*4+j]=[0,1,2,3].reduce((s,k)=>s+b[i*4+k]*a[k*4+j],0);return o};
+function cam(){const cp=Math.cos(pit),sp=Math.sin(pit),f=[Math.sin(yaw)*-cp*-1,Math.cos(yaw)*cp,-sp];eye=[0,1,2].map(i=>mid[i]-f[i]*dist);const r=[Math.cos(yaw),-Math.sin(yaw),0],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-d(r,eye),-d(u,eye),d(f,eye),1],as=W/H,t=1/Math.tan(as<1?.42/Math.min(1,as*1.05):.40),nr=300,fr=90000;MV=mul([t/as,0,0,0,0,t,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],V)}
+const proj=p=>{const o=[0,1,2,3].map(i=>MV[i]*p[0]+MV[4+i]*p[1]+MV[8+i]*p[2]+MV[12+i]);return[(o[0]/o[3]+1)*W/2,(1-o[1]/o[3])*H/2,o[3]]};
+let pend=0;const draw=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;render()})};
+function render(){const D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);S.dark=getComputedStyle(document.body).backgroundColor!='rgb(255, 255, 255)';cam();build();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix4fv(uM,false,new Float32Array(MV));
+ const go=(a,m)=>{if(!a.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);gl.drawArrays(m,0,a.length/11)};gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);go(O,gl.TRIANGLES);go(LN,gl.LINES);gl.depthMask(false);go(TT,gl.TRIANGLES);gl.depthMask(true);
+ const p=by(S.sel),l=$('lab');if(p&&vis().includes(p)){const b=p.b[0],q=proj([b[0]+b[3]/2,b[1]+b[4]/2,cut(p)?p.fl*FH+900:b[2]+b[5]]);l.hidden=false;l.textContent=p.m;l.style.left=Math.max(50,Math.min(W-50,q[0]))+'px';l.style.top=Math.max(34,Math.min(H-10,q[1]))+'px'}else l.hidden=true}
+// ---------- picking ----------
+function pick(x,y){const best=[];let hit=null,bz=1e12;const cp=Math.cos(pit),sp=Math.sin(pit),f=[Math.sin(yaw)*cp,Math.cos(yaw)*cp,-sp],r=[Math.cos(yaw),-Math.sin(yaw),0],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],as=W/H,t=as<1?Math.tan(.42/Math.min(1,as*1.05)):Math.tan(.40),a=(x/W*2-1)*t*as,b=(1-y/H*2)*t,d=[0,1,2].map(i=>f[i]+r[i]*a+u[i]*b);
+ for(const p of vis()){if(S.tr&&p.t!=S.tr)continue;const inner=S.zone!='all'&&S.zone!='-1';if(inner&&(p.roof||(p.up&&p.done>=2))&&S.tr!='st')continue;const thin=p.t=='el'||p.t=='pl',g=thin?70:0,low=cut(p)?p.fl*FH+900:1e9;for(const b0 of[...p.b,...(p.leaf||[]),...(p.done>=3&&p.pt||[])]){const c=clip(b0,low);if(!c)continue;let lo=0,hi=1e9;for(let i=0;i<3;i++){const m=c[i]-g,M=c[i]+c[i+3]+g,v=d[i]||1e-9;let a1=(m-eye[i])/v,a2=(M-eye[i])/v;if(a1>a2)[a1,a2]=[a2,a1];lo=Math.max(lo,a1);hi=Math.min(hi,a2)}if(lo<hi){const z=lo+(p.done==0?2500:0)-(thin?600:0)-(p.leaf?200:0);if(z<bz){bz=z;hit=p}}}}return hit}
+// ---------- panel ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Z={'-1':['नींव','Foundation'],0:['भूतल','Ground floor'],1:['पहली मंज़िल','First floor'],2:['छत','Roof'],all:['पूरा घर','Whole house']},L=a=>a[S.role];
+const side=o=>o[1]<0?'सामने की':o[1]>0?'पीछे की':o[0]<0?'बाईं':'दाईं',name=p=>p.k=='wall'&&p.fl<2?(p.r.length>1?`${ROOM[p.r[0]][0]} और ${ROOM[p.r[1]][0]} के बीच की दीवार`:`${ROOM[p.r[0]][0]} की ${side(p.out)} दीवार`):p.t=='dw'?`${ROOM[p.r[0]][0]} की ${p.nm=='दरवाज़ा'?'तरफ़ का दरवाज़ा':'खिड़की'}`:p.t=='el'&&p.r.length==1&&p.m!='DB'?`${ROOM[p.r[0]][0]}: ${p.nm}`:p.t=='pl'&&p.fl<2?`${ROOM[p.r[0]][0]}: ${p.nm}`:p.nm;
+const block=p=>{const i=p.done;if(p.k=='wall'&&i==1){const m=parts.filter(q=>(q.t=='el'||q.t=='pl')&&q.fl==p.fl&&q.r.some(r=>p.r.includes(r))&&(q.t=='pl'?q.done<2:q.done<1));if(m.length)return'प्लास्टर से पहले बाकी: '+m.slice(0,3).map(q=>q.m).join(', ')+(m.length>3?' और '+(m.length-3):'')}
+ if(p.k=='wall'&&i==0&&p.fl<2){const m=parts.filter(q=>q.roof&&q.fl==p.fl&&q.r.some(r=>p.r.includes(r))&&q.done<4);if(m.length)return'चिनाई से पहले छत की ढलाई और बल्ली खुलना बाकी है'}
+ if(p.k=='fl'&&i==0){const m=parts.filter(q=>q.t=='pl'&&q.fl==p.fl&&q.r.includes(p.r[0])&&q.done<2);if(m.length)return'फ़र्श से पहले पाइप का प्रेशर टेस्ट बाकी: '+m.map(q=>q.m).join(', ')}
+ if((p.up||p.roof)&&i==0){const m=parts.filter(q=>q.nm=='कॉलम'&&q.fl==p.fl&&q.r.some(r=>p.r.includes(r))&&q.done<2);if(m.length)return'पहले कॉलम ढलने बाकी हैं: '+m.slice(0,3).map(q=>q.m).join(', ')}return''};
+function panel(){const p=by(S.sel);$('f').hidden=!p;if(!p){$('nm').textContent='कोई हिस्सा दबाएँ';$('sub').textContent=$('spec').textContent=$('warn').textContent='';$('steps').innerHTML=$('hist').innerHTML='';return}
+ const s=ST[p.k],b=block(p);$('nm').textContent=name(p);$('sub').textContent=`${L(Z[p.fl])} · ${p.m}`;$('spec').innerHTML=S.role?`<p><b>Spec:</b> ${esc(p.spec)}</p>`:'';
+ $('steps').innerHTML=s.map((t,i)=>{const h=log.filter(l=>l.id==p.id&&l.s==i).pop();return`<li class="${i<p.done?'d':i==p.done?'n':''}"><b>${i<p.done?'✓':i==p.done?'●':'○'}</b><span>${L(t)}</span><span class="soft">${h?fmt(h.d):''}</span></li>`}).join('');
+ $('warn').textContent=p.done<s.length?b:'';$('next').textContent=p.done<s.length?'दर्ज करें: '+L(s[p.done]):'सब पूरा';$('next').disabled=p.done>=s.length;$('undo').disabled=!p.done;$('tom').setAttribute('aria-pressed',plan.has(p.id));
+ $('hist').innerHTML=log.filter(l=>l.id==p.id).reverse().map(l=>`<li><b>${fmt(l.d)}</b> ${esc(L(s[l.s]||['','']))}${l.w?' · '+esc(l.w):''}${l.t?'<br><span class="soft">'+esc(l.t)+'</span>':''}</li>`).join('')||'<li class="soft">इस हिस्से का कोई पुराना नोट नहीं है।</li>'}
+const pc=l=>{const a=l.reduce((s,p)=>s+ST[p.k].length,0);return a?Math.round(l.reduce((s,p)=>s+p.done,0)/a*100):0},scope=()=>L(Z[S.zone])+(S.room===''?'':', '+L(ROOM[S.room]));
+function lists(){const v=vis();$('rt').textContent='रिपोर्ट: '+scope();$('bars').innerHTML=Object.keys(TR).map(k=>{const l=v.filter(p=>p.t==k);return l.length?`<div class="pg"><span>${L(TR[k]).split(' ')[0]}</span><div><i style="width:${pc(l)}%"></i></div><b>${pc(l)}%</b></div>`:''}).join('');
+ const ids=new Set(v.map(p=>p.id)),d=log.filter(l=>ids.has(l.id)).sort((a,b)=>a.d<b.d?1:-1).slice(0,6),t=[...plan].filter(i=>ids.has(i)&&by(i).done<ST[by(i).k].length);
+ $('done').innerHTML=d.map(l=>{const p=by(l.id);return`<li><b>${fmt(l.d)}</b> ${esc(name(p)+' ('+p.m+')')}: ${L(ST[p.k][l.s])}</li>`}).join('')||'<li class="soft">अभी कुछ दर्ज नहीं</li>';
+ $('plan').innerHTML=t.map(i=>{const p=by(i),b=block(p);return`<li>${esc(name(p)+' ('+p.m+')')}: <b>${L(ST[p.k][p.done])}</b>${b?`<br><span class="bad">${esc(b)}</span>`:''}</li>`}).join('')||'<li class="soft">कोई हिस्सा चुनकर “कल करना है” दबाएँ</li>';
+ return{d,t}}
+const btn=(id,o,cur,f)=>{$(id).innerHTML=o.map(([k,t])=>`<button id="${id}-${k}" aria-pressed="${k==cur}">${t}</button>`).join('');o.forEach(([k])=>$(id+'-'+k).onclick=()=>{f(k);ui()})};
+const home=()=>{const r=S.room,z={'-1':-600,0:1000,1:FH+1000,2:2*FH+300,all:3000}[S.zone];mid=r===''?[3750,4250,z]:[(X[r%2]+X[r%2+1])/2,(Y[r>>1]+Y[(r>>1)+1])/2,z];dist=r===''?(S.zone=='all'?23000:16500):9800;pit=S.zone=='all'?.38:.78};
+function ui(){const vs=vis().filter(p=>!S.tr||p.t==S.tr);if(!vs.some(p=>p.id==S.sel)){const q=vs.find(p=>p.done&&p.done<ST[p.k].length)||vs.find(p=>!p.done)||vs[0];S.sel=q?q.id:''}btn('role',[[0,'घर मालिक'],[1,'इंजीनियर']],S.role,k=>S.role=+k);btn('zones',['-1','0','1','2','all'].map(k=>[k,L(Z[k])]),S.zone,k=>{S.zone=k;home()});btn('trades',[['','सब काम'],...Object.keys(TR).map(k=>[k,L(TR[k])])],S.tr,k=>S.tr=k);
+ $('room').innerHTML=`<option value="">${S.role?'All rooms':'सभी कमरे'}</option>`+ROOM.map((r,i)=>`<option value="${i}" ${S.room===String(i)?'selected':''}>${L(r)}</option>`).join('');$('look').textContent=S.look?'असली रूप':'स्थिति के रंग';
+ $('key').innerHTML=(S.look?[['#19a35b','पूरा'],['#ffb400','चालू'],['#8fa0be','बाकी']]:S.tr=='el'?[['#ff8a00','लाइट'],['#e5342b','सॉकेट'],['#c026d3','AC']]:S.tr=='pl'?[['#1f7ae0','ठंडा'],['#e5342b','गरम'],['#6b7a99','निकासी']]:[['#b5532f','ईंट'],['#a9adb0','प्लास्टर'],['#f3e3bd','पेंट'],['#7a4522','दरवाज़ा']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');panel();lists();draw()}
+$('room').onchange=e=>{S.room=e.target.value;home();ui()};$('look').onclick=()=>{S.look=1-S.look;ui()};$('dt').value=day(0);
+$('f').onsubmit=e=>{e.preventDefault();const p=by(S.sel),b=block(p);if(p.done>=ST[p.k].length)return;if(b){$('warn').textContent='रुकिए। '+b;$('warn').scrollIntoView({block:'nearest'});return}log.push({id:p.id,s:p.done,d:$('dt').value||day(0),w:$('who').value.trim(),t:$('nt').value.trim()});p.done++;$('nt').value='';plan.delete(p.id);keep();ui()};
+$('undo').onclick=()=>{const p=by(S.sel);if(!p.done)return;p.done--;const i=log.map(l=>l.id==p.id&&l.s==p.done).lastIndexOf(true);if(i>=0)log.splice(i,1);keep();ui()};
+$('tom').onclick=()=>{plan.has(S.sel)?plan.delete(S.sel):plan.add(S.sel);keep();ui()};
+$('share').onclick=async()=>{const{d,t}=lists(),nm=p=>name(p)+' ('+p.m+')',x=`साइट रिपोर्ट · ${scope()} · ${fmt(day(0))}\n\nहाल में हुआ:\n${d.map(l=>`✓ ${fmt(l.d)} ${nm(by(l.id))}: ${L(ST[by(l.id).k][l.s])}${l.t?' ('+l.t+')':''}`).join('\n')||'-'}\n\nकल का काम:\n${t.map(i=>`• ${nm(by(i))}: ${L(ST[by(i).k][by(i).done])}`).join('\n')||'-'}`;try{await navigator.clipboard.writeText(x);$('said').textContent='रिपोर्ट कॉपी हो गई। अब WhatsApp में paste करें।'}catch{$('said').textContent=x}};
+const zoom=f=>{dist=Math.min(45000,Math.max(3500,dist*f));draw()};$('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+const P=new Map;let mv=0,gap=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);mv=P.size>1?99:0;gap=0};cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.offsetX-o[0],dy=e.offsetY-o[1];P.set(e.pointerId,[e.offsetX,e.offsetY]);if(P.size>1){const[a,b]=[...P.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/n);gap=n;return}mv+=Math.abs(dx)+Math.abs(dy);if(mv<5)return;yaw-=dx*.008;pit=Math.max(.08,Math.min(1.5,pit+dy*.008));draw()};
+cv.onpointerup=e=>{P.delete(e.pointerId);if(mv>=5)return;const h=pick(e.offsetX,e.offsetY);if(h){S.sel=h.id;ui()}};
+cv.onkeydown=e=>{const k={ArrowLeft:[.1,0],ArrowRight:[-.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(!k)return;e.preventDefault();yaw+=k[0];pit=Math.max(.08,Math.min(1.5,pit+k[1]));draw()};
+const ro=new ResizeObserver(draw);ro.observe(cv);const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true});
+self.claude?.hot?.snapshot?.(()=>({v:S,w:$('who').value,n:$('nt').value,d:$('dt').value}));const boot=d=>{if(d?.v){S={...S,...d.v};$('who').value=d.w||'';$('nt').value=d.n||'';$('dt').value=d.d||day(0)}home();ui()};self.claude?.hot?.ready?self.claude.hot.ready(boot):boot({});
+}</script></body></html>
