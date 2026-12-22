@@ -21,6 +21,26 @@ export const partTagStrings = {
   removeOneBtn: { hi: 'हटाएँ', en: 'Remove' },
   acceptAllPrefix: { hi: 'सभी स्वीकारें: ', en: 'Accept all ' },
   clearAllBtn: { hi: 'सब हटाएँ', en: 'Clear all' },
+  failedNotice: {
+    hi: 'हिस्से ढूँढने में दिक्कत आई। दोबारा कोशिश करें या हाथ से मार्क करें।',
+    en: 'Finding parts did not work. Try again or mark parts by hand.',
+  },
+  floorLabel: { hi: 'यह ड्रॉइंग किस मंज़िल की है?', en: 'Which floor is this drawing for?' },
+  floorPlaceholder: { hi: 'मंज़िल चुनें', en: 'Choose the floor' },
+  chooseFloorFirst: {
+    hi: 'पहले ऊपर से मंज़िल चुनें। एक ही ड्रॉइंग कई मंज़िलों की हो तो हर मंज़िल के लिए दोबारा ढूँढें।',
+    en: 'Choose the floor first. If one drawing serves several floors, find parts again for each floor.',
+  },
+  partsOnSheet: { hi: 'इस ड्रॉइंग के हिस्से', en: 'Parts on this drawing' },
+  tapPartHint: {
+    hi: 'किसी रंगीन हिस्से को दबाकर काम, तारीख़ और नोट दर्ज करें।',
+    en: 'Tap a coloured part to record work, date and note.',
+  },
+  statusDone: { hi: 'पूरा', en: 'Done' },
+  statusRunning: { hi: 'चालू', en: 'Running' },
+  statusPending: { hi: 'बाकी', en: 'Pending' },
+  foundation: { hi: 'नींव', en: 'Foundation' },
+  closePart: { hi: 'बंद करें', en: 'Close' },
   acceptedStatus: { hi: 'हिस्से प्रोजेक्ट में जोड़े गए।', en: 'Parts added to project.' },
 } as const;
 

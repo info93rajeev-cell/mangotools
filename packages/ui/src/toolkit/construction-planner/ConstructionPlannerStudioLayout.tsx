@@ -262,6 +262,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         role={p.siteRole}
         busy={p.isProjectChanging}
         onUpdateProject={p.updateProject}
+        onOpenDrawings={() => p.setActiveTab('drawings')}
       />
     );
   }

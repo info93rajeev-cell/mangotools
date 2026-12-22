@@ -158,7 +158,7 @@ function renderPartReal(
 }
 
 function pushGroundSlab(buf: SceneBuffers, zone: ModelZone, dark: boolean): void {
-  const groundZ = zone === '1' || zone === '2' ? Number(zone) * FH - 1 : -1;
+  const groundZ = Number(zone) > 0 ? Number(zone) * FH - 1 : -1;
   if (groundZ < 0) {
     pushBox(
       buf,
@@ -208,9 +208,7 @@ function renderSinglePart(buf: SceneBuffers, part: BuildPart, opts: SceneBuildOp
   if (!part.boxes.length || isPartHidden(part, opts)) return;
   const isSelected = part.id === opts.selectedId;
   const off = Boolean(opts.trade && BUILD_PART_TRADE[part.kind] !== opts.trade);
-  const low = isWallCutLow(part, opts.zone, opts.yaw)
-    ? part.level * FH + 900 + (part.level === 2 ? -600 : 0)
-    : 1e9;
+  const low = isWallCutLow(part, opts.zone, opts.yaw) ? part.level * FH + 900 : 1e9;
   if (!part.confirmed || part.log.length === 0) {
     renderWirePart(buf, part, low, isSelected, off, opts.statusLook);
     return;

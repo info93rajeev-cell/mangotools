@@ -1,20 +1,38 @@
-import type { BuildPartKind, BuildTrade, SiteRole } from '@mangotools/runtime';
+import type { BuildPart, BuildPartKind, BuildTrade, SiteRole } from '@mangotools/runtime';
 import type { BiText, SiteLanguage } from '../site/siteStrings.ts';
 
 export function modelText(text: BiText, lang: SiteLanguage): string {
   return text[lang];
 }
 
-export const MODEL_ZONES = ['-1', '0', '1', '2', 'all'] as const;
-export type ModelZone = (typeof MODEL_ZONES)[number];
+/** A level number as text, or "all" for the whole house. */
+export type ModelZone = string;
 
-export const MODEL_ZONE_LABELS: Readonly<Record<ModelZone, BiText>> = {
-  '-1': { hi: 'नींव', en: 'Foundation' },
-  '0': { hi: 'भूतल', en: 'Ground floor' },
-  '1': { hi: 'पहली मंज़िल', en: 'First floor' },
-  '2': { hi: 'छत', en: 'Roof' },
-  all: { hi: 'पूरा घर', en: 'Whole house' },
-};
+/** Levels that have parts, lowest first, then the whole house. */
+export function modelZones(parts: readonly BuildPart[]): ModelZone[] {
+  const levels = [...new Set(parts.map((part) => part.level))].sort((a, b) => a - b);
+  return [...levels.map(String), 'all'];
+}
+
+/** The top level is the roof when nothing that carries a floor stands on it. */
+function isRoofLevel(level: number, parts: readonly BuildPart[]): boolean {
+  return (
+    level > 0 && !parts.some((p) => p.level === level && (p.kind === 'column' || p.kind === 'slab'))
+  );
+}
+
+export function zoneLabel(
+  zone: ModelZone,
+  parts: readonly BuildPart[],
+  lang: SiteLanguage,
+): string {
+  if (zone === 'all') return lang === 'hi' ? 'पूरा घर' : 'Whole house';
+  const level = Number(zone);
+  if (level < 0) return lang === 'hi' ? 'नींव' : 'Foundation';
+  if (level === 0) return lang === 'hi' ? 'भूतल' : 'Ground floor';
+  if (isRoofLevel(level, parts)) return lang === 'hi' ? 'छत' : 'Roof';
+  return lang === 'hi' ? `मंज़िल ${level}` : `Floor ${level}`;
+}
 
 export const MODEL_TRADE_LABELS: Readonly<Record<BuildTrade, BiText>> = {
   structure: { hi: 'ढाँचा', en: 'Structure' },
@@ -171,10 +189,14 @@ export const modelStrings = {
   loadingViewer: { hi: '3D दृश्य लोड हो रहा है…', en: 'Loading 3D viewer…' },
   noModelTitle: { hi: 'अभी कोई 3D मॉडल नहीं जुड़ा', en: 'No 3D model yet' },
   noModelBody: {
-    hi: 'आप टेस्ट हाउस का नमूना मॉडल लोड करके 3D प्रगति, काम के क्रम की जाँच और रिपोर्ट देख सकते हैं।',
-    en: 'Load the sample test house model to try 3D progress, order guards and section reports.',
+    hi: 'पहले ड्रॉइंग खोलें और “हिस्से ढूँढें” दबाएँ। जो हिस्से आप स्वीकार करेंगे, वे यहाँ काम दर्ज करने के लिए आ जाएँगे।',
+    en: 'Open a drawing first and press “Find parts”. The parts you accept appear here, ready for recording work.',
   },
-  loadSampleModelBtn: { hi: 'नमूना 3D मॉडल लोड करें', en: 'Load sample 3D model' },
+  openDrawingsBtn: { hi: 'ड्रॉइंग खोलें', en: 'Open drawings' },
+  noPositionsNotice: {
+    hi: 'इन हिस्सों की 3D जगह अभी तय नहीं है, इसलिए सूची दिखाई है। काम यहीं दर्ज कर सकते हैं।',
+    en: 'These parts have no 3D position yet, so the list is shown. You can record work here.',
+  },
   sampleNotice: {
     hi: 'यह नमूना है। घर, नाप, तारीख़ें और प्रगति जाँच के लिए बनाई गई हैं, इससे निर्माण न करें।',
     en: 'Sample model only. House layout, sizes, dates and progress are for testing — do not build from them.',
@@ -199,10 +221,6 @@ export const modelStrings = {
     en: 'No history recorded for this part yet.',
   },
   guardBlockedPrefix: { hi: 'रुकिए। ', en: 'Hold on. ' },
-  propRemovalLocked: {
-    hi: 'छत की बल्ली हटाना बिना जाँच और अनुमति के आगे नहीं बढ़ाया जा सकता (#473)।',
-    en: 'Slab prop removal cannot be overridden without proper inspection (#473).',
-  },
   overrideTitle: {
     hi: 'इंजीनियर अनुमति से आगे बढ़ाएँ',
     en: 'Engineer override (record reason)',

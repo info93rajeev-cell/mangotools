@@ -10,6 +10,7 @@ import {
 } from './modelActions.ts';
 import { buildSceneBuffers, clipBoxToHeight, isWallCutLow } from './modelGeometry.ts';
 import { evaluatePartGuard } from './modelGuards.ts';
+import { modelZones, zoneLabel } from './modelStrings.ts';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
 
 describe('CP-17 living model', () => {
@@ -72,7 +73,29 @@ describe('CP-17 living model', () => {
       ],
     };
     const propGuard = evaluatePartGuard(slabAtPropStep, model.parts, 'en');
-    expect(propGuard.hardLock).toBe(true);
+    expect(propGuard).toMatchObject({ hardLock: true, blocked: true });
+    const stage = (status: 'in-progress' | 'done') => [
+      {
+        id: 'prop-removal@1',
+        templateId: 'prop-removal',
+        floor: 1,
+        status,
+        progressPercent: 50,
+        checksDone: [],
+      },
+    ];
+    expect(evaluatePartGuard(slabAtPropStep, model.parts, 'en', stage('in-progress')).blocked).toBe(
+      true,
+    );
+    expect(evaluatePartGuard(slabAtPropStep, model.parts, 'en', stage('done')).blocked).toBe(false);
+  });
+
+  it('names levels from the parts, for houses of any height', () => {
+    const model = createSampleBuildModel(new Date('2026-12-22T09:00:00Z'));
+    expect(modelZones(model.parts)).toEqual(['-1', '0', '1', '2', 'all']);
+    expect(zoneLabel('2', model.parts, 'en')).toBe('Roof');
+    const taller = [...model.parts, { ...model.parts[0], id: 'c', kind: 'column', level: 2 }];
+    expect(zoneLabel('2', taller as typeof model.parts, 'en')).toBe('Floor 2');
   });
 
   it('builds geometry buffers with dashed lines for unconfirmed parts and cuts near walls low', () => {

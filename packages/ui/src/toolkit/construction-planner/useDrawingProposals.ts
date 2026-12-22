@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import {
   acceptProposalsIntoModel,
   extractPdfTextItems,
-  findProposedPartsFromText,
+  findProposedParts,
   type ProposedPart,
 } from './drawingPartTags.ts';
 import { partTagText, partTagStrings as ps } from './drawingPartTagsStrings.ts';
@@ -22,10 +22,12 @@ export function useDrawingProposals(opts: {
   const [proposals, setProposals] = useState<ProposedPart[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [finding, setFinding] = useState(false);
+  const [level, setLevel] = useState<number | null>(null);
 
   useEffect(() => {
     setProposals([]);
     setStatusMsg('');
+    setLevel(null);
   }, [drawingId, page]);
 
   const findParts = async () => {
@@ -40,25 +42,28 @@ export function useDrawingProposals(opts: {
     setStatusMsg(partTagText(ps.findingStatus, lang));
     try {
       const items = await extractPdfTextItems(pdf, page);
-      const res = findProposedPartsFromText(items, drawingId, page);
+      const view = (await pdf.getPage(page)).getViewport({ scale: 1 });
+      const res = await findProposedParts(items, drawingId, page, view);
       setProposals(res.proposals);
       if (res.status === 'no-text') setStatusMsg(partTagText(ps.noTextScanNotice, lang));
       else if (res.status === 'none') setStatusMsg(partTagText(ps.noneFoundNotice, lang));
       else setStatusMsg('');
     } catch {
       setProposals([]);
-      setStatusMsg(partTagText(ps.noTextScanNotice, lang));
+      setStatusMsg(partTagText(ps.failedNotice, lang));
     } finally {
       setFinding(false);
     }
   };
 
   const commitAccepted = async (batch: ProposedPart[]) => {
+    const floor = level ?? (batch.every((p) => p.kind === 'footing') ? -1 : null);
+    if (floor === null) return setStatusMsg(partTagText(ps.chooseFloorFirst, lang));
     if (!batch.length || !onUpdateProject) return;
     const ids = new Set(batch.map((p) => p.id));
     await onUpdateProject((curr) => ({
       ...curr,
-      buildModel: acceptProposalsIntoModel(curr.buildModel, batch),
+      buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
     }));
     setProposals((prev) => prev.filter((p) => !ids.has(p.id)));
     setStatusMsg(partTagText(ps.acceptedStatus, lang));
@@ -68,6 +73,8 @@ export function useDrawingProposals(opts: {
     proposals,
     statusMsg,
     finding,
+    level,
+    setLevel,
     findParts,
     acceptOne: (prop: ProposedPart) => void commitAccepted([prop]),
     acceptKind: (kind: BuildPartKind) =>

@@ -7,6 +7,7 @@ import {
 } from './drawingPartTagsStrings.ts';
 import css from './drawingProposals.module.css';
 import type { SiteLanguage } from './site/siteStrings.ts';
+import { floorLabel } from './site/stageStrings.ts';
 
 export function DrawingProposalsOverlay({
   proposals,
@@ -37,9 +38,7 @@ export function DrawingProposalsOverlay({
             e.stopPropagation();
             onAcceptOne(prop);
           }}
-        >
-          <span class={css.proposalTag}>{prop.mark} ?</span>
-        </button>
+        />
       ))}
     </>
   );
@@ -49,6 +48,9 @@ export function DrawingProposalsBar({
   proposals,
   statusMsg,
   lang,
+  storeys,
+  level,
+  onLevel,
   onAcceptOne,
   onAcceptKind,
   onRemoveOne,
@@ -57,6 +59,9 @@ export function DrawingProposalsBar({
   proposals: ProposedPart[];
   statusMsg: string;
   lang: SiteLanguage;
+  storeys: number;
+  level: number | null;
+  onLevel: (level: number | null) => void;
   onAcceptOne: (prop: ProposedPart) => void;
   onAcceptKind: (kind: BuildPartKind) => void;
   onRemoveOne: (id: string) => void;
@@ -69,6 +74,23 @@ export function DrawingProposalsBar({
       {statusMsg && <p class={css.statusText}>{statusMsg}</p>}
       {proposals.length > 0 && (
         <>
+          <label class={css.row}>
+            <strong>{partTagText(ps.floorLabel, lang)}</strong>
+            <select
+              class={css.actionBtn}
+              value={level === null ? '' : String(level)}
+              onChange={(e) =>
+                onLevel(e.currentTarget.value ? Number(e.currentTarget.value) : null)
+              }
+            >
+              <option value="">{partTagText(ps.floorPlaceholder, lang)}</option>
+              {Array.from({ length: storeys }, (_, floor) => (
+                <option key={floorLabel(floor, 'en')} value={String(floor)}>
+                  {floorLabel(floor, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
           <div class={css.row}>
             <strong>
               {partTagText(ps.proposalsBarTitle, lang)} {proposals.length}

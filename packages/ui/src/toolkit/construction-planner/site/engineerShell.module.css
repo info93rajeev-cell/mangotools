@@ -351,7 +351,11 @@
     min-height: 36px;
     padding: 2px 7px;
     font-size: 0.75rem;
-    gap: 4px;
+  }
+
+  /* Role and language both need to fit in one row, so the icons give way to the words. */
+  .roleOption svg {
+    display: none;
   }
 
   .compactBtn {

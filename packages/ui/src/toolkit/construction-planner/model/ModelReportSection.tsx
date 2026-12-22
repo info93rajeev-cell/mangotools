@@ -40,7 +40,7 @@ export function ModelReportSection(props: ModelReportSectionProps) {
   const { visibleParts, allParts, rooms, zone, roomId, lang, role, isSample } = props;
   const [statusMsg, setStatusMsg] = useState('');
 
-  const scope = buildScopeLabel(zone, roomId, rooms, lang);
+  const scope = buildScopeLabel(zone, roomId, rooms, lang, allParts);
   const progress = computeTradeProgress(visibleParts);
   const recent = getRecentWork(visibleParts);
   const tomorrow = getPlannedWork(visibleParts);

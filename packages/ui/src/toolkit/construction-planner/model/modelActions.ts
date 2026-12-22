@@ -11,10 +11,10 @@ import type { SiteLanguage } from '../site/siteStrings.ts';
 import {
   MODEL_KIND_LABELS,
   MODEL_TRADE_LABELS,
-  MODEL_ZONE_LABELS,
   type ModelZone,
   modelStepLabel,
   modelText,
+  zoneLabel,
 } from './modelStrings.ts';
 
 export const TRADE_ORDER: readonly BuildTrade[] = [
@@ -66,11 +66,11 @@ export function getPartDisplayName(
 ): string {
   const kindLabel = modelText(MODEL_KIND_LABELS[part.kind], lang);
   const first = shortRoomName(rooms, part.roomIds[0], lang);
-  if (part.kind === 'wall' && part.level < 2 && part.roomIds.length > 1) {
+  if (part.kind === 'wall' && part.roomIds.length > 1) {
     const second = shortRoomName(rooms, part.roomIds[1], lang);
     return lang === 'hi' ? `${first} और ${second} की दीवार` : `Wall: ${first} / ${second}`;
   }
-  const hasRoomContext = Boolean(first) && part.level < 2 && part.mark !== 'DB';
+  const hasRoomContext = Boolean(first) && part.mark !== 'DB';
   if (hasRoomContext && part.kind !== 'footing' && part.kind !== 'column' && part.kind !== 'beam') {
     return `${first}: ${kindLabel}`;
   }
@@ -177,8 +177,9 @@ export function buildScopeLabel(
   roomId: string,
   rooms: BuildRoom[],
   lang: SiteLanguage,
+  parts: BuildPart[],
 ): string {
-  const zoneText = modelText(MODEL_ZONE_LABELS[zone], lang);
+  const zoneText = zoneLabel(zone, parts, lang);
   if (!roomId) return zoneText;
   const room = rooms.find((r) => r.id === roomId)?.name ?? '';
   const shortRoom = lang === 'hi' ? (room.split(' / ')[1] ?? room) : room.split(' / ')[0];
@@ -195,7 +196,7 @@ export function buildSectionReportText(opts: {
   date?: string;
 }): string {
   const { parts, rooms, zone, roomId, lang, role, date = todayIsoDate() } = opts;
-  const scope = buildScopeLabel(zone, roomId, rooms, lang);
+  const scope = buildScopeLabel(zone, roomId, rooms, lang, parts);
   const trades = computeTradeProgress(parts)
     .map((r) => `${modelText(MODEL_TRADE_LABELS[r.trade], lang)}: ${r.percent}%`)
     .join(', ');

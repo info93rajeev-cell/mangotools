@@ -3,19 +3,14 @@ import {
   type BuildPart,
   type BuildRoom,
   type SiteRole,
+  type SiteStage,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { formatIsoDate, getPartDisplayName, todayIsoDate } from './modelActions.ts';
 import { evaluatePartGuard } from './modelGuards.ts';
 import css from './modelProgress.module.css';
-import {
-  MODEL_ZONE_LABELS,
-  type ModelZone,
-  modelStepLabel,
-  modelText,
-  modelStrings as ms,
-} from './modelStrings.ts';
+import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './modelStrings.ts';
 
 interface ModelPartPanelProps {
   part: BuildPart | null;
@@ -24,6 +19,7 @@ interface ModelPartPanelProps {
   lang: SiteLanguage;
   role: SiteRole;
   busy: boolean;
+  siteStages?: readonly SiteStage[];
   onRecordStep: (payload: {
     partId: string;
     date: string;
@@ -346,10 +342,9 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
   const doneCount = part.log.length;
   const guard =
     doneCount < steps.length
-      ? evaluatePartGuard(part, allParts, lang)
+      ? evaluatePartGuard(part, allParts, lang, props.siteStages)
       : { blocked: false, message: '', hardLock: false };
-  const zoneKey = String(part.level) as ModelZone;
-  const zoneText = modelText(MODEL_ZONE_LABELS[zoneKey] ?? MODEL_ZONE_LABELS['0'], lang);
+  const zoneText = zoneLabel(String(part.level), allParts, lang);
 
   return (
     <aside class={css.panel}>
@@ -371,9 +366,6 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
         <p class={css.guardAlert} role="alert">
           {warnText || guard.message}
         </p>
-      )}
-      {guard.hardLock && doneCount < steps.length && (
-        <p class={css.soft}>{modelText(ms.propRemovalLocked, lang)}</p>
       )}
       <PartActionForm
         part={part}

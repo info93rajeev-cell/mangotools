@@ -1,5 +1,5 @@
 /** Local order-guard rules (CP-17). Swaps to Codex's estimate.site.part-guards@1 later. */
-import { BUILD_PART_TRADE, type BuildPart } from '@mangotools/runtime';
+import { BUILD_PART_TRADE, type BuildPart, type SiteStage } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 
 export interface PartGuardResult {
@@ -26,7 +26,6 @@ function formatMarks(parts: BuildPart[], lang: SiteLanguage): string {
 }
 
 function guardWallMasonry(part: BuildPart, all: BuildPart[], lang: SiteLanguage): PartGuardResult {
-  if (part.level >= 2) return CLEAR;
   const pendingSlab = all.filter(
     (q) => q.kind === 'slab' && sharesRoom(part, q) && q.log.length < 4,
   );
@@ -92,14 +91,33 @@ function guardStructureAboveCols(
   };
 }
 
+/** Props come down only through the site stage, which checks the wait, the slab above and the name. */
+function guardPropRemoval(
+  part: BuildPart,
+  siteStages: readonly SiteStage[],
+  lang: SiteLanguage,
+): PartGuardResult {
+  const stage = siteStages.find((item) => item.id === `prop-removal@${part.level}`);
+  if (stage?.status === 'done') return CLEAR;
+  return {
+    blocked: true,
+    hardLock: true,
+    message:
+      lang === 'hi'
+        ? 'पहले “काम” में इस मंज़िल का “छत की बल्ली खोलना” चरण इंजीनियर की जाँच के साथ पूरा करें'
+        : 'First finish this floor’s prop removal stage under Work, with the engineer’s check',
+  };
+}
+
 export function evaluatePartGuard(
   part: BuildPart,
   allParts: BuildPart[],
   lang: SiteLanguage,
+  siteStages: readonly SiteStage[] = [],
 ): PartGuardResult {
   const nextStep = part.log.length;
   if (part.kind === 'slab' && nextStep === 3) {
-    return { blocked: false, message: '', hardLock: true };
+    return guardPropRemoval(part, siteStages, lang);
   }
   if (part.kind === 'wall' && nextStep === 0) return guardWallMasonry(part, allParts, lang);
   if (part.kind === 'wall' && nextStep === 1) return guardWallPlaster(part, allParts, lang);

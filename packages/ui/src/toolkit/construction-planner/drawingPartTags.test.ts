@@ -1,45 +1,73 @@
-import { describe, expect, it } from 'vitest';
+import * as runtime from '@mangotools/runtime';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { engineLoaders } from '../../../../../generated/engine-loaders.ts';
 import {
   acceptProposalsIntoModel,
-  findProposedPartsFromText,
+  findProposedParts,
   type PdfTextItemBox,
 } from './drawingPartTags.ts';
 
-describe('CP-17 Part 2 drawing part proposals', () => {
-  it('returns no-text for scans or image-only drawings', () => {
-    const res = findProposedPartsFromText([], 's-01', 1);
-    expect(res.status).toBe('no-text');
-    expect(res.proposals).toHaveLength(0);
+function realWorkerHost(): runtime.WorkerHost {
+  const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
+    runtime.createBrowserContext({ signal }),
+  );
+  let nextId = 1;
+  return {
+    async run(operationId, input, params) {
+      const response = await handle({ id: nextId++, type: 'run', operationId, input, params });
+      if (!response?.ok) {
+        return {
+          ok: false,
+          error: response?.error ?? {
+            code: 'INTERNAL_ERROR',
+            messageKey: 'errors.INTERNAL_ERROR',
+          },
+        };
+      }
+      return { ok: true, value: response.value, warnings: response.warnings };
+    },
+    dispose() {},
+  };
+}
+
+const size = { width: 1190, height: 842 };
+const item = (text: string, x: number, y: number): PdfTextItemBox => ({
+  text,
+  x,
+  y,
+  width: 0.012,
+  height: 0.014,
+});
+
+describe('finding parts on a drawing', () => {
+  beforeEach(() => vi.spyOn(runtime, 'getWorkerHost').mockImplementation(realWorkerHost));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('says when the page has no text, as in scans', async () => {
+    expect(await findProposedParts([], 's-01', 1, size)).toEqual({
+      status: 'no-text',
+      proposals: [],
+    });
   });
 
-  it('finds plan marks and ignores schedule table rows', () => {
-    const items: PdfTextItemBox[] = [
-      { text: 'F1', x: 0.1, y: 0.2, width: 0.03, height: 0.02 },
-      { text: 'C1', x: 0.2, y: 0.25, width: 0.03, height: 0.02 },
-      { text: 'B2', x: 0.3, y: 0.3, width: 0.03, height: 0.02 },
-      { text: 'S1', x: 0.4, y: 0.35, width: 0.03, height: 0.02 },
-      { text: 'FOOTING SCHEDULE', x: 0.1, y: 0.7, width: 0.2, height: 0.02 },
-      { text: 'F9', x: 0.1, y: 0.78, width: 0.03, height: 0.02 },
+  it('keeps every printed mark, also when four beams share one name', async () => {
+    const items = [
+      item('B1', 0.2, 0.2),
+      item('B1', 0.2, 0.5),
+      item('S1', 0.2, 0.35),
+      item('GRID', 0.1, 0.1),
     ];
-    const res = findProposedPartsFromText(items, 's-01', 1);
-    expect(res.status).toBe('found');
-    expect(res.proposals.map((p) => p.mark)).toEqual(['F1', 'C1', 'B2', 'S1']);
+    const found = await findProposedParts(items, 's-02', 1, size);
+    expect(found.proposals.map((part) => part.mark)).toEqual(['B1', 'B1', 'S1']);
+    const ground = acceptProposalsIntoModel(undefined, found.proposals, 0);
+    expect(ground.parts).toHaveLength(3);
+    expect(acceptProposalsIntoModel(ground, found.proposals, 0).parts).toHaveLength(3);
+    const both = acceptProposalsIntoModel(ground, found.proposals, 1);
+    expect(both.parts.map((part) => part.level)).toEqual([0, 0, 0, 1, 1, 1]);
   });
 
-  it('accepts proposals into project.buildModel as confirmed parts without duplicates', () => {
-    const res = findProposedPartsFromText(
-      [
-        { text: 'C1', x: 0.2, y: 0.2, width: 0.03, height: 0.02 },
-        { text: 'C2', x: 0.4, y: 0.2, width: 0.03, height: 0.02 },
-        { text: 'GRID A', x: 0.1, y: 0.1, width: 0.06, height: 0.02 },
-      ],
-      's-01',
-      1,
-    );
-    const once = acceptProposalsIntoModel(undefined, res.proposals);
-    expect(once.parts).toHaveLength(2);
-    expect(once.parts.every((p) => p.confirmed)).toBe(true);
-    const twice = acceptProposalsIntoModel(once, res.proposals);
-    expect(twice.parts).toHaveLength(2);
+  it('puts footings in the foundation whatever floor is chosen', async () => {
+    const found = await findProposedParts([item('F1', 0.3, 0.3)], 's-01', 1, size);
+    expect(acceptProposalsIntoModel(undefined, found.proposals, 2).parts[0]?.level).toBe(-1);
   });
 });

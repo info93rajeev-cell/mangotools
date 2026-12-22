@@ -25,22 +25,16 @@ const X = [0, 3500, 7500] as const;
 const Y = [0, 4000, 8500] as const;
 
 function homeCamera(zone: ModelZone, roomId: string): { mid: Vec3; dist: number; pitch: number } {
-  const zMap: Record<ModelZone, number> = {
-    '-1': -600,
-    '0': 1000,
-    '1': FH + 1000,
-    '2': 2 * FH + 300,
-    all: 3000,
-  };
+  const height = zone === 'all' ? 3000 : zone === '-1' ? -600 : Number(zone) * FH + 700;
   const roomIdx = roomId.startsWith('r') ? Number(roomId.slice(1)) : Number.NaN;
   const hasRoom = Number.isInteger(roomIdx) && roomIdx >= 0 && roomIdx < 4;
   const mid: Vec3 = hasRoom
     ? [
         (X[roomIdx % 2] + X[(roomIdx % 2) + 1]) / 2,
         (Y[roomIdx >> 1] + Y[(roomIdx >> 1) + 1]) / 2,
-        zMap[zone],
+        height,
       ]
-    : [3750, 4250, zMap[zone]];
+    : [3750, 4250, height];
   return {
     mid,
     dist: hasRoom ? 9800 : zone === 'all' ? 23000 : 16500,

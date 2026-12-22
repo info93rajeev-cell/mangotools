@@ -1,6 +1,11 @@
 import type { ConstructionProject, DrawingReference } from '@mangotools/runtime';
 import { Button } from '../../primitives/Button.tsx';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import {
+  BuildPartsOverlay,
+  BuildPartsPanel,
+  type DrawingBuildParts,
+} from './DrawingBuildParts.tsx';
 import { DrawingControls } from './DrawingControls.tsx';
 import { DrawingMarkOverlay } from './DrawingMarkOverlay.tsx';
 import { DrawingPdfCanvas } from './DrawingPdfCanvas.tsx';
@@ -20,6 +25,7 @@ function DrawingStageArea({
   viewport,
   drawing,
   proposals,
+  buildParts,
   page,
   zoom,
   lang,
@@ -29,6 +35,7 @@ function DrawingStageArea({
   viewport: ReturnType<typeof useDrawingViewport>;
   drawing: DrawingReference | undefined;
   proposals: ReturnType<typeof useDrawingProposals>;
+  buildParts: DrawingBuildParts;
   page: number;
   zoom: number;
   lang: SiteLanguage;
@@ -81,6 +88,7 @@ function DrawingStageArea({
             lang={lang}
             onSelectMember={(memberId) => ws.pickMember(memberId)}
           />
+          <BuildPartsOverlay view={buildParts} lang={lang} />
           <DrawingProposalsOverlay
             proposals={proposals.proposals}
             lang={lang}
@@ -106,6 +114,8 @@ export function WorkspaceCenterColumn({
   source,
   viewport,
   proposals,
+  buildParts,
+  onUpdateProject,
   page,
   zoom,
   setPage,
@@ -122,6 +132,8 @@ export function WorkspaceCenterColumn({
   source: ReturnType<typeof useDrawingSource>;
   viewport: ReturnType<typeof useDrawingViewport>;
   proposals: ReturnType<typeof useDrawingProposals>;
+  buildParts: DrawingBuildParts;
+  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   page: number;
   zoom: number;
   setPage: (p: number) => void;
@@ -156,12 +168,15 @@ export function WorkspaceCenterColumn({
         hasSheet={Boolean(drawing)}
         onToggleMarking={() => ws.setMarkingMode((prev) => !prev)}
         onFindParts={() => void proposals.findParts()}
-        findingParts={proposals.finding}
+        findingParts={proposals.finding || !(source.pdf || source.imageUrl)}
         onReattach={drawing ? () => onReattach(drawing.id) : undefined}
       />
       <DrawingProposalsBar
         proposals={proposals.proposals}
         statusMsg={proposals.statusMsg}
+        storeys={project?.site?.plan?.storeys ?? 5}
+        level={proposals.level}
+        onLevel={proposals.setLevel}
         lang={lang}
         onAcceptOne={proposals.acceptOne}
         onAcceptKind={proposals.acceptKind}
@@ -189,11 +204,18 @@ export function WorkspaceCenterColumn({
           viewport={viewport}
           drawing={drawing}
           proposals={proposals}
+          buildParts={buildParts}
           page={page}
           zoom={zoom}
           lang={lang}
         />
       )}
+      <BuildPartsPanel
+        view={buildParts}
+        project={project}
+        lang={lang}
+        onUpdateProject={onUpdateProject}
+      />
       <p class={wsCss.manualNote}>{dwgText(ds.manualNotice, lang)}</p>
     </div>
   );

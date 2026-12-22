@@ -6,6 +6,7 @@ import {
   type BuildTrade,
   type ConstructionProject,
   type SiteRole,
+  type SiteStage,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
@@ -24,13 +25,12 @@ import {
 import css from './modelProgress.module.css';
 import {
   MODEL_TRADE_LABELS,
-  MODEL_ZONE_LABELS,
-  MODEL_ZONES,
   type ModelZone,
   modelText,
+  modelZones,
   modelStrings as ms,
+  zoneLabel,
 } from './modelStrings.ts';
-import { createSampleBuildModel } from './sampleBuildModel.ts';
 
 export interface ModelProgressViewProps {
   project: ConstructionProject;
@@ -38,28 +38,22 @@ export interface ModelProgressViewProps {
   role: SiteRole;
   busy: boolean;
   onUpdateProject: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
+  onOpenDrawings: () => void;
 }
 
 function ModelEmptyState({
   lang,
-  busy,
-  onLoadSample,
+  onOpenDrawings,
 }: {
   lang: SiteLanguage;
-  busy: boolean;
-  onLoadSample: () => void;
+  onOpenDrawings: () => void;
 }) {
   return (
     <section class={css.emptyCard}>
       <h2 class={css.heading}>{modelText(ms.noModelTitle, lang)}</h2>
       <p class={css.soft}>{modelText(ms.noModelBody, lang)}</p>
-      <button
-        type="button"
-        class={`${css.pillBtn} ${css.goBtn}`}
-        disabled={busy}
-        onClick={onLoadSample}
-      >
-        {modelText(ms.loadSampleModelBtn, lang)}
+      <button type="button" class={`${css.pillBtn} ${css.goBtn}`} onClick={onOpenDrawings}>
+        {modelText(ms.openDrawingsBtn, lang)}
       </button>
     </section>
   );
@@ -70,16 +64,18 @@ function ModelFilterBar(props: {
   roomId: string;
   trade: '' | BuildTrade;
   rooms: BuildRoom[];
+  parts: BuildModel['parts'];
   lang: SiteLanguage;
   onZone: (z: ModelZone) => void;
   onRoom: (id: string) => void;
   onTrade: (t: '' | BuildTrade) => void;
 }) {
-  const { zone, roomId, trade, rooms, lang, onZone, onRoom, onTrade } = props;
+  const { zone, roomId, trade, rooms, parts, lang, onZone, onRoom, onTrade } = props;
+  const zones = modelZones(parts);
   return (
     <div class={css.filterBar}>
       <div class={css.row}>
-        {MODEL_ZONES.map((z) => (
+        {zones.map((z) => (
           <button
             key={z}
             type="button"
@@ -87,7 +83,7 @@ function ModelFilterBar(props: {
             aria-pressed={zone === z}
             onClick={() => onZone(z)}
           >
-            {modelText(MODEL_ZONE_LABELS[z], lang)}
+            {zoneLabel(z, parts, lang)}
           </button>
         ))}
       </div>
@@ -164,7 +160,8 @@ function ModelHeaderBar(props: {
 
 function ModelContentGrid(props: {
   showList: boolean;
-  webglFailed: boolean;
+  notice: string | undefined;
+  siteStages: readonly SiteStage[];
   filteredParts: BuildModel['parts'];
   visibleParts: BuildModel['parts'];
   model: BuildModel;
@@ -192,7 +189,7 @@ function ModelContentGrid(props: {
           selectedId={selectedId}
           lang={lang}
           role={role}
-          notice={props.webglFailed ? modelText(ms.webglUnavailable, lang) : undefined}
+          notice={props.notice}
           onSelectPart={props.onSelect}
         />
       ) : (
@@ -216,6 +213,7 @@ function ModelContentGrid(props: {
         lang={lang}
         role={role}
         busy={busy}
+        siteStages={props.siteStages}
         onRecordStep={(payload) => onUpdateModel((m) => recordPartStep(m, payload.partId, payload))}
         onUndo={(id) => onUpdateModel((m) => undoLastPartStep(m, id))}
         onToggleTomorrow={(id) => onUpdateModel((m) => togglePartPlanned(m, id, tomorrowIsoDate()))}
@@ -278,10 +276,12 @@ function ModelActiveBody(props: {
   role: SiteRole;
   busy: boolean;
   isSample: boolean;
+  siteStages: readonly SiteStage[];
   onUpdateProject: ModelProgressViewProps['onUpdateProject'];
 }) {
   const { model, visibleParts, filteredParts, state: s, lang, role, busy, isSample } = props;
-  const showList = s.listMode || s.webglFailed;
+  const noPositions = !model.parts.some((part) => part.boxes.length > 0);
+  const showList = s.listMode || s.webglFailed || noPositions;
   const onWebglFailed = () => {
     s.setWebglFailed(true);
     s.setListMode(true);
@@ -293,7 +293,7 @@ function ModelActiveBody(props: {
       <ModelHeaderBar
         lang={lang}
         showList={showList}
-        webglFailed={s.webglFailed}
+        webglFailed={s.webglFailed || noPositions}
         onListMode={s.setListMode}
       />
       <ModelFilterBar
@@ -301,6 +301,7 @@ function ModelActiveBody(props: {
         roomId={s.roomId}
         trade={s.trade}
         rooms={model.rooms}
+        parts={model.parts}
         lang={lang}
         onZone={s.setZone}
         onRoom={s.setRoomId}
@@ -308,7 +309,14 @@ function ModelActiveBody(props: {
       />
       <ModelContentGrid
         showList={showList}
-        webglFailed={s.webglFailed}
+        notice={
+          s.webglFailed
+            ? modelText(ms.webglUnavailable, lang)
+            : noPositions
+              ? modelText(ms.noPositionsNotice, lang)
+              : undefined
+        }
+        siteStages={props.siteStages}
         filteredParts={filteredParts}
         visibleParts={visibleParts}
         model={model}
@@ -344,6 +352,10 @@ export function ModelProgressView(props: ModelProgressViewProps) {
   const s = useModelViewState();
   const model = project.buildModel;
   const visibleParts = model ? filterVisibleParts(model.parts, s.zone, s.roomId) : [];
+  const zones = modelZones(model?.parts ?? []);
+  useEffect(() => {
+    if (model?.parts.length && !zones.includes(s.zone)) s.setZone(zones[0] ?? 'all');
+  }, [model?.parts.length]);
   const filteredParts = s.trade
     ? visibleParts.filter((p) => BUILD_PART_TRADE[p.kind] === s.trade)
     : visibleParts;
@@ -353,16 +365,8 @@ export function ModelProgressView(props: ModelProgressViewProps) {
     s.trade,
     model?.parts.length,
   ]);
-  if (!model) {
-    return (
-      <ModelEmptyState
-        lang={lang}
-        busy={busy}
-        onLoadSample={() =>
-          void onUpdateProject((curr) => ({ ...curr, buildModel: createSampleBuildModel() }))
-        }
-      />
-    );
+  if (!model?.parts.length) {
+    return <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />;
   }
   return (
     <ModelActiveBody
@@ -374,6 +378,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
       role={role}
       busy={busy}
       isSample={project.id.startsWith('sample-')}
+      siteStages={project.site?.stages ?? []}
       onUpdateProject={onUpdateProject}
     />
   );

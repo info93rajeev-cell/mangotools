@@ -2,6 +2,7 @@ import type { ConstructionProject, DrawingReference, ProjectStore } from '@mango
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { AssignMarkModal, type NewMemberSeed } from './AssignMarkModal.tsx';
+import { useDrawingBuildParts } from './DrawingBuildParts.tsx';
 import { WorkspaceCenterColumn } from './DrawingCenterColumn.tsx';
 import { EmbeddedDrawingViewer } from './DrawingWorkspaceSubpanels.tsx';
 import wsCss from './drawingWorkspaceLayout.module.css';
@@ -62,6 +63,7 @@ function useDrawingViewerController(props: Props) {
     lang,
     onUpdateProject: props.onUpdateProject,
   });
+  const buildParts = useDrawingBuildParts(project, drawing?.id, nav.page);
   const viewport = useDrawingViewport(nav.zoom, nav.setZoom, drawing?.id, ws.markingMode);
   useFocusedDrawingTarget(
     props.focusedDrawing,
@@ -73,7 +75,18 @@ function useDrawingViewerController(props: Props) {
     nav.select(id);
     ws.resetForSheet(null);
   };
-  return { nav, drawings, drawing, source, attachedIds, ws, proposals, viewport, selectSheet };
+  return {
+    nav,
+    drawings,
+    drawing,
+    source,
+    attachedIds,
+    ws,
+    proposals,
+    buildParts,
+    viewport,
+    selectSheet,
+  };
 }
 
 export function DrawingViewer(props: Props) {
@@ -115,6 +128,8 @@ export function DrawingViewer(props: Props) {
         source={c.source}
         viewport={c.viewport}
         proposals={c.proposals}
+        buildParts={c.buildParts}
+        onUpdateProject={props.onUpdateProject}
         page={c.nav.page}
         zoom={c.nav.zoom}
         setPage={c.nav.setPage}
