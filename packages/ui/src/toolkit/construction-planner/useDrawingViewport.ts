@@ -6,6 +6,7 @@ export function useDrawingViewport(
   zoom: number,
   setZoom: Dispatch<StateUpdater<number>>,
   drawingId?: string,
+  disabledPan = false,
 ) {
   const ref = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -44,7 +45,7 @@ export function useDrawingViewport(
     ref,
     fit,
     onPointerDown: (event: JSX.TargetedPointerEvent<HTMLElement>) => {
-      if (event.button !== 0 || event.pointerType !== 'mouse') return;
+      if (disabledPan || event.button !== 0 || event.pointerType !== 'mouse') return;
       const target = event.currentTarget;
       target.setPointerCapture(event.pointerId);
       drag.current = {

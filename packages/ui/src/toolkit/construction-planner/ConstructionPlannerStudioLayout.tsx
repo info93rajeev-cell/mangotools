@@ -221,6 +221,25 @@ function useTabNavigation(tab: string) {
   return navigation;
 }
 
+function EngineerDrawingStage({ planner: p }: { planner: Planner }) {
+  return (
+    <DrawingViewer
+      project={p.project}
+      store={p.store}
+      mode={p.activeTab === 'drawings' ? 'workspace' : 'embedded'}
+      lang={p.siteLang}
+      focusedDrawing={p.focusedDrawing}
+      onClearFocusedDrawing={() => p.setFocusedDrawing(null)}
+      onAttach={p.openDrawingUpload}
+      onReattach={p.reattachDrawing}
+      onUpdateProject={p.updateProject}
+      onEditMember={p.openEditMember}
+      onViewBbs={() => p.setActiveTab('bbs')}
+      onStartNewMember={p.startNewMemberFromDrawing}
+    />
+  );
+}
+
 function PlannerStage({ planner: p }: { planner: Planner }) {
   if (p.activeTab === 'today' && p.project) {
     return (
@@ -234,16 +253,17 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
       />
     );
   }
-  if (
-    (p.activeTab === 'work' ||
-      p.activeTab === 'labour' ||
-      p.activeTab === 'materials' ||
-      p.activeTab === 'money') &&
-    p.project
-  ) {
+  const siteTab =
+    p.activeTab === 'work' ||
+    p.activeTab === 'labour' ||
+    p.activeTab === 'materials' ||
+    p.activeTab === 'money'
+      ? p.activeTab
+      : null;
+  if (siteTab && p.project) {
     return (
       <SiteWorkspaceTab
-        tab={p.activeTab}
+        tab={siteTab}
         project={p.project}
         lang={p.siteLang}
         busy={p.isProjectChanging}
@@ -252,22 +272,40 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenBackup={() => p.setIsExportModalOpen(true)}
         onPrint={p.handlePrint}
         onUpdateSite={p.updateSite}
+        onUpdateProject={p.updateProject}
+        onOpenDrawingAt={p.openDrawingAt}
       />
     );
   }
+  return <PlannerEngineerTabStage planner={p} />;
+}
+
+function PlannerEngineerTabStage({ planner: p }: { planner: Planner }) {
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
-  if (p.activeTab === 'bbs') return <BbsPanel key={revisionKey} project={p.project} />;
-  if (p.activeTab === 'revisions') return <RevisionPanel key={revisionKey} project={p.project} />;
-  if (p.activeTab === 'concrete-rebar') return null;
-  if (p.activeTab === 'drawings' || p.activeTab === 'site-drawings')
+  if (p.activeTab === 'bbs')
     return (
-      <DrawingViewer
+      <BbsPanel
+        key={revisionKey}
         project={p.project}
-        store={p.store}
-        onAttach={p.openDrawingUpload}
-        onReattach={p.reattachDrawing}
+        lang={p.siteLang}
+        onOpenDrawingMark={p.openDrawingAt}
+        onPrint={p.handlePrint}
       />
     );
+  if (p.activeTab === 'revisions')
+    return (
+      <RevisionPanel
+        key={revisionKey}
+        project={p.project}
+        lang={p.siteLang}
+        reportSections={p.reportSections}
+        onToggleReportSection={p.toggleReportSection}
+        onPrint={p.handlePrint}
+      />
+    );
+  if (p.activeTab === 'concrete-rebar') return null;
+  if (p.activeTab === 'drawings' || p.activeTab === 'site-drawings')
+    return <EngineerDrawingStage planner={p} />;
   return (
     <div class="no-print">
       <StageNoticeCard

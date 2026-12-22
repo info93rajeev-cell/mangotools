@@ -1,65 +1,33 @@
+import type { ConstructionProject } from '@mangotools/runtime';
+import { Icon } from '../../primitives/Icon.tsx';
+import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
 import { BbsSchedule } from './BbsSchedule.tsx';
 import type { SavedOutput } from './bbsReport.ts';
+import { DiameterDonutSvg } from './DiameterDonutSvg.tsx';
+import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
+import { formatQuantity } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
-import { reportStrings as t } from './reportStrings.ts';
+import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
+import type { MemberType } from './types.ts';
 
-export function QuantityReport({
-  output,
-  includeSchedule = true,
+function SummaryTable({
+  title,
+  headers,
+  rows,
 }: {
-  output: SavedOutput;
-  includeSchedule?: boolean;
+  title: string;
+  headers: string[];
+  rows: string[][];
 }) {
   return (
-    <div class={styles.report}>
-      <h3>{t.totals}</h3>
-      <dl>
-        <dt>{t.volume}</dt>
-        <dd>
-          <QuantityValue value={output.totalConcreteVolumeM3} />
-        </dd>
-        <dt>{t.weight}</dt>
-        <dd>
-          <QuantityValue value={output.totalRebarWeightKg} />
-        </dd>
-        <dt>{t.tonnes}</dt>
-        <dd>
-          <QuantityValue value={output.totalRebarWeightTonnes} />
-        </dd>
-      </dl>
-      <Summary
-        title={t.byDiameter}
-        headers={[t.diameter, t.length, t.weight, t.tonnes]}
-        rows={output.summaryByDiameter.map((s) => [
-          s.diameterMm,
-          s.totalLengthM,
-          s.totalWeightKg,
-          s.totalWeightTonnes,
-        ])}
-      />
-      <Summary
-        title={t.byType}
-        headers={[t.type, t.volume, t.weight, t.tonnes]}
-        rows={output.summaryByMemberType.map((s) => [
-          s.memberType.charAt(0).toUpperCase() + s.memberType.slice(1),
-          s.concreteVolumeM3,
-          s.totalRebarWeightKg,
-          s.totalRebarWeightTonnes,
-        ])}
-      />
-      <Summary
-        title={t.concrete}
-        headers={[t.grade, t.volume]}
-        rows={output.summaryByConcreteGrade.map((s) => [s.concreteGrade, s.volumeM3])}
-      />
-      {includeSchedule && <BbsSchedule output={output} />}
-    </div>
-  );
-}
-function Summary({ title, headers, rows }: { title: string; headers: string[]; rows: string[][] }) {
-  return (
-    <section class={styles.scroll}>
+    <section
+      class={styles.scroll}
+      aria-label={title}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to scrollable summary table.
+      tabIndex={0}
+    >
       <table>
         <caption>{title}</caption>
         <thead>
@@ -84,5 +52,171 @@ function Summary({ title, headers, rows }: { title: string; headers: string[]; r
         </tbody>
       </table>
     </section>
+  );
+}
+
+function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLanguage }) {
+  const uniqueShapes = new Map<
+    SavedOutput['bbsItems'][number]['shapeDetails']['shapeType'],
+    Record<string, string>
+  >();
+  for (const item of output.bbsItems) {
+    if (!uniqueShapes.has(item.shapeDetails.shapeType)) {
+      uniqueShapes.set(item.shapeDetails.shapeType, item.shapeDetails.dimensionsMm);
+    }
+  }
+  if (uniqueShapes.size === 0) return null;
+
+  return (
+    <div class={evCss.cardPanel}>
+      <div class={evCss.cardHeaderRow}>
+        <div class={evCss.cardHeaderLead}>
+          <span class={evCss.blueIconBox}>
+            <Icon name="ruler" />
+          </span>
+          <h3 class={evCss.panelHeading}>{studioText(ev3Ui.shapeGalleryHeading, lang)}</h3>
+        </div>
+      </div>
+      <div class={evCss.shapeGalleryGrid}>
+        {Array.from(uniqueShapes.entries()).map(([shapeType, dims]) => (
+          <div key={shapeType} class={evCss.shapeTile}>
+            <BarShapeSvg shapeType={shapeType} dimensionsMm={dims} lang={lang} />
+            <span>{shapeLabel(shapeType, lang)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function QuantityReport({
+  output,
+  project = null,
+  lang = 'en',
+  filterType = 'all',
+  includeSchedule = true,
+  onOpenDrawingMark,
+}: {
+  output: SavedOutput;
+  project?: ConstructionProject | null;
+  lang?: SiteLanguage;
+  filterType?: 'all' | MemberType;
+  includeSchedule?: boolean;
+  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
+}) {
+  const totalLenNum = output.summaryByDiameter.reduce(
+    (sum, s) => sum + (Number(s.totalLengthM) || 0),
+    0,
+  );
+  const filteredItems =
+    filterType === 'all'
+      ? output.bbsItems
+      : output.bbsItems.filter((item) => item.memberType === filterType);
+  const filteredOutput: SavedOutput = { ...output, bbsItems: filteredItems };
+
+  return (
+    <div class={`${styles.report} ${evCss.studioSection}`}>
+      <div class={evCss.bbsTopGrid}>
+        <div class={evCss.cardPanel}>
+          <div class={evCss.cardHeaderRow}>
+            <div class={evCss.cardHeaderLead}>
+              <span class={evCss.blueIconBox}>
+                <Icon name="chart-column" />
+              </span>
+              <h3 class={evCss.panelHeading}>{reportStr('totals', lang)}</h3>
+            </div>
+            <span class={evCss.badgeSuccess}>✓</span>
+          </div>
+          <dl class={evCss.kpiGrid}>
+            <div class={evCss.kpiTile}>
+              <dt>{reportStr('volume', lang)}</dt>
+              <dd>
+                <QuantityValue value={output.totalConcreteVolumeM3} />
+              </dd>
+            </div>
+            <div class={evCss.kpiTile}>
+              <dt>{reportStr('weight', lang)}</dt>
+              <dd>
+                <QuantityValue value={output.totalRebarWeightKg} />
+              </dd>
+            </div>
+            <div class={evCss.kpiTile}>
+              <dt>{reportStr('tonnes', lang)}</dt>
+              <dd>
+                <QuantityValue value={output.totalRebarWeightTonnes} />
+              </dd>
+            </div>
+            <div class={evCss.kpiTile}>
+              <dt>{studioText(ev3Ui.cuttingLengthTotal, lang)}</dt>
+              <dd>{formatQuantity(String(totalLenNum), 3)}</dd>
+            </div>
+          </dl>
+          <SummaryTable
+            title={reportStr('byType', lang)}
+            headers={[
+              reportStr('type', lang),
+              reportStr('volume', lang),
+              reportStr('weight', lang),
+              reportStr('tonnes', lang),
+            ]}
+            rows={output.summaryByMemberType.map((s) => [
+              s.memberType.charAt(0).toUpperCase() + s.memberType.slice(1),
+              s.concreteVolumeM3,
+              s.totalRebarWeightKg,
+              s.totalRebarWeightTonnes,
+            ])}
+          />
+          <SummaryTable
+            title={reportStr('concrete', lang)}
+            headers={[reportStr('grade', lang), reportStr('volume', lang)]}
+            rows={output.summaryByConcreteGrade.map((s) => [s.concreteGrade, s.volumeM3])}
+          />
+        </div>
+
+        <div class={evCss.cardPanel}>
+          <div class={evCss.cardHeaderRow}>
+            <div class={evCss.cardHeaderLead}>
+              <span class={evCss.blueIconBox}>
+                <Icon name="chart-pie" />
+              </span>
+              <h3 class={evCss.panelHeading}>{reportStr('byDiameter', lang)}</h3>
+            </div>
+          </div>
+          <DiameterDonutSvg
+            rows={output.summaryByDiameter}
+            totalWeightKg={output.totalRebarWeightKg}
+            lang={lang}
+          />
+          <SummaryTable
+            title={reportStr('byDiameter', lang)}
+            headers={[
+              reportStr('diameter', lang),
+              reportStr('length', lang),
+              reportStr('weight', lang),
+              reportStr('tonnes', lang),
+            ]}
+            rows={output.summaryByDiameter.map((s) => [
+              s.diameterMm,
+              s.totalLengthM,
+              s.totalWeightKg,
+              s.totalWeightTonnes,
+            ])}
+          />
+        </div>
+      </div>
+
+      <ShapeGalleryCard output={filteredOutput} lang={lang} />
+
+      {includeSchedule && (
+        <div class={evCss.cardPanel}>
+          <BbsSchedule
+            output={filteredOutput}
+            project={project}
+            lang={lang}
+            onOpenDrawingMark={onOpenDrawingMark}
+          />
+        </div>
+      )}
+    </div>
   );
 }

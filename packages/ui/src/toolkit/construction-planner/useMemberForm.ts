@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { addMarkToProjectLinks } from './drawingLinkHelpers.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
-import type { MemberDraft } from './memberDraft.ts';
+import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
 import { editedMembers, nextMemberDraft } from './memberEditing.ts';
-import { memberStrings as t } from './memberStrings.ts';
 import {
   defaultSteelGrade,
   type MemberNotice,
@@ -10,6 +10,9 @@ import {
   validateMemberDraft,
 } from './memberValidation.ts';
 import { currentRevision } from './projectModel.ts';
+import { memberStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
+import { ensureDefaultStageLinks } from './stageProgressHelpers.ts';
 import type { MemberType } from './types.ts';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
@@ -36,10 +39,35 @@ function useMemberDraft(p: Planner, type: MemberType) {
   return { draft, setDraft, resetDraft };
 }
 
-function checkFields(draft: MemberDraft, removeId?: string): MemberNotice[] {
-  const invalid = removeId ? [] : validateMemberDraft(draft);
+function checkFields(
+  draft: MemberDraft,
+  removeId: string | undefined,
+  lang: SiteLanguage,
+): MemberNotice[] {
+  const invalid = removeId ? [] : validateMemberDraft(draft, lang);
   if (invalid.length) document.getElementById(`member-${invalid[0].key}`)?.focus();
   return invalid;
+}
+
+async function syncSavedMemberLinks(
+  p: Planner,
+  nextMembers: MemberInput[],
+  draftId: string | undefined,
+  existing: MemberInput[],
+) {
+  const savedId =
+    draftId ||
+    nextMembers.find((m) => !existing.some((e) => e.id === m.id))?.id ||
+    nextMembers[nextMembers.length - 1]?.id;
+  const seed = !draftId ? p.pendingNewMember : null;
+  await p.updateProject((proj) => {
+    const baseLinks =
+      seed && savedId
+        ? addMarkToProjectLinks(proj.memberLinks ?? [], savedId, seed.mark, seed.stageId)
+        : (proj.memberLinks ?? []);
+    return { ...proj, memberLinks: ensureDefaultStageLinks(baseLinks, nextMembers) };
+  });
+  if (seed) p.setPendingNewMember(null);
 }
 
 function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type: MemberType) {
@@ -52,18 +80,20 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
   };
   useEffect(clear, [p.project?.id, type]);
   const run = async (removeId?: string) => {
-    const invalid = checkFields(form.draft, removeId);
+    const invalid = checkFields(form.draft, removeId, p.siteLang);
     setErrors(invalid);
     if (invalid.length) return;
     setBusy(true);
     setMessage('');
     try {
       const existing = currentRevision(p.session.project)?.members ?? [];
-      await saveMemberRevision(p.session, editedMembers(existing, form.draft, removeId));
+      const nextMembers = editedMembers(existing, form.draft, removeId);
+      await saveMemberRevision(p.session, nextMembers);
+      if (!removeId) await syncSavedMemberLinks(p, nextMembers, form.draft.id, existing);
       form.setDraft(form.resetDraft());
-      setMessage(t.saved);
+      setMessage(memberStr('saved', p.siteLang));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t.failure);
+      setMessage(error instanceof Error ? error.message : memberStr('failure', p.siteLang));
     } finally {
       setBusy(false);
     }
@@ -74,9 +104,36 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
 export function useMemberForm(p: Planner, type: MemberType) {
   const form = useMemberDraft(p, type);
   const action = useMemberRun(p, form, type);
+  const appliedSeedRef = useRef<typeof p.pendingNewMember>(null);
+  const { setDraft, resetDraft } = form;
+  const resetRef = useRef(resetDraft);
+  resetRef.current = resetDraft;
+
+  useEffect(() => {
+    if (p.editingMember && p.editingMember.memberType === type) {
+      setDraft(draftFromMember(p.editingMember));
+      p.setEditingMember(null);
+      return;
+    }
+    if (!p.pendingNewMember) {
+      appliedSeedRef.current = null;
+      return;
+    }
+    if (p.pendingNewMember.memberType === type && appliedSeedRef.current !== p.pendingNewMember) {
+      const seed = p.pendingNewMember;
+      appliedSeedRef.current = seed;
+      const base = resetRef.current();
+      setDraft({
+        ...base,
+        label: seed.label,
+        values: { ...base.values, count: String(seed.count) },
+      });
+    }
+  }, [p.editingMember, p.pendingNewMember, p.setEditingMember, setDraft, type]);
+
   const updateDraft = (next: MemberDraft) => {
     form.setDraft(next);
     action.clear();
   };
-  return { ...form, ...action, updateDraft, warnings: memberWarnings(form.draft) };
+  return { ...form, ...action, updateDraft, warnings: memberWarnings(form.draft, p.siteLang) };
 }

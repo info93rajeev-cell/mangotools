@@ -1,6 +1,7 @@
 import type { MemberDraft } from './memberDraft.ts';
 import { type MemberField, memberFields } from './memberFields.ts';
-import { memberStrings as t } from './memberStrings.ts';
+import { memberStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 
 export interface MemberNotice {
   key: string;
@@ -10,34 +11,35 @@ export function defaultSteelGrade(standard: string): string {
   return standard.match(/Fe\s*(415D?|500D?|550D?|600)/)?.[0].replace(/\s/g, '') ?? '';
 }
 
-export function validateMemberDraft(draft: MemberDraft): MemberNotice[] {
+export function validateMemberDraft(draft: MemberDraft, lang: SiteLanguage = 'en'): MemberNotice[] {
   const errors: MemberNotice[] = [];
-  if (!draft.label.trim()) errors.push({ key: 'label', message: t.fieldRequired });
-  if (!draft.method) errors.push({ key: 'method', message: t.invalidMethod });
+  if (!draft.label.trim()) errors.push({ key: 'label', message: memberStr('fieldRequired', lang) });
+  if (!draft.method) errors.push({ key: 'method', message: memberStr('invalidMethod', lang) });
   if (draft.method === 'is2502-method-a' && !['2', '3', '4', '6'].includes(draft.factor))
-    errors.push({ key: 'factor', message: t.invalidMethod });
+    errors.push({ key: 'factor', message: memberStr('invalidMethod', lang) });
   for (const field of memberFields(draft.type, draft.method)) {
-    const message = fieldError(field, draft.values[field.key]?.trim() ?? '');
+    const message = fieldError(field, draft.values[field.key]?.trim() ?? '', lang);
     if (message) errors.push({ key: field.key, message });
   }
   return errors;
 }
 
-export function memberWarnings(draft: MemberDraft): MemberNotice[] {
+export function memberWarnings(draft: MemberDraft, lang: SiteLanguage = 'en'): MemberNotice[] {
   const warnings: MemberNotice[] = [];
   const cover = Number(draft.values.clearCoverMm);
   if (draft.values.clearCoverMm && (cover < 15 || cover > 75))
-    warnings.push({ key: 'clearCoverMm', message: t.coverWarning });
-  if (Number(draft.values.count) > 500) warnings.push({ key: 'count', message: t.countWarning });
+    warnings.push({ key: 'clearCoverMm', message: memberStr('coverWarning', lang) });
+  if (Number(draft.values.count) > 500)
+    warnings.push({ key: 'count', message: memberStr('countWarning', lang) });
   for (const [key, dimension] of spacingAxes(draft)) {
     if (
       Number(draft.values[key]) > Number(draft.values[dimension]) - 2 * cover &&
       Number(draft.values[dimension]) > 0
     )
-      warnings.push({ key, message: t.spacingWarning });
+      warnings.push({ key, message: memberStr('spacingWarning', lang) });
   }
   if (draft.type === 'slab' && Number(draft.values.widthMm) > Number(draft.values.lengthMm || NaN))
-    warnings.push({ key: 'widthMm', message: t.slabMainLongWarning });
+    warnings.push({ key: 'widthMm', message: memberStr('slabMainLongWarning', lang) });
   return warnings;
 }
 
@@ -55,12 +57,14 @@ function spacingAxes(draft: MemberDraft): [string, string][] {
   ];
 }
 
-function fieldError(field: MemberField, raw: string): string {
-  if (!raw) return field.optional ? '' : t.fieldRequired;
+function fieldError(field: MemberField, raw: string, lang: SiteLanguage): string {
+  if (!raw) return field.optional ? '' : memberStr('fieldRequired', lang);
   if (field.kind === 'text') return '';
   const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0) return t.positive;
-  if (!field.optional && field.key !== 'clearCoverMm' && value === 0) return t.positive;
-  if (field.key.toLowerCase().includes('count') && !Number.isInteger(value)) return t.positive;
+  if (!Number.isFinite(value) || value < 0) return memberStr('positive', lang);
+  if (!field.optional && field.key !== 'clearCoverMm' && value === 0)
+    return memberStr('positive', lang);
+  if (field.key.toLowerCase().includes('count') && !Number.isInteger(value))
+    return memberStr('positive', lang);
   return '';
 }

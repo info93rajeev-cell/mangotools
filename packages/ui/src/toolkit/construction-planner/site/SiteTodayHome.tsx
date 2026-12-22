@@ -8,7 +8,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
+import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
   activeSiteStage,
@@ -88,6 +91,22 @@ export function SiteTodayHome({
   const todayIso = localTodayIso();
   const site = project.site;
   const { scheduleRes, ledgerRes } = useTodayEngineData(site, todayIso, lang);
+  const [memberProgress, setMemberProgress] = useState<MemberProgressResult>({
+    available: false,
+    uncalculatedMemberIds: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+    void runMemberProgress(project).then((res) => {
+      if (active) setMemberProgress(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [project]);
+
+  const memberCount = currentRevision(project)?.members.length ?? 0;
 
   if (!site?.plan) {
     return (
@@ -143,6 +162,11 @@ export function SiteTodayHome({
         todayIso={todayIso}
         lang={lang}
         onOpenTab={onOpenTab}
+      />
+      <OwnerMemberProgressCard
+        memberCount={memberCount}
+        progressResult={memberProgress}
+        lang={lang}
       />
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>

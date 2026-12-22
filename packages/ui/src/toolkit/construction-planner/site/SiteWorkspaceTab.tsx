@@ -16,6 +16,8 @@ interface SiteWorkspaceTabProps {
   onOpenBackup: () => void;
   onPrint: () => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
+  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
+  onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
 }
 
 export function SiteWorkspaceTab({
@@ -28,6 +30,8 @@ export function SiteWorkspaceTab({
   onOpenBackup,
   onPrint,
   onUpdateSite,
+  onUpdateProject,
+  onOpenDrawingAt,
 }: SiteWorkspaceTabProps) {
   if (tab === 'work') {
     return (
@@ -36,8 +40,10 @@ export function SiteWorkspaceTab({
         lang={lang}
         busy={busy}
         onUpdateSite={onUpdateSite}
+        onUpdateProject={onUpdateProject}
         onStartPlan={onStartPlan}
         onOpenTab={onOpenTab}
+        onOpenDrawingAt={onOpenDrawingAt}
         onOpenBackup={onOpenBackup}
       />
     );

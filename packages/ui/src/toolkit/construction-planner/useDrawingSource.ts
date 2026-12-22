@@ -11,7 +11,7 @@ interface DrawingResource {
 }
 async function drawingResource(
   projectId: string,
-  drawing: DrawingReference,
+  drawing: Pick<DrawingReference, 'id' | 'mimeType' | 'uploadedAt' | 'fileSizeBytes'>,
   store: ProjectStore,
 ): Promise<DrawingResource> {
   const data = await store.getDrawing(projectId, drawing.id);
@@ -34,15 +34,21 @@ export function useDrawingSource(
   const [resource, setResource] = useState<DrawingResource | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const projectId = project?.id ?? '';
+  const drawingId = drawing?.id ?? '';
+  const mimeType = drawing?.mimeType ?? '';
+  const uploadedAt = drawing?.uploadedAt ?? '';
+  const fileSizeBytes = drawing?.fileSizeBytes ?? 0;
+
   useEffect(() => {
     setResource(null);
     setError('');
     setLoading(false);
-    if (!project || !drawing) return;
+    if (!projectId || !drawingId) return;
     let active = true;
     let loaded: DrawingResource | null = null;
     setLoading(true);
-    void drawingResource(project.id, drawing, store)
+    void drawingResource(projectId, { id: drawingId, mimeType, uploadedAt, fileSizeBytes }, store)
       .then((next) => {
         loaded = next;
         if (active) setResource(next);
@@ -58,7 +64,7 @@ export function useDrawingSource(
       active = false;
       loaded?.release();
     };
-  }, [project, drawing, store]);
+  }, [projectId, drawingId, mimeType, uploadedAt, fileSizeBytes, store]);
   return {
     pdf: resource?.pdf ?? null,
     imageUrl: resource?.imageUrl ?? '',

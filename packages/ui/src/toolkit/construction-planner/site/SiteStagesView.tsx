@@ -2,151 +2,36 @@ import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
-import { Icon } from '../../../primitives/Icon.tsx';
+import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import type { WorkspaceTab } from '../types.ts';
-import { SiteStageDetail } from './SiteStageDetail.tsx';
+import { StageRowCard } from './SiteStageRowCard.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { activeSiteStage, type EngineResponse, runSiteSchedule } from './siteEngineAdapter.ts';
 import type { SiteScheduleItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
-import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
-import type { SiteLanguage } from './siteStrings.ts';
-import { siteStrings as s } from './siteStrings.ts';
+import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { updateOneStage } from './stageActions.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
-import {
-  floorLabel,
-  STAGE_PHASES,
-  type StagePhaseMeta,
-  stageTemplateById,
-} from './stageStrings.ts';
+import { STAGE_PHASES, type StagePhaseMeta, stageTemplateById } from './stageStrings.ts';
 
 interface SiteStagesViewProps {
   project: ConstructionProject;
   lang: SiteLanguage;
   busy: boolean;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
+  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onStartPlan: () => void;
   onOpenTab: (tab: WorkspaceTab) => void;
+  onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
   onOpenBackup: () => void;
-}
-
-function statusMeta(status: SiteStageRecord['status'], lang: SiteLanguage) {
-  if (status === 'done')
-    return { label: st.statusDone[lang], icon: 'circle-check', tone: css.badgeDone };
-  if (status === 'in-progress')
-    return { label: st.statusInProgress[lang], icon: 'route', tone: css.badgeActive };
-  if (status === 'blocked')
-    return { label: st.statusBlocked[lang], icon: 'triangle-alert', tone: css.badgeBlocked };
-  return { label: st.statusNotStarted[lang], icon: 'calendar', tone: css.badgePending };
-}
-
-function StageRowCard({
-  stage,
-  sched,
-  startDate,
-  todayIso,
-  expanded,
-  allStages,
-  storeys,
-  site,
-  lang,
-  busy,
-  onToggleExpand,
-  onPatchStage,
-  onOpenTab,
-}: {
-  stage: SiteStageRecord;
-  sched: SiteScheduleItem | undefined;
-  startDate: string;
-  todayIso: string;
-  expanded: boolean;
-  allStages: SiteStageRecord[];
-  storeys: number;
-  site: SiteManagement;
-  lang: SiteLanguage;
-  busy: boolean;
-  onToggleExpand: () => void;
-  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
-  onOpenTab: (tab: WorkspaceTab) => void;
-}) {
-  const meta = stageTemplateById(stage.templateId);
-  const title = stage.customName ?? (meta ? meta[lang] : stage.templateId);
-  const floor = floorLabel(stage.floor, lang);
-  const status = statusMeta(stage.status, lang);
-  const fStart = sched ? addCalendarDays(startDate, sched.forecastStart) : '';
-  const fFinish = sched ? addCalendarDays(startDate, sched.forecastFinish) : '';
-  const bFinish = sched ? addCalendarDays(startDate, sched.baselineFinish) : '';
-  const lateDays = sched ? Math.max(0, sched.forecastFinish - sched.baselineFinish) : 0;
-
-  return (
-    <article class={css.stageCard} data-stage-id={stage.id}>
-      <button
-        type="button"
-        class={css.stageCardHeader}
-        aria-expanded={expanded}
-        onClick={onToggleExpand}
-      >
-        <div class={css.stageHeaderMain}>
-          <div class={css.stageTitleRow}>
-            <span class={css.stageName}>{title}</span>
-            {floor && <span class={css.stageFloorPill}>{floor}</span>}
-          </div>
-          <p class={css.stageDateLine}>
-            {sched ? `${formatSiteDate(fStart, lang)} – ${formatSiteDate(fFinish, lang)} · ` : ''}
-            {stage.progressPercent}%
-          </p>
-          {lateDays > 0 && (
-            <p class={css.stageDelayLine}>
-              {st.plannedFinishLabel[lang]}: {formatSiteDate(bFinish, lang)} ·{' '}
-              {st.forecastFinishLabel[lang]}: {formatSiteDate(fFinish, lang)} ({lateDays}{' '}
-              {s.daysLateWord[lang]})
-            </p>
-          )}
-          <div class={css.stageBadgesRow}>
-            <span class={status.tone}>
-              <Icon name={status.icon} />
-              <span>{status.label}</span>
-            </span>
-            {meta?.hold && (
-              <span class={css.badgeHold}>
-                <Icon name="shield-check" />
-                <span>{st.holdTag[lang]}</span>
-              </span>
-            )}
-            {stage.waitDays !== undefined && (
-              <span class={css.badgePending}>
-                {st.waitBadgePrefix[lang]}: {stage.waitDays} {s.daysWord[lang]}
-              </span>
-            )}
-          </div>
-        </div>
-        <span class={css.stageExpandLabel}>
-          <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
-          <span>{expanded ? st.closeStageToggle[lang] : st.openStageToggle[lang]}</span>
-        </span>
-      </button>
-      {expanded && (
-        <SiteStageDetail
-          stage={stage}
-          allStages={allStages}
-          storeys={storeys}
-          todayIso={todayIso}
-          materials={site.materials}
-          expenses={site.expenses}
-          lang={lang}
-          busy={busy}
-          onPatchStage={onPatchStage}
-          onOpenTab={onOpenTab}
-        />
-      )}
-    </article>
-  );
 }
 
 function PhaseStagesGroup({
   phase,
+  project,
+  memberProgress,
   stages,
   allStages,
   schedById,
@@ -159,9 +44,13 @@ function PhaseStagesGroup({
   busy,
   onToggleId,
   onUpdateSite,
+  onUpdateProject,
   onOpenTab,
+  onOpenDrawingAt,
 }: {
   phase: StagePhaseMeta;
+  project: ConstructionProject;
+  memberProgress: MemberProgressResult;
   stages: SiteStageRecord[];
   allStages: SiteStageRecord[];
   schedById: Map<string, SiteScheduleItem>;
@@ -174,7 +63,9 @@ function PhaseStagesGroup({
   busy: boolean;
   onToggleId: (id: string) => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
+  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenTab: (tab: WorkspaceTab) => void;
+  onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
 }) {
   if (stages.length === 0) return null;
   return (
@@ -187,6 +78,8 @@ function PhaseStagesGroup({
           <StageRowCard
             key={stage.id}
             stage={stage}
+            project={project}
+            memberProgress={memberProgress}
             sched={schedById.get(stage.id)}
             startDate={startDate}
             todayIso={todayIso}
@@ -203,7 +96,9 @@ function PhaseStagesGroup({
                 stages: updateOneStage(prevSite.stages as SiteStageRecord[], stage.id, updater),
               }))
             }
+            onUpdateProject={onUpdateProject}
             onOpenTab={onOpenTab}
+            onOpenDrawingAt={onOpenDrawingAt}
           />
         ))}
       </div>
@@ -211,18 +106,29 @@ function PhaseStagesGroup({
   );
 }
 
-function useSiteStagesState(
-  site: SiteManagement | undefined,
-  todayIso: string,
-  lang: SiteLanguage,
-) {
+function useSiteStagesState(project: ConstructionProject, todayIso: string, lang: SiteLanguage) {
+  const site = project.site;
   const [scheduleRes, setScheduleRes] = useState<EngineResponse<SiteScheduleOutput> | null>(null);
+  const [memberProgress, setMemberProgress] = useState<MemberProgressResult>({
+    available: false,
+    uncalculatedMemberIds: [],
+  });
   const activeStage = activeSiteStage(site?.stages ?? []);
   const [expandedId, setExpandedId] = useState<string>(activeStage?.id ?? '');
 
   useEffect(() => {
     if (!expandedId && activeStage?.id) setExpandedId(activeStage.id);
   }, [activeStage?.id, expandedId]);
+
+  useEffect(() => {
+    let alive = true;
+    void runMemberProgress(project).then((res) => {
+      if (alive) setMemberProgress(res);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [project]);
 
   useEffect(() => {
     if (!site?.plan) {
@@ -239,7 +145,7 @@ function useSiteStagesState(
     };
   }, [site, todayIso, lang]);
 
-  return { scheduleRes, expandedId, setExpandedId };
+  return { scheduleRes, memberProgress, expandedId, setExpandedId };
 }
 
 export function SiteStagesView({
@@ -247,13 +153,15 @@ export function SiteStagesView({
   lang,
   busy,
   onUpdateSite,
+  onUpdateProject,
   onStartPlan,
   onOpenTab,
+  onOpenDrawingAt,
   onOpenBackup,
 }: SiteStagesViewProps) {
   const site = project.site;
   const todayIso = localTodayIso();
-  const state = useSiteStagesState(site, todayIso, lang);
+  const state = useSiteStagesState(project, todayIso, lang);
 
   if (!site?.plan) {
     return (
@@ -299,6 +207,8 @@ export function SiteStagesView({
           <PhaseStagesGroup
             key={phase.id}
             phase={phase}
+            project={project}
+            memberProgress={state.memberProgress}
             stages={stages.filter(
               (stItem) => (stageTemplateById(stItem.templateId)?.phase ?? 'prepare') === phase.id,
             )}
@@ -313,7 +223,9 @@ export function SiteStagesView({
             busy={busy}
             onToggleId={(id) => state.setExpandedId((prev) => (prev === id ? '' : id))}
             onUpdateSite={onUpdateSite}
+            onUpdateProject={onUpdateProject}
             onOpenTab={onOpenTab}
+            onOpenDrawingAt={onOpenDrawingAt}
           />
         ))}
       </div>

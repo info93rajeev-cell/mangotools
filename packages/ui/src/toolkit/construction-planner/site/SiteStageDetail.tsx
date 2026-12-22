@@ -1,14 +1,23 @@
-import type { MaterialMovement, SiteExpense, SiteStage } from '@mangotools/runtime';
+import type {
+  ConstructionProject,
+  MaterialMovement,
+  SiteExpense,
+  SiteStage,
+} from '@mangotools/runtime';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
+import type { MemberProgressResult } from '../memberProgressAdapter.ts';
+import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { ev4Strings as ev4 } from './engineerStageStrings.ts';
 import {
   StageChecksBlock,
   StageLinkedRecords,
   StageProgressBlock,
 } from './SiteStageLinkedPanel.tsx';
+import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -18,6 +27,8 @@ import { useStageDetailController } from './useStageDetail.ts';
 
 interface SiteStageDetailProps {
   stage: SiteStageRecord;
+  project?: ConstructionProject | null;
+  memberProgress?: MemberProgressResult;
   allStages: SiteStage[];
   storeys: number;
   todayIso: string;
@@ -27,6 +38,8 @@ interface SiteStageDetailProps {
   busy: boolean;
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
   onOpenTab: (tab: WorkspaceTab) => void;
+  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
+  onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
 }
 
 type DetailCtrl = ReturnType<typeof useStageDetailController>;
@@ -137,6 +150,19 @@ function StageActionControls({
           </div>
         </InlineAlert>
       )}
+      {c.pendingFinishNames.length > 0 && (
+        <InlineAlert tone="warning" title={ev4.unfinishedWarnTitle[lang]} role="alert">
+          <p>{c.pendingFinishNames.join(', ')}</p>
+          <div class={css.modeCluster}>
+            <Button variant="secondary" disabled={busy} onClick={c.commitFinish}>
+              {ev4.finishAnywayBtn[lang]}
+            </Button>
+            <Button variant="ghost" onClick={() => c.setPendingFinishNames([])}>
+              {ev4.cancelBtn[lang]}
+            </Button>
+          </div>
+        </InlineAlert>
+      )}
       {c.actionError && (
         <InlineAlert tone="danger" role="alert">
           <p>{c.actionError}</p>
@@ -192,8 +218,16 @@ function StageActionControls({
   );
 }
 
+function unfinishedStageNames(rows: ReturnType<typeof stageMembersSummary>): string[] {
+  return rows
+    .filter((row) => row.remaining > 0)
+    .map((row) => `${row.member.label} (${row.remaining})`);
+}
+
 export function SiteStageDetail({
   stage,
+  project = null,
+  memberProgress = { available: false, uncalculatedMemberIds: [] },
   allStages,
   storeys,
   todayIso,
@@ -203,8 +237,19 @@ export function SiteStageDetail({
   busy,
   onPatchStage,
   onOpenTab,
+  onUpdateProject,
+  onOpenDrawingAt,
 }: SiteStageDetailProps) {
-  const c = useStageDetailController(stage, allStages, storeys, todayIso, lang, onPatchStage);
+  const stageMembers = stageMembersSummary(project, stage.id, memberProgress);
+  const c = useStageDetailController(
+    stage,
+    allStages,
+    storeys,
+    todayIso,
+    lang,
+    onPatchStage,
+    unfinishedStageNames(stageMembers),
+  );
   return (
     <div class={css.stageDetailBody}>
       {c.template?.hold && (
@@ -212,6 +257,15 @@ export function SiteStageDetail({
           <p>{s.holdStageWarning[lang]}</p>
         </InlineAlert>
       )}
+      <StageMembersProgressBlock
+        project={project}
+        rows={stageMembers}
+        progressResult={memberProgress}
+        lang={lang}
+        busy={busy}
+        onUpdateProject={onUpdateProject}
+        onOpenDrawingAt={onOpenDrawingAt}
+      />
       <StageChecksBlock
         stage={stage}
         checks={c.template?.checks ?? []}

@@ -1,39 +1,114 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
+import { Button } from '../../primitives/Button.tsx';
+import { Icon } from '../../primitives/Icon.tsx';
 import { downloadBbs } from './bbsReport.ts';
+import evCss from './engineerMemberBbs.module.css';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
-import styles from './quantityReport.module.css';
-import { reportStrings as t } from './reportStrings.ts';
+import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
+import type { MemberType } from './types.ts';
 
-export function BbsPanel({ project }: { project: ConstructionProject | null }) {
+export function BbsPanel({
+  project,
+  lang = 'en',
+  onOpenDrawingMark,
+  onPrint,
+}: {
+  project: ConstructionProject | null;
+  lang?: SiteLanguage;
+  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
+  onPrint?: () => void;
+}) {
   const [selected, setSelected] = useState(project?.currentRevisionNumber ?? 1);
+  const [filterType, setFilterType] = useState<'all' | MemberType>('all');
   const revision = project?.revisions.find((r) => r.revisionNumber === selected);
+
   return (
-    <section class={`${styles.panel} no-print`} aria-label={t.bbs}>
-      <h2>{t.bbs}</h2>
-      <p>{t.review}</p>
-      <label>
-        {t.revision}
-        <select value={selected} onChange={(e) => setSelected(Number(e.currentTarget.value))}>
-          {project?.revisions.map((r) => (
-            <option key={r.revisionNumber} value={r.revisionNumber}>
-              {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p>{t.snapshot}</p>
+    <section class={`${evCss.studioSection} no-print`} aria-label={reportStr('bbs', lang)}>
+      <div class={evCss.cardPanel}>
+        <div class={evCss.cardHeaderRow}>
+          <div class={evCss.cardHeaderLead}>
+            <span class={evCss.blueIconBox}>
+              <Icon name="layers" />
+            </span>
+            <div>
+              <h2 style={{ margin: 0 }}>{reportStr('bbs', lang)}</h2>
+              <p class={evCss.mutedNote}>{reportStr('snapshot', lang)}</p>
+            </div>
+          </div>
+          {revision?.calculationOutput && project && (
+            <div class={evCss.controlGroup}>
+              <Button
+                type="button"
+                variant="primary"
+                icon="download"
+                onClick={() => downloadBbs(project, selected)}
+              >
+                {reportStr('csv', lang)}
+              </Button>
+              {onPrint && (
+                <Button type="button" variant="secondary" icon="printer" onClick={onPrint}>
+                  {studioText(ev3Ui.printReportBtn, lang)}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div class={evCss.controlsRow}>
+          <div class={evCss.controlGroup}>
+            <label class={evCss.fieldLabel}>
+              <span>{reportStr('revision', lang)}</span>
+              <select
+                class={evCss.selectBox}
+                value={selected}
+                onChange={(e) => setSelected(Number(e.currentTarget.value))}
+              >
+                {project?.revisions.map((r) => (
+                  <option key={r.revisionNumber} value={r.revisionNumber}>
+                    {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class={evCss.fieldLabel}>
+              <span>{studioText(ev3Ui.filterMemberType, lang)}</span>
+              <select
+                class={evCss.selectBox}
+                value={filterType}
+                onChange={(e) => setFilterType(e.currentTarget.value as 'all' | MemberType)}
+              >
+                <option value="all">{studioText(ev3Ui.filterAllTypes, lang)}</option>
+                {(['footing', 'column', 'beam', 'slab'] as const).map((type) => (
+                  <option key={type} value={type}>
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
       {!revision?.calculationOutput ? (
-        <p>{t.empty}</p>
+        <div class={evCss.cardPanel}>
+          <p class={evCss.mutedNote}>{reportStr('empty', lang)}</p>
+        </div>
       ) : (
-        <>
-          <button type="button" onClick={() => project && downloadBbs(project, selected)}>
-            {t.csv}
-          </button>
-          <QuantityReport output={revision.calculationOutput} />
-        </>
+        <QuantityReport
+          output={revision.calculationOutput}
+          project={project}
+          lang={lang}
+          filterType={filterType}
+          onOpenDrawingMark={onOpenDrawingMark}
+        />
       )}
+
+      <div class={evCss.cardPanel}>
+        <p class={evCss.mutedNote}>{reportStr('review', lang)}</p>
+      </div>
     </section>
   );
 }
