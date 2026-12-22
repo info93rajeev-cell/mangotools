@@ -15,7 +15,26 @@ export interface OwnerWizardResult {
 export const TOTAL_WIZARD_STEPS = 6;
 const MONEY_RE = /^\d{1,12}(\.\d{1,2})?$/;
 
-export function stepHeadingText(step: number, lang: SiteLanguage): string {
+export function areaStepLabel(unit: AreaUnit, lang: SiteLanguage): string {
+  if (unit === 'gaj') {
+    return lang === 'hi'
+      ? 'हर मंज़िल का बना क्षेत्रफल कितना है? (गज़ / sq yd)'
+      : 'Built-up area per floor (sq yd / Gaj)';
+  }
+  if (unit === 'sqm') {
+    return lang === 'hi'
+      ? 'हर मंज़िल का बना क्षेत्रफल कितना है? (वर्ग मीटर / sq m)'
+      : 'Built-up area per floor (sq m)';
+  }
+  return pickText(s.step2Label, lang);
+}
+
+export function stepHeadingText(
+  step: number,
+  lang: SiteLanguage,
+  areaUnit: AreaUnit = 'sqft',
+): string {
+  if (step === 2) return areaStepLabel(areaUnit, lang);
   const headings = [
     s.step1Label,
     s.step2Label,

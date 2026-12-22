@@ -130,8 +130,9 @@ export function OwnerSetupWizard({
     <section class={`${css.wizardCard} no-print`} aria-labelledby="cp-wizard-heading">
       <div class={css.wizardMeta}>
         <span class={css.stepCounter}>
-          {pickText(s.stepPrefix, lang)} {state.step} {pickText(s.ofWord, lang)}{' '}
-          {TOTAL_WIZARD_STEPS}
+          {lang === 'hi'
+            ? `${TOTAL_WIZARD_STEPS} ${pickText(s.ofWord, lang)} ${pickText(s.stepPrefix, lang)} ${state.step}`
+            : `${pickText(s.stepPrefix, lang)} ${state.step} ${pickText(s.ofWord, lang)} ${TOTAL_WIZARD_STEPS}`}
         </span>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
           {pickText(s.cancelWizardBtn, lang)}
@@ -141,7 +142,7 @@ export function OwnerSetupWizard({
         <div class={css.progressFill} style={{ width: `${progressPct}%` }} />
       </div>
       <h2 id="cp-wizard-heading" ref={headingRef} tabIndex={-1} class={css.stepHeading}>
-        {stepHeadingText(state.step, lang)}
+        {stepHeadingText(state.step, lang, state.areaUnit)}
       </h2>
       <form class={css.siteShell} onSubmit={state.handleNext}>
         {(state.step === 3 || state.error.includes(':') || state.error.includes('रिकॉर्ड')) &&
@@ -165,6 +166,11 @@ export function OwnerSetupWizard({
             </Button>
           )}
           <div class={css.wizardActionEnd}>
+            <Button type="submit" variant="primary" disabled={busy} class={css.primaryCta}>
+              {state.step === TOTAL_WIZARD_STEPS
+                ? pickText(s.finishSetupBtn, lang)
+                : pickText(s.nextBtn, lang)}
+            </Button>
             {state.step === 5 && (
               <Button
                 variant="secondary"
@@ -184,14 +190,12 @@ export function OwnerSetupWizard({
                 disabled={busy}
                 onClick={() => void state.submitPlan(true, false)}
               >
-                {pickText(s.skipDrawingsBtn, lang)}
+                {pickText(
+                  state.drawings.length > 0 ? s.skipDrawingsDiscardBtn : s.skipDrawingsBtn,
+                  lang,
+                )}
               </Button>
             )}
-            <Button type="submit" variant="primary" disabled={busy} class={css.primaryCta}>
-              {state.step === TOTAL_WIZARD_STEPS
-                ? pickText(s.finishSetupBtn, lang)
-                : pickText(s.nextBtn, lang)}
-            </Button>
           </div>
         </div>
       </form>

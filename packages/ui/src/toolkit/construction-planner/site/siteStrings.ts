@@ -64,6 +64,10 @@ export const siteStrings = {
   skipBtn: { hi: 'अभी छोड़ें', en: 'Skip for now' },
   finishSetupBtn: { hi: 'योजना बनाएँ और आज खोलें', en: 'Create stages & open Home' },
   skipDrawingsBtn: { hi: 'छोड़ें और योजना बनाएँ', en: 'Skip & create stages' },
+  skipDrawingsDiscardBtn: {
+    hi: 'छोड़ें (चुनी फ़ाइलें नहीं रखी जाएँगी)',
+    en: 'Skip (selected files will not be kept)',
+  },
   cancelWizardBtn: { hi: 'रद्द करें', en: 'Cancel' },
   step1Label: { hi: 'प्रोजेक्ट का नाम क्या रखें?', en: 'What should we call your project?' },
   step1Help: {
@@ -84,6 +88,14 @@ export const siteStrings = {
     en: 'If you know the area in Gaj or sq m, choose that unit above to convert automatically to sq ft.',
   },
   unitSqft: { hi: 'वर्ग फुट (sq ft)', en: 'sq ft' },
+  step2LabelGaj: {
+    hi: 'हर मंज़िल का बना क्षेत्रफल कितना है? (गज़ / sq yd)',
+    en: 'Built-up area per floor (sq yd / Gaj)',
+  },
+  step2LabelSqm: {
+    hi: 'हर मंज़िल का बना क्षेत्रफल कितना है? (वर्ग मीटर / sq m)',
+    en: 'Built-up area per floor (sq m)',
+  },
   unitGaj: { hi: 'गज़ (sq yd)', en: 'Gaj (sq yd)' },
   unitSqm: { hi: 'वर्ग मीटर (sq m)', en: 'sq m' },
   areaEquivalentPrefix: { hi: 'बराबर मान:', en: 'Equivalent:' },

@@ -60,10 +60,20 @@ export function AreaStep({
     { id: 'gaj', label: pickText(s.unitGaj, lang), short: lang === 'hi' ? 'गज़' : 'sq yd' },
     { id: 'sqm', label: pickText(s.unitSqm, lang), short: 'sq m' },
   ];
+  const areaLabel =
+    areaUnit === 'gaj'
+      ? lang === 'hi'
+        ? 'हर मंज़िल का बना क्षेत्रफल कितना है? (गज़ / sq yd)'
+        : 'Built-up area per floor (sq yd / Gaj)'
+      : areaUnit === 'sqm'
+        ? lang === 'hi'
+          ? 'हर मंज़िल का बना क्षेत्रफल कितना है? (वर्ग मीटर / sq m)'
+          : 'Built-up area per floor (sq m)'
+        : pickText(s.step2Label, lang);
   return (
     <div class={css.siteShell}>
       <fieldset class={css.fieldsetReset}>
-        <legend class="visually-hidden">{pickText(s.step2Label, lang)}</legend>
+        <legend class="visually-hidden">{areaLabel}</legend>
         <div class={css.unitButtons}>
           {units.map((u) => (
             <button
@@ -80,7 +90,7 @@ export function AreaStep({
       </fieldset>
       <Field
         id="cp-wizard-area"
-        label={pickText(s.step2Label, lang)}
+        label={areaLabel}
         help={pickText(s.step2Help, lang)}
         error={error || undefined}
       >
