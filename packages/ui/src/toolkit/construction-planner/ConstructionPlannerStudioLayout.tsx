@@ -10,6 +10,7 @@ import { DrawingUploadModal } from './DrawingUploadModal.tsx';
 import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
+import { ModelProgressTab } from './model/ModelProgressTab.tsx';
 import { PlannerPrintReports } from './PlannerPrintReports.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
@@ -250,6 +251,17 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenTab={p.setActiveTab}
         onStartPlan={() => p.openWizard('edit')}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
+      />
+    );
+  }
+  if (p.activeTab === 'model-3d' && p.project) {
+    return (
+      <ModelProgressTab
+        project={p.project}
+        lang={p.siteLang}
+        role={p.siteRole}
+        busy={p.isProjectChanging}
+        onUpdateProject={p.updateProject}
       />
     );
   }
