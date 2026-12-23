@@ -4,6 +4,16 @@ import type { LedgerInput, LedgerOutput } from './schema.ts';
 import { inPeriod, throughEnd } from './validate.ts';
 
 type Mark = LedgerInput['attendance'][number];
+/** An absent day pays no overtime, for callers that ask for it. */
+function marksToCount(input: LedgerInput): Mark[] {
+  if (!input.ignoreAbsentOvertime) return input.attendance;
+  return input.attendance.map((mark) => {
+    if (mark.status !== 'absent') return mark;
+    const { overtimeHours: _, overtimeRatePerHour: __, ...rest } = mark;
+    return rest;
+  });
+}
+
 function wage(mark: Mark) {
   const base = mark.status === 'absent' ? '0' : mark.dailyWage;
   const day = mark.status === 'half' ? div(base, '2') : base;
@@ -40,7 +50,7 @@ export function labourBook(input: LedgerInput, warnings: OpWarning[]) {
   const unpricedOvertime: LedgerOutput['unpricedOvertime'] = [];
   let labour = '0';
 
-  for (const [i, mark] of input.attendance.entries()) {
+  for (const [i, mark] of marksToCount(input).entries()) {
     const row = accounts.get(mark.workerId);
     if (!row || !throughEnd(input, mark.date)) continue;
     const earned = wage(mark);

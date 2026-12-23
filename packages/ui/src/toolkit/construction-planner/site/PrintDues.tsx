@@ -1,0 +1,106 @@
+import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
+import { billState } from './billPayments.ts';
+import { paise } from './contract.ts';
+import { extraText } from './extraStrings.ts';
+import { advances, otherContractorPayments, promises, totals } from './extraWork.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
+import { whoIsOwed } from './owed.ts';
+import { pageStrings as pg } from './ownerPageStrings.ts';
+import { paymentStrings as ps } from './paymentStrings.ts';
+import { money } from './savedLine.ts';
+import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
+import { openIssues } from './siteIssues.ts';
+import type { SiteLanguage } from './siteStrings.ts';
+
+interface Props {
+  site: SiteManagement;
+  lang: SiteLanguage;
+}
+
+function Contractor({ site, lang }: Props) {
+  const { agreed, changes, total } = totals(site);
+  if (!site.contractStages?.length && !site.extraWork?.length) return null;
+  const paid = site.expenses
+    .filter((e) => e.contractStageId || e.extraWorkId)
+    .reduce((sum, e) => sum + billState(e).paid, advances(site));
+  const other = otherContractorPayments(site).reduce((sum, e) => sum + billState(e).paid, 0n);
+  return (
+    <section>
+      <h3>{mt.whoContractor[lang]}</h3>
+      <p>
+        {extraText('agreed', lang)} {money(agreed)} · {extraText('approvedSum', lang)}{' '}
+        {money(changes)} · {extraText('total', lang)} {money(total)}
+      </p>
+      <p>
+        {pg.colPaid[lang]} {money(paid)} · {ps.left[lang]} {money(promises(site).total)}
+        {other > 0n && ` · ${mt.contractorOther[lang]} ${money(other)}`}
+      </p>
+    </section>
+  );
+}
+
+function ExtraAndFaults({ project, site, lang }: Props & { project: ConstructionProject }) {
+  const extras = (site.extraWork ?? []).filter((item) => item.status !== 'refused');
+  const faults = (project.buildModel?.faults ?? [])
+    .filter((fault) => fault.status !== 'closed')
+    .map((fault) => fault.description)
+    .concat(openIssues(site).map((issue) => issue.description));
+  return (
+    <>
+      {extras.length > 0 && (
+        <section>
+          <h3>{mt.extraWork[lang]}</h3>
+          <ul>
+            {extras.map((item) => (
+              <li key={item.id}>
+                {item.change} · {money(BigInt(item.pricePaise))} · {extraText(item.status, lang)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {faults.length > 0 && (
+        <section>
+          <h3>{mt.openFaults[lang]}</h3>
+          <ul>
+            {faults.map((text, i) => (
+              <li key={i}>{text}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** What the family or contractor asks first: who is still to be paid, and what is open. */
+export function PrintDues({
+  project,
+  out,
+  lang,
+}: {
+  project: ConstructionProject;
+  out: SiteLedgerOutput;
+  lang: SiteLanguage;
+}) {
+  const site = project.site;
+  if (!site) return null;
+  const owed = whoIsOwed(site, out.workers, lang);
+  return (
+    <>
+      <section>
+        <h3>{mt.whoIsOwed[lang]}</h3>
+        {!owed.length && <p>{mt.nothingOwed[lang]}</p>}
+        <ul>
+          {owed.map((row) => (
+            <li key={`${row.who}-${row.key}`}>
+              {row.name}: {money(paise(row.amount) ?? 0n)}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Contractor site={site} lang={lang} />
+      <ExtraAndFaults project={project} site={site} lang={lang} />
+    </>
+  );
+}

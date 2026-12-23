@@ -2,6 +2,8 @@ import type { SiteChoice, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { addChoice, deadline, removeChoice, setChosen } from './choices.ts';
+import { useSay } from './SavedNotice.tsx';
+import { savedLine } from './savedLine.ts';
 import { selectText as t } from './selectionStrings.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import type { SiteScheduleOutput } from './siteEngineSchemas.ts';
@@ -16,13 +18,14 @@ interface Props {
   busy: boolean;
   onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
-const kinds = ['tiles', 'taps', 'paint', 'doors'] as const;
+const kinds = ['tiles', 'taps', 'paint', 'doors', 'switches', 'fans', 'ac'] as const;
 export function choiceName(c: SiteChoice, lang: SiteLanguage) {
   return [t(c.kind, lang), c.detail].filter(Boolean).join(' · ');
 }
 function ChoiceForm({ site, busy, lang, onUpdateSite }: Props) {
   const [stageId, stage] = useState(''),
     [error, say] = useState('');
+  const sayLine = useSay();
   async function save(form: HTMLFormElement) {
     const data = new FormData(form);
     const days = String(data.get('days') ?? ''),
@@ -37,6 +40,7 @@ function ChoiceForm({ site, busy, lang, onUpdateSite }: Props) {
     };
     try {
       await onUpdateSite((s) => addChoice(s, item));
+      sayLine(savedLine(lang, choiceName(item, lang)));
       form.reset();
       stage('');
       say('');

@@ -1,12 +1,15 @@
 import { Button } from '../../../primitives/Button.tsx';
 import { proofText } from './BillPayments.tsx';
+import { billState } from './billPayments.ts';
 import type { ContractProps } from './ContractPanel.tsx';
 import { paymentState, rupees } from './contract.ts';
 import { extraText } from './extraStrings.ts';
-import { extraState } from './extraWork.ts';
+import { extraState, otherContractorPayments } from './extraWork.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { paymentStrings as ps } from './paymentStrings.ts';
+import { money } from './savedLine.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { usePrintAlone } from './usePrintAlone.ts';
 
@@ -33,7 +36,14 @@ function agreedRows({ site, lang }: Props) {
       const state = extraState(site, item);
       return { id: item.id, name, amount, ...state, remaining: amount - state.paid };
     });
-  return [...stages, ...extras];
+  const free = site.expenses
+    .filter((e) => e.contractorAdvance)
+    .map((e) => {
+      const paid = billState(e).paid;
+      const name = `${mt.advanceGiven[lang]}: ${e.description}`;
+      return { id: e.id, name, amount: 0n, entries: [e], paid, remaining: -paid };
+    });
+  return [...stages, ...extras, ...free];
 }
 
 /** One paper with what was agreed, every payment with its proof, and what is left. */
@@ -45,6 +55,7 @@ function StatementSheet(props: Props) {
   const payments = rows
     .flatMap((row) => row.entries.map((e) => ({ ...e, what: row.name })))
     .sort((a, b) => a.date.localeCompare(b.date));
+  const other = otherContractorPayments(props.site).reduce((t, e) => t + billState(e).paid, 0n);
   return (
     <div data-print-alone="" class={css.paper}>
       <h2>
@@ -79,6 +90,12 @@ function StatementSheet(props: Props) {
           </tr>
         </tbody>
       </table>
+      {other > 0n && (
+        <p>
+          {mt.contractorOther[lang]}: <strong>{money(other)}</strong>.{' '}
+          {mt.contractorOtherNote[lang]}
+        </p>
+      )}
       <h3>{ps.given[lang]}</h3>
       <table class={css.table}>
         <tbody>

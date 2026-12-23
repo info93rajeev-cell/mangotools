@@ -1,4 +1,4 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import type { AttendanceMark, ConstructionProject } from '@mangotools/runtime';
 import { csvCell } from '../bbsReport.ts';
 import { localFileDate, projectFileSlug } from '../projectFileName.ts';
 import { billState } from './billPayments.ts';
@@ -10,6 +10,12 @@ function stageNameForCsv(project: ConstructionProject, stageId: string | undefin
   const st = project.site?.stages.find((s) => s.id === stageId);
   if (!st) return stageId;
   return st.customName ?? stageTemplateById(st.templateId)?.en ?? st.templateId;
+}
+
+/** An absent day has no overtime, whatever an old record says. */
+function overtimeCells(mark: AttendanceMark): string[] {
+  if (mark.status === 'absent') return ['', ''];
+  return [mark.overtimeHours ?? '', mark.overtimeRatePerHour ?? ''];
 }
 
 export function attendanceCsv(project: ConstructionProject): string {
@@ -42,8 +48,7 @@ export function attendanceCsv(project: ConstructionProject): string {
         worker?.trade ?? '',
         mark.status,
         mark.dailyWage,
-        mark.overtimeHours ?? '',
-        mark.overtimeRatePerHour ?? '',
+        ...overtimeCells(mark),
       ]);
     }
   }

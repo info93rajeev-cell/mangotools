@@ -195,10 +195,12 @@ function resolveMoneyTexts(
     ...(site?.materials ?? []).filter((m) => m.amount),
   ];
   const missing = wr.notRecorded[lang];
+  // The amounts come from the ledger, which also counts later part payments and stage money.
+  const paid = weekLedger && (weekLedger.cashPaid !== '0.00' || all.some((e) => inWeek(e.date)));
+  const due = ledger && (ledger.dueToPay !== '0.00' || all.length > 0);
   return {
-    moneyPaidText:
-      weekLedger && all.some((e) => inWeek(e.date)) ? formatInr(weekLedger.cashPaid) : missing,
-    moneyDueText: ledger && all.length ? formatInr(ledger.dueToPay) : missing,
+    moneyPaidText: paid ? formatInr(weekLedger.cashPaid) : missing,
+    moneyDueText: due ? formatInr(ledger.dueToPay) : missing,
   };
 }
 

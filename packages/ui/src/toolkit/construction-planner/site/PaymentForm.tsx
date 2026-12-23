@@ -2,15 +2,17 @@ import type { PaidVia, PartPayment } from '@mangotools/runtime';
 import { useId, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
-import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
 import { paise, rupees } from './contract.ts';
 import page from './ownerPage.module.css';
 import { PAID_VIA, paymentStrings as ps } from './paymentStrings.ts';
+import { useSay } from './SavedNotice.tsx';
+import { dueAfter, savedLine } from './savedLine.ts';
 import { formatInr, localTodayIso } from './siteFormat.ts';
 import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
+import { useFieldError } from './useFieldError.ts';
 
 export type NewPayment = PartPayment & { reason: string };
 
@@ -22,15 +24,17 @@ interface Limits {
   needsReason?: boolean | undefined;
 }
 
-function problem(draft: NewPayment, limits: Limits, lang: SiteLanguage): string {
+type Box = 'amount' | 'date' | 'reason';
+
+function problem(draft: NewPayment, limits: Limits, lang: SiteLanguage): [Box, string] | null {
   const amount = paise(draft.amount);
-  if (!amount) return ps.badAmount[lang];
+  if (!amount) return ['amount', ps.badAmount[lang]];
   if (amount > limits.remaining)
-    return `${ps.tooMuch[lang]} ${formatInr(rupees(limits.remaining))}`;
-  if (draft.date > localTodayIso()) return ms.futureDateError[lang];
-  if (limits.notBefore && draft.date < limits.notBefore) return ps.beforeBill[lang];
-  if (limits.needsReason && !draft.reason.trim()) return ps.needReason[lang];
-  return '';
+    return ['amount', `${ps.tooMuch[lang]} ${formatInr(rupees(limits.remaining))}`];
+  if (draft.date > localTodayIso()) return ['date', ms.futureDateError[lang]];
+  if (limits.notBefore && draft.date < limits.notBefore) return ['date', ps.beforeBill[lang]];
+  if (limits.needsReason && !draft.reason.trim()) return ['reason', ps.needReason[lang]];
+  return null;
 }
 
 const VIA_IDS = Object.keys(PAID_VIA) as PaidVia[];
@@ -54,8 +58,11 @@ export function PaymentForm({
   busy,
   onPay,
   onClose,
+  what,
   ...limits
 }: Limits & {
+  /** Who or what is being paid, for the saved line. */
+  what: string;
   lang: SiteLanguage;
   busy: boolean;
   onPay: (payment: NewPayment) => Promise<void>;
@@ -63,13 +70,18 @@ export function PaymentForm({
 }) {
   const uid = useId();
   const [draft, setDraft] = useState(() => blank(limits));
-  const [error, setError] = useState('');
+  const errors = useFieldError<Box>(uid);
+  const say = useSay();
   const patch = (next: Partial<NewPayment>) => {
     setDraft((prev) => ({ ...prev, ...next }));
-    setError('');
+    errors.clear();
   };
   const text = (key: 'receivedBy' | 'reference' | 'reason') => (
-    <Field id={`${uid}-${key}`} label={ps[key][lang]}>
+    <Field
+      id={`${uid}-${key}`}
+      label={ps[key][lang]}
+      error={key === 'reason' ? errors.of('reason') : null}
+    >
       <TextInput
         id={`${uid}-${key}`}
         value={draft[key] ?? ''}
@@ -81,17 +93,20 @@ export function PaymentForm({
   const submit = async (event: Event) => {
     event.preventDefault();
     const issue = problem(draft, limits, lang);
-    if (issue) return setError(issue);
+    if (issue) return errors.fail(...issue);
     try {
+      const amount = paise(draft.amount) ?? 0n;
       await onPay({ ...draft, id: crypto.randomUUID() });
+      const line = savedLine(lang, what, draft.amount);
+      say(`${line}. ${dueAfter(lang, limits.remaining - amount)}`);
       onClose?.();
     } catch {
-      setError(ps.saveFailed[lang]);
+      errors.fail('amount', ps.saveFailed[lang]);
     }
   };
   return (
     <form class={page.form} onSubmit={(event) => void submit(event)} data-payment-form="">
-      <Field id={`${uid}-amount`} label={ps.amount[lang]}>
+      <Field id={`${uid}-amount`} label={ps.amount[lang]} error={errors.of('amount')}>
         <NumberField
           id={`${uid}-amount`}
           prefix="₹"
@@ -99,7 +114,7 @@ export function PaymentForm({
           onValue={(v) => patch({ amount: v })}
         />
       </Field>
-      <Field id={`${uid}-date`} label={ps.date[lang]}>
+      <Field id={`${uid}-date`} label={ps.date[lang]} error={errors.of('date')}>
         <input
           id={`${uid}-date`}
           type="date"
@@ -120,13 +135,6 @@ export function PaymentForm({
       {text('receivedBy')}
       <div class={page.wide}>{text('reference')}</div>
       {limits.needsReason && <div class={page.wide}>{text('reason')}</div>}
-      {error && (
-        <div class={page.wide}>
-          <InlineAlert tone="danger" role="alert">
-            <p>{error}</p>
-          </InlineAlert>
-        </div>
-      )}
       <div class={`${page.actions} ${page.wide}`}>
         <Button type="submit" size="sm" variant="primary" disabled={busy}>
           {ps.save[lang]}

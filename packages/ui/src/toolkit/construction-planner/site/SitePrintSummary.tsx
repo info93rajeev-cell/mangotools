@@ -3,7 +3,9 @@ import { useEffect, useState } from 'preact/hooks';
 import printCss from '../printReport.module.css';
 import { billState } from './billPayments.ts';
 import { rupees } from './contract.ts';
+import { unitName } from './materialNames.ts';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { PrintDues } from './PrintDues.tsx';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
@@ -16,6 +18,10 @@ import {
 import type { SiteLanguage } from './siteStrings.ts';
 import { storeyLabel } from './stageBuilder.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { newestFirst } from './useRemoval.ts';
+
+/** The paper stays at one or two pages; the CSV files hold every entry. */
+const PRINTED_EXPENSES = 15;
 
 function printMaterialName(name: string, lang: SiteLanguage): string {
   return MATERIAL_PRESET_LABELS[name.toLowerCase()]?.[lang] ?? name;
@@ -120,23 +126,26 @@ export function SitePrintSummary({
           <ul>
             {out.stock.map((item) => (
               <li key={`${item.material}-${item.unit}`}>
-                {printMaterialName(item.material, lang)}: {item.inHand} {item.unit}
+                {printMaterialName(item.material, lang)}: {item.inHand} {unitName(item.unit, lang)}
               </li>
             ))}
           </ul>
         </section>
       )}
+      {out && <PrintDues project={project} out={out} lang={lang} />}
       {site.expenses.length > 0 && (
         <section>
           <h3>{my.expenseHistoryHeading[lang]}</h3>
           <ul>
-            {site.expenses.map((e) => (
-              <li key={e.id}>
-                {formatSiteDate(e.date, lang)} · {EXPENSE_CATEGORY_LABELS[e.category][lang]} ·{' '}
-                {e.description}: {formatInr(e.amount)} · {pg.colPaid[lang]}{' '}
-                {formatInr(rupees(billState(e).paid))}
-              </li>
-            ))}
+            {newestFirst(site.expenses)
+              .slice(0, PRINTED_EXPENSES)
+              .map((e) => (
+                <li key={e.id}>
+                  {formatSiteDate(e.date, lang)} · {EXPENSE_CATEGORY_LABELS[e.category][lang]} ·{' '}
+                  {e.description}: {formatInr(e.amount)} · {pg.colPaid[lang]}{' '}
+                  {formatInr(rupees(billState(e).paid))}
+                </li>
+              ))}
           </ul>
         </section>
       )}

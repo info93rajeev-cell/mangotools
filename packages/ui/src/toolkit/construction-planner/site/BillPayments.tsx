@@ -6,9 +6,12 @@ import { type BillList, billState, payBill, removeBillPayment } from './billPaym
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
 import { rupees } from './contract.ts';
+import { materialName } from './materialNames.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
 import { PaymentForm } from './PaymentForm.tsx';
 import { PAID_VIA, paymentStrings as ps } from './paymentStrings.ts';
+import { useSay } from './SavedNotice.tsx';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 
@@ -27,9 +30,13 @@ interface Props extends Pick<ContractProps, 'lang' | 'busy' | 'onUpdateSite'> {
 export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
   const [open, setOpen] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
+  const say = useSay();
   if (!bill.amount) return null;
   const { remaining } = billState(bill);
   const parts = bill.payments ?? [];
+  const going = parts.find((part) => part.id === asked);
+  const name =
+    'material' in bill ? (bill.supplier ?? materialName(bill.material, lang)) : bill.description;
   if (remaining <= 0n && !parts.length) return null;
   return (
     <div class={page.billPay}>
@@ -47,14 +54,19 @@ export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
           </button>
         </p>
       ))}
-      {asked && (
+      {going && (
         <ConfirmRemove
           lang={lang}
           busy={busy}
+          what={`${formatInr(going.amount)}, ${formatSiteDate(going.date, lang)}`}
           onCancel={() => setAsked(null)}
           onConfirm={() => {
-            void onUpdateSite((prev) => removeBillPayment(prev, list, bill.id, asked));
             setAsked(null);
+            void onUpdateSite((prev) => removeBillPayment(prev, list, bill.id, going.id)).then(() =>
+              say(`${mt.deleted[lang]}: ${formatInr(going.amount)}`, () => {
+                void onUpdateSite((prev) => payBill(prev, list, bill.id, going));
+              }),
+            );
           }}
         />
       )}
@@ -73,6 +85,7 @@ export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
           lang={lang}
           busy={busy}
           remaining={remaining}
+          what={name}
           notBefore={bill.date}
           onClose={() => setOpen(false)}
           onPay={({ reason: _, ...part }) =>

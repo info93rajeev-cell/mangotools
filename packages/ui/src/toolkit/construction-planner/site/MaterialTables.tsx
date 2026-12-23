@@ -1,22 +1,25 @@
 import type { MaterialMovement, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
-import { Icon } from '../../../primitives/Icon.tsx';
 import { BillPayments } from './BillPayments.tsx';
 import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
-import { rupees } from './contract.ts';
 import { materialName, unitName } from './materialNames.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { ReceiptHistory } from './ReceiptFields.tsx';
+import { RowButtons } from './RowButtons.tsx';
+import { SiteMaterialForm } from './SiteMaterialForm.tsx';
+import { money } from './savedLine.ts';
 import type { EngineResponse } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
-import { formatInr, formatSiteDate, formatTableDate } from './siteFormat.ts';
+import { formatInr, formatSiteDate, formatTableDate, localTodayIso } from './siteFormat.ts';
 import { MOVEMENT_KIND_LABELS, siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { newestFirst, type RowAction, useRemoval } from './useRemoval.ts';
 
 export function StockTable({
   ledgerRes,
@@ -35,7 +38,7 @@ export function StockTable({
         </InlineAlert>
       )}
       <div class={css.tableWrap}>
-        <table class={css.table} data-stock-table="">
+        <table class={`${css.table} ${css.cards}`} data-stock-table="">
           <thead>
             <tr>
               <th scope="col">{pg.colMaterial[lang]}</th>
@@ -59,17 +62,28 @@ export function StockTable({
           <tbody>
             {stock.map((item) => {
               const low = Number(item.inHand) <= 0;
+              const small = [
+                [ms.receivedLabel, item.received],
+                [ms.usedLabel, item.used],
+                [ms.returnedLabel, item.returned],
+                [ms.wastedLabel, item.wasted],
+              ] as const;
               return (
                 <tr key={`${item.material}-${item.unit}`}>
-                  <td>
+                  <td data-title="">
                     <strong>{materialName(item.material, lang)}</strong>
                     <small>{unitName(item.unit, lang)}</small>
                   </td>
-                  <td class={css.num}>{item.received}</td>
-                  <td class={css.num}>{item.used}</td>
-                  <td class={css.num}>{item.returned}</td>
-                  <td class={css.num}>{item.wasted}</td>
-                  <td class={`${css.num} ${css.left} ${low ? css.low : ''}`}>
+                  {small.map(([label, value]) => (
+                    <td key={label.en} class={css.num} data-label={label[lang]}>
+                      {value}
+                    </td>
+                  ))}
+                  <td
+                    class={`${css.num} ${css.left} ${low ? css.low : ''}`}
+                    data-key=""
+                    data-label={pg.colLeft[lang]}
+                  >
                     {low ? '⚠ ' : ''}
                     {item.inHand}
                   </td>
@@ -89,67 +103,134 @@ export function StockTable({
 }
 
 type Pay = Pick<ContractProps, 'busy' | 'onUpdateSite'>;
-
-function EntryRow({
-  entry,
-  site,
-  lang,
-  busy,
-  onUpdateSite,
-  onAsk,
-}: Pay & {
-  entry: MaterialMovement;
+interface EntriesProps extends Pay {
   site: SiteManagement;
   lang: SiteLanguage;
-  onAsk: () => void;
-}) {
+  stock: SiteLedgerOutput['stock'];
+}
+
+/** The entry in words, for its buttons and the delete question. */
+function entryWords(entry: MaterialMovement, lang: SiteLanguage) {
+  return [
+    materialName(entry.material, lang),
+    `${entry.quantity} ${unitName(entry.unit, lang)}`,
+    entry.amount && formatInr(entry.amount),
+    formatSiteDate(entry.date, lang),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+function EntryCells({ entry, site, lang }: { entry: MaterialMovement } & EntriesProps) {
   const stage = site.stages.find((item) => item.id === entry.stageId);
   const extra = [entry.supplier, stage && stageFullName(stage, lang, site.role), entry.note];
-  const name = materialName(entry.material, lang);
-  const { paid } = billState(entry);
+  const { paid, cut } = billState(entry);
+  return (
+    <>
+      <td>{formatTableDate(entry.date, lang)}</td>
+      <td>
+        <strong>{materialName(entry.material, lang)}</strong>
+        <small>{MOVEMENT_KIND_LABELS[entry.kind][lang]}</small>
+        {extra.some(Boolean) && <small>{extra.filter(Boolean).join(' · ')}</small>}
+        <ReceiptHistory entry={entry} lang={lang} />
+      </td>
+      <td class={css.num}>
+        {entry.quantity}
+        <small>{unitName(entry.unit, lang)}</small>
+      </td>
+      <td class={css.num}>
+        {entry.amount ? formatInr(entry.amount) : '–'}
+        {entry.amount && (
+          <small>
+            {pg.colPaid[lang]} {money(paid)}
+          </small>
+        )}
+        {cut > 0n && (
+          <small>
+            {mt.cutShown[lang]} {money(cut)}
+          </small>
+        )}
+      </td>
+    </>
+  );
+}
+
+function EntryRow(
+  props: EntriesProps & {
+    entry: MaterialMovement;
+    action: RowAction;
+    setAction: (action: RowAction) => void;
+  },
+) {
+  const { entry, site, lang, busy, onUpdateSite, action, setAction } = props;
+  const remove = useRemoval(site, lang, onUpdateSite);
+  const words = entryWords(entry, lang);
+  const mine = action?.id === entry.id ? action.mode : null;
+  const received = entry.kind === 'received';
   return (
     <>
       <tr data-material-entry={entry.id}>
-        <td>{formatTableDate(entry.date, lang)}</td>
+        <EntryCells {...props} />
         <td>
-          <strong>{name}</strong>
-          <small>{MOVEMENT_KIND_LABELS[entry.kind][lang]}</small>
-          {extra.some(Boolean) && <small>{extra.filter(Boolean).join(' · ')}</small>}
-          <ReceiptHistory entry={entry} lang={lang} />
-        </td>
-        <td class={css.num}>
-          {entry.quantity}
-          <small>{unitName(entry.unit, lang)}</small>
-        </td>
-        <td class={css.num}>
-          {entry.amount ? formatInr(entry.amount) : '–'}
-          {entry.amount && (
-            <small>
-              {pg.colPaid[lang]} {formatInr(rupees(paid))}
-            </small>
-          )}
-        </td>
-        <td>
-          <button
-            type="button"
-            class={css.iconBtn}
-            aria-label={`${ms.deleteEntryBtn[lang]}: ${name}, ${formatSiteDate(entry.date, lang)}`}
-            onClick={onAsk}
-          >
-            <Icon name="trash-2" />
-          </button>
+          <RowButtons
+            lang={lang}
+            what={words}
+            onEdit={() => setAction({ id: entry.id, mode: 'edit' })}
+            onDelete={() => setAction({ id: entry.id, mode: 'delete' })}
+          />
         </td>
       </tr>
-      {entry.kind === 'received' && entry.amount && (
+      {mine && (
         <tr data-under="">
           <td colSpan={5}>
-            <BillPayments
-              list="materials"
-              bill={entry}
-              lang={lang}
-              busy={busy}
-              onUpdateSite={onUpdateSite}
-            />
+            {mine === 'delete' ? (
+              <ConfirmRemove
+                lang={lang}
+                busy={busy}
+                what={words}
+                onCancel={() => setAction(null)}
+                onConfirm={() => {
+                  setAction(null);
+                  void remove('materials', entry.id, words);
+                }}
+              />
+            ) : (
+              <SiteMaterialForm
+                id="cp-mat-edit"
+                site={site}
+                initial={entry}
+                initialKind={entry.kind}
+                stock={props.stock}
+                todayIso={localTodayIso()}
+                lang={lang}
+                busy={busy}
+                onUpdateSite={onUpdateSite}
+                onClose={() => setAction(null)}
+              />
+            )}
+          </td>
+        </tr>
+      )}
+      {received && (
+        <tr data-under="">
+          <td colSpan={5}>
+            {entry.amount ? (
+              <BillPayments
+                list="materials"
+                bill={entry}
+                lang={lang}
+                busy={busy}
+                onUpdateSite={onUpdateSite}
+              />
+            ) : (
+              <button
+                type="button"
+                class={css.link}
+                onClick={() => setAction({ id: entry.id, mode: 'edit' })}
+              >
+                {mt.billMissing[lang]}
+              </button>
+            )}
           </td>
         </tr>
       )}
@@ -157,33 +238,13 @@ function EntryRow({
   );
 }
 
-export function EntriesTable({
-  site,
-  lang,
-  busy,
-  onUpdateSite,
-  onRemove,
-}: Pay & {
-  site: SiteManagement;
-  lang: SiteLanguage;
-  onRemove: (id: string) => void;
-}) {
-  const [asked, setAsked] = useState<string | null>(null);
+export function EntriesTable(props: EntriesProps) {
+  const { site, lang } = props;
+  const [action, setAction] = useState<RowAction>(null);
   if (site.materials.length === 0) return null;
   return (
     <section class={css.card} aria-labelledby="mat-history-heading">
       <h3 id="mat-history-heading">{ms.historyHeading[lang]}</h3>
-      {asked && (
-        <ConfirmRemove
-          lang={lang}
-          busy={busy}
-          onCancel={() => setAsked(null)}
-          onConfirm={() => {
-            onRemove(asked);
-            setAsked(null);
-          }}
-        />
-      )}
       <div class={css.tableWrap}>
         <table class={css.table}>
           <thead>
@@ -202,15 +263,13 @@ export function EntriesTable({
             </tr>
           </thead>
           <tbody>
-            {[...site.materials].reverse().map((entry) => (
+            {newestFirst(site.materials).map((entry) => (
               <EntryRow
                 key={entry.id}
+                {...props}
                 entry={entry}
-                site={site}
-                lang={lang}
-                busy={busy}
-                onUpdateSite={onUpdateSite}
-                onAsk={() => setAsked(entry.id)}
+                action={action}
+                setAction={setAction}
               />
             ))}
           </tbody>

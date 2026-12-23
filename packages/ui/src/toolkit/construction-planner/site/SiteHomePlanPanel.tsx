@@ -4,7 +4,8 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField } from '../../../primitives/inputs.tsx';
-import { MATERIAL_PRESETS, parseValidMoney } from './materialsMoneyActions.ts';
+import { CIVIL_PRESETS } from './materialPresets.ts';
+import { parseValidMoney } from './materialsMoneyActions.ts';
 import { type EngineResponse, runHomePlan } from './siteEngineAdapter.ts';
 import type { HomePlanOutput } from './siteEngineSchemas.ts';
 import { formatInr } from './siteFormat.ts';
@@ -122,7 +123,7 @@ export function SiteHomePlanPanel({
           {my.ratesHeading[lang]}
         </h3>
         <div class={css.stageInputsGrid}>
-          {MATERIAL_PRESETS.map((preset) => (
+          {CIVIL_PRESETS.map((preset) => (
             <Field
               key={preset.id}
               id={`rate-${preset.id}`}
@@ -154,7 +155,7 @@ export function SiteHomePlanPanel({
             <h3 id="home-plan-ranges-heading" class={css.summaryPanelTitle}>
               {my.homePlanAreaPrefix[lang]}: {planRes.output.totalAreaSqFt} sq ft
             </h3>
-            {MATERIAL_PRESETS.map((preset) => {
+            {CIVIL_PRESETS.map((preset) => {
               const row = planRes.output.ranges[preset.id];
               return (
                 <div key={preset.id} class={css.workerRowCard} data-plan-material={preset.id}>
