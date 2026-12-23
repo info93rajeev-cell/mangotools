@@ -191,3 +191,49 @@ it('holds a pour for its steel check and curing for a full week', async () => {
   ]);
   expect(await extra(cast, { today: '2026-12-08' })).toEqual([]);
 });
+
+it('holds a circuit test for the board and earth, taps for tiles and tiles for the water test', async () => {
+  const first = async (parts: Part[], input: object) => {
+    const r = await executeOperation(sitePartGuards, { parts, ...input }, {}, createTestContext());
+    if (!r.ok) throw Error(r.error.code);
+    return r.value;
+  };
+  const on = { tradeChecks: true };
+  const codes = async (parts: Part[], input: object) =>
+    (await first(parts, input)).parts[0]?.openGuards;
+  const circuit = make('light-circuit', 2);
+  const board = make('distribution-board', 1, ['b']);
+  const earth = make('earthing', 1, ['yard']);
+  const held = await first([circuit, board, earth], on);
+  expect(held.parts[0]?.openGuards).toEqual([{ code: 'board-and-earth', canOverride: true }]);
+  expect(held.heldUpBy[0]?.partIds).toEqual(['distribution-board', 'earthing']);
+  expect(await codes([circuit, board, earth], {})).toEqual([]);
+  const wired = make('distribution-board', 2, ['b']);
+  expect(await codes([circuit, wired, make('earthing', 2, ['yard'])], on)).toEqual([]);
+  // The upper floor uses the board below when it has none of its own.
+  expect(
+    await codes([make('ac-circuit', 2, ['a'], 1), wired, make('earthing', 2, ['yard'])], on),
+  ).toEqual([]);
+  expect((await first([circuit], on)).parts[0]).toMatchObject({
+    openGuards: [],
+    notes: [{ check: 'board-and-earth' }],
+  });
+
+  const tap = make('cold-water', 2);
+  expect(await codes([tap, make('floor', 1)], on)).toEqual([
+    { code: 'tiles-done', canOverride: true },
+  ]);
+  expect(await codes([tap, make('floor', 2)], on)).toEqual([]);
+  expect(await codes([tap], on)).toEqual([]);
+
+  const tile = make('floor', 1);
+  const wet = { openWetLevels: [0] };
+  expect(await codes([tile, tap], wet)).toEqual([{ code: 'ponding-test', canOverride: true }]);
+  expect(await codes([tile, make('light-circuit', 1)], wet)).toEqual([]);
+  expect(await codes([tile, tap], { openWetLevels: [1] })).toEqual([]);
+});
+
+it('never holds a wall for a sewer line outside', async () => {
+  const wall = make('wall', 1, []);
+  expect(await checks(wall, make('sewer-line', 0, ['outside']))).toEqual([]);
+});

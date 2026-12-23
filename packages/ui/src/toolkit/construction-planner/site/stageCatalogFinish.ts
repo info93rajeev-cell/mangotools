@@ -1,0 +1,296 @@
+import type { StageTemplateMeta } from './stageStrings.ts';
+
+export const STAGE_CATALOG_FINISH: readonly StageTemplateMeta[] = [
+  {
+    id: 'roof-waterproofing',
+    phase: 'finishing',
+    each: 'once',
+    days: 5,
+    hold: true,
+    hi: 'छत की वॉटरप्रूफिंग',
+    en: 'Roof waterproofing',
+    checks: [
+      {
+        id: 'roof-slope',
+        hi: 'पानी की ढाल पाइप की तरफ़ है',
+        en: 'The roof slopes towards the outlets',
+      },
+      {
+        id: 'roof-pond',
+        hi: 'छत पर पानी भरकर लीकेज जाँचा',
+        en: 'The roof has passed a ponding test',
+      },
+      {
+        id: 'roof-first',
+        added: true,
+        hi: 'मुंडेर, टंकी का चबूतरा, बारिश के निकास और छत से जाने वाले सब पाइप पहले लग गए',
+        en: 'The parapet, tank base, rain outlets and every pipe through the roof were fixed first',
+      },
+      {
+        id: 'outlet-gratings',
+        added: true,
+        hi: 'हर बारिश निकास पर जाली है और डाला हुआ पानी पूरा निकलता है',
+        en: 'Every rain outlet has a grating and water poured in runs out fully',
+      },
+    ],
+  },
+  {
+    id: 'wet-waterproofing',
+    phase: 'finishing',
+    each: 'floor',
+    days: 4,
+    hold: true,
+    hi: 'बाथरूम और बालकनी की वॉटरप्रूफिंग',
+    en: 'Bathroom and balcony waterproofing',
+    checks: [
+      {
+        id: 'wet-pond',
+        hi: 'टाइल से पहले पानी भरकर लीकेज जाँचा',
+        en: 'A ponding test passed before tiling',
+      },
+      {
+        id: 'pipe-corners',
+        hi: 'पाइप और कोनों को सील किया',
+        en: 'Pipe joints and corners are sealed',
+      },
+    ],
+  },
+  {
+    id: 'wiring',
+    phase: 'finishing',
+    each: 'floor',
+    days: 5,
+    hold: true,
+    tradePlan: true,
+    hi: 'तार खींचना और बिजली बोर्ड (DB)',
+    en: 'Wiring and distribution board (DB)',
+    checks: [
+      {
+        id: 'wire-isi',
+        hi: 'तार पर ISI निशान और साइज़ देखा, बिल रखा',
+        en: 'The ISI mark and size on the wire were checked and the bill is kept',
+      },
+      {
+        id: 'wire-separate',
+        hi: 'लाइट, पावर, AC और गीज़र के तार अलग हैं, हर प्लग तक हरा अर्थ तार है',
+        en: 'Light, power, AC and geyser wires are separate and a green earth wire reaches every socket',
+      },
+      {
+        id: 'board-named',
+        hi: 'बोर्ड में मेन स्विच, 30 mA RCCB और हर सर्किट का MCB है, सब पर नाम लिखा है',
+        en: 'The board has a main switch, a 30 mA RCCB and an MCB for each circuit, all named',
+      },
+      {
+        id: 'wire-test',
+        hi: 'पेंट से पहले इलेक्ट्रीशियन ने हर सर्किट का तार टेस्ट किया और रीडिंग लिखी',
+        en: 'Before paint the electrician tested the wires of every circuit and wrote the readings down',
+      },
+    ],
+  },
+  {
+    id: 'flooring',
+    phase: 'finishing',
+    each: 'floor',
+    days: 10,
+    hi: 'फ़र्श और टाइल',
+    en: 'Flooring and tiles',
+    checks: [
+      {
+        id: 'tile-lot',
+        hi: 'सभी टाइल एक लॉट की हैं और कुछ अतिरिक्त रखी हैं',
+        en: 'Tiles are from one lot and spares are kept',
+      },
+      { id: 'hollow', hi: 'ठोककर खोखली टाइल जाँची', en: 'Tiles are tapped to find hollow spots' },
+      {
+        id: 'floor-slope',
+        hi: 'बाथरूम की ढाल जाली की तरफ़ है',
+        en: 'Bathroom floors slope to the drain',
+      },
+    ],
+  },
+  {
+    id: 'doors-windows',
+    phase: 'finishing',
+    each: 'floor',
+    days: 5,
+    hi: 'दरवाज़े और खिड़कियाँ',
+    en: 'Doors and windows',
+    checks: [
+      { id: 'open-close', hi: 'सब आराम से खुलते और बंद होते हैं', en: 'All open and close freely' },
+      {
+        id: 'window-seal',
+        hi: 'खिड़की के किनारे बाहर से सील हैं',
+        en: 'Window edges are sealed outside',
+      },
+    ],
+  },
+  {
+    id: 'inside-paint',
+    phase: 'finishing',
+    each: 'floor',
+    days: 10,
+    hi: 'अंदर की पुट्टी और पेंट',
+    en: 'Internal putty and paint',
+    checks: [
+      {
+        id: 'dry-wall',
+        hi: 'पेंट से पहले दीवार पूरी तरह सूखी है',
+        en: 'Walls are fully dry before painting',
+      },
+    ],
+  },
+  {
+    id: 'outside-paint',
+    phase: 'finishing',
+    each: 'once',
+    days: 7,
+    hi: 'बाहर का पेंट',
+    en: 'External paint',
+    checks: [
+      {
+        id: 'cracks-filled',
+        hi: 'दरारें भरकर बाहरी प्राइमर लगाया',
+        en: 'Cracks are filled and exterior primer is applied',
+      },
+    ],
+  },
+  {
+    id: 'fittings',
+    phase: 'finishing',
+    each: 'floor',
+    days: 4,
+    hold: true,
+    hi: 'बिजली, नल और सैनिटरी फिटिंग',
+    en: 'Electrical, tap and sanitary fittings',
+    checks: [
+      {
+        id: 'earthing',
+        hi: 'लाइसेंसधारी इलेक्ट्रीशियन ने अर्थिंग और RCCB जाँचा',
+        en: 'A licensed electrician has tested earthing and the RCCB',
+      },
+      {
+        id: 'insulation',
+        hi: 'वायरिंग का इंसुलेशन और सही फेज़-न्यूट्रल टेस्ट हुआ, रिपोर्ट ली',
+        en: 'Wiring insulation and polarity are tested and the report is kept',
+      },
+      { id: 'leaks', hi: 'हर नल और निकासी चलाकर देखी', en: 'Every tap and drain has been run' },
+      {
+        id: 'rccb-button',
+        added: true,
+        hi: '30 mA RCCB का टेस्ट बटन दबाने पर बिजली तुरंत कटी',
+        en: 'The 30 mA RCCB cut the power at once when its test button was pressed',
+      },
+      {
+        id: 'traps-hold',
+        added: true,
+        hi: 'हर ट्रैप में पानी रुकता है और बदबू नहीं आती',
+        en: 'Every trap holds water and there is no bad smell',
+      },
+    ],
+  },
+  {
+    id: 'outside-works',
+    phase: 'finishing',
+    each: 'once',
+    days: 10,
+    hold: true,
+    holdAdded: true,
+    hi: 'सेप्टिक / सीवर, टंकी, नाली, गेट',
+    en: 'Septic or sewer, tanks, drains and gate',
+    checks: [
+      {
+        id: 'sewer-slope',
+        hi: 'सीवर लाइन की ढाल और चैंबर जाँचे',
+        en: 'Sewer slope and chambers are checked',
+      },
+      {
+        id: 'rain-harvest',
+        hi: 'बारिश के पानी का इंतज़ाम स्थानीय नियम के अनुसार है',
+        en: 'Rainwater arrangement meets local rules',
+      },
+      {
+        id: 'tank-leak',
+        hi: 'ऊपर और नीचे की पानी की टंकी भरकर लीकेज जाँचा',
+        en: 'Overhead and underground tanks are filled and checked for leaks',
+      },
+      {
+        id: 'sewer-test',
+        added: true,
+        hi: 'मिट्टी डालने से पहले सीवर लाइन और चैंबर में पानी भरकर जाँचा',
+        en: 'The sewer line and chambers were filled with water and tested before covering',
+      },
+      {
+        id: 'water-apart',
+        added: true,
+        hi: 'पीने के पानी की पाइप सीवर से दूर और ऊपर है, किसी नाली या चैंबर के अंदर से नहीं जाती',
+        en: 'The drinking water pipe is away from and above the sewer and never runs through a drain or chamber',
+      },
+      {
+        id: 'rain-separate',
+        added: true,
+        hi: 'बारिश का पानी सीवर या सेप्टिक में नहीं जोड़ा',
+        en: 'Rainwater is not joined to the sewer or septic tank',
+      },
+      {
+        id: 'tank-parts',
+        added: true,
+        hi: 'टंकियों में फ्लोट वाल्व, ओवरफ़्लो और बंद ढक्कन है',
+        en: 'The tanks have a float valve, an overflow and a closed lid',
+      },
+    ],
+  },
+  {
+    id: 'final-handover',
+    phase: 'handover',
+    each: 'once',
+    days: 5,
+    hold: true,
+    hi: 'अंतिम जाँच और चाबी',
+    en: 'Final inspection and handover',
+    checks: [
+      {
+        id: 'snag-list',
+        hi: 'बची कमियों की सूची बनाई और ठीक कराईं',
+        en: 'Snags are listed and fixed',
+      },
+      {
+        id: 'railings',
+        hi: 'सीढ़ी, बालकनी और छत के किनारे रेलिंग या मुंडेर मज़बूत लगी है',
+        en: 'Stairs, balconies and the roof edge have firm railings or parapets',
+      },
+      {
+        id: 'completion',
+        hi: 'पूर्णता / रहने का प्रमाणपत्र लिया',
+        en: 'Completion or occupancy certificate is obtained',
+      },
+      {
+        id: 'warranties',
+        hi: 'बिल, वारंटी और असली बने नक्शे संभालकर रखे',
+        en: 'Bills, warranties and as-built drawings are kept',
+      },
+      {
+        id: 'final-payment',
+        hi: 'आख़िरी भुगतान कमियाँ ठीक होने के बाद किया',
+        en: 'Final payment is made after snags are fixed',
+      },
+      {
+        id: 'electric-papers',
+        added: true,
+        hi: 'बिजली की टेस्ट रिपोर्ट, बोर्ड का चार्ट और दीवार में दबी पाइप की फोटो मिली',
+        en: 'The electrical test report, board chart and photos of pipes inside the walls are received',
+      },
+      {
+        id: 'plumbing-papers',
+        added: true,
+        hi: 'पानी के पाइप के टेस्ट के नतीजे, पाइप की फोटो और वाल्व की जगह लिखकर ली',
+        en: 'Pipe test results, pipe photos and valve positions are received in writing',
+      },
+      {
+        id: 'tanks-flushed',
+        added: true,
+        hi: 'टंकी और पाइप धोकर साफ़ किए',
+        en: 'The tanks and pipes were flushed clean',
+      },
+    ],
+  },
+];

@@ -3,6 +3,7 @@ import { addCalendarDays, formatSiteDate } from './siteFormat.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import type { SiteRole } from './stageCatalogEngineer.ts';
+import { hasTradePlan, isTicked, toggleTick } from './stageChecks.ts';
 import {
   defaultWaitDays,
   expandPredecessorEdges,
@@ -18,11 +19,7 @@ export function toggleStageCheck(
 ): SiteStage[] {
   return stages.map((stage) => {
     if (stage.id !== stageId) return stage;
-    const exists = stage.checksDone.includes(checkId);
-    const checksDone = exists
-      ? stage.checksDone.filter((id) => id !== checkId)
-      : [...stage.checksDone, checkId];
-    return { ...stage, checksDone };
+    return { ...stage, checksDone: toggleTick(stage.checksDone, checkId) };
   });
 }
 
@@ -34,7 +31,7 @@ export function unfinishedPredecessors(
   role?: SiteRole,
 ): string[] {
   const byId = new Map(stages.map((s) => [s.id, s]));
-  const edges = expandPredecessorEdges(stage, storeys);
+  const edges = expandPredecessorEdges(stage, storeys, undefined, hasTradePlan(stages));
   const names: string[] = [];
   for (const edge of edges) {
     const parent = byId.get(edge.id);
@@ -56,7 +53,8 @@ export function waitsNotOver(
 ): string[] {
   const byId = new Map(stages.map((s) => [s.id, s]));
   const pending: string[] = [];
-  for (const edge of expandPredecessorEdges(stage, storeys, stage.waitDays)) {
+  const edges = expandPredecessorEdges(stage, storeys, stage.waitDays, hasTradePlan(stages));
+  for (const edge of edges) {
     const parent = byId.get(edge.id);
     if (parent?.status !== 'done' || !parent.actualFinish) continue;
     const readyIso = addCalendarDays(parent.actualFinish, edge.wait);
@@ -70,7 +68,7 @@ export function waitsNotOver(
 export function validateFinishStage(stage: SiteStage, lang: SiteLanguage): string | null {
   const template = stageTemplateById(stage.templateId);
   const checks = template?.checks ?? [];
-  const allChecked = checks.every((check) => stage.checksDone.includes(check.id));
+  const allChecked = checks.every((check) => isTicked(stage.checksDone, check.id));
   if (!allChecked) return st.holdFinishChecksError[lang];
   if (template?.hold && !(stage.holdPointConfirmedBy ?? '').trim()) {
     return st.holdFinishEngineerError[lang];

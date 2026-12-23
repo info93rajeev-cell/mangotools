@@ -10,6 +10,7 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
+import { partTitle } from '../model/partLabels.ts';
 import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
 import page from './ownerPage.module.css';
@@ -22,13 +23,17 @@ import {
 } from './SiteStageLinkedPanel.tsx';
 import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
 import { PourRecords } from './StageStopBox.tsx';
+import { StageTestRecordBlock } from './StageTestRecord.tsx';
+import { formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageReferences } from './stageCatalogEngineer.ts';
+import { stageChecks, toggleTick } from './stageChecks.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
-import { stagePartProgress } from './stageParts.ts';
+import { pipePhotoCount, stagePartProgress } from './stageParts.ts';
+import { tradeStageStrings as tt } from './tradeStageStrings.ts';
 import { useStageDetailController } from './useStageDetail.ts';
 
 interface SiteStageDetailProps {
@@ -82,7 +87,7 @@ function TimingBlock({
           <Field
             id={`wait-${stage.id}`}
             label={st.waitDaysLabel[lang]}
-            help={st.waitDaysHelp[lang]}
+            help={(stage.templateId === 'prop-removal' ? st.waitDaysHelp : tt.waitHelp)[lang]}
           >
             <TextInput
               id={`wait-${stage.id}`}
@@ -115,19 +120,20 @@ function TimingBlock({
   );
 }
 
-function toggledChecks(done: string[], id: string): string[] {
-  return done.includes(id) ? done.filter((item) => item !== id) : [...done, id];
-}
-
 function unfinishedStageNames(rows: ReturnType<typeof stageMembersSummary>): string[] {
   return rows
     .filter((row) => row.remaining > 0)
     .map((row) => `${row.member.label} (${row.remaining})`);
 }
 
-function unfinishedParts(project: ConstructionProject | null, stage: SiteStageRecord): string[] {
+function unfinishedParts(
+  project: ConstructionProject | null,
+  stage: SiteStageRecord,
+  lang: SiteLanguage,
+): string[] {
   const pending = stagePartProgress(project, stage)?.pending ?? [];
-  const marks = pending.slice(0, 5).map((part) => `3D ${part.mark}`);
+  const rooms = project?.buildModel?.rooms ?? [];
+  const marks = pending.slice(0, 5).map((part) => `3D ${partTitle(part, rooms, lang)}`);
   return pending.length > 5 ? [...marks, `+${pending.length - 5}`] : marks;
 }
 
@@ -157,26 +163,40 @@ function StagePartsLine({
   );
 }
 
+/** A finished stage says who checked it. An open one says that somebody must. */
+function HoldLine({ stage, lang }: { stage: SiteStageRecord; lang: SiteLanguage }) {
+  if (stage.status !== 'done')
+    return (
+      <p class={page.hold} role="note">
+        <Icon name="triangle-alert" />
+        <span>{s.holdStageWarning[lang]}</span>
+      </p>
+    );
+  if (!stage.holdPointConfirmedBy) return null;
+  const day = stage.actualFinish ? `, ${formatSiteDate(stage.actualFinish, lang)}` : '';
+  return (
+    <p class={css.leadText} role="note" data-checked-by="">
+      <Icon name="check" /> {tt.checkedBy[lang]}: {stage.holdPointConfirmedBy}
+      {day}
+    </p>
+  );
+}
+
 function StageIntro({
   hold,
-  templateId,
+  stage,
   role,
   lang,
 }: {
   hold: boolean;
-  templateId: string;
+  stage: SiteStageRecord;
   role: SiteRole | undefined;
   lang: SiteLanguage;
 }) {
-  const refs = stageReferences(templateId, role);
+  const refs = stageReferences(stage.templateId, role);
   return (
     <>
-      {hold && (
-        <p class={page.hold} role="note">
-          <Icon name="triangle-alert" />
-          <span>{s.holdStageWarning[lang]}</span>
-        </p>
-      )}
+      {hold && <HoldLine stage={stage} lang={lang} />}
       {refs && (
         <p class={css.leadText}>
           <strong>{st.codeRefsLabel[lang]}:</strong> {refs}. {st.codeRefsNote[lang]}
@@ -244,10 +264,11 @@ export function SiteStageDetail({
     todayIso,
     lang,
     onPatchStage,
-    [...unfinishedStageNames(stageMembers), ...unfinishedParts(project, stage)],
+    [...unfinishedStageNames(stageMembers), ...unfinishedParts(project, stage, lang)],
     role,
-    project?.buildModel?.wallsCarrySlab,
+    project?.buildModel,
   );
+  const photos = pipePhotoCount(project, stage);
   const progress = (
     <StageProgressBlock
       stage={stage}
@@ -259,26 +280,23 @@ export function SiteStageDetail({
   );
   return (
     <div class={css.stageDetailBody}>
-      <StageIntro
-        hold={c.template?.hold === true}
-        templateId={stage.templateId}
-        role={role}
-        lang={lang}
-      />
+      <StageIntro hold={c.template?.hold === true} stage={stage} role={role} lang={lang} />
       <div class={page.detail}>
         <div class={page.stack}>
           <StageChecksBlock
             stage={stage}
-            checks={c.template?.checks ?? []}
+            checks={stageChecks(stage, c.template)}
+            notes={photos === null ? {} : { photos: `${tt.photosIn3d[lang]}: ${photos}` }}
             lang={lang}
             disabled={busy || stage.status === 'done'}
             onToggleCheck={(checkId) => {
               c.setActionError('');
-              onPatchStage((p) => ({ ...p, checksDone: toggledChecks(p.checksDone, checkId) }));
+              onPatchStage((p) => ({ ...p, checksDone: toggleTick(p.checksDone, checkId) }));
             }}
           />
           <StagePartsLine stage={stage} project={project} lang={lang} onOpenTab={onOpenTab} />
           <PourRecords {...own} />
+          <StageTestRecordBlock key={stage.id} {...own} role={role} />
           <StageEngineerField {...own} c={c} />
           <StageActionControls
             {...own}

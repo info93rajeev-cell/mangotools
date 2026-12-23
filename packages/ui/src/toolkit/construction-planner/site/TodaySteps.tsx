@@ -9,6 +9,7 @@ import type { WorkspaceTab } from '../types.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { isTicked } from './stageChecks.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 export interface TodayStep {
@@ -70,7 +71,7 @@ function attendanceStep(
 function checksStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep | null {
   if (!stage) return null;
   const checks = stageTemplateById(stage.templateId)?.checks ?? [];
-  const ticked = checks.filter((check) => stage.checksDone.includes(check.id)).length;
+  const ticked = checks.filter((check) => isTicked(stage.checksDone, check.id)).length;
   const ready = stage.status !== 'not-started' && checks.length > 0 && ticked === checks.length;
   return {
     id: 'checks',

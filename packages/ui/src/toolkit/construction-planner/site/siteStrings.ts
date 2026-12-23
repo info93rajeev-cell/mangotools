@@ -216,6 +216,34 @@ export const siteStrings = {
   stageDaysLabel: { hi: 'इस चरण के दिन', en: 'This stage' },
   daysWord: { hi: 'दिन', en: 'days' },
   glossaryTitle: { hi: 'शब्दों का आसान मतलब', en: 'Quick guide to terms' },
+  glossaryRccb: {
+    hi: 'RCCB: करंट लीक होते ही बिजली काटने वाला स्विच। झटके से बचाता है।',
+    en: 'RCCB: a switch that cuts the power when current leaks. It protects you from shock.',
+  },
+  glossaryMcb: {
+    hi: 'MCB: ज़्यादा लोड या शॉर्ट होने पर बंद होने वाला स्विच। तार को जलने से बचाता है।',
+    en: 'MCB: a switch that trips on overload or a short circuit. It protects the wire.',
+  },
+  glossaryEarthing: {
+    hi: 'अर्थिंग: ख़राबी का करंट ज़मीन में ले जाने वाला तार।',
+    en: 'Earthing: a wire that takes fault current into the ground.',
+  },
+  glossaryTrap: {
+    hi: 'ट्रैप: पाइप का मुड़ा हिस्सा जिसमें पानी रुककर बदबू रोकता है।',
+    en: 'Trap: the bend in a pipe that holds water and stops smell.',
+  },
+  glossaryVent: {
+    hi: 'हवा का पाइप: छत के ऊपर तक जाने वाला पाइप, जिससे ट्रैप का पानी नहीं खिंचता।',
+    en: 'Air pipe (vent): a pipe above the roof that keeps water in the traps.',
+  },
+  glossaryChamber: {
+    hi: 'चैंबर: ढक्कन वाला गड्ढा जहाँ से सीवर साफ़ होता है।',
+    en: 'Chamber: a covered pit for cleaning the sewer.',
+  },
+  glossarySunken: {
+    hi: 'नीची छत: बाथरूम की थोड़ी नीचे ढली छत, जिसमें निकासी पाइप जाते हैं।',
+    en: 'Sunken slab: a lowered bathroom slab that holds the drain pipes.',
+  },
   glossaryPcc: {
     hi: 'PCC: नींव के नीचे बिना सरिये की पतली कंक्रीट, ताकि ऊपर का काम साफ़ और बराबर रहे।',
     en: 'PCC: a thin layer of concrete without steel under the foundation.',

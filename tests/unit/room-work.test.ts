@@ -52,11 +52,25 @@ const all = new Set(['3500,0', '0,0', '3500,4000', '0,4000']);
 
 import { recordPartStep } from '../../packages/ui/src/toolkit/construction-planner/model/modelActions.ts';
 import {
+  addTypedRoom,
+  canRemoveRoom,
+  housePlaces,
+  OUTSIDE_ID,
+  ROOF_ID,
+  removeTypedRoom,
+} from '../../packages/ui/src/toolkit/construction-planner/model/roomPlaces.ts';
+import {
   applyRoomChanges,
   roomChanges,
   roomChoices,
   types,
 } from '../../packages/ui/src/toolkit/construction-planner/model/roomWork.ts';
+
+import {
+  factKeys,
+  nextKey,
+  roomWarnings,
+} from '../../packages/ui/src/toolkit/construction-planner/model/roomWorkRules.ts';
 
 async function house() {
   const p = empty();
@@ -79,8 +93,8 @@ it('keeps the A-01 rooms and walls on both floors and draws only explicit schema
   const choice = Object.fromEntries(types.map((k) => [k, {}]));
   const { model } = await roomChanges(m, ids, choice);
   const made = model.parts.filter((p) => p.schematic);
-  expect(made).toHaveLength(8 * 13);
-  expect(new Set(made.map((p) => p.id)).size).toBe(104);
+  expect(made).toHaveLength(8 * types.length);
+  expect(new Set(made.map((p) => p.id)).size).toBe(8 * types.length);
   for (const p of made) {
     expect(p.roomIds).toHaveLength(1);
     expect(p.facts).toBeUndefined();
@@ -145,4 +159,85 @@ it('isolates toilet and living plaster and tiles by room and floor with the unch
     const expected = p.kind === 'wall' ? ['conduit-and-boxes', 'pressure-test'] : ['pressure-test'];
     expect(result.byId.get(p.id)?.openGuards.map((g) => g.code)).toEqual(ready ? [] : expected);
   }
+});
+
+it('saves room work in the sample house, whose rooms also carry a Hindi name', async () => {
+  const m = createSampleProject().buildModel;
+  if (!m) throw Error();
+  expect(m.rooms[0]?.nameHi).toBeTruthy();
+  const { model } = await roomChanges(m, [m.rooms[0].id], { earthing: {} });
+  expect(model.parts).toHaveLength(m.parts.length + 1);
+  expect(model.rooms).toEqual(m.rooms);
+});
+it('keeps several named circuits of one kind and takes away only the chosen one', async () => {
+  const m = await house();
+  const id = m.rooms[0].id;
+  const choices = {
+    'power-circuit': {},
+    'power-circuit:2': { name: 'Geyser', wire: '4 mm²' },
+    'power-circuit:3': { name: 'Pump' },
+  };
+  expect(nextKey(choices, 'power-circuit')).toBe('power-circuit:4');
+  const { model } = await roomChanges(m, [id], choices);
+  const made = model.parts.filter((p) => p.schematic);
+  expect(made.map((p) => p.facts?.name)).toEqual([undefined, 'Geyser', 'Pump']);
+  expect(new Set(made.map((p) => JSON.stringify(p.boxes))).size).toBe(3);
+  expect(roomChoices(model, id)).toEqual(choices);
+  const { 'power-circuit:2': _, ...left } = choices;
+  const next = await roomChanges(model, [id], left);
+  expect(next.removed.map((p) => p.facts?.name)).toEqual(['Geyser']);
+});
+it('keeps facts an older version saved for a tank or a board', async () => {
+  const m = await house();
+  const old = { tank: { pipe: '1000 L', slope: 'abc' }, 'distribution-board': { wire: '6 mm²' } };
+  const { model } = await roomChanges(m, [m.rooms[0].id], old);
+  expect(roomChoices(model, m.rooms[0].id)).toEqual(old);
+  expect(factKeys('tank', old.tank)).toEqual(['litres', 'pipe', 'slope']);
+});
+it('works without a drawing: typed rooms, the roof and the yard', async () => {
+  let m = addTypedRoom(undefined, ' Bathroom 1 ', 1);
+  expect(() => addTypedRoom(m, 'bathroom 1', 1)).toThrow('ROOM_SAME');
+  expect(() => addTypedRoom(m, '  ', 1)).toThrow('ROOM_NAME');
+  const room = m.rooms[0];
+  expect(canRemoveRoom(m, room)).toBe(true);
+  expect(removeTypedRoom(m, room.id).rooms).toEqual([]);
+  m = (await roomChanges(m, [room.id], { soil: { pipe: '110 mm' } })).model;
+  expect(m.parts[0]).toMatchObject({ boxes: [], level: 1, roomIds: [room.id] });
+  expect(canRemoveRoom(m, room)).toBe(false);
+  const places = housePlaces(m, 2);
+  const roof = await roomChanges(m, [ROOF_ID], { tank: { litres: '1000' } }, places);
+  const yard = await roomChanges(
+    roof.model,
+    [OUTSIDE_ID],
+    { 'sewer-line': { pipe: '110 mm', slope: '1:57' }, 'septic-tank': {} },
+    housePlaces(roof.model, 2),
+  );
+  expect(yard.model.rooms.map((r) => r.id)).toEqual([room.id, ROOF_ID, OUTSIDE_ID]);
+  expect(yard.model.parts.map((p) => p.level)).toEqual([1, 2, 0, 0]);
+  // The whole project still opens from storage and from a backup.
+  const project = { ...empty(), buildModel: yard.model };
+  const read = runtime.constructionProjectSchema.parse(JSON.parse(JSON.stringify(project)));
+  expect(read.buildModel).toEqual(JSON.parse(JSON.stringify(yard.model)));
+});
+it('warns about fire risk, wet rooms and flat drains, and stays quiet for good choices', () => {
+  const hall = { id: 'h', name: 'Hall', level: 0 };
+  const bath = { id: 'b', name: 'COM. TOILET', level: 0 };
+  const warn = (...a: Parameters<typeof roomWarnings>) => roomWarnings(...a);
+  expect(warn('light-circuit', { wire: '1.5 mm²', breaker: '32 A' }, hall, true)).toEqual([
+    'breakerBig',
+  ]);
+  expect(warn('light-circuit', { wire: '1.5 mm²', breaker: '10 A' }, hall, true)).toEqual([]);
+  expect(warn('power-circuit', { wire: '0.75 mm²', breaker: '63 A' }, bath, true)).toEqual([
+    'breakerBig',
+    'wireThin',
+    'wetSocket',
+  ]);
+  expect(warn('ac-circuit', { wire: '4 mm²', breaker: '25 A' }, hall, true)).toEqual([]);
+  expect(warn('soil', { pipe: '50 mm', slope: '1:57' }, bath, false)).toEqual([
+    'soilThin',
+    'noVent',
+  ]);
+  expect(warn('soil', { pipe: '110 mm', slope: '1:80' }, bath, true)).toEqual(['slopeFlat']);
+  expect(warn('sewer-line', { pipe: '160 mm', slope: '1:100' }, hall, true)).toEqual([]);
+  expect(warn('waste', { pipe: '110 mm', slope: '1 in 57' }, hall, true)).toEqual([]);
 });

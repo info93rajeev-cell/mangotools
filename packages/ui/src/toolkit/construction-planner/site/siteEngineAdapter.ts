@@ -16,6 +16,7 @@ import {
 } from './siteEngineSchemas.ts';
 import { calendarDaysBetween, formatSiteDate } from './siteFormat.ts';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { hasTradePlan } from './stageChecks.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 export type EngineResponse<T> = { ok: true; output: T } | { ok: false; errorMessage: string };
@@ -72,6 +73,7 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
     overrides,
     waitOverrides,
     propsStayForSlabAbove: true,
+    tradePlan: hasTradePlan(site.stages),
     actuals,
     today: Math.max(0, calendarDaysBetween(startDate, todayIso)),
   };

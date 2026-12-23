@@ -73,3 +73,41 @@ it('names what is pending, and never clears work when the check fails', async ()
     hardLock: true,
   });
 });
+
+it('never lets a pour dated in the future pass the seven days of curing', async () => {
+  const later = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  const column = {
+    ...find('C1-A1@0'),
+    log: [
+      { id: 'a', step: 0, date: '2026-01-01' },
+      { id: 'b', step: 1, date: later },
+    ],
+  };
+  expect(await check(column, [])).toMatchObject({ blocked: true, hardLock: true });
+});
+
+it('waits with bathroom tiles for the water test and names the room in plain words', async () => {
+  const floor = { ...find('FL3@0'), log: steps(1) };
+  const pipe = {
+    ...find('WW3@0'),
+    id: 'work:r2:cold-water',
+    mark: 'Cold water · Stair + toilet · 0',
+    kind: 'cold-water' as const,
+    schematic: true as const,
+    log: steps(1),
+  };
+  const wet = {
+    id: 'wet-waterproofing@0',
+    templateId: 'wet-waterproofing',
+    floor: 0,
+    status: 'in-progress' as const,
+    progressPercent: 0,
+    checksDone: [],
+  };
+  const held = await check(floor, [pipe], [wet]);
+  expect(held.message).toContain('water-filling test');
+  expect(held.message).toContain('Stair + toilet: Cold water pipe');
+  expect(held.message).not.toContain('Cold water ·');
+  const done = await check(floor, [{ ...pipe, log: steps(2) }], [{ ...wet, status: 'done' }]);
+  expect(done.blocked).toBe(false);
+});

@@ -53,6 +53,7 @@ Prop removal cannot be overridden. Supply finishedPropRemovalLevels only for
 levels whose prop removal stage is finished in the site schedule (#473).
 
 ## Changelog
+- `estimate.site.schedule@1` accepts `tradePlan` (wiring stage and trade order). `estimate.site.part-guards@1` accepts `tradeChecks` and `openWetLevels` and knows outside plumbing kinds. Old inputs are unchanged.
 - CP-17 — added order checks for build parts (#489).
 - CP-15 — added `estimate.site.member-progress@1` for drawing-linked progress (#466).
 - #444 — `estimate.site.schedule@1` accepts `waitOverrides` by expanded item ID. A nonnegative integer replaces every incoming wait for that item in baseline, forecast, waiting lists and slack. Omission keeps the template waits. Hold confirmation stays with the engineer.

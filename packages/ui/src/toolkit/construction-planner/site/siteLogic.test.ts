@@ -48,17 +48,24 @@ interface YamlTemplate {
     phase: string;
     each: 'once' | 'floor';
     days: number;
-    hold?: boolean;
+    hold?: boolean | 'trade-plan';
+    tradePlan?: true;
     hi: string;
     en: string;
     checks: Array<{ id: string; hi: string; en: string }>;
   }>;
 }
 
-function extractRawChecksByStage(
-  yamlText: string,
-): Map<string, Array<{ id: string; hi: string; en: string }>> {
-  const byStage = new Map<string, Array<{ id: string; hi: string; en: string }>>();
+interface RawCheck {
+  id: string;
+  group?: string;
+  added?: boolean;
+  hi: string;
+  en: string;
+}
+
+function extractRawChecksByStage(yamlText: string): Map<string, RawCheck[]> {
+  const byStage = new Map<string, RawCheck[]>();
   let currentStageId = '';
   for (const line of yamlText.split(/\r?\n/)) {
     const stageMatch = /^\s*-\s+id:\s+(\S+)\s*$/.exec(line);
@@ -67,14 +74,17 @@ function extractRawChecksByStage(
       byStage.set(currentStageId, []);
       continue;
     }
-    const checkMatch = /^\s*-\s+\{\s*id:\s*([^,]+),\s*hi:\s*(.+?),\s*en:\s*(.+?)\s*\}\s*$/.exec(
-      line,
-    );
+    const checkMatch =
+      /^\s*-\s+\{\s*id:\s*([^,]+)(?:, group: (\w+))?(, added: true)?,\s*hi:\s*(.+?),\s*en:\s*(.+?)\s*\}\s*$/.exec(
+        line,
+      );
     if (checkMatch && currentStageId) {
       byStage.get(currentStageId)?.push({
         id: checkMatch[1].trim(),
-        hi: checkMatch[2].trim(),
-        en: checkMatch[3].trim(),
+        ...(checkMatch[2] ? { group: checkMatch[2] } : {}),
+        ...(checkMatch[3] ? { added: true } : {}),
+        hi: checkMatch[4].trim(),
+        en: checkMatch[5].trim(),
       });
     }
   }
@@ -85,7 +95,7 @@ describe('CP-5 site logic', () => {
   it('matches docs/construction-planner/site-stage-template.yaml when present and keeps valid structure', () => {
     expect(STAGE_PHASES).toHaveLength(6);
     expect(STAGE_PHASES.reduce((sum, p) => sum + p.budgetSharePercent, 0)).toBe(100);
-    expect(STAGE_TEMPLATES).toHaveLength(26);
+    expect(STAGE_TEMPLATES).toHaveLength(27);
     const yamlPath = join(process.cwd(), 'docs/construction-planner/site-stage-template.yaml');
     if (!existsSync(yamlPath)) return;
     const rawYaml = readFileSync(yamlPath, 'utf8');
@@ -98,6 +108,8 @@ describe('CP-5 site logic', () => {
       each: s.each,
       days: s.days,
       ...(s.hold ? { hold: true } : {}),
+      ...(s.hold === 'trade-plan' ? { holdAdded: true } : {}),
+      ...(s.tradePlan ? { tradePlan: true } : {}),
       hi: s.hi,
       en: s.en,
       checks: rawChecks.get(s.id) ?? [],
@@ -106,12 +118,13 @@ describe('CP-5 site logic', () => {
   });
 
   it('builds the expected number of stages for 1, 2 and 3 storeys', () => {
-    expect(createSiteStages(1)).toHaveLength(26);
+    expect(createSiteStages(1)).toHaveLength(27);
     const twoStoreys = createSiteStages(2);
-    expect(twoStoreys).toHaveLength(38);
+    expect(twoStoreys).toHaveLength(40);
     expect(twoStoreys.some((s) => s.id === 'columns@0' && s.floor === 0)).toBe(true);
     expect(twoStoreys.some((s) => s.id === 'columns@1' && s.floor === 1)).toBe(true);
-    expect(createSiteStages(3)).toHaveLength(50);
+    expect(createSiteStages(3)).toHaveLength(53);
+    expect(createSiteStages(3, false)).toHaveLength(50);
     expect(() => createSiteStages(0)).toThrow();
     expect(() => createSiteStages(61)).toThrow();
     expect(storeyLabel(1, 'hi')).toContain('G');
@@ -174,7 +187,7 @@ describe('CP-5 site logic', () => {
     );
     const saved = await store.getProject(session.project?.id ?? '');
     expect(saved?.site?.role).toBe('owner');
-    expect(saved?.site?.stages).toHaveLength(38);
+    expect(saved?.site?.stages).toHaveLength(40);
     expect(activeSiteStage(saved?.site?.stages ?? [])?.id).toBe('design');
 
     const baseSite = saved?.site as NonNullable<typeof saved>['site'] & object;
@@ -246,7 +259,7 @@ describe('CP-5 site logic', () => {
     const saved = await store.getProject('eng-1');
     const site = saved?.site as NonNullable<typeof saved>['site'] & object;
     expect(saved?.revisions).toEqual(existing.revisions);
-    expect(site.stages).toHaveLength(26);
+    expect(site.stages).toHaveLength(27);
 
     const badDateSite: runtime.SiteManagement = {
       ...site,
@@ -283,7 +296,7 @@ describe('CP-5 site logic', () => {
       ),
     };
     const upgraded = syncStagesForStoreys(gSite, 2, 'en');
-    expect(upgraded).toHaveLength(38);
+    expect(upgraded).toHaveLength(40);
     expect(upgraded.find((st) => st.id === 'design')?.status).toBe('done');
     expect(upgraded.some((st) => st.id === 'columns@1')).toBe(true);
 

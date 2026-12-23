@@ -1,21 +1,6 @@
 import type { BuildBox, BuildPart } from '@mangotools/runtime';
 import { isoOffsetDate, makeBox, pushSeedPart } from './sampleBuildMep.ts';
 
-const WALL_DONE_GROUND: Record<string, number> = {
-  h00: 2,
-  v00: 2,
-  h10: 3,
-  v20: 3,
-  v10: 3,
-  h01: 1,
-  h11: 3,
-  h02: 1,
-  v01: 1,
-  v11: 1,
-  h12: 3,
-  v21: 3,
-};
-
 type OpeningSpec = readonly [string, number, number, number, number?];
 const OPENINGS: Record<string, OpeningSpec | null> = {
   h00: ['W1', 1200, 1200, 900],
@@ -66,18 +51,9 @@ function makeWallBoxes(
   };
 }
 
-function groundOpeningDone(id: string): number {
-  if (id === 'v10' || id === 'h10') return 1;
-  return id === 'h11' || id === 'h12' || id === 'v21' ? 2 : 0;
-}
-
 function sampleWallLog(wallKey: string, baseDate: Date) {
   if (wallKey === 'WALL-V11@0')
     return { date: isoOffsetDate(baseDate, -6), by: 'रामू मिस्त्री', note: 'लिंटल तक जाली लगाई' };
-  if (wallKey === 'WALL-H12@0')
-    return { date: isoOffsetDate(baseDate, -2), by: 'रामू मिस्त्री', note: 'दूसरा कोट पूरा' };
-  if (wallKey === 'WALL-V10@0')
-    return { date: isoOffsetDate(baseDate, 0), by: 'रामू मिस्त्री', note: 'बैठक की तरफ़ पेंट पूरा' };
   return undefined;
 }
 
@@ -113,7 +89,7 @@ export function addWallAndOpening(
       level: opts.level,
       roomIds: opts.rs,
       boxes: openingBoxes,
-      done: opts.level > 0 ? 0 : groundOpeningDone(opts.id),
+      done: 0,
       date: isoOffsetDate(baseDate, -7),
       facts: { size: `${opening[1]} × ${opening[2]} mm`, ...(opts.out ? { out: opts.out } : {}) },
     });
@@ -126,7 +102,8 @@ export function addWallAndOpening(
     level: opts.level,
     roomIds: opts.rs,
     boxes: wallBoxes,
-    done: opts.level > 0 ? 0 : (WALL_DONE_GROUND[opts.id] ?? 0),
+    // Ground-floor walls stand. Plaster waits for the pipes, as the Work stages of the sample say.
+    done: opts.level > 0 ? 0 : 1,
     date: isoOffsetDate(baseDate, -8),
     facts: {
       material: '230 mm brick, 1:6 mortar (sample)',

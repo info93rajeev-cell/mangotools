@@ -11,7 +11,6 @@ import {
   buildSectionReportText,
   computeTradeProgress,
   formatIsoDate,
-  getPartDisplayName,
   getPlannedWork,
   getRecentWork,
 } from './modelActions.ts';
@@ -24,6 +23,7 @@ import {
   modelText,
   modelStrings as ms,
 } from './modelStrings.ts';
+import { partTitle } from './partLabels.ts';
 
 interface ModelReportSectionProps {
   visibleParts: BuildPart[];
@@ -93,8 +93,8 @@ export function ModelReportSection(props: ModelReportSectionProps) {
             ) : (
               recent.map((item) => (
                 <li key={`${item.part.id}-${item.stepKey}-${item.date}`}>
-                  <b>{formatIsoDate(item.date)}</b> {getPartDisplayName(item.part, rooms, lang)} (
-                  {item.part.mark}): {modelStepLabel(item.stepKey, role, lang)}
+                  <b>{formatIsoDate(item.date)}</b> {partTitle(item.part, rooms, lang)}:{' '}
+                  {modelStepLabel(item.stepKey, role, lang, item.part.kind)}
                 </li>
               ))
             )}
@@ -111,8 +111,8 @@ export function ModelReportSection(props: ModelReportSectionProps) {
                 const nextStep = BUILD_PART_STEPS[p.kind][p.log.length] ?? '';
                 return (
                   <li key={p.id}>
-                    {getPartDisplayName(p, rooms, lang)} ({p.mark}):{' '}
-                    <b>{modelStepLabel(nextStep, role, lang)}</b>
+                    {partTitle(p, rooms, lang)}:{' '}
+                    <b>{modelStepLabel(nextStep, role, lang, p.kind)}</b>
                     {guard.message ? <div class={css.guardAlert}>{guard.message}</div> : null}
                   </li>
                 );

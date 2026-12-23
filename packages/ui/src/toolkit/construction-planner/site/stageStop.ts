@@ -4,6 +4,7 @@ import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { unfinishedPredecessors, waitsNotOver } from './stageActions.ts';
 import type { SiteRole } from './stageCatalogEngineer.ts';
+import { hasTradePlan } from './stageChecks.ts';
 import {
   expandPredecessorEdges,
   type SiteStageRecord,
@@ -55,7 +56,8 @@ function propStop(stage: SiteStageRecord, site: Site): StageStop | null {
 
 /** An engineer's check that is still open before this stage covers it up. */
 function inspectionStop(stage: SiteStageRecord, site: Site): StageStop | null {
-  const ids = new Set(expandPredecessorEdges(stage, site.storeys).map((edge) => edge.id));
+  const edges = expandPredecessorEdges(stage, site.storeys, undefined, hasTradePlan(site.stages));
+  const ids = new Set(edges.map((edge) => edge.id));
   const open = site.stages.filter(
     (s) => ids.has(s.id) && s.status !== 'done' && stageTemplateById(s.templateId)?.hold,
   );

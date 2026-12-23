@@ -7,6 +7,7 @@ import type {
   SiteStage,
 } from '@mangotools/runtime';
 import { plainNumber } from './moneyInput.ts';
+import { isTicked, stageChecks } from './stageChecks.ts';
 import { stageTemplateById } from './stageStrings.ts';
 export function paise(input: string) {
   const raw = plainNumber(input);
@@ -21,8 +22,9 @@ export function rupees(amount: bigint) {
 export function stageComplete(stage: SiteStage | undefined) {
   if (stage?.status !== 'done') return false;
   const template = stageTemplateById(stage.templateId);
-  if (template?.hold && !stage.holdPointConfirmedBy?.trim()) return false;
-  return (template?.checks ?? []).every((c) => stage.checksDone.includes(c.id));
+  // Checks and holds that came later never take back money that was already due.
+  if (template?.hold && !template.holdAdded && !stage.holdPointConfirmedBy?.trim()) return false;
+  return stageChecks(stage, template).every((c) => isTicked(stage.checksDone, c.id));
 }
 export function paymentState(site: SiteManagement, term: ContractStage) {
   const due =

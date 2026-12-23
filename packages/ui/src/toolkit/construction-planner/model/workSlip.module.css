@@ -180,13 +180,24 @@
   font: inherit;
 }
 
-.noteLine {
-  margin-top: 6px;
-  padding-top: 4px;
-  border-bottom: 1px dashed var(--color-border, #8fa0be);
-  min-height: 22px;
-  font-size: 12px;
-  color: var(--color-text-muted, #4b5876);
+.trades {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trades legend {
+  padding: 0 0 4px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .footerNote {

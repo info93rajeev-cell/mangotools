@@ -107,6 +107,13 @@ function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
         <li>{pickText(s.glossaryHold, lang)}</li>
         <li>{pickText(s.glossaryShuttering, lang)}</li>
         <li>{pickText(s.glossaryWait, lang)}</li>
+        <li>{pickText(s.glossaryRccb, lang)}</li>
+        <li>{pickText(s.glossaryMcb, lang)}</li>
+        <li>{pickText(s.glossaryEarthing, lang)}</li>
+        <li>{pickText(s.glossaryTrap, lang)}</li>
+        <li>{pickText(s.glossaryVent, lang)}</li>
+        <li>{pickText(s.glossaryChamber, lang)}</li>
+        <li>{pickText(s.glossarySunken, lang)}</li>
       </ul>
     </details>
   );

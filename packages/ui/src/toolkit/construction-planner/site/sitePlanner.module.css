@@ -1015,6 +1015,12 @@
   gap: 6px;
 }
 
+.checkNote {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
 .checkRow {
   display: flex;
   align-items: center;

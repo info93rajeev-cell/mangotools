@@ -1,5 +1,6 @@
-import type { SiteStage, StageOverride } from '@mangotools/runtime';
+import type { BuildModel, SiteStage, StageOverride } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { finishStop } from './finishStop.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import {
   unfinishedPredecessors,
@@ -129,6 +130,7 @@ function createStageCallbacks(
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   role?: SiteRole,
   wallsFirst: string[] = [],
+  model?: BuildModel,
 ) {
   const commit = (then: 'start' | 'finish', override?: StageOverride) => {
     setPendingStartNames([]);
@@ -142,7 +144,9 @@ function createStageCallbacks(
   const commitFinish = () => commit('finish');
   /** Shows the stop. True when the work cannot go on yet. */
   const stopped = (then: 'start' | 'finish') => {
-    const stop = stageStop(stage, { stages: allStages, storeys, todayIso, lang, role });
+    const site = { stages: allStages, storeys, todayIso, lang, role };
+    const stop =
+      stageStop(stage, site) ?? (then === 'finish' ? finishStop(stage, { ...site, model }) : null);
     setStop(stop ? { ...stop, then } : null);
     return stop !== null;
   };
@@ -203,8 +207,9 @@ export function useStageDetailController(
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   unfinishedNames: string[] = [],
   role?: SiteRole,
-  wallsCarrySlab = false,
+  model?: BuildModel,
 ) {
+  const wallsCarrySlab = model?.wallsCarrySlab ?? false;
   const walls = wallsBefore(stage, stagesNow, wallsCarrySlab);
   const allStages = seenStages(stage, stagesNow, wallsCarrySlab);
   const template = stageTemplateFor(stage.templateId, role);
@@ -242,6 +247,7 @@ export function useStageDetailController(
     onPatchStage,
     role,
     walls.map((s) => stageFullName(s, lang, role)),
+    model,
   );
 
   return {

@@ -33,6 +33,21 @@ export interface CubeResults {
   day28?: string;
 }
 
+/** Who tested the pipes or wiring of this stage, and what the meter read. */
+export interface StageTestRecord {
+  tester?: string;
+  licence?: string;
+  /** kg/cm² */
+  pressure?: string;
+  minutes?: string;
+  /** Lowest insulation reading, MΩ. */
+  insulation?: string;
+  /** Earth resistance, Ω. No pass limit is applied: it differs by supply company. */
+  earthOhm?: string;
+  /** RCCB trip time, ms. */
+  rccbMs?: string;
+}
+
 export interface SiteStage {
   /** Template stage id plus floor where repeated, e.g. "slab-concrete@1". */
   id: string;
@@ -54,6 +69,7 @@ export interface SiteStage {
   note?: string;
   overrides?: StageOverride[];
   cubeResults?: CubeResults;
+  testRecord?: StageTestRecord;
 }
 
 export interface SiteWorker {

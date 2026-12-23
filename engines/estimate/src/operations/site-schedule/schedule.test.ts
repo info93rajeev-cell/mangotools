@@ -12,13 +12,14 @@ const source = existsSync(file) ? file : 'node_modules/site-stage-template.yaml'
 it.skipIf(!existsSync(source))('mirrors the stage YAML without UI text', () => {
   const data: { stages: Stage[] } = parse(readFileSync(source, 'utf8'));
   expect(stages).toEqual(
-    data.stages.map(({ id, phase, each, days, after, hold = false }) => ({
+    data.stages.map(({ id, phase, each, days, after, hold = false, tradePlan }) => ({
       id,
       phase,
       each,
       days,
       after,
       hold,
+      ...(tradePlan ? { tradePlan } : {}),
     })),
   );
 });
@@ -186,4 +187,20 @@ it('keeps ground-floor props until the slab above has had its full wait', async 
   expect(find(p, 'prop-removal@1')?.baselineStart).toBe(upperCast + 14);
   const single = await plan({ storeys: 1, propsStayForSlabAbove: true });
   expect(find(single, 'prop-removal@0')?.baselineStart).toBe(121);
+});
+
+it('adds the wiring stage and its order only to a plan that asks for it', async () => {
+  const old = await plan({ storeys: 2 });
+  const p = await plan({ storeys: 2, tradePlan: true });
+  const at = (rows: typeof p, id: string) => rows.items.find((i) => i.id === id);
+  expect(at(old, 'wiring@0')).toBeUndefined();
+  expect(at(old, 'outside-works')?.hold).toBe(false);
+  expect(p.items).toHaveLength(old.items.length + 2);
+  const plasterEnd = at(p, 'inside-plaster@0')?.baselineFinish ?? 0;
+  expect(at(p, 'wiring@0')).toMatchObject({ hold: true, baselineStart: plasterEnd + 7 });
+  expect(at(p, 'inside-paint@0')?.waitingFor).toContain('wiring@0');
+  expect(at(p, 'roof-waterproofing')?.waitingFor).toEqual(['prop-removal@1', 'brickwork@1']);
+  expect(at(p, 'roof-waterproofing')?.baselineStart).toBe(at(p, 'brickwork@1')?.baselineFinish);
+  expect(at(p, 'fittings@0')?.waitingFor).toContain('outside-works');
+  expect([at(p, 'backfill')?.hold, at(p, 'outside-works')?.hold]).toEqual([true, true]);
 });

@@ -24,6 +24,7 @@ import {
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
+import { RoomWork } from './RoomWork.tsx';
 import { buildWorkSlipData } from './workSlip.ts';
 
 export interface ModelProgressViewProps {
@@ -69,6 +70,7 @@ function ModelContentGrid(props: {
           lang={lang}
           role={role}
           notice={props.notice}
+          floorsFrom={props.zone === 'all' ? model.parts : undefined}
           onSelectPart={props.onSelect}
         />
       ) : (
@@ -192,6 +194,7 @@ function ModelWorkSlipPortal(props: {
   return (
     <ModelWorkSlip
       slip={slip}
+      startTrade={s.trade}
       workers={props.workers}
       imageDataUrl={s.slipImage}
       lang={lang}
@@ -247,6 +250,9 @@ function ModelActiveContent(
         onRoom={s.setRoomId}
         onTrade={s.setTrade}
       />
+      {!props.showList && filteredParts.some((part) => !part.boxes.length) && (
+        <p class={css.soft}>{modelText(ms.somePositionsMissing, lang)}</p>
+      )}
       <ModelContentGrid
         showList={props.showList}
         notice={props.notice}
@@ -343,23 +349,33 @@ export function ModelProgressView(props: ModelProgressViewProps) {
     s.trade,
     model?.parts.length,
   ]);
+  const storeys = project.site?.plan?.storeys;
+  const roomWork = { lang, model, update: onUpdateProject, storeys };
   if (!model?.parts.length) {
-    return <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />;
+    return (
+      <>
+        <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />
+        <RoomWork {...roomWork} open />
+      </>
+    );
   }
   return (
-    <ModelActiveBody
-      projectName={project.name}
-      workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
-      model={model}
-      visibleParts={visibleParts}
-      filteredParts={filteredParts}
-      state={s}
-      lang={lang}
-      role={role}
-      busy={busy}
-      isSample={project.id.startsWith('sample-')}
-      guards={guards}
-      onUpdateProject={onUpdateProject}
-    />
+    <>
+      <ModelActiveBody
+        projectName={project.name}
+        workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
+        model={model}
+        visibleParts={visibleParts}
+        filteredParts={filteredParts}
+        state={s}
+        lang={lang}
+        role={role}
+        busy={busy}
+        isSample={project.id.startsWith('sample-')}
+        guards={guards}
+        onUpdateProject={onUpdateProject}
+      />
+      <RoomWork {...roomWork} />
+    </>
   );
 }

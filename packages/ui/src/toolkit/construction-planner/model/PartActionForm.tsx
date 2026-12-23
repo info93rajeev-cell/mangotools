@@ -7,51 +7,12 @@ import { todayIsoDate } from './modelActions.ts';
 import { GUARD_TEXTS } from './modelGuardStrings.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
+import { PartOverrideFields } from './PartOverrideFields.tsx';
+import { PartTestFields } from './PartTestFields.tsx';
+import { partTestStrings as ts } from './partTestStrings.ts';
+import { EMPTY_TEST, isStepDateWrong, nextTest, readTest } from './partTests.ts';
 import { photoError, photoText } from './photoStrings.ts';
 import { PhotoPicker, usePhotoDraft } from './StepPhotos.tsx';
-
-function PartOverrideFields(props: {
-  lang: SiteLanguage;
-  overrideOn: boolean;
-  overrideName: string;
-  overrideReason: string;
-  onToggle: (v: boolean) => void;
-  onName: (v: string) => void;
-  onReason: (v: string) => void;
-}) {
-  const { lang, overrideOn, overrideName, overrideReason, onToggle, onName, onReason } = props;
-  return (
-    <div class={css.overrideBox}>
-      <strong>{modelText(ms.overrideTitle, lang)}</strong>
-      <label class={css.checkboxRow}>
-        <input
-          type="checkbox"
-          checked={overrideOn}
-          onChange={(e) => onToggle(e.currentTarget.checked)}
-        />
-        <span>{modelText(ms.overrideCheckbox, lang)}</span>
-      </label>
-      {overrideOn && (
-        <>
-          <input
-            class={css.input}
-            type="text"
-            placeholder={modelText(ms.overrideNameLabel, lang)}
-            value={overrideName}
-            onInput={(e) => onName(e.currentTarget.value)}
-          />
-          <input
-            class={css.input}
-            type="text"
-            placeholder={modelText(ms.overrideReasonLabel, lang)}
-            value={overrideReason}
-            onInput={(e) => onReason(e.currentTarget.value)}
-          />
-        </>
-      )}
-    </div>
-  );
-}
 
 function PartFormButtons(props: {
   part: BuildPart;
@@ -73,7 +34,7 @@ function PartFormButtons(props: {
         disabled={busy || !part.confirmed || doneCount >= steps.length}
       >
         {nextStepKey
-          ? `${modelText(ms.recordPrefix, lang)}${modelStepLabel(nextStepKey, role, lang)}`
+          ? `${modelText(ms.recordPrefix, lang)}${modelStepLabel(nextStepKey, role, lang, part.kind)}`
           : modelText(ms.allDone, lang)}
       </button>
       <button
@@ -102,6 +63,9 @@ function PartMetaInputs(props: {
   date: string;
   by: string;
   note: string;
+  /** The day of the step before, which this one cannot come before. */
+  minDate: string | undefined;
+  isTest: boolean;
   onDate: (v: string) => void;
   onBy: (v: string) => void;
   onNote: (v: string) => void;
@@ -116,11 +80,13 @@ function PartMetaInputs(props: {
             class={css.input}
             type="date"
             value={date}
+            min={props.minDate}
+            max={todayIsoDate()}
             onInput={(e) => onDate(e.currentTarget.value)}
           />
         </label>
         <label class={css.fieldLabel}>
-          {modelText(ms.whoLabel, lang)}
+          {modelText(props.isTest ? ts.whoTested : ms.whoLabel, lang)}
           <input
             class={css.input}
             type="text"
@@ -152,6 +118,12 @@ interface StepProps {
   guardBlocked: boolean;
   hardLock: boolean;
   onRecord: ModelPartPanelProps['onRecordStep'];
+  onFailedTest: (entry: {
+    reason: string;
+    date: string;
+    by: string;
+    photos?: string[];
+  }) => Promise<void>;
   onUndo: ModelPartPanelProps['onUndo'];
   onToggleTomorrow: ModelPartPanelProps['onToggleTomorrow'];
   onWarn: (msg: string) => void;
@@ -166,137 +138,154 @@ function curedTooSoon(part: BuildPart, date: string): boolean {
   const pour = part.log.at(-1)?.date;
   return steps[part.log.length] === 'cured' && !!pour && calendarDaysBetween(pour, date) < 7;
 }
+
+interface Override {
+  on: boolean;
+  name: string;
+  reason: string;
+}
+
+/** The first thing that keeps this step from being saved, in plain words. */
+function stepProblem(props: StepProps, date: string, by: string, override: Override) {
+  const { part, lang, role, guardBlocked, hardLock } = props;
+  const mayOverride = guardBlocked && !hardLock && role === 'engineer';
+  if (guardBlocked && !(mayOverride && override.on))
+    return `${modelText(ms.guardBlockedPrefix, lang)}${props.guardMessage}`;
+  if (guardBlocked && (!override.name.trim() || !override.reason.trim()))
+    return modelText(ms.overrideMissingFields, lang);
+  if (isStepDateWrong(part, date, todayIsoDate())) return modelText(ms.dateWrong, lang);
+  if (curedTooSoon(part, date)) return modelText(GUARD_TEXTS['curing-days'], lang);
+  return nextTest(part) && !by.trim() ? ts.askTester[lang] : '';
+}
+
+/** The test answers of this step. A failed test is saved as a fault and never as a step. */
+function useStepTest({ part, lang, role }: StepProps) {
+  const [draft, setDraft] = useState(EMPTY_TEST);
+  const kind = unavailable(part) ? null : nextTest(part);
+  const reading = kind ? readTest(kind, draft, lang, role) : null;
+  const problem =
+    reading?.state === 'missing'
+      ? ts.askResult[lang]
+      : reading?.state === 'badNumber'
+        ? ts.badNumber[lang]
+        : '';
+  return { draft, setDraft, clear: () => setDraft(EMPTY_TEST), kind, reading, problem };
+}
+
+const NO_OVERRIDE: Override = { on: false, name: '', reason: '' };
+
 function useStepForm(props: StepProps) {
-  const { part, lang, role, busy, guardBlocked, hardLock, onWarn, guardMessage } = props;
+  const { part, lang, role, busy, guardBlocked, hardLock, onWarn } = props;
   const draft = usePhotoDraft();
+  const test = useStepTest(props);
   const [saving, setSaving] = useState(false);
   const [date, setDate] = useState(() => todayIsoDate());
   const [by, setBy] = useState('');
   const [note, setNote] = useState('');
-  const [overrideOn, setOverrideOn] = useState(false);
-  const [overrideName, setOverrideName] = useState('');
-  const [overrideReason, setOverrideReason] = useState('');
+  const [override, setOverride] = useState(NO_OVERRIDE);
   // The form is keyed by part. Clear override inputs only after the write succeeds.
-  function resetOverride() {
-    setOverrideOn(false);
-    setOverrideReason('');
-  }
-  const canOverride = guardBlocked && !hardLock && role === 'engineer' && part.confirmed;
-  const disabled = busy || saving || draft.reading || unavailable(part);
-  const blocked = guardBlocked && !(canOverride && overrideOn);
-  const missing = guardBlocked && (!overrideName.trim() || !overrideReason.trim());
-  const photos = draft.photos.length ? { photos: draft.photos } : {};
-  const submit = async (e: Event) => {
-    e.preventDefault();
-    if (disabled) return;
-    if (blocked) return onWarn(`${modelText(ms.guardBlockedPrefix, lang)}${guardMessage}`);
-    if (missing) return onWarn(modelText(ms.overrideMissingFields, lang));
-    if (curedTooSoon(part, date)) return onWarn(modelText(GUARD_TEXTS['curing-days'], lang));
-    const allowedBy = guardBlocked
-      ? { name: overrideName.trim(), reason: overrideReason.trim() }
-      : undefined;
-    setSaving(true);
-    onWarn('');
-    try {
+  const resetOverride = () => setOverride((o) => ({ ...o, on: false, reason: '' }));
+
+  const save = async () => {
+    const day = date || todayIsoDate();
+    const photos = draft.photos.length ? { photos: draft.photos } : {};
+    const { reading } = test;
+    if (reading?.state === 'failed') {
+      await props.onFailedTest({ reason: reading.reason, date: day, by, ...photos });
+      onWarn(ts.savedFault[lang]);
+    } else {
+      const allowedBy = { name: override.name.trim(), reason: override.reason.trim() };
       await props.onRecord({
         partId: part.id,
-        date: date || todayIsoDate(),
+        date: day,
         by,
         note,
-        allowedBy,
+        allowedBy: guardBlocked ? allowedBy : undefined,
+        ...(reading?.state === 'passed' ? { test: reading.result } : {}),
         ...photos,
       });
       setNote('');
-      draft.clear();
-      resetOverride();
+    }
+    test.clear();
+    draft.clear();
+    resetOverride();
+  };
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    if (busy || saving || draft.reading || unavailable(part)) return;
+    const problem = stepProblem(props, date, by, override) || test.problem;
+    if (problem) return onWarn(problem);
+    setSaving(true);
+    onWarn('');
+    try {
+      await save();
     } catch (error) {
       onWarn(photoError(error, lang));
     } finally {
       setSaving(false);
     }
   };
+  const canOverride = guardBlocked && !hardLock && role === 'engineer' && part.confirmed;
   return {
-    submit,
-    resetOverride,
-    date,
-    by,
-    note,
-    setDate,
-    setBy,
-    setNote,
-    overrideOn,
-    overrideName,
-    overrideReason,
-    setOverrideOn,
-    setOverrideName,
-    setOverrideReason,
-    canOverride,
-    draft,
-    saving,
+    ...{ submit, resetOverride, date, by, note, setDate, setBy, setNote, saving },
+    ...{ override, setOverride, canOverride, draft, test },
   };
 }
+
 export function PartActionForm(props: StepProps) {
   const { part, lang, role, busy, onWarn } = props;
-  const {
-    submit,
-    resetOverride,
-    date,
-    by,
-    note,
-    setDate,
-    setBy,
-    setNote,
-    overrideOn,
-    overrideName,
-    overrideReason,
-    setOverrideOn,
-    setOverrideName,
-    setOverrideReason,
-    canOverride,
-    draft,
-    saving,
-  } = useStepForm(props);
+  const f = useStepForm(props);
+  const undo = async (id: string) => {
+    const last = part.log.at(-1);
+    if (last?.photos?.length && !window.confirm(photoText('undo', lang))) return;
+    try {
+      await props.onUndo(id, last?.id);
+      onWarn('');
+      f.resetOverride();
+    } catch (error) {
+      onWarn(photoError(error, lang));
+    }
+  };
   return (
-    <form class={css.form} onSubmit={(e) => void submit(e)}>
+    <form class={css.form} onSubmit={(e) => void f.submit(e)}>
       <PartMetaInputs
         lang={lang}
-        date={date}
-        by={by}
-        note={note}
-        onDate={setDate}
-        onBy={setBy}
-        onNote={setNote}
+        date={f.date}
+        by={f.by}
+        note={f.note}
+        minDate={part.log.at(-1)?.date}
+        isTest={f.test.kind !== null}
+        onDate={f.setDate}
+        onBy={f.setBy}
+        onNote={f.setNote}
       />
-      {part.confirmed && part.log.length < BUILD_PART_STEPS[part.kind].length && (
-        <PhotoPicker lang={lang} draft={draft} busy={busy || saving} />
+      {f.test.kind && (
+        <PartTestFields
+          kind={f.test.kind}
+          draft={f.test.draft}
+          lang={lang}
+          role={role}
+          onChange={f.test.setDraft}
+        />
       )}
-      {canOverride && (
+      {!unavailable(part) && <PhotoPicker lang={lang} draft={f.draft} busy={busy || f.saving} />}
+      {f.canOverride && (
         <PartOverrideFields
           lang={lang}
-          overrideOn={overrideOn}
-          overrideName={overrideName}
-          overrideReason={overrideReason}
-          onToggle={setOverrideOn}
-          onName={setOverrideName}
-          onReason={setOverrideReason}
+          overrideOn={f.override.on}
+          overrideName={f.override.name}
+          overrideReason={f.override.reason}
+          onToggle={(on) => f.setOverride({ ...f.override, on })}
+          onName={(name) => f.setOverride({ ...f.override, name })}
+          onReason={(reason) => f.setOverride({ ...f.override, reason })}
         />
       )}
       <PartFormButtons
         part={part}
         lang={lang}
         role={role}
-        busy={busy || draft.reading || saving}
-        onUndo={async (id) => {
-          const last = part.log.at(-1);
-          if (last?.photos?.length && !window.confirm(photoText('undo', lang))) return;
-          try {
-            await props.onUndo(id, last?.id);
-            onWarn('');
-            resetOverride();
-          } catch (error) {
-            onWarn(photoError(error, lang));
-          }
-        }}
+        busy={busy || f.draft.reading || f.saving}
+        onUndo={undo}
         onToggleTomorrow={props.onToggleTomorrow}
       />
     </form>

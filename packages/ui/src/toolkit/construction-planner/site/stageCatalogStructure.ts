@@ -48,9 +48,16 @@ export const STAGE_CATALOG_STRUCTURE: readonly StageTemplateMeta[] = [
         en: 'Cover blocks and top-steel chairs are in place',
       },
       {
-        id: 'conduits',
-        hi: 'पंखे के बॉक्स, बिजली पाइप और प्लंबिंग की जगह लगी है',
-        en: 'Fan boxes, conduits and plumbing sleeves are fixed',
+        id: 'slab-electric',
+        added: true,
+        hi: 'पंखे के हुक वाले बॉक्स और लाइट के बॉक्स नक्शे से गिने, पाइप सरिये से बँधी है और मुँह बंद हैं',
+        en: 'Fan hook boxes and light boxes are counted against the plan, pipes are tied to the steel and their ends are closed',
+      },
+      {
+        id: 'slab-plumbing',
+        added: true,
+        hi: 'बाथरूम की नीची छत और पाइप के छेद ढलाई से पहले सही जगह हैं',
+        en: 'The lowered bathroom slab and the pipe openings are in the right place before the pour',
       },
       {
         id: 'stair-steel',

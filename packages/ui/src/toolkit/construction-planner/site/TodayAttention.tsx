@@ -5,6 +5,7 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { formatIsoDate } from '../model/modelActions.ts';
 import { partFaultStrings as fs } from '../model/partFaultStrings.ts';
 import { activeFaultSummary } from '../model/partFaults.ts';
+import { partTitle } from '../model/partLabels.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { needsBackupReminder } from './backupReminder.ts';
 import { choiceName } from './ChoicesPanel.tsx';
@@ -63,7 +64,7 @@ function FaultNotice({ project, lang, onOpenTab }: AttentionProps) {
       action={fs.openModelBtn[lang]}
       onAction={() => onOpenTab('model-3d')}
     >
-      {part ? `${part.mark} · ` : ''}
+      {part ? `${partTitle(part, project.buildModel?.rooms ?? [], lang)} · ` : ''}
       {oldest.description}
       {oldestDate ? ` (${formatIsoDate(oldestDate)})` : ''}
     </Notice>

@@ -182,34 +182,48 @@ export function createSampleDrawingBytes(): Map<string, ArrayBuffer> {
   return map;
 }
 
+/** Finished stages with their dates. The 3D sample never shows work ahead of these. */
+const SAMPLE_DONE: Readonly<Record<string, readonly [start: string, finish: string]>> = {
+  design: ['2026-11-15', '2026-11-20'],
+  approvals: ['2026-11-15', '2026-11-20'],
+  'site-setup': ['2026-11-15', '2026-11-20'],
+  layout: ['2026-11-15', '2026-11-20'],
+  excavation: ['2026-11-15', '2026-11-20'],
+  pcc: ['2026-11-15', '2026-11-20'],
+  footing: ['2026-11-15', '2026-11-20'],
+  plinth: ['2026-11-21', '2026-11-24'],
+  backfill: ['2026-11-25', '2026-11-27'],
+  'columns@0': ['2026-11-27', '2026-11-29'],
+  'slab-steel@0': ['2026-11-30', '2026-12-02'],
+  'slab-concrete@0': ['2026-12-03', '2026-12-03'],
+  'prop-removal@0': ['2026-12-18', '2026-12-18'],
+  'brickwork@0': ['2026-12-19', '2026-12-22'],
+};
+const SAMPLE_RUNNING: Readonly<Record<string, readonly [start: string, percent: number]>> = {
+  'columns@1': ['2026-12-20', 65],
+  'services@0': ['2026-12-23', 30],
+};
+
 export function createSampleStages(): SiteStage[] {
-  const doneIds = new Set([
-    'design',
-    'approvals',
-    'site-setup',
-    'layout',
-    'excavation',
-    'pcc',
-    'footing',
-  ]);
-  const partial: Record<string, number> = {
-    'columns@0': 65,
-  };
   return createSiteStages(4).map((stage) => {
-    if (doneIds.has(stage.id)) {
+    const done = SAMPLE_DONE[stage.id];
+    if (done) {
       return {
         ...stage,
         status: 'done',
         progressPercent: 100,
-        actualStart: '2026-11-15',
-        actualFinish: '2026-11-20',
+        actualStart: done[0],
+        actualFinish: done[1],
       };
     }
-    const pct = partial[stage.id];
-    if (pct !== undefined) {
-      return { ...stage, status: 'in-progress', progressPercent: pct, actualStart: '2026-11-18' };
-    }
-    return stage;
+    const running = SAMPLE_RUNNING[stage.id];
+    if (!running) return stage;
+    return {
+      ...stage,
+      status: 'in-progress',
+      progressPercent: running[1],
+      actualStart: running[0],
+    };
   });
 }
 
@@ -224,19 +238,19 @@ export function createSampleMemberLinks(): MemberSiteLink[] {
     {
       memberId: 'c3-column-cage',
       marks: SAMPLE_PLAN_MARKS['c3-column-cage'] ?? [],
-      stageId: 'columns@0',
-      done: [{ id: 'sample-done-c3-1', date: '2026-11-22', count: 14 }],
+      stageId: 'columns@1',
+      done: [{ id: 'sample-done-c3-1', date: '2026-12-21', count: 14 }],
     },
     {
       memberId: 'b7-beam-design',
       marks: SAMPLE_PLAN_MARKS['b7-beam-design'] ?? [],
-      stageId: 'slab-steel@0',
-      done: [{ id: 'sample-done-b7-1', date: '2026-11-25', count: 12 }],
+      stageId: 'slab-steel@1',
+      done: [{ id: 'sample-done-b7-1', date: '2026-12-22', count: 12 }],
     },
     {
       memberId: 's2-slab-zone',
       marks: SAMPLE_PLAN_MARKS['s2-slab-zone'] ?? [],
-      stageId: 'slab-steel@0',
+      stageId: 'slab-steel@1',
       done: [],
     },
   ];

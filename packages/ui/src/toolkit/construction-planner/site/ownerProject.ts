@@ -13,6 +13,7 @@ import { projectOverview } from '../projectModel.ts';
 import type { OwnerWizardResult } from './OwnerSetupWizard.tsx';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { createSiteStages, storeyCode } from './stageBuilder.ts';
+import { hasTradePlan } from './stageChecks.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 function stageHasRecords(stage: SiteStage, site: SiteManagement): boolean {
@@ -43,7 +44,7 @@ export function syncStagesForStoreys(
   lang: SiteLanguage = 'en',
 ): SiteStage[] {
   const existingById = new Map(existingSite.stages.map((stage) => [stage.id, stage]));
-  const targetStages = createSiteStages(nextStoreys);
+  const targetStages = createSiteStages(nextStoreys, hasTradePlan(existingSite.stages));
   const targetIds = new Set(targetStages.map((stage) => stage.id));
   const blockedDrops = existingSite.stages.filter(
     (stage) => !targetIds.has(stage.id) && stageHasRecords(stage, existingSite),

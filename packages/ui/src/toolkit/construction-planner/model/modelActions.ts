@@ -5,11 +5,11 @@ import {
   type BuildPart,
   type BuildRoom,
   type BuildTrade,
+  type PartTestResult,
   type SiteRole,
 } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import {
-  MODEL_KIND_LABELS,
   MODEL_TRADE_LABELS,
   type ModelZone,
   modelStepLabel,
@@ -17,7 +17,9 @@ import {
   PLANNED_DAY_LABELS,
   zoneLabel,
 } from './modelStrings.ts';
-import { roomName } from './roomNames.ts';
+import { partTitle, shortRoomName } from './partLabels.ts';
+
+export { getPartDisplayName, shortRoomName } from './partLabels.ts';
 
 export const TRADE_ORDER: readonly BuildTrade[] = [
   'structure',
@@ -54,41 +56,12 @@ export function filterVisibleParts(
   );
 }
 
-export function shortRoomName(
-  rooms: BuildRoom[],
-  roomId: string | undefined,
-  lang: SiteLanguage,
-): string {
-  if (!roomId) return '';
-  const room = rooms.find((r) => r.id === roomId);
-  return room ? roomName(room, lang) : '';
-}
-
-export function getPartDisplayName(
-  part: BuildPart,
-  rooms: BuildRoom[],
-  lang: SiteLanguage,
-): string {
-  const kindLabel = modelText(MODEL_KIND_LABELS[part.kind], lang);
-  const first = shortRoomName(rooms, part.roomIds[0], lang);
-  if (part.kind === 'wall' && part.roomIds.length > 1) {
-    const second = shortRoomName(rooms, part.roomIds[1], lang);
-    return lang === 'hi' ? `${first} और ${second} की दीवार` : `Wall: ${first} / ${second}`;
-  }
-  // A slab over several rooms belongs to none of them alone.
-  const shared = part.kind === 'slab' && part.roomIds.length > 1;
-  const hasRoomContext = Boolean(first) && !shared && part.mark !== 'DB';
-  if (hasRoomContext && part.kind !== 'footing' && part.kind !== 'column' && part.kind !== 'beam') {
-    return `${first}: ${kindLabel}`;
-  }
-  return kindLabel;
-}
-
 export function recordPartStep(
   model: BuildModel,
   partId: string,
   entry: {
     photos?: string[];
+    test?: PartTestResult;
     date: string;
     by?: string;
     note?: string;
@@ -114,6 +87,7 @@ export function recordPartStep(
         date: entry.date,
         ...(cleanBy ? { by: cleanBy } : {}),
         ...(cleanNote ? { note: cleanNote } : {}),
+        ...(entry.test ? { test: entry.test } : {}),
         ...(entry.allowedBy ? { allowedBy: entry.allowedBy } : {}),
       };
       return { ...part, plannedFor: undefined, log: [...part.log, logEntry] };
@@ -237,15 +211,15 @@ export function buildSectionReportText(opts: {
     .join(', ');
   const recent = getRecentWork(parts)
     .map((item) => {
-      const label = `${getPartDisplayName(item.part, rooms, lang)} (${item.part.mark})`;
-      const step = modelStepLabel(item.stepKey, role, lang);
+      const label = partTitle(item.part, rooms, lang);
+      const step = modelStepLabel(item.stepKey, role, lang, item.part.kind);
       return `✓ ${formatIsoDate(item.date)} ${label}: ${step}${item.note ? ` (${item.note})` : ''}`;
     })
     .join('\n');
   const tomorrow = getPlannedWork(parts)
     .map((p) => {
-      const label = `${getPartDisplayName(p, rooms, lang)} (${p.mark})`;
-      const step = modelStepLabel(BUILD_PART_STEPS[p.kind][p.log.length] ?? '', role, lang);
+      const label = partTitle(p, rooms, lang);
+      const step = modelStepLabel(BUILD_PART_STEPS[p.kind][p.log.length] ?? '', role, lang, p.kind);
       return `• ${plannedDayText(p.plannedFor ?? '', lang)}: ${label}: ${step}`;
     })
     .join('\n');

@@ -85,3 +85,19 @@
   top: 0;
   background: var(--color-surface);
 }
+
+.warn {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  font-size: 0.875rem;
+  border-inline-start: 3px solid var(--color-warning-border, #d97706);
+  background: var(--color-surface-subtle);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block: 4px 12px;
+  font-size: 0.875rem;
+}

@@ -1,18 +1,13 @@
 import {
   BUILD_PART_STEPS,
+  BUILD_PART_TRADE,
   type BuildPart,
   type BuildRoom,
   type BuildTrade,
   type PartFault,
 } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
-import {
-  formatIsoDate,
-  getPartDisplayName,
-  plannedDayText,
-  shortRoomName,
-  todayIsoDate,
-} from './modelActions.ts';
+import { formatIsoDate, plannedDayText, shortRoomName, todayIsoDate } from './modelActions.ts';
 import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import {
   MODEL_TRADE_LABELS,
@@ -23,20 +18,35 @@ import {
   zoneLabel,
 } from './modelStrings.ts';
 import { faultStatusText, partFaultStrings as fs } from './partFaultStrings.ts';
+import { partTitle, slipFacts } from './partLabels.ts';
 import { workSlipStrings as ws } from './workSlipStrings.ts';
 
 export interface WorkSlipFault {
   id: string;
+  partId: string;
   mark: string;
   description: string;
   status: string;
   dueDate?: string;
 }
 
+/** Whose work it is, as people say it on site. Frame work belongs to none of these. */
+export type SlipTrade =
+  | 'electric'
+  | 'water'
+  | 'masonry'
+  | 'plaster'
+  | 'tile'
+  | 'paint'
+  | 'doors'
+  | 'frame';
+
 export interface WorkSlipItem {
   id: string;
-  mark: string;
   name: string;
+  /** Wire, breaker, pipe and slope. Says so when the size is not written. */
+  facts: string;
+  slipTrade: SlipTrade;
   nextStep: string;
   blockedBy: string;
   stepsDone: number;
@@ -57,7 +67,19 @@ export interface WorkSlipData {
   done: WorkSlipItem[];
   running: WorkSlipItem[];
   tomorrow: WorkSlipItem[];
+  notStarted: WorkSlipItem[];
   openFaults: WorkSlipFault[];
+}
+
+function slipTradeOf(part: BuildPart, stepKey: string): SlipTrade {
+  const trade = BUILD_PART_TRADE[part.kind];
+  if (trade === 'electrical') return 'electric';
+  if (trade === 'plumbing') return 'water';
+  if (trade === 'openings') return 'doors';
+  if (part.kind === 'floor') return 'tile';
+  if (part.kind !== 'wall') return 'frame';
+  if (stepKey === 'plaster' || stepKey === 'paint') return stepKey;
+  return 'masonry';
 }
 
 function toSlipItem(
@@ -67,6 +89,7 @@ function toSlipItem(
   guards: PartGuards,
   lang: SiteLanguage,
   today: string,
+  floorsFrom: readonly BuildPart[] | undefined,
 ): WorkSlipItem {
   const steps = BUILD_PART_STEPS[part.kind];
   const stepsDone = part.log.length;
@@ -77,10 +100,11 @@ function toSlipItem(
       : { blocked: false, message: '', note: '', hardLock: false };
   return {
     id: part.id,
-    mark: part.mark,
-    name: getPartDisplayName(part, rooms, lang),
+    name: partTitle(part, rooms, lang, floorsFrom),
+    facts: slipFacts(part, lang),
+    slipTrade: slipTradeOf(part, nextStepKey ?? ''),
     nextStep: nextStepKey
-      ? modelStepLabel(nextStepKey, 'owner', lang)
+      ? modelStepLabel(nextStepKey, 'owner', lang, part.kind)
       : modelText(ms.allDone, lang),
     blockedBy: guard.message,
     stepsDone,
@@ -91,6 +115,9 @@ function toSlipItem(
       : '',
   };
 }
+
+const faultPlace = (part: BuildPart | undefined, rooms: BuildRoom[], lang: SiteLanguage) =>
+  part ? partTitle(part, rooms, lang) : '';
 
 export function buildWorkSlipData(opts: {
   projectName: string;
@@ -117,16 +144,21 @@ export function buildWorkSlipData(opts: {
   const done: WorkSlipItem[] = [];
   const running: WorkSlipItem[] = [];
   const tomorrow: WorkSlipItem[] = [];
+  const notStarted: WorkSlipItem[] = [];
+  // On a slip for the whole house every line also names its floor.
+  const floorsFrom = zone === 'all' ? allParts : undefined;
 
   for (const part of filteredParts) {
     const stepsTotal = BUILD_PART_STEPS[part.kind].length;
-    const item = toSlipItem(part, allParts, rooms, guards, lang, date);
+    const item = toSlipItem(part, allParts, rooms, guards, lang, date, floorsFrom);
     if (part.log.length >= stepsTotal) {
       done.push(item);
     } else if (part.plannedFor) {
       tomorrow.push(item);
     } else if (part.log.length > 0) {
       running.push(item);
+    } else if (part.confirmed) {
+      notStarted.push(item);
     }
   }
 
@@ -135,7 +167,8 @@ export function buildWorkSlipData(opts: {
     .filter((f) => f.status !== 'closed' && partById.has(f.partId))
     .map((f) => ({
       id: f.id,
-      mark: partById.get(f.partId)?.mark ?? '',
+      partId: f.partId,
+      mark: faultPlace(partById.get(f.partId), rooms, lang),
       description: f.description,
       status: faultStatusText(f.status, lang),
       ...(f.dueDate ? { dueDate: f.dueDate } : {}),
@@ -150,6 +183,7 @@ export function buildWorkSlipData(opts: {
     done,
     running,
     tomorrow,
+    notStarted,
     openFaults,
   };
 }
@@ -162,7 +196,8 @@ function formatSlipList(
   if (!items.length) return `${heading}:\n- ${modelText(ws.emptyList, lang)}`;
   const lines = items.map((item) => {
     const when = item.planned ? `[${item.planned}] ` : '';
-    const base = `• ${when}${item.name} (${item.mark}) — ${item.nextStep}`;
+    const facts = item.facts ? `\n  ${item.facts}` : '';
+    const base = `• ${when}${item.name}: ${item.nextStep}${facts}`;
     const blocked = item.blockedBy
       ? `\n  ${modelText(ws.mustFinishFirstLabel, lang)}: ${item.blockedBy}`
       : '';
@@ -171,16 +206,45 @@ function formatSlipList(
   return `${heading}:\n${lines.join('\n')}`;
 }
 
+export interface SlipChoice {
+  /** Empty until chosen, "all" for the full list. */
+  trade: '' | 'all' | SlipTrade;
+  stepKey: string;
+  worker: string;
+  /** Undefined: show work not started only when nothing else is on the slip. */
+  withNotStarted?: boolean | undefined;
+}
+
+const keepFor = (choice: SlipChoice) => (item: WorkSlipItem) =>
+  (choice.trade === '' || choice.trade === 'all' || item.slipTrade === choice.trade) &&
+  (!choice.stepKey || item.stepKey === choice.stepKey);
+
 /** Only one worker's kind of work, with the worker's name on it. Finished work stays a count. */
-export function slipFor(slip: WorkSlipData, stepKey: string, worker: string): WorkSlipData {
-  const keep = (item: WorkSlipItem) => !stepKey || item.stepKey === stepKey;
+export function slipFor(slip: WorkSlipData, choice: SlipChoice): WorkSlipData {
+  const keep = keepFor(choice);
+  const running = slip.running.filter(keep);
+  const tomorrow = slip.tomorrow.filter(keep);
+  const waiting = slip.notStarted.filter(keep);
+  const show = choice.withNotStarted ?? running.length + tomorrow.length === 0;
+  const done = slip.done.filter(keepFor({ ...choice, stepKey: '' }));
+  const notStarted = show ? waiting : [];
+  // A fault on somebody else's work does not belong on this slip.
+  const onSlip = new Set([...running, ...tomorrow, ...waiting, ...done].map((item) => item.id));
   return {
     ...slip,
-    worker: worker.trim(),
-    running: slip.running.filter(keep),
-    tomorrow: slip.tomorrow.filter(keep),
+    worker: choice.worker.trim(),
+    done,
+    running,
+    tomorrow,
+    notStarted,
+    openFaults: slip.openFaults.filter((fault) => onSlip.has(fault.partId)),
   };
 }
+
+export const hasElectricWork = (slip: WorkSlipData) =>
+  [...slip.running, ...slip.tomorrow, ...slip.notStarted].some(
+    (item) => item.slipTrade === 'electric',
+  );
 
 export function buildWorkSlipText(slip: WorkSlipData, lang: SiteLanguage): string {
   const header = [
@@ -188,74 +252,28 @@ export function buildWorkSlipText(slip: WorkSlipData, lang: SiteLanguage): strin
     ...(slip.worker ? [`${modelText(ws.workerLabel, lang)}: ${slip.worker}`] : []),
     `${modelText(ws.floorLabel, lang)}: ${slip.floor} · ${modelText(ws.roomLabel, lang)}: ${slip.room}`,
     `${modelText(ws.tradeLabel, lang)}: ${slip.trade} · ${modelText(ws.dateLabel, lang)}: ${formatIsoDate(slip.date)}`,
+    ...(hasElectricWork(slip) ? [`⚠ ${modelText(ws.powerOff, lang)}`] : []),
   ].join('\n');
+  const lists: [heading: string, items: WorkSlipItem[]][] = [
+    [modelText(ws.tomorrowHeading, lang), slip.tomorrow],
+    [modelText(ws.runningHeading, lang), slip.running],
+    [modelText(ws.notStartedHeading, lang), slip.notStarted],
+  ];
+  const filled = lists.filter(([, items]) => items.length > 0);
   const sections = [
-    formatSlipList(modelText(ws.tomorrowHeading, lang), slip.tomorrow, lang),
-    formatSlipList(modelText(ws.runningHeading, lang), slip.running, lang),
+    ...(filled.length ? filled : lists.slice(0, 1)).map(([heading, items]) =>
+      formatSlipList(heading, items, lang),
+    ),
     `${modelText(ws.doneHeading, lang)}: ${slip.done.length}`,
   ].join('\n\n');
-  const faultSection = slip.openFaults.length
-    ? `\n\n${fs.workSlipHeading[lang]}:\n${slip.openFaults
-        .map(
-          (f) =>
-            `• ${f.mark ? `${f.mark}: ` : ''}${f.description} (${f.status}${
-              f.dueDate ? `, ${fs.duePrefix[lang]}${formatIsoDate(f.dueDate)}` : ''
-            })`,
-        )
-        .join('\n')}`
-    : '';
-  return `${header}\n\n${sections}${faultSection}`;
+  return `${header}\n\n${sections}${faultText(slip, lang)}`;
 }
 
-function dataUrlToJpegFile(dataUrl: string, fileName: string): File | null {
-  try {
-    const [head, body] = dataUrl.split(',');
-    if (!head || !body) return null;
-    const binary = atob(body);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return new File([bytes], fileName, { type: 'image/jpeg' });
-  } catch {
-    return null;
-  }
-}
-
-export function downloadDataUrl(dataUrl: string, fileName: string): void {
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = fileName;
-  a.click();
-}
-
-export type WorkSlipShareStatus = 'shared' | 'downloaded-copied' | 'copied' | 'failed';
-
-export async function shareWorkSlip(
-  slip: WorkSlipData,
-  imageDataUrl: string | null,
-  lang: SiteLanguage,
-): Promise<WorkSlipShareStatus> {
-  const text = buildWorkSlipText(slip, lang);
-  const fileName = `work-slip-${slip.date}.jpg`;
-  const file = imageDataUrl ? dataUrlToJpegFile(imageDataUrl, fileName) : null;
-  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  if (nav?.share && file && nav.canShare?.({ files: [file] })) {
-    try {
-      await nav.share({ title: modelText(ws.title, lang), text, files: [file] });
-      return 'shared';
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return 'failed';
-    }
-  }
-  let copied = false;
-  try {
-    await nav?.clipboard?.writeText(text);
-    copied = true;
-  } catch {
-    copied = false;
-  }
-  if (imageDataUrl) {
-    downloadDataUrl(imageDataUrl, fileName);
-    return copied ? 'downloaded-copied' : 'failed';
-  }
-  return copied ? 'copied' : 'failed';
+function faultText(slip: WorkSlipData, lang: SiteLanguage): string {
+  if (!slip.openFaults.length) return '';
+  const lines = slip.openFaults.map((f) => {
+    const due = f.dueDate ? `, ${fs.duePrefix[lang]}${formatIsoDate(f.dueDate)}` : '';
+    return `• ${f.mark ? `${f.mark}: ` : ''}${f.description} (${f.status}${due})`;
+  });
+  return `\n\n${fs.workSlipHeading[lang]}:\n${lines.join('\n')}`;
 }

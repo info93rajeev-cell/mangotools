@@ -15,7 +15,8 @@ function isCalendarDate(value: string): boolean {
 export const calendarDateSchema = z.string().refine(isCalendarDate);
 const date = calendarDateSchema;
 const money = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/);
-const quantity = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
+export const quantitySchema = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
+const quantity = quantitySchema;
 const id = z.string().min(1).max(120);
 const text = z.string().max(500);
 
@@ -52,6 +53,17 @@ const stageSchema = z.strictObject({
     )
     .optional(),
   cubeResults: z.strictObject({ day7: quantity.optional(), day28: quantity.optional() }).optional(),
+  testRecord: z
+    .strictObject({
+      tester: text.optional(),
+      licence: text.optional(),
+      pressure: quantity.optional(),
+      minutes: quantity.optional(),
+      insulation: quantity.optional(),
+      earthOhm: quantity.optional(),
+      rccbMs: quantity.optional(),
+    })
+    .optional(),
 });
 
 const workerSchema = z.strictObject({

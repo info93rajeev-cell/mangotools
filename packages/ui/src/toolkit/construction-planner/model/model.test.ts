@@ -1,3 +1,4 @@
+import { BUILD_PART_STEPS } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
 import { buildModelSchema } from '../../../../../runtime/src/construction-planner/build-part-schemas.ts';
 import {
@@ -107,4 +108,32 @@ describe('CP-17 living model', () => {
     expect(text).toContain('साइट रिपोर्ट');
     expect(text).toContain('भूतल');
   });
+});
+
+it('never shows sample work in 3D ahead of a stage that has not started', async () => {
+  const { createSampleProject } = await import('../sampleData.ts');
+  const { stagePartProgress } = await import('../site/stageParts.ts');
+  const project = createSampleProject();
+  const idle = project.site?.stages.filter((stage) => stage.status === 'not-started') ?? [];
+  const steps: Record<string, string[]> = {
+    'inside-plaster': ['plaster'],
+    wiring: ['wire'],
+    flooring: ['base', 'tile'],
+    'inside-paint': ['paint'],
+    'doors-windows': ['frame', 'shutter'],
+    fittings: ['fittings-test', 'fixtures'],
+  };
+  for (const stage of idle) {
+    const pending = stagePartProgress(project, stage)?.pending ?? [];
+    const early = pending.filter((part) =>
+      part.log.some((entry) =>
+        steps[stage.templateId]?.includes(BUILD_PART_STEPS[part.kind][entry.step] ?? ''),
+      ),
+    );
+    expect(early.map((part) => part.id)).toEqual([]);
+    expect(stagePartProgress(project, stage)?.pending.length).not.toBe(0);
+  }
+  const bath = project.buildModel?.parts.filter((p) => p.kind === 'power-circuit') ?? [];
+  expect(bath.some((p) => p.facts?.name === 'Geyser')).toBe(true);
+  expect(project.buildModel?.parts.some((p) => p.kind === 'earthing')).toBe(true);
 });

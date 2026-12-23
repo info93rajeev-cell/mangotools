@@ -1,5 +1,6 @@
 import type { BiText, SiteLanguage } from './siteStrings.ts';
 import { STAGE_CATALOG_EARLY } from './stageCatalogEarly.ts';
+import { STAGE_CATALOG_FINISH } from './stageCatalogFinish.ts';
 import { STAGE_CATALOG_LATE } from './stageCatalogLate.ts';
 import { STAGE_CATALOG_STRUCTURE } from './stageCatalogStructure.ts';
 
@@ -18,8 +19,14 @@ export interface StagePhaseMeta {
   readonly budgetSharePercent: number;
 }
 
+/** Heading a check stands under when two trades share a stage. */
+export type StageCheckGroup = 'electric' | 'water' | 'cover';
+
 export interface StageCheckMeta {
   readonly id: string;
+  readonly group?: StageCheckGroup;
+  /** Came later. A stage finished before it stays finished. */
+  readonly added?: true;
   readonly hi: string;
   readonly en: string;
 }
@@ -30,6 +37,10 @@ export interface StageTemplateMeta {
   readonly each: 'once' | 'floor';
   readonly days: number;
   readonly hold?: boolean;
+  /** The hold came later, so a stage finished without an engineer's name stays finished. */
+  readonly holdAdded?: true;
+  /** Only in plans made with the wiring stage. Older plans keep the stages they have. */
+  readonly tradePlan?: true;
   readonly hi: string;
   readonly en: string;
   readonly checks: readonly StageCheckMeta[];
@@ -48,6 +59,7 @@ export const STAGE_TEMPLATES: readonly StageTemplateMeta[] = [
   ...STAGE_CATALOG_EARLY,
   ...STAGE_CATALOG_STRUCTURE,
   ...STAGE_CATALOG_LATE,
+  ...STAGE_CATALOG_FINISH,
 ];
 
 export function stageTemplateById(id: string): StageTemplateMeta | undefined {

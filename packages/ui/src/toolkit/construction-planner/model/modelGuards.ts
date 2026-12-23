@@ -13,9 +13,11 @@ import type { SiteLanguage } from '../site/siteStrings.ts';
 import { shortRoomName, todayIsoDate } from './modelActions.ts';
 import { GUARD_NOTES, GUARD_TEXTS, modelGuardStrings as gs } from './modelGuardStrings.ts';
 import { modelText } from './modelStrings.ts';
+import { partTitle } from './partLabels.ts';
 
 const OPERATION = 'estimate.site.part-guards@1';
 const PROP_STAGE = 'prop-removal@';
+const WET_STAGE = 'wet-waterproofing';
 const code = z.enum([
   'slab-deshuttered',
   'conduit-and-boxes',
@@ -25,6 +27,9 @@ const code = z.enum([
   'steel-inspection',
   'curing-days',
   'walls-built',
+  'board-and-earth',
+  'tiles-done',
+  'ponding-test',
 ]);
 const outputSchema = z.object({
   parts: z.array(
@@ -44,6 +49,7 @@ const outputSchema = z.object({
               'conduit-and-boxes',
               'columns-cast',
               'slab-deshuttered',
+              'board-and-earth',
             ]),
             roomIds: z.array(z.string()),
           }),
@@ -94,6 +100,10 @@ export async function runPartGuards(
       })),
     uninspectedPours: uninspectedPours(siteStages),
     today: todayIsoDate(),
+    tradeChecks: true,
+    openWetLevels: siteStages
+      .filter((stage) => stage.templateId === WET_STAGE && stage.status !== 'done')
+      .map((stage) => stage.floor ?? 0),
     wallsCarrySlab,
     finishedPropRemovalLevels,
   };
@@ -136,8 +146,18 @@ export function usePartGuards(project: ConstructionProject | null): PartGuards {
   return current ? answer.guards : { status: 'loading' };
 }
 
-function pendingMarks(ids: readonly string[], all: readonly BuildPart[], lang: SiteLanguage) {
-  const marks = ids.flatMap((id) => all.find((part) => part.id === id)?.mark ?? []);
+function pendingMarks(
+  ids: readonly string[],
+  all: readonly BuildPart[],
+  rooms: BuildRoom[],
+  lang: SiteLanguage,
+) {
+  const marks = ids.flatMap((id) => {
+    const part = all.find((row) => row.id === id);
+    if (!part) return [];
+    // Room work has no mark on a drawing, so it is called by its room and name.
+    return part.schematic ? partTitle(part, rooms, lang) : part.mark;
+  });
   if (!marks.length) return '';
   const more = marks.length - 3;
   const extra = more > 0 ? (lang === 'hi' ? ` और ${more}` : ` +${more} more`) : '';
@@ -171,7 +191,12 @@ export function describePartGuard(
       .map(
         (guard) =>
           modelText(GUARD_TEXTS[guard.code], lang) +
-          pendingMarks(held.find((row) => row.code === guard.code)?.partIds ?? [], allParts, lang),
+          pendingMarks(
+            held.find((row) => row.code === guard.code)?.partIds ?? [],
+            allParts,
+            rooms,
+            lang,
+          ),
       )
       .join(' · '),
     // While pipes of one room are pending, a question about the other room would only confuse.

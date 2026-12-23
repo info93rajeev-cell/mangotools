@@ -1,9 +1,12 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
+import { partTitle } from '../model/partLabels.ts';
+import { testText } from '../model/partTests.ts';
 import printCss from '../printReport.module.css';
 import { billState } from './billPayments.ts';
 import { rupees } from './contract.ts';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { testRecordText } from './StageTestRecord.tsx';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
@@ -16,9 +19,33 @@ import {
 import type { SiteLanguage } from './siteStrings.ts';
 import { storeyLabel } from './stageBuilder.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { tradeStageStrings as tt } from './tradeStageStrings.ts';
 
 function printMaterialName(name: string, lang: SiteLanguage): string {
   return MATERIAL_PRESET_LABELS[name.toLowerCase()]?.[lang] ?? name;
+}
+
+/** Every leak and wiring test that passed, with its readings: the proof for later. */
+function PrintedTests({ project, lang }: { project: ConstructionProject; lang: SiteLanguage }) {
+  const { parts = [], rooms = [] } = project.buildModel ?? {};
+  const tests = parts.flatMap((part) =>
+    part.log.flatMap((entry) => (entry.test ? [{ part, entry, test: entry.test }] : [])),
+  );
+  if (!tests.length) return null;
+  return (
+    <section>
+      <h3>{tt.testsInPrint[lang]}</h3>
+      <ul>
+        {tests.map(({ part, entry, test }) => (
+          <li key={entry.id}>
+            {formatSiteDate(entry.date, lang)} · {partTitle(part, rooms, lang, parts)}:{' '}
+            {testText(test, lang)}
+            {entry.by ? ` · ${entry.by}` : ''}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export function SitePrintSummary({
@@ -109,11 +136,13 @@ export function SitePrintSummary({
                   {stageFullName(stage, lang, site.role)}
                   {stage.actualFinish ? ` · ${formatSiteDate(stage.actualFinish, lang)}` : ''}
                   {stage.holdPointConfirmedBy ? ` · ${stage.holdPointConfirmedBy}` : ''}
+                  {stage.testRecord && <div>{testRecordText(stage, lang)}</div>}
                 </li>
               ))}
           </ul>
         </section>
       )}
+      <PrintedTests project={project} lang={lang} />
       {out && out.stock.length > 0 && (
         <section>
           <h3>{ms.stockHeading[lang]}</h3>

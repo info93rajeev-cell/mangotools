@@ -23,24 +23,6 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
       },
     },
   },
-  services: {
-    title: { hi: 'MEP first fix', en: 'MEP first fix' },
-    refs: 'IS 732, IS 2065, IS 1742',
-    checks: {
-      'points-marked': {
-        hi: 'Point layout, circuit और outlet height MEP ड्रॉइंग पर स्वीकृत हैं',
-        en: 'Point layout, circuits and outlet heights are approved on the MEP drawing',
-      },
-      'pressure-test': {
-        hi: 'Hydro test का pressure, अवधि और नतीजा test sheet में है',
-        en: 'Hydrostatic test pressure, duration and result are on the test sheet',
-      },
-      photos: {
-        hi: 'छिपी लाइनों की photo और as-built marking दर्ज है',
-        en: 'Photos and as-built marking of concealed runs are recorded',
-      },
-    },
-  },
   'inside-plaster': {
     title: { hi: 'आंतरिक प्लास्टर', en: 'Internal plaster' },
     refs: 'IS 1661',
@@ -80,6 +62,14 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
       'roof-pond': {
         hi: 'Ponding test की गहराई, अवधि और नतीजा दर्ज है',
         en: 'Ponding test depth, duration and result are recorded',
+      },
+      'roof-first': {
+        hi: 'सब penetrations, outlets, plinths और parapet upstand membrane से पहले पूरे हैं',
+        en: 'All penetrations, outlets, plinths and parapet upstands are complete before the membrane',
+      },
+      'outlet-gratings': {
+        hi: 'Outlet grating लगी हैं और हर downpipe का flow test दर्ज है',
+        en: 'Outlet gratings are fixed and the flow test of each downpipe is recorded',
       },
     },
   },
@@ -146,74 +136,6 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
       'cracks-filled': {
         hi: 'Crack repair, primer और coat system datasheet के अनुसार हैं',
         en: 'Crack repair, primer and coat system follow the datasheet',
-      },
-    },
-  },
-  fittings: {
-    title: { hi: 'MEP second fix और testing', en: 'MEP second fix and testing' },
-    refs: 'IS 732, IS 3043, IS 2065',
-    checks: {
-      earthing: {
-        hi: 'Earth resistance और RCCB trip test की report है',
-        en: 'Earth resistance and RCCB trip test reports are available',
-      },
-      insulation: {
-        hi: 'Insulation resistance और polarity test की report है',
-        en: 'Insulation resistance and polarity test reports are available',
-      },
-      leaks: {
-        hi: 'Fixture flow, trap seal और drainage test पास हैं',
-        en: 'Fixture flow, trap seal and drainage tests are passed',
-      },
-    },
-  },
-  'outside-works': {
-    title: {
-      hi: 'बाहरी विकास: sewer, septic, UGT और storm drain',
-      en: 'External works: sewer, septic, UGT and storm drains',
-    },
-    refs: 'IS 1742, IS 2470, IS 15797',
-    checks: {
-      'sewer-slope': {
-        hi: 'Invert level, gradient और manhole जाँचे; water-tightness test किया',
-        en: 'Invert levels, gradient and manholes are checked; water-tightness test done',
-      },
-      'rain-harvest': {
-        hi: 'Recharge structure स्वीकृत नक्शे और उपनियम के अनुसार है',
-        en: 'Recharge structure follows the sanctioned plan and bye-laws',
-      },
-      'tank-leak': {
-        hi: 'Water-retaining tanks का leakage test दर्ज है',
-        en: 'Leakage test of water-retaining tanks is recorded',
-      },
-    },
-  },
-  'final-handover': {
-    title: {
-      hi: 'Snagging, commissioning और handover',
-      en: 'Snagging, commissioning and handover',
-    },
-    refs: 'अनुबंध, NBC 2016 / contract, NBC 2016',
-    checks: {
-      'snag-list': {
-        hi: 'Snag list बंद है और re-inspection की तारीख़ दर्ज है',
-        en: 'Snag list is closed with re-inspection dates',
-      },
-      railings: {
-        hi: 'Railing और parapet की ऊँचाई व anchorage ड्रॉइंग और उपनियम के अनुसार है',
-        en: 'Height and fixing of railings and parapets follow the drawing and bye-laws',
-      },
-      completion: {
-        hi: 'Completion / occupancy certificate मिला',
-        en: 'Completion or occupancy certificate is received',
-      },
-      warranties: {
-        hi: 'As-built, test report, warranty और O&M manual सौंपे',
-        en: 'As-builts, test reports, warranties and O&M manuals are handed over',
-      },
-      'final-payment': {
-        hi: 'Final bill, retention और defect liability की तारीख़ तय है',
-        en: 'Final bill, retention and defect liability dates are settled',
       },
     },
   },

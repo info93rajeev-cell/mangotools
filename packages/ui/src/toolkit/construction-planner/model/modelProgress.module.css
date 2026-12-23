@@ -270,6 +270,20 @@
   gap: 8px;
 }
 
+.answer {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answer legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+
 .goBtn {
   background: #ffb400;
   color: #0b1736;

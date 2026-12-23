@@ -116,6 +116,7 @@ Read ASCII DXF model space as decimal drawing coordinates. Confirm one known len
 One file per floor. First read layer suggestions. Supply the reviewed mapping, plan rectangle, known length, explicit base and heights before generating any boxes. Optional window overrides and a confirmed rectangular slab with overhang are separate inputs. Orthogonal wall faces 40–600 mm apart enclose spaces. Flood the exterior before naming rooms, report shared regions and unpaired lines, and keep the model unconfirmed. Window outlines must span the faces and door swings must have a wall-aligned endpoint. Review stair runs only on section layers. Limits per area include 800 wall lines, 120 walls and 500 labels. Unread locations in the model review are in millimetres.
 
 ## Changelog
+- Room work accepts a second circuit of one kind (`n`), outside kinds, more facts and rooms without a box. Old inputs give the same parts.
 - DXF — build reviewable floor geometry from mapped layers (#513).
 - DXF — read bounded ASCII DXF model space (#513).
 - CP-17 — Schematic room work (#511).
