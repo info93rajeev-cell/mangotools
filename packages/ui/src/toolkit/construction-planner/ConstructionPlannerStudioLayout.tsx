@@ -18,7 +18,7 @@ import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
-import { DeleteProjectModal } from './site/DeleteProjectModal.tsx';
+import { DeleteProjectQuestion } from './site/DeleteProjectModal.tsx';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
 import { storeysFromOverview } from './site/ownerProject.ts';
 import { buildProjectMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
@@ -193,22 +193,7 @@ function PlannerOverlays({
         existingProjectIds={p.projects.map((project) => project.id)}
         onReadStored={(id) => p.store.getProject(id)}
       />
-      {p.deleteAsked && p.project && (
-        <DeleteProjectModal
-          name={p.project.name}
-          lang={p.siteLang}
-          busy={p.isProjectChanging}
-          onBackup={() => {
-            p.setDeleteAsked(false);
-            p.setIsExportModalOpen(true);
-          }}
-          onDelete={() => {
-            p.setDeleteAsked(false);
-            void p.deleteProject(p.project?.id ?? '');
-          }}
-          onClose={() => p.setDeleteAsked(false)}
-        />
-      )}
+      <DeleteProjectQuestion planner={p} />
       <DrawingUploadModal
         key={`${p.isUploadModalOpen}-${p.uploadSheet?.id ?? 'new'}`}
         existingSheet={p.uploadSheet}
