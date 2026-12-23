@@ -27,6 +27,10 @@
   :global([data-planner-root] > :not([data-construction-report])) {
     display: none !important;
   }
+  :global([data-planner-root]) {
+    display: block !important;
+    overflow: visible !important;
+  }
   .paper {
     display: block;
     color: #000;
@@ -127,8 +131,21 @@
     border-bottom: 0.5pt solid #000;
     height: 12mm;
   }
-  .paper :where(h1, h2, h3, h4, dt, dd, p, span, caption, strong, figcaption) {
+  /* Paper is white with black words, in dark mode too. */
+  :global(html:has([data-planner-root])),
+  :global(body:has([data-planner-root])) {
+    background: #fff !important;
+    color-scheme: light !important;
+    display: block !important;
+  }
+  .paper :where(h1, h2, h3, h4, div, dl, dt, dd, p, span, caption, strong, figcaption, li) {
     color: #000 !important;
+  }
+  .paper :where(section, div, dl, header, footer) {
+    background-color: transparent !important;
+  }
+  .paper svg text {
+    fill: #000;
   }
   .paper h2 {
     margin-top: 6mm;

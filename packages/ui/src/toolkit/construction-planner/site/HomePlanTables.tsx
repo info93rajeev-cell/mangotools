@@ -24,6 +24,12 @@ function unitText(unit: string, lang: SiteLanguage): string {
   return MATERIAL_UNIT_LABELS[key]?.[lang] ?? unit;
 }
 
+/** The unit stays on the same line as its number. */
+function quantityRange(low: string, high: string, unit: string): string {
+  const last = `${screenNumber(high, 0)} ${unit}`.replaceAll(' ', '\u00a0');
+  return `${screenNumber(low, 0)} – ${last}`;
+}
+
 function MaterialRow({ preset, ...props }: MaterialsProps & { preset: MaterialPreset }) {
   const { output, lang, rates, onRate } = props;
   const row = output?.ranges[preset.id];
@@ -33,9 +39,7 @@ function MaterialRow({ preset, ...props }: MaterialsProps & { preset: MaterialPr
     <tr data-plan-material={preset.id}>
       <th scope="row">{name}</th>
       <td class={css.range}>
-        {row
-          ? `${screenNumber(row.low, 0)} – ${screenNumber(row.high, 0)} ${unitText(preset.unit, lang)}`
-          : '-'}
+        {row ? quantityRange(row.low, row.high, unitText(preset.unit, lang)) : '-'}
       </td>
       <td class={css.rateCell}>
         <NumberField

@@ -75,7 +75,9 @@ export function RevisionHistoryTable({
           {revisions.map((revision) => (
             <tr key={revision.revisionNumber}>
               <td>#{revision.revisionNumber}</td>
-              <td title={revision.createdAt}>{formatPlannerDate(revision.createdAt)}</td>
+              <td title={revision.createdAt}>
+                {formatPlannerDate(revision.createdAt, true, lang)}
+              </td>
               <td>{revision.comment}</td>
               <td>
                 {revision.calculationOutput

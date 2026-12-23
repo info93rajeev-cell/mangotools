@@ -17,7 +17,7 @@ export function printOverview(overview: ProjectOverview, lang: SiteLanguage = 'e
 export function printPageRules(lang: SiteLanguage = 'en'): string {
   // Hindi says "पेज 2 / 3", English "Page 2 of 3".
   const of = lang === 'hi' ? ' / ' : ` ${t.of} `;
-  return `@page { size: A4 portrait; margin: 12mm 10mm 16mm;
+  return `@page { margin: 12mm 10mm 16mm;
     @bottom-right { content: ${JSON.stringify(`${reportStr('page', lang)} `)} counter(page) ${JSON.stringify(of)} counter(pages); font: 9pt sans-serif; color: #000; }
   }`;
 }

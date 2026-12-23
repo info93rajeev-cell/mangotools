@@ -347,7 +347,8 @@
   gap: 3px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--color-surface);
+  /* The plan is white paper in both themes. */
+  background: #fff;
   border: 1px solid #0b1736;
   color: #0b1736;
   font-size: 0.75rem;

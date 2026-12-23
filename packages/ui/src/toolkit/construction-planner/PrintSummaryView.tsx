@@ -25,6 +25,23 @@ function statusText(status: RecentWorkItem['status'], lang: SiteLanguage): strin
   const calculated = status === 'Calculated';
   return engineerText(calculated ? es.statusCalculated : es.statusDraft, lang);
 }
+// English paper keeps the saved words; Hindi paper translates them.
+function categoryText(category: SheetMetadata['category'], lang: SiteLanguage): string {
+  const labels = {
+    unsorted: es.unsortedLabel,
+    architectural: es.archPlanLabel,
+    structural: es.structPlanLabel,
+    'section-elevation': es.secElevLabel,
+    'member-details': es.memberDetailsLabel,
+  };
+  return lang === 'hi' ? engineerText(labels[category], lang) : category;
+}
+
+function sheetStatusText(status: SheetMetadata['status'], lang: SiteLanguage): string {
+  if (lang !== 'hi') return status;
+  return engineerText(status === 'Uploaded' ? es.uploadedSuffix : es.pendingSheets, lang);
+}
+
 export function PrintSummaryView({ project = null, lang = 'en', ...props }: Props) {
   const { overview, metrics, sheets, recentWork } = props;
   return (
@@ -72,9 +89,9 @@ function PrintSheets({
             <tr key={sheet.id}>
               <td>{sheet.sheetNumber}</td>
               <td>{sheet.name}</td>
-              <td>{sheet.category}</td>
+              <td>{categoryText(sheet.category, lang)}</td>
               <td>{sheet.revision}</td>
-              <td>{sheet.status}</td>
+              <td>{sheetStatusText(sheet.status, lang)}</td>
               <td>{markCountForSheet(project, sheet.id)}</td>
             </tr>
           ))}

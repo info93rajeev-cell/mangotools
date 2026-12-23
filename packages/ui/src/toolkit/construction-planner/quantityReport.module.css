@@ -196,3 +196,17 @@
     display: table-header-group;
   }
 }
+
+.report h3,
+.report h4 {
+  margin: 10px 0 2px;
+  font-size: 1rem;
+}
+
+.report h4 {
+  font-size: 0.875rem;
+}
+
+.report p {
+  margin: 0;
+}
