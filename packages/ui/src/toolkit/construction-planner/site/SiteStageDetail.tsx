@@ -7,10 +7,13 @@ import type {
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { Icon } from '../../../primitives/Icon.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
 import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
+import page from './ownerPage.module.css';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { type DetailCtrl, StageActionControls, StageEngineerField } from './SiteStageActions.tsx';
 import {
   StageChecksBlock,
@@ -44,6 +47,10 @@ interface SiteStageDetailProps {
   onOpenStage: (stageId: string) => void;
 }
 
+function showsWait(stage: SiteStageRecord): boolean {
+  return defaultWaitDays(stage.templateId) > 0 || stage.waitDays !== undefined;
+}
+
 function TimingBlock({
   stage,
   c,
@@ -55,7 +62,6 @@ function TimingBlock({
   busy: boolean;
   lang: SiteLanguage;
 }) {
-  const showWaitField = defaultWaitDays(stage.templateId) > 0 || stage.waitDays !== undefined;
   return (
     <div class={css.stageSectionBlock}>
       <div class={css.stageInputsGrid}>
@@ -70,7 +76,7 @@ function TimingBlock({
             }}
           />
         </Field>
-        {showWaitField && (
+        {showsWait(stage) && (
           <Field
             id={`wait-${stage.id}`}
             label={st.waitDaysLabel[lang]}
@@ -132,9 +138,10 @@ function StageIntro({
   return (
     <>
       {hold && (
-        <InlineAlert tone="warning" role="note">
-          <p>{s.holdStageWarning[lang]}</p>
-        </InlineAlert>
+        <p class={page.hold} role="note">
+          <Icon name="triangle-alert" />
+          <span>{s.holdStageWarning[lang]}</span>
+        </p>
       )}
       {refs && (
         <p class={css.leadText}>
@@ -205,6 +212,15 @@ export function SiteStageDetail({
     unfinishedStageNames(stageMembers),
     role,
   );
+  const progress = (
+    <StageProgressBlock
+      stage={stage}
+      lang={lang}
+      busy={busy}
+      onPatchStage={onPatchStage}
+      onFinish={c.handleFinishClick}
+    />
+  );
   return (
     <div class={css.stageDetailBody}>
       <StageIntro
@@ -213,54 +229,59 @@ export function SiteStageDetail({
         role={role}
         lang={lang}
       />
-      <StageMembersProgressBlock
-        project={project}
-        rows={stageMembers}
-        progressResult={memberProgress}
-        lang={lang}
-        busy={busy}
-        onUpdateProject={onUpdateProject}
-        onOpenDrawingAt={onOpenDrawingAt}
-      />
-      <StageChecksBlock
-        stage={stage}
-        checks={c.template?.checks ?? []}
-        lang={lang}
-        disabled={busy}
-        onToggleCheck={(checkId) => {
-          c.setActionError('');
-          onPatchStage((p) => ({ ...p, checksDone: toggledChecks(p.checksDone, checkId) }));
-        }}
-      />
-      <StageEngineerField stage={stage} c={c} lang={lang} />
-      <StageActionControls
-        stage={stage}
-        c={c}
-        busy={busy}
-        lang={lang}
-        onPatchStage={onPatchStage}
-        allStages={allStages}
-        onOpenStage={onOpenStage}
-        role={role}
-      />
-      {stage.status !== 'not-started' && (
-        <StageProgressBlock
-          stage={stage}
-          lang={lang}
-          busy={busy}
-          onPatchStage={onPatchStage}
-          onFinish={c.handleFinishClick}
-        />
-      )}
-      <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
-      <StageNoteField stage={stage} c={c} lang={lang} onPatchStage={onPatchStage} />
-      <StageLinkedRecords
-        stageId={stage.id}
-        materials={materials}
-        expenses={expenses}
-        lang={lang}
-        onOpenTab={onOpenTab}
-      />
+      <div class={page.detail}>
+        <div class={page.stack}>
+          <StageChecksBlock
+            stage={stage}
+            checks={c.template?.checks ?? []}
+            lang={lang}
+            disabled={busy}
+            onToggleCheck={(checkId) => {
+              c.setActionError('');
+              onPatchStage((p) => ({ ...p, checksDone: toggledChecks(p.checksDone, checkId) }));
+            }}
+          />
+          <StageEngineerField stage={stage} c={c} lang={lang} />
+          <StageActionControls
+            stage={stage}
+            c={c}
+            busy={busy}
+            lang={lang}
+            onPatchStage={onPatchStage}
+            allStages={allStages}
+            onOpenStage={onOpenStage}
+            role={role}
+          />
+        </div>
+        <div class={page.stack}>
+          {(stage.status === 'in-progress' || stage.status === 'blocked') && progress}
+          <StageMembersProgressBlock
+            project={project}
+            rows={stageMembers}
+            progressResult={memberProgress}
+            lang={lang}
+            busy={busy}
+            onUpdateProject={onUpdateProject}
+            onOpenDrawingAt={onOpenDrawingAt}
+          />
+          {/* The wait before props come out is a safety value, so it is never folded away. */}
+          <details class={page.more} open={stage.templateId === 'prop-removal' || undefined}>
+            <summary>{pg.more[lang]}</summary>
+            <div class={page.moreBody}>
+              {stage.status === 'done' && progress}
+              <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
+              <StageNoteField stage={stage} c={c} lang={lang} onPatchStage={onPatchStage} />
+              <StageLinkedRecords
+                stageId={stage.id}
+                materials={materials}
+                expenses={expenses}
+                lang={lang}
+                onOpenTab={onOpenTab}
+              />
+            </div>
+          </details>
+        </div>
+      </div>
     </div>
   );
 }

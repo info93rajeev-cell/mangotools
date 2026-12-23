@@ -39,8 +39,8 @@ export const siteMaterialsStrings = {
   materialsTitle: { hi: 'सामान और स्टॉक', en: 'Materials & stock' },
   stockHeading: { hi: 'साइट पर बचा स्टॉक', en: 'Stock in hand' },
   noStockYet: {
-    hi: 'अभी कोई सामान दर्ज नहीं हुआ। नीचे से सीमेंट, सरिया या ईंट की आवक लिखें।',
-    en: 'No material entries yet. Log received steel, cement or sand below.',
+    hi: 'अभी कोई सामान दर्ज नहीं हुआ। “सामान आया” दबाकर पहली एंट्री लिखें।',
+    en: 'No material entries yet. Press Received to add the first one.',
   },
   inHandLabel: { hi: 'हाथ में बचा', en: 'In hand' },
   receivedLabel: { hi: 'आया', en: 'Received' },
@@ -49,7 +49,6 @@ export const siteMaterialsStrings = {
   wastedLabel: { hi: 'बर्बाद', en: 'Wasted' },
   addMaterialHeading: { hi: 'सामान की आवक या खपत लिखें', en: 'Record material movement' },
   kindLabel: { hi: 'प्रकार', en: 'Movement type' },
-  presetLabel: { hi: 'तैयार नाम चुनें या नीचे लिखें', en: 'Pick preset or enter below' },
   materialNameLabel: { hi: 'सामान का नाम', en: 'Material name' },
   materialUnitLabel: { hi: 'इकाई (unit)', en: 'Unit' },
   quantityLabel: { hi: 'मात्रा', en: 'Quantity' },
@@ -87,8 +86,8 @@ export const siteMaterialsStrings = {
 
 export const siteMoneyStrings = {
   moneyTitle: { hi: 'पैसा, खर्च और बजट', en: 'Money, spending & budget' },
-  tabSpending: { hi: 'कुल हिसाब व खर्च', en: 'Spending & expenses' },
-  tabFirstBudget: { hi: 'पहला बजट अनुमान', en: 'First budget estimate' },
+  tabSpending: { hi: 'हिसाब व खर्च', en: 'Spending' },
+  tabFirstBudget: { hi: 'पहला बजट', en: 'First budget' },
   totalCostLabel: { hi: 'कुल खर्च (लागत)', en: 'Total cost' },
   cashPaidLabel: { hi: 'नकद भुगतान', en: 'Cash paid' },
   payableLabel: { hi: 'बकाया (देना बाकी)', en: 'Still to pay' },

@@ -401,9 +401,9 @@
 
 .inputLarge {
   width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  font-size: 1.0625rem;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 1rem;
   border: 1.5px solid var(--color-border-input);
   border-radius: var(--radius-md, 6px);
   background: var(--color-bg);
@@ -418,13 +418,13 @@
 
 .unitBtn,
 .storeyBtn {
-  min-height: 46px;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 6px 12px;
   border: 1.5px solid var(--color-border-input);
   border-radius: var(--radius-lg, 8px);
   background: var(--color-surface-subtle);
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -679,11 +679,11 @@
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-xl, 12px);
-  padding: var(--space-5, 20px);
+  padding: 14px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 12px);
+  gap: 10px;
 }
 
 .stageMetaRow {
@@ -721,15 +721,15 @@
 .summaryPanel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl, 12px);
-  padding: var(--space-4, 16px);
+  border-radius: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: var(--space-2, 8px);
 }
 
 .summaryPanelTitle {
-  font-size: 1.125rem;
+  font-size: 1rem;
   margin: 0 0 var(--space-1, 4px) 0;
   color: var(--color-text);
 }
@@ -816,8 +816,8 @@
 }
 
 .primaryCta {
-  min-height: 48px;
-  font-size: 1rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -861,18 +861,18 @@
 .stageCard {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl, 12px);
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .stageCardHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3, 12px);
   width: 100%;
-  min-height: 56px;
-  padding: var(--space-4, 16px);
+  min-height: 48px;
+  padding: 8px 12px;
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -887,7 +887,7 @@
 .stageHeaderMain {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -900,7 +900,7 @@
 }
 
 .stageName {
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -917,13 +917,14 @@
 
 .stageDateLine {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 
 .stageDelayLine {
   margin: 0;
-  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-warning);
 }
@@ -942,9 +943,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 10px;
+  padding: 1px 8px;
   border-radius: var(--radius-pill, 999px);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-text);
   border: 1px solid var(--color-border);
@@ -981,8 +982,8 @@
 .stageDetailBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4, 16px);
-  padding: var(--space-4, 16px);
+  gap: 12px;
+  padding: 12px;
   border-top: 1px solid var(--color-border-subtle);
   background: var(--color-surface-subtle);
 }
@@ -1016,13 +1017,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 6px 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg, 8px);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 
@@ -1040,13 +1041,14 @@
 
 .stageInputsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-3, 12px);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: start;
+  gap: 8px 10px;
 }
 
 .dateInput {
-  min-height: 46px;
-  padding: 8px 12px;
+  min-height: 42px;
+  padding: 6px 10px;
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-lg, 8px);
   background: var(--color-surface);
@@ -1101,11 +1103,11 @@
 .formCard {
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-xl, 12px);
-  padding: var(--space-4, 16px) var(--space-5, 20px);
+  border-radius: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 12px);
+  gap: 10px;
 }
 
 .datePickerBar {
@@ -1152,11 +1154,11 @@
 .workerRowCard {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl, 12px);
-  padding: var(--space-4, 16px);
+  border-radius: 10px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 12px);
+  gap: 8px;
 }
 
 .workerRowTop {
@@ -1319,4 +1321,22 @@
   gap: 8px;
   align-items: center;
   font-size: 0.875rem;
+}
+
+/* On a wide screen a closed stage is one line: name, state, dates. */
+@media (min-width: 768px) {
+  .stageHeaderMain {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 2px 14px;
+  }
+
+  .stageTitleRow {
+    flex: 1 1 280px;
+  }
+
+  .stageDelayLine {
+    order: 3;
+    flex-basis: 100%;
+  }
 }

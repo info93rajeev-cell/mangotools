@@ -1,0 +1,127 @@
+import type { ConstructionProject } from '@mangotools/runtime';
+import type { ComponentChildren } from 'preact';
+import { Button } from '../../../primitives/Button.tsx';
+import { Icon } from '../../../primitives/Icon.tsx';
+import { formatIsoDate } from '../model/modelActions.ts';
+import { partFaultStrings as fs } from '../model/partFaultStrings.ts';
+import { activeFaultSummary } from '../model/partFaults.ts';
+import type { WorkspaceTab } from '../types.ts';
+import { needsBackupReminder } from './backupReminder.ts';
+import { choiceName } from './ChoicesPanel.tsx';
+import { lateChoices } from './choices.ts';
+import { materialName, unitName } from './materialNames.ts';
+import css from './ownerPage.module.css';
+import { pageStrings as pg } from './ownerPageStrings.ts';
+import { selectText } from './selectionStrings.ts';
+import type { SiteLedgerStockItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
+import { formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+
+interface AttentionProps {
+  project: ConstructionProject;
+  lang: SiteLanguage;
+  schedule: SiteScheduleOutput | null;
+  lowStock: SiteLedgerStockItem[];
+  onOpenTab: (tab: WorkspaceTab) => void;
+  onOpenBackup: () => void;
+}
+
+function Notice(props: {
+  title: string;
+  children: ComponentChildren;
+  action: string;
+  onAction: () => void;
+}) {
+  return (
+    <div class={css.notice}>
+      <Icon name="triangle-alert" />
+      <div>
+        <strong>{props.title}</strong>
+        <p>{props.children}</p>
+      </div>
+      <Button size="sm" onClick={props.onAction}>
+        {props.action}
+      </Button>
+    </div>
+  );
+}
+
+function FaultNotice({ project, lang, onOpenTab }: AttentionProps) {
+  const { count, oldest, oldestDate } = activeFaultSummary(project.buildModel?.faults);
+  if (!count || !oldest) return null;
+  const part = project.buildModel?.parts.find((item) => item.id === oldest.partId);
+  return (
+    <Notice
+      title={`${fs.todayHeading[lang]}: ${count}`}
+      action={fs.openModelBtn[lang]}
+      onAction={() => onOpenTab('model-3d')}
+    >
+      {part ? `${part.mark} · ` : ''}
+      {oldest.description}
+      {oldestDate ? ` (${formatIsoDate(oldestDate)})` : ''}
+    </Notice>
+  );
+}
+
+function DelayNotice({ schedule, lang, onOpenTab }: AttentionProps) {
+  const late = schedule?.items.some((item) => item.forecastFinish > item.baselineFinish);
+  if (!schedule || (!late && schedule.delayDays <= 0)) return null;
+  return (
+    <Notice
+      title={s.lateAlertTitle[lang]}
+      action={s.openWorkLink[lang]}
+      onAction={() => onOpenTab('work')}
+    >
+      {schedule.delayDays} {s.daysLateWord[lang]}
+    </Notice>
+  );
+}
+
+/** Every warning in one short list, the most serious first. */
+export function TodayAttention(props: AttentionProps) {
+  const { project, lang, schedule, lowStock, onOpenTab, onOpenBackup } = props;
+  const choices = project.site ? lateChoices(project.site, schedule, localTodayIso()) : [];
+  return (
+    <section class={css.card} aria-labelledby="today-attention-heading">
+      <h3 id="today-attention-heading">{pg.attention[lang]}</h3>
+      <div data-attention="">
+        <FaultNotice {...props} />
+        {lowStock.length > 0 && (
+          <Notice
+            title={s.stockAlertTitle[lang]}
+            action={s.openMaterialsLink[lang]}
+            onAction={() => onOpenTab('materials')}
+          >
+            {lowStock
+              .map(
+                (item) =>
+                  `${materialName(item.material, lang)}: ${item.inHand} ${unitName(item.unit, lang)}`,
+              )
+              .join(', ')}
+          </Notice>
+        )}
+        <DelayNotice {...props} />
+        {choices.length > 0 && (
+          <Notice
+            title={selectText('late', lang)}
+            action={selectText('title', lang)}
+            onAction={() => onOpenTab('materials')}
+          >
+            {choices
+              .map(({ c, date }) => `${choiceName(c, lang)} · ${formatSiteDate(date, lang)}`)
+              .join(', ')}
+          </Notice>
+        )}
+        {needsBackupReminder(project).remind && (
+          <Notice
+            title={s.backupOverdueTitle[lang]}
+            action={s.backupNowBtn[lang]}
+            onAction={onOpenBackup}
+          >
+            {s.backupOverdueBody[lang]}
+          </Notice>
+        )}
+      </div>
+    </section>
+  );
+}

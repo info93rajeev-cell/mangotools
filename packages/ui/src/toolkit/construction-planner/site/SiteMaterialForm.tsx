@@ -1,14 +1,18 @@
 import type { MaterialMovement, SiteStage } from '@mangotools/runtime';
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { materialName, storedMaterial, storedUnit, unitName } from './materialNames.ts';
 import {
   MATERIAL_PRESETS,
   type MaterialDraft,
   validateMaterialDraft,
 } from './materialsMoneyActions.ts';
+import page from './ownerPage.module.css';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { ReceiptFields, useReceipt } from './ReceiptFields.tsx';
 import {
   MATERIAL_PRESET_LABELS,
@@ -27,239 +31,201 @@ function stageOptionLabel(stage: SiteStage, lang: SiteLanguage): string {
 
 const KINDS: readonly MaterialMovement['kind'][] = ['received', 'used', 'returned', 'wasted'];
 
-function KindAndPresetRow({
-  kind,
-  material,
-  lang,
-  onKind,
-  onPickPreset,
-}: {
-  kind: MaterialMovement['kind'];
-  material: string;
-  lang: SiteLanguage;
-  onKind: (k: MaterialMovement['kind']) => void;
-  onPickPreset: (id: string, unit: string) => void;
+function ChipRow<T extends string>(props: {
+  label: string;
+  items: readonly { id: T; label: string }[];
+  active: string;
+  onPick: (id: T) => void;
 }) {
   return (
-    <>
-      <div>
-        <span class={css.stageMetaLabel}>{ms.kindLabel[lang]}</span>
-        <div class={css.progressButtons}>
-          {KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              class={css.unitBtn}
-              aria-pressed={kind === k}
-              onClick={() => onKind(k)}
-            >
-              {MOVEMENT_KIND_LABELS[k][lang]}
-            </button>
-          ))}
-        </div>
+    <fieldset class={`${css.fieldsetReset} ${page.wide}`}>
+      <legend class={css.stageMetaLabel}>{props.label}</legend>
+      <div class={page.chips}>
+        {props.items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={props.active === item.id}
+            onClick={() => props.onPick(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
-      <div>
-        <span class={css.stageMetaLabel}>{ms.presetLabel[lang]}</span>
-        <div class={css.progressButtons}>
-          {MATERIAL_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              class={css.unitBtn}
-              aria-pressed={material.toLowerCase() === p.id}
-              onClick={() => onPickPreset(p.id, p.unit)}
-            >
-              {MATERIAL_PRESET_LABELS[p.id][lang]}
-            </button>
-          ))}
-        </div>
-      </div>
-    </>
+    </fieldset>
   );
 }
 
-function ReceivedPaymentFields({
-  amount,
-  paidAmount,
-  supplier,
-  lang,
-  onChange,
-}: {
-  amount: string;
-  paidAmount: string;
-  supplier: string;
-  lang: SiteLanguage;
-  onChange: (patch: Partial<MaterialDraft>) => void;
-}) {
-  return (
-    <>
-      <div class={css.stageInputsGrid}>
-        <Field id="cp-mat-amount" label={ms.billAmountLabel[lang]}>
-          <NumberField
-            id="cp-mat-amount"
-            prefix="₹"
-            value={amount}
-            placeholder="20400.50"
-            onValue={(v) => onChange({ amount: v })}
-          />
-        </Field>
-        <Field id="cp-mat-paid" label={ms.paidAmountLabel[lang]}>
-          <NumberField
-            id="cp-mat-paid"
-            prefix="₹"
-            value={paidAmount}
-            placeholder="10000"
-            onValue={(v) => onChange({ paidAmount: v })}
-          />
-        </Field>
-      </div>
-      <Field id="cp-mat-supplier" label={ms.supplierLabel[lang]}>
-        <TextInput
-          id="cp-mat-supplier"
-          value={supplier}
-          onValue={(v) => onChange({ supplier: v })}
-        />
-      </Field>
-    </>
-  );
-}
-
-function NameUnitQtyDateFields({
-  draft,
-  lang,
-  onPatch,
-}: {
+interface FieldsProps {
   draft: MaterialDraft;
   lang: SiteLanguage;
   onPatch: (next: Partial<MaterialDraft>) => void;
-}) {
+}
+
+function MainFields({ draft, lang, onPatch }: FieldsProps) {
   return (
     <>
-      <div class={css.stageInputsGrid}>
-        <Field id="cp-mat-name" label={ms.materialNameLabel[lang]}>
-          <TextInput
-            id="cp-mat-name"
-            value={draft.material}
-            onValue={(v) => onPatch({ material: v })}
-          />
-        </Field>
-        <Field id="cp-mat-unit" label={ms.materialUnitLabel[lang]}>
-          <TextInput id="cp-mat-unit" value={draft.unit} onValue={(v) => onPatch({ unit: v })} />
-        </Field>
-      </div>
-      <div class={css.stageInputsGrid}>
-        <Field id="cp-mat-qty" label={ms.quantityLabel[lang]}>
-          <NumberField
-            id="cp-mat-qty"
-            value={draft.quantity}
-            placeholder="50"
-            onValue={(v) => onPatch({ quantity: v })}
-          />
-        </Field>
-        <Field id="cp-mat-date" label={ms.dateLabel[lang]}>
-          <input
-            id="cp-mat-date"
-            type="date"
-            class={css.dateInput}
-            value={draft.date}
-            onInput={(e) => {
-              if (e.currentTarget.value) onPatch({ date: e.currentTarget.value });
-            }}
-          />
-        </Field>
-      </div>
+      <Field id="cp-mat-name" label={ms.materialNameLabel[lang]}>
+        <TextInput
+          id="cp-mat-name"
+          value={materialName(draft.material, lang)}
+          onValue={(v) => onPatch({ material: storedMaterial(v) })}
+        />
+      </Field>
+      <Field id="cp-mat-unit" label={ms.materialUnitLabel[lang]}>
+        <TextInput
+          id="cp-mat-unit"
+          value={unitName(draft.unit, lang)}
+          onValue={(v) => onPatch({ unit: storedUnit(v) })}
+        />
+      </Field>
+      <Field id="cp-mat-qty" label={ms.quantityLabel[lang]}>
+        <NumberField
+          id="cp-mat-qty"
+          value={draft.quantity}
+          placeholder="50"
+          onValue={(v) => onPatch({ quantity: v })}
+        />
+      </Field>
+      <Field id="cp-mat-date" label={ms.dateLabel[lang]}>
+        <input
+          id="cp-mat-date"
+          type="date"
+          class={css.dateInput}
+          value={draft.date}
+          onInput={(e) => {
+            if (e.currentTarget.value) onPatch({ date: e.currentTarget.value });
+          }}
+        />
+      </Field>
+      {draft.kind === 'received' && (
+        <>
+          <Field id="cp-mat-amount" label={ms.billAmountLabel[lang]}>
+            <NumberField
+              id="cp-mat-amount"
+              prefix="₹"
+              value={draft.amount}
+              placeholder="20400.50"
+              onValue={(v) => onPatch({ amount: v })}
+            />
+          </Field>
+          <Field id="cp-mat-paid" label={ms.paidAmountLabel[lang]}>
+            <NumberField
+              id="cp-mat-paid"
+              prefix="₹"
+              value={draft.paidAmount}
+              placeholder="10000"
+              onValue={(v) => onPatch({ paidAmount: v })}
+            />
+          </Field>
+        </>
+      )}
     </>
   );
 }
 
-export function SiteMaterialForm({
-  stages,
-  todayIso,
+function OptionalFields({
+  draft,
   lang,
-  busy,
-  onSave,
-}: {
-  stages: SiteStage[];
-  todayIso: string;
-  lang: SiteLanguage;
-  busy: boolean;
-  onSave: (entry: MaterialMovement) => Promise<void>;
-}) {
-  const { draft, patch, receipt, handleSubmit, error } = useMaterialDraft({
-    todayIso,
-    lang,
-    busy,
-    onSave,
-  });
+  onPatch,
+  stages,
+  children,
+}: FieldsProps & { stages: SiteStage[]; children: ComponentChildren }) {
   const stageOptions = [
     { value: '', label: ms.noStageOption[lang] },
     ...stages.map((st) => ({ value: st.id, label: stageOptionLabel(st, lang) })),
   ];
-
   return (
-    <form class={css.formCard} onSubmit={handleSubmit}>
-      <h3 class={css.heroHeading}>{ms.addMaterialHeading[lang]}</h3>
-      <KindAndPresetRow
-        kind={draft.kind}
-        material={draft.material}
-        lang={lang}
-        onKind={(kind) => patch({ kind })}
-        onPickPreset={(material, unit) => patch({ material, unit })}
-      />
-      {draft.kind === 'received' && (
-        <ReceiptFields form={receipt} lang={lang} busy={busy} material={draft.material} />
-      )}
-      <NameUnitQtyDateFields draft={draft} lang={lang} onPatch={patch} />
-      {draft.kind === 'received' && (
-        <ReceivedPaymentFields
-          amount={draft.amount}
-          paidAmount={draft.paidAmount}
-          supplier={draft.supplier}
-          lang={lang}
-          onChange={patch}
-        />
-      )}
-      <div class={css.stageInputsGrid}>
+    <details class={`${page.more} ${page.wide}`}>
+      <summary>{pg.moreOptional[lang]}</summary>
+      <div class={page.moreBody}>
+        {draft.kind === 'received' && (
+          <Field id="cp-mat-supplier" label={ms.supplierLabel[lang]}>
+            <TextInput
+              id="cp-mat-supplier"
+              value={draft.supplier}
+              onValue={(v) => onPatch({ supplier: v })}
+            />
+          </Field>
+        )}
         <Field id="cp-mat-stage" label={ms.stageLinkLabel[lang]}>
           <Select
             id="cp-mat-stage"
             value={draft.stageId}
             options={stageOptions}
-            onValue={(v) => patch({ stageId: v })}
+            onValue={(v) => onPatch({ stageId: v })}
           />
         </Field>
         <Field id="cp-mat-note" label={ms.noteLabel[lang]}>
-          <TextInput id="cp-mat-note" value={draft.note} onValue={(v) => patch({ note: v })} />
+          <TextInput id="cp-mat-note" value={draft.note} onValue={(v) => onPatch({ note: v })} />
         </Field>
+        {children}
       </div>
+    </details>
+  );
+}
+
+interface FormProps {
+  initialKind: MaterialMovement['kind'];
+  stages: SiteStage[];
+  todayIso: string;
+  lang: SiteLanguage;
+  busy: boolean;
+  onClose?: () => void;
+  onSave: (entry: MaterialMovement) => Promise<void>;
+}
+
+export function SiteMaterialForm(props: FormProps) {
+  const { stages, lang, busy, onClose } = props;
+  const { draft, patch, receipt, handleSubmit, error } = useMaterialDraft(props);
+  return (
+    <form class={`${page.card} ${page.form}`} onSubmit={handleSubmit}>
+      <h3 class={page.wide}>{ms.addMaterialHeading[lang]}</h3>
+      <ChipRow
+        label={ms.kindLabel[lang]}
+        items={KINDS.map((id) => ({ id, label: MOVEMENT_KIND_LABELS[id][lang] }))}
+        active={draft.kind}
+        onPick={(kind) => patch({ kind })}
+      />
+      <ChipRow
+        label={pg.colMaterial[lang]}
+        items={MATERIAL_PRESETS.map(({ id }) => ({ id, label: MATERIAL_PRESET_LABELS[id][lang] }))}
+        active={draft.material.toLowerCase()}
+        onPick={(id) =>
+          patch({ material: id, unit: MATERIAL_PRESETS.find((p) => p.id === id)?.unit ?? '' })
+        }
+      />
+      <MainFields draft={draft} lang={lang} onPatch={patch} />
+      <OptionalFields draft={draft} lang={lang} onPatch={patch} stages={stages}>
+        {draft.kind === 'received' && (
+          <ReceiptFields form={receipt} lang={lang} busy={busy} material={draft.material} />
+        )}
+      </OptionalFields>
       {error && (
-        <InlineAlert tone="danger" role="alert">
-          <p>{error}</p>
-        </InlineAlert>
+        <div class={page.wide}>
+          <InlineAlert tone="danger" role="alert">
+            <p>{error}</p>
+          </InlineAlert>
+        </div>
       )}
-      <div>
-        <Button
-          type="submit"
-          variant="primary"
-          class={css.primaryCta}
-          disabled={busy || receipt.busy}
-        >
+      <div class={`${page.actions} ${page.wide}`}>
+        <Button type="submit" variant="primary" disabled={busy || receipt.busy}>
           {ms.saveMaterialBtn[lang]}
         </Button>
+        {onClose && (
+          <Button variant="ghost" onClick={onClose}>
+            {pg.close[lang]}
+          </Button>
+        )}
       </div>
     </form>
   );
 }
 
-function useMaterialDraft({
-  todayIso,
-  lang,
-  busy,
-  onSave,
-}: Omit<Parameters<typeof SiteMaterialForm>[0], 'stages'>) {
+function useMaterialDraft({ todayIso, lang, busy, onSave, initialKind }: FormProps) {
   const [draft, setDraft] = useState<MaterialDraft>(() => ({
     date: todayIso,
-    kind: 'received',
+    kind: initialKind,
     material: 'cement',
     unit: 'bag',
     quantity: '',

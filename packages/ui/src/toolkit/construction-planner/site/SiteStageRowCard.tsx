@@ -4,6 +4,7 @@ import type { MemberProgressResult } from '../memberProgressAdapter.ts';
 import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
+import page from './ownerPage.module.css';
 import { SiteStageDetail } from './SiteStageDetail.tsx';
 import type { SiteScheduleItem } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatSiteDate } from './siteFormat.ts';
@@ -132,10 +133,6 @@ export function StageRowCard({
             <span class={css.stageName}>{title}</span>
             {floor && <span class={css.stageFloorPill}>{floor}</span>}
           </div>
-          <p class={css.stageDateLine}>
-            {sched ? `${formatSiteDate(fStart, lang)} – ${formatSiteDate(fFinish, lang)} · ` : ''}
-            {stage.progressPercent}%
-          </p>
           {lateDays > 0 && (
             <p class={css.stageDelayLine}>
               {st.plannedFinishLabel[lang]}: {formatSiteDate(bFinish, lang)} ·{' '}
@@ -151,11 +148,12 @@ export function StageRowCard({
             hasLinks={linkedRows.length > 0}
             lang={lang}
           />
+          <p class={page.muted}>
+            {sched ? `${formatSiteDate(fStart, lang)} – ${formatSiteDate(fFinish, lang)} · ` : ''}
+            {stage.progressPercent}%
+          </p>
         </div>
-        <span class={css.stageExpandLabel}>
-          <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
-          <span>{expanded ? st.closeStageToggle[lang] : st.openStageToggle[lang]}</span>
-        </span>
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
       </button>
       {expanded && (
         <SiteStageDetail

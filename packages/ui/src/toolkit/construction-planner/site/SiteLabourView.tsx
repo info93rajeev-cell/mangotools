@@ -3,7 +3,10 @@ import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { addOrUpdateWorker } from './labourActions.ts';
+import page from './ownerPage.module.css';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { SiteAttendancePanel } from './SiteAttendancePanel.tsx';
+import { PageHead, PageTabs } from './SitePage.tsx';
 import { SitePaymentsPanel } from './SitePaymentsPanel.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { SiteWeeklyWageSheet } from './SiteWeeklyWageSheet.tsx';
@@ -12,7 +15,6 @@ import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
-import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
 
@@ -144,29 +146,17 @@ export function SiteLabourView({
   ];
 
   return (
-    <div class={css.todayWrap}>
-      <section class={`${css.stagesSummaryCard} no-print`} aria-labelledby="labour-heading">
-        <h2 id="labour-heading" class={css.heroHeading}>
-          {lb.labourTitle[lang]}
-        </h2>
-        <div class={css.unitButtons} role="tablist" aria-label={lb.labourTitle[lang]}>
-          {subTabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={subTab === item.id}
-              class={css.subTabBtn}
-              onClick={() => {
-                setEditingWorker(null);
-                setSubTab(item.id);
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
+    <div class={page.page}>
+      <PageHead id="labour-heading" title={lb.labourTitle[lang]} hint={pg.labourHint[lang]} />
+      <PageTabs
+        label={lb.labourTitle[lang]}
+        tabs={subTabs}
+        active={subTab}
+        onSelect={(id) => {
+          setEditingWorker(null);
+          setSubTab(id);
+        }}
+      />
       <LabourTabContent
         subTab={subTab}
         editingWorker={editingWorker}

@@ -1,15 +1,18 @@
-import type { ConstructionProject, SiteExpense, SiteManagement } from '@mangotools/runtime';
+import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
-import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
+import { ExpenseTable } from './ExpenseTable.tsx';
 import { ExtraPanel } from './ExtraPanel.tsx';
 import { adjustedPlan } from './extraWork.ts';
 import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
+import page from './ownerPage.module.css';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
 import { LedgerSummaryCards } from './SiteMoneySummary.tsx';
+import { PageHead, PageTabs, useWideScreen } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
   attendanceCsv,
@@ -20,93 +23,11 @@ import {
 } from './siteCsvExports.ts';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
-import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
-import {
-  EXPENSE_CATEGORY_LABELS,
-  siteMaterialsStrings as ms,
-  siteMoneyStrings as my,
-} from './siteMaterialsMoneyStrings.ts';
-import css from './sitePlanner.module.css';
+import { localTodayIso } from './siteFormat.ts';
+import { siteMoneyStrings as my } from './siteMaterialsMoneyStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
-import { floorLabel, stageTemplateById } from './stageStrings.ts';
 
-type MoneySubTab = 'spending' | 'first-budget';
-
-function ExpensesListCard({
-  site,
-  confirmDeleteId,
-  lang,
-  busy,
-  onAskDelete,
-  onCancelDelete,
-  onConfirmDelete,
-}: {
-  site: SiteManagement;
-  confirmDeleteId: string | null;
-  lang: SiteLanguage;
-  busy: boolean;
-  onAskDelete: (id: string) => void;
-  onCancelDelete: () => void;
-  onConfirmDelete: (id: string) => void;
-}) {
-  const rows: SiteExpense[] = [...site.expenses].reverse();
-  const stageName = (id: string | undefined) => {
-    if (!id) return '';
-    const st = site.stages.find((x) => x.id === id);
-    if (!st) return '';
-    const base = st.customName ?? stageTemplateById(st.templateId)?.[lang] ?? st.templateId;
-    const fl = floorLabel(st.floor, lang);
-    return fl ? `${base} (${fl})` : base;
-  };
-
-  return (
-    <section class={css.summaryPanel} aria-labelledby="expense-list-heading">
-      <h3 id="expense-list-heading" class={css.summaryPanelTitle}>
-        {my.expenseHistoryHeading[lang]}
-      </h3>
-      {rows.length === 0 && <p class={css.leadText}>{my.noExpensesYet[lang]}</p>}
-      {rows.map((exp) => {
-        const linked = stageName(exp.stageId);
-        return (
-          <div key={exp.id} class={css.workerRowCard} data-expense-entry={exp.id}>
-            <div class={css.paymentLogRow}>
-              <div>
-                <strong>{EXPENSE_CATEGORY_LABELS[exp.category][lang]}</strong> · {exp.description}
-                <p class={css.stageDateLine}>
-                  {formatSiteDate(exp.date, lang)} · {formatInr(exp.amount)}
-                  {exp.paidAmount
-                    ? ` (${lang === 'hi' ? 'दिया' : 'Paid'}: ${formatInr(exp.paidAmount)})`
-                    : ''}
-                  {linked ? ` · ${linked}` : ''}
-                </p>
-              </div>
-              <Button variant="ghost" disabled={busy} onClick={() => onAskDelete(exp.id)}>
-                {ms.deleteEntryBtn[lang]}
-              </Button>
-            </div>
-            {confirmDeleteId === exp.id && (
-              <InlineAlert tone="warning" role="alert">
-                <p>{ms.confirmDeletePrompt[lang]}</p>
-                <div class={css.modeCluster}>
-                  <Button
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() => onConfirmDelete(exp.id)}
-                  >
-                    {ms.confirmYesBtn[lang]}
-                  </Button>
-                  <Button variant="ghost" onClick={onCancelDelete}>
-                    {ms.cancelBtn[lang]}
-                  </Button>
-                </div>
-              </InlineAlert>
-            )}
-          </div>
-        );
-      })}
-    </section>
-  );
-}
+type MoneySubTab = 'spending' | 'contract' | 'extra' | 'first-budget';
 
 function MoneyExportsCard({
   project,
@@ -118,13 +39,11 @@ function MoneyExportsCard({
   onPrint: () => void;
 }) {
   return (
-    <section class={css.summaryPanel} aria-labelledby="csv-export-heading">
-      <h3 id="csv-export-heading" class={css.summaryPanelTitle}>
-        {my.exportsHeading[lang]}
-      </h3>
-      <div class={css.modeCluster}>
+    <section class={page.card} aria-labelledby="csv-export-heading">
+      <h3 id="csv-export-heading">{my.exportsHeading[lang]}</h3>
+      <div class={page.actions}>
         <Button
-          variant="secondary"
+          size="sm"
           icon="download"
           onClick={() =>
             downloadSiteCsv(siteCsvFileName(project.name, 'attendance'), attendanceCsv(project))
@@ -133,7 +52,7 @@ function MoneyExportsCard({
           {my.csvAttendanceBtn[lang]}
         </Button>
         <Button
-          variant="secondary"
+          size="sm"
           icon="download"
           onClick={() =>
             downloadSiteCsv(siteCsvFileName(project.name, 'materials'), materialsCsv(project))
@@ -142,7 +61,7 @@ function MoneyExportsCard({
           {my.csvMaterialsBtn[lang]}
         </Button>
         <Button
-          variant="secondary"
+          size="sm"
           icon="download"
           onClick={() =>
             downloadSiteCsv(siteCsvFileName(project.name, 'expenses'), expensesCsv(project))
@@ -150,7 +69,7 @@ function MoneyExportsCard({
         >
           {my.csvExpensesBtn[lang]}
         </Button>
-        <Button variant="secondary" icon="printer" onClick={onPrint}>
+        <Button size="sm" icon="printer" onClick={onPrint}>
           {my.printSummaryBtn[lang]}
         </Button>
       </div>
@@ -176,10 +95,10 @@ export function SiteMoneyView({
   onPrint: () => void;
 }) {
   const site = project.site ?? createEmptySite('owner');
-  const todayIso = localTodayIso();
+  const wide = useWideScreen();
+  const [formOpen, setFormOpen] = useState(false);
   const [subTab, setSubTab] = useState<MoneySubTab>('spending');
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -191,58 +110,73 @@ export function SiteMoneyView({
     };
   }, [site, lang]);
 
+  const shared = { project, site, lang, busy, onUpdateSite };
+  /** On a phone the open form comes first, with nothing above it. */
+  const typing = !wide && formOpen;
+  const openForm = () => {
+    setSubTab('spending');
+    setFormOpen(true);
+  };
   return (
-    <div class={`${css.todayWrap} no-print`}>
-      <section class={css.stagesSummaryCard} aria-labelledby="money-heading">
-        <h2 id="money-heading" class={css.heroHeading}>
-          {my.moneyTitle[lang]}
-        </h2>
-        <div class={css.unitButtons} role="tablist" aria-label={my.moneyTitle[lang]}>
-          {(['spending', 'first-budget'] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={subTab === id}
-              class={css.subTabBtn}
-              onClick={() => setSubTab(id)}
-            >
-              {id === 'spending' ? my.tabSpending[lang] : my.tabFirstBudget[lang]}
-            </button>
-          ))}
-        </div>
-      </section>
-      {subTab === 'first-budget' ? (
+    <div class={`${page.page} no-print`}>
+      <PageHead id="money-heading" title={my.moneyTitle[lang]} hint={pg.moneyHint[lang]}>
+        {!wide && (
+          <Button variant="primary" icon="plus" onClick={openForm}>
+            {pg.addExpense[lang]}
+          </Button>
+        )}
+      </PageHead>
+      {!typing && (
+        <PageTabs
+          label={my.moneyTitle[lang]}
+          active={subTab}
+          onSelect={setSubTab}
+          tabs={[
+            { id: 'spending', label: my.tabSpending[lang] },
+            { id: 'contract', label: pg.tabContract[lang] },
+            { id: 'extra', label: pg.tabExtra[lang] },
+            { id: 'first-budget', label: my.tabFirstBudget[lang] },
+          ]}
+        />
+      )}
+      {subTab === 'contract' && <ContractPanel {...shared} />}
+      {subTab === 'extra' && <ExtraPanel {...shared} />}
+      {subTab === 'first-budget' && (
         <SiteHomePlanPanel plan={adjustedPlan(site)} lang={lang} onStartPlan={onStartPlan} />
-      ) : (
+      )}
+      {subTab === 'spending' && (
         <>
-          <LedgerSummaryCards
-            ledgerRes={ledgerRes}
-            hasBudget={Boolean(site.plan?.totalBudget)}
-            lang={lang}
-          />
-          <ExtraPanel {...{ project, site, lang, busy, onUpdateSite }} />
-          <ContractPanel {...{ project, site, lang, busy, onUpdateSite }} />
-          <SiteExpenseForm
-            stages={site.stages}
-            todayIso={todayIso}
-            lang={lang}
-            busy={busy}
-            onSave={(entry) => void onUpdateSite((prev) => addSiteExpense(prev, entry))}
-          />
-          <ExpensesListCard
-            site={site}
-            confirmDeleteId={confirmDeleteId}
-            lang={lang}
-            busy={busy}
-            onAskDelete={setConfirmDeleteId}
-            onCancelDelete={() => setConfirmDeleteId(null)}
-            onConfirmDelete={(id) => {
-              setConfirmDeleteId(null);
-              void onUpdateSite((prev) => removeSiteExpense(prev, id));
-            }}
-          />
-          <MoneyExportsCard project={project} lang={lang} onPrint={onPrint} />
+          {!typing && (
+            <LedgerSummaryCards
+              ledgerRes={ledgerRes}
+              hasBudget={Boolean(site.plan?.totalBudget)}
+              lang={lang}
+            />
+          )}
+          <div class={page.split} data-form={wide || undefined}>
+            {(wide || formOpen) && (
+              <SiteExpenseForm
+                stages={site.stages}
+                todayIso={localTodayIso()}
+                lang={lang}
+                busy={busy}
+                onClose={wide ? undefined : () => setFormOpen(false)}
+                onSave={async (entry) => {
+                  await onUpdateSite((prev) => addSiteExpense(prev, entry));
+                  if (!wide) setFormOpen(false);
+                }}
+              />
+            )}
+            <div class={page.stack}>
+              <ExpenseTable
+                site={site}
+                lang={lang}
+                busy={busy}
+                onRemove={(id) => void onUpdateSite((prev) => removeSiteExpense(prev, id))}
+              />
+              <MoneyExportsCard project={project} lang={lang} onPrint={onPrint} />
+            </div>
+          </div>
         </>
       )}
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
