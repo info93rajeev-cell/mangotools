@@ -158,12 +158,22 @@ export function RoomWork(p: Props) {
   const room = rooms.find((r) => r.id === id) ?? rooms[0];
   const change = (fn: (m: BuildModel | undefined) => BuildModel) =>
     p.update((curr) => ({ ...curr, buildModel: fn(curr.buildModel) }));
+  /** The room just added is the one the person wants to fill in next. */
+  const add = async (fn: (m: BuildModel | undefined) => BuildModel) => {
+    let added = '';
+    await change((m) => {
+      const next = fn(m);
+      added = next.rooms.at(-1)?.id ?? '';
+      return next;
+    });
+    choose(added);
+  };
   return (
     <details class={css.panel} open={p.open} data-room-work="">
       <summary>{workText('title', p.lang)}</summary>
       <details open={model.rooms.length === 0}>
         <summary>{workText('noDrawing', p.lang)}</summary>
-        <AddRoom lang={p.lang} storeys={p.storeys ?? 5} onAdd={change} />
+        <AddRoom lang={p.lang} storeys={p.storeys ?? 5} onAdd={add} />
       </details>
       <div class={css.inputs}>
         <label>

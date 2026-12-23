@@ -349,33 +349,35 @@ export function ModelProgressView(props: ModelProgressViewProps) {
     s.trade,
     model?.parts.length,
   ]);
-  const storeys = project.site?.plan?.storeys;
-  const roomWork = { lang, model, update: onUpdateProject, storeys };
-  if (!model?.parts.length) {
-    return (
-      <>
-        <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />
-        <RoomWork {...roomWork} open />
-      </>
-    );
-  }
+  // A house typed in by hand has no picture, so adding rooms stays open for the next one.
+  const typedHouse = !model?.parts.some((part) => part.boxes.length > 0);
   return (
     <>
-      <ModelActiveBody
-        projectName={project.name}
-        workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
-        model={model}
-        visibleParts={visibleParts}
-        filteredParts={filteredParts}
-        state={s}
+      {model?.parts.length ? (
+        <ModelActiveBody
+          projectName={project.name}
+          workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
+          model={model}
+          visibleParts={visibleParts}
+          filteredParts={filteredParts}
+          state={s}
+          lang={lang}
+          role={role}
+          busy={busy}
+          isSample={project.id.startsWith('sample-')}
+          guards={guards}
+          onUpdateProject={onUpdateProject}
+        />
+      ) : (
+        <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />
+      )}
+      <RoomWork
         lang={lang}
-        role={role}
-        busy={busy}
-        isSample={project.id.startsWith('sample-')}
-        guards={guards}
-        onUpdateProject={onUpdateProject}
+        model={model}
+        update={onUpdateProject}
+        storeys={project.site?.plan?.storeys}
+        open={typedHouse}
       />
-      <RoomWork {...roomWork} />
     </>
   );
 }

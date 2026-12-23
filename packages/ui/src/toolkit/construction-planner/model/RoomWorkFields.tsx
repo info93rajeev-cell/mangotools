@@ -113,7 +113,7 @@ function Task(props: {
         {id !== kind && !data?.name ? ` ${id.split(':')[1]}` : ''}
       </label>
       {data && keys.length > 0 && (
-        <details open={id !== kind || undefined}>
+        <details open={id !== kind || !!data.name || undefined}>
           <summary>
             {workText('optional', lang)} · {title}
           </summary>
