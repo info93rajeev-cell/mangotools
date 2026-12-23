@@ -37,7 +37,7 @@ function openItems({ site, onUpdateSite }: DoorProps) {
 }
 
 /** The agreed stages first; money outside them is written as an advance. */
-export function ContractorDoor(props: DoorProps & { onWorker: () => void }) {
+export function ContractorDoor(props: DoorProps & { onWorker: () => void; onClose: () => void }) {
   const { site, lang, busy } = props;
   const [chosen, setChosen] = useState('');
   const agreed = hasAgreement(site);

@@ -63,7 +63,7 @@ function ShopDoor({ site, lang, busy, onUpdateSite }: DoorProps) {
   );
 }
 
-function OtherDoor(props: DoorProps & { onWorker: () => void }) {
+function OtherDoor(props: DoorProps & { onWorker: () => void; onClose: () => void }) {
   const { site, lang, busy, onUpdateSite } = props;
   const bills = unpaidExpenses(site);
   return (
@@ -105,6 +105,8 @@ export function WhoPaid({
 }) {
   const { site, lang } = props;
   const toWorker = () => onDoor({ who: 'worker' });
+  /** After a save the form goes away, so a phone shows the totals again. */
+  const close = () => onDoor({ who: null });
   return (
     <div class={page.stack} data-who-paid="">
       <section class={page.card} aria-labelledby="who-paid-heading">
@@ -132,11 +134,14 @@ export function WhoPaid({
           {...props}
           summaries={summaries}
           workerId={door.key}
+          onClose={close}
         />
       )}
       {door.who === 'shop' && <ShopDoor {...props} />}
-      {door.who === 'contractor' && <ContractorDoor {...props} onWorker={toWorker} />}
-      {door.who === 'other' && <OtherDoor {...props} onWorker={toWorker} />}
+      {door.who === 'contractor' && (
+        <ContractorDoor {...props} onWorker={toWorker} onClose={close} />
+      )}
+      {door.who === 'other' && <OtherDoor {...props} onWorker={toWorker} onClose={close} />}
     </div>
   );
 }

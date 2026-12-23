@@ -73,7 +73,7 @@ async function recordMaterialsScenario(page: Page) {
   await page.locator('#cp-mat-qty').fill('50');
   await page.locator('#cp-mat-amount').fill('20400.50');
   await page.locator('[data-paid-mode="part"]').click();
-  await page.locator('#cp-mat-paid').fill('10,000');
+  await page.locator('#cp-mat-part').fill('10,000');
   await page.getByText('और जानकारी (वैकल्पिक)').click();
   await page.locator('#cp-mat-supplier').fill('Gupta Traders');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
@@ -102,10 +102,11 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await expect(page.getByText(/कमाए गए वेतन का भुगतान है/)).toBeVisible();
   await expect(page.getByText('₹20,400.50').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'खर्च लिखें', exact: true }).click();
+  await page.locator('[data-payee="other"]').click();
   await page.locator('#cp-exp-cat').selectOption('equipment');
   await page.locator('#cp-exp-desc').fill('Mixer hire');
   await page.locator('#cp-exp-amount').fill('3500');
+  await page.locator('[data-paid-mode="full"]').click();
   await page.getByRole('button', { name: 'खर्च सहेजें' }).click();
   await expect(page.getByText('₹23,900.50').first()).toBeVisible();
   await expect(page.getByText('₹13,500').first()).toBeVisible();
