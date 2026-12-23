@@ -18,7 +18,14 @@ export interface ContractProps {
   busy: boolean;
   onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
-function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
+function TermsForm({
+  lang,
+  project,
+  site,
+  busy,
+  onUpdateSite,
+  onDone,
+}: ContractProps & { onDone: () => void }) {
   const t = (k: string) => contractText(k, lang);
   const [error, say] = useState('');
   async function save(form: HTMLFormElement) {
@@ -38,8 +45,7 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
     };
     try {
       await onUpdateSite((prev) => addTerm(prev, term));
-      form.reset();
-      say('');
+      onDone();
     } catch {
       say(t('saveError'));
     }
@@ -167,6 +173,7 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
 }
 export function ContractPanel(props: ContractProps) {
   const { lang, site } = props;
+  const [adding, setAdding] = useState(!site.contractStages?.length);
   return (
     <section class={css.summaryPanel}>
       <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
@@ -174,7 +181,15 @@ export function ContractPanel(props: ContractProps) {
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}
-      {site.stages.length ? <TermsForm {...props} /> : <p>{contractText('empty', lang)}</p>}
+      {!site.stages.length && <p>{contractText('empty', lang)}</p>}
+      {site.stages.length > 0 && adding && <TermsForm {...props} onDone={() => setAdding(false)} />}
+      {site.stages.length > 0 && !adding && (
+        <div>
+          <Button icon="plus" onClick={() => setAdding(true)}>
+            {contractText('add', lang)}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

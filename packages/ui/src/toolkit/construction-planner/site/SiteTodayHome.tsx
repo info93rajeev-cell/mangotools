@@ -244,10 +244,10 @@ export function SiteTodayHome({
             onOpenBackup={onOpenBackup}
           />
           <TodayStepsCard steps={steps} lang={lang} onOpenTab={onOpenTab} />
-          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
         </div>
         <div class={page.stack}>
           {attention(schedule, lowStockItems(ledger))}
+          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
           <OwnerMemberProgressCard
             memberCount={memberCount}
             progressResult={memberProgress}

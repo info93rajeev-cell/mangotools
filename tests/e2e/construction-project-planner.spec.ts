@@ -74,7 +74,8 @@ async function replacementDialog(page: Page) {
 async function attachPdf(page: Page) {
   await button(page, 'Upload Drawings').click();
   const dialog = named(page, 'dialog', 'Upload Drawings');
-  await expect(dialog.getByRole('button', { name: 'Attach Sheet', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Attach Sheet', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Choose a file first.');
   await dialog.getByRole('textbox', { name: 'Sheet Number', exact: true }).fill('S-ACCEPT');
   await dialog.getByLabel('Sheet Title', { exact: true }).fill('Acceptance drawing');
   await dialog
@@ -115,7 +116,7 @@ for (const scheme of ['light', 'dark'] as const) {
         (await readFile('apps/web/public/sample-structural-drawing.pdf')).toString('base64'),
       );
       await dialog.locator('input[type="file"]').setInputFiles(path);
-      await dialog.getByRole('button', { name: 'Import as Copy', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Keep both (new copy)', exact: true }).click();
       await expect(dialog).toBeHidden();
       await named(page, 'tab', 'Project Setup').click();
       await expect(named(page, 'textbox', 'Project name')).toHaveValue(
@@ -247,7 +248,7 @@ for (const scheme of ['light', 'dark'] as const) {
       const path = await (await download).path();
       if (!path) throw new Error('Metadata backup did not download');
       await dialog.locator('input[type="file"]').setInputFiles(path);
-      await dialog.getByRole('button', { name: 'Import as Copy', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Keep both (new copy)', exact: true }).click();
       await expect(dialog).toBeHidden();
       await named(page, 'tab', 'Drawings & Scope').click();
       await expect(page.getByRole('alert')).toContainText('its file is missing');

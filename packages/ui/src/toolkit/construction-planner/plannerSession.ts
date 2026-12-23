@@ -73,7 +73,10 @@ export class PlannerSession {
     });
     return operation;
   }
-  /** When another tab saved first, the same change is made again on top of what it saved. */
+  /**
+   * When another tab saved first, the same change is made again on top of what it saved.
+   * A drawing file is the exception: it would silently replace the other tab's file.
+   */
   private async commit(
     base: ConstructionProject,
     change: Update,
@@ -85,7 +88,8 @@ export class PlannerSession {
       await this.store.saveProject(next, drawings);
     } catch (error) {
       const stale = error instanceof Error && /another tab/.test(error.message);
-      const latest = stale && triesLeft > 0 ? await this.store.getProject(base.id) : null;
+      const latest =
+        stale && !drawings && triesLeft > 0 ? await this.store.getProject(base.id) : null;
       if (!latest) throw error;
       return this.commit(latest, change, drawings, triesLeft - 1);
     }

@@ -163,7 +163,8 @@ export function confirmedModel(
   }
   walls({ parts, rooms }, plan, level, selected);
   if (parts.length > 5000 || rooms.length > 500) throw Error('LIMIT');
-  return { rooms, parts: linkRooms(parts, rooms) };
+  // Faults and other choices kept on the model must survive a new room.
+  return { ...snapshot.buildModel, rooms, parts: linkRooms(parts, rooms) };
 }
 export function saveRooms(
   p: ConstructionProject,

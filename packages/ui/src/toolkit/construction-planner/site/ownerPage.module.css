@@ -639,6 +639,10 @@
 }
 
 @media (max-width: 767px) {
+  .kpis > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .tabs button {
     padding: 4px 6px;
     font-size: 0.8125rem;

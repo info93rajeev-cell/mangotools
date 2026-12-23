@@ -35,11 +35,12 @@ function problem(draft: NewPayment, limits: Limits, lang: SiteLanguage): string 
 
 const VIA_IDS = Object.keys(PAID_VIA) as PaidVia[];
 
-function blank(remaining: bigint): NewPayment {
+/** An early payment is rarely the full amount, so nothing is filled in for it. */
+function blank({ remaining, needsReason }: Limits): NewPayment {
   return {
     id: '',
     date: localTodayIso(),
-    amount: remaining > 0n ? rupees(remaining).replace(/\.00$/, '') : '',
+    amount: remaining > 0n && !needsReason ? rupees(remaining).replace(/\.00$/, '') : '',
     paidVia: 'cash',
     receivedBy: '',
     reference: '',
@@ -61,7 +62,7 @@ export function PaymentForm({
   onClose?: () => void;
 }) {
   const uid = useId();
-  const [draft, setDraft] = useState(() => blank(limits.remaining));
+  const [draft, setDraft] = useState(() => blank(limits));
   const [error, setError] = useState('');
   const patch = (next: Partial<NewPayment>) => {
     setDraft((prev) => ({ ...prev, ...next }));
