@@ -6,7 +6,7 @@ const text: Record<string, [string, string]> = {
     'Position is only a picture, not taken from a drawing.',
     'जगह सिर्फ़ समझाने के लिए है, नक्शे से नहीं ली गई।',
   ],
-  choose: ['Choose a room', 'कमरा चुनें'],
+  choose: ['Work of which room?', 'किस कमरे का काम?'],
   optional: ['Optional details', 'वैकल्पिक जानकारी'],
   noDrawing: ['No drawing? Add rooms yourself', 'नक्शा नहीं है? कमरे खुद जोड़ें'],
   noDrawingHint: [

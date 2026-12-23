@@ -146,7 +146,7 @@ interface Override {
 }
 
 /** The first thing that keeps this step from being saved, in plain words. */
-function stepProblem(props: StepProps, date: string, by: string, override: Override) {
+function stepProblem(props: StepProps, date: string, override: Override) {
   const { part, lang, role, guardBlocked, hardLock } = props;
   const mayOverride = guardBlocked && !hardLock && role === 'engineer';
   if (guardBlocked && !(mayOverride && override.on))
@@ -155,7 +155,7 @@ function stepProblem(props: StepProps, date: string, by: string, override: Overr
     return modelText(ms.overrideMissingFields, lang);
   if (isStepDateWrong(part, date, todayIsoDate())) return modelText(ms.dateWrong, lang);
   if (curedTooSoon(part, date)) return modelText(GUARD_TEXTS['curing-days'], lang);
-  return nextTest(part) && !by.trim() ? ts.askTester[lang] : '';
+  return '';
 }
 
 /** The test answers of this step. A failed test is saved as a fault and never as a step. */
@@ -213,7 +213,8 @@ function useStepForm(props: StepProps) {
   const submit = async (e: Event) => {
     e.preventDefault();
     if (busy || saving || draft.reading || unavailable(part)) return;
-    const problem = stepProblem(props, date, by, override) || test.problem;
+    const nameless = test.kind && !by.trim() ? ts.askTester[lang] : '';
+    const problem = stepProblem(props, date, override) || test.problem || nameless;
     if (problem) return onWarn(problem);
     setSaving(true);
     onWarn('');
