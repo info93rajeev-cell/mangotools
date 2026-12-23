@@ -127,10 +127,9 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await page.getByRole('tab', { name: 'पहला बजट' }).click();
   await expect(page.getByText(/ऑर्डर करने की मात्रा नहीं है/)).toBeVisible();
   await expect(page.getByText('2000 sq ft')).toBeVisible();
-  await expect(page.locator('[data-plan-material="cement"]')).toContainText('700 – 1000');
-  await expect(page.locator('[data-plan-material="steel"]')).toContainText(
-    'लागत देखने के लिए ऊपर अपनी दर लिखें',
-  );
+  await expect(page.locator('[data-plan-material="cement"]')).toContainText('700 – 1,000');
+  await expect(page.getByText('लागत देखने के लिए अपनी बाज़ार दर लिखें (ज़रूरी नहीं)')).toBeVisible();
+  await expect(page.locator('[data-plan-material="steel"] input')).toBeVisible();
   await page.locator('#rate-cement').fill('380');
   await expect(page.locator('[data-plan-material="cement"]')).toContainText(
     '₹2,66,000 – ₹3,80,000',
