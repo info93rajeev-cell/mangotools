@@ -595,7 +595,7 @@
 }
 
 .sheetCountBadge {
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--color-success);
   font-weight: 600;
   white-space: nowrap;
@@ -603,7 +603,7 @@
 }
 
 .sheetCountPending {
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--color-text-subtle);
   font-weight: 500;
   white-space: nowrap;
@@ -671,7 +671,7 @@
 }
 
 .sheetExtra {
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-weight: 500;
 }

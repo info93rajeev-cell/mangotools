@@ -2,6 +2,7 @@ import { type ConstructionProject, diffProjectRevisions } from '@mangotools/runt
 import { useMemo, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import plannerCss from './constructionPlanner.module.css';
 import evCss from './engineerMemberBbs.module.css';
 import {
   RevisionChangesPanel,
@@ -60,7 +61,7 @@ export function RevisionPanel({
             <span class={evCss.blueIconBox} aria-hidden="true">
               <Icon name="history" />
             </span>
-            <h2 class={evCss.panelHeading}>{reportStr('revisions', lang)}</h2>
+            <h2 class={plannerCss.tabTitle}>{reportStr('revisions', lang)}</h2>
           </div>
           {onPrint && (
             <Button variant="secondary" icon="printer" onClick={onPrint}>

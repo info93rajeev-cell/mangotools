@@ -60,7 +60,7 @@ export function RevisionHistoryTable({
   ];
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard scrolling for responsive table
-    <div class={styles.tableWrap} tabIndex={0}>
+    <div class={styles.report} tabIndex={0}>
       <table>
         <thead>
           <tr>

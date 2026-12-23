@@ -1347,3 +1347,35 @@
     flex-basis: 100%;
   }
 }
+
+/* The wage sheet fits a phone and an upright page. */
+.printableSheet .datePickerBar {
+  padding: 0;
+  border: 0;
+}
+
+@media screen and (max-width: 767px) {
+  .wageTable {
+    font-size: 0.8125rem;
+  }
+
+  .wageTable th,
+  .wageTable td {
+    padding: 6px 4px;
+  }
+
+  .wageTable .signCell {
+    min-width: 44px;
+  }
+}
+
+@media print {
+  .wageTable {
+    font-size: 9.5pt;
+  }
+
+  .wageTable th,
+  .wageTable td {
+    padding: 2mm 1.5mm;
+  }
+}
