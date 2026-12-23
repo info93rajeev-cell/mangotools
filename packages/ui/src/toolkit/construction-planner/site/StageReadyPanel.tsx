@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { lowCubeText } from './cubeResult.ts';
 import page from './ownerPage.module.css';
 import { formatSiteDate } from './siteFormat.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
@@ -36,7 +37,7 @@ export function OpenFirstList({
     <ul class={css.firstList}>
       {first.map((stage) => (
         <li key={stage.id}>
-          <span>{stageFullName(stage, lang, role)}</span>
+          <span>{lowCubeText(stage, lang, role)}</span>
           <Button size="sm" onClick={() => onOpenStage(stage.id)}>
             {fl.openFirst[lang]}
           </Button>

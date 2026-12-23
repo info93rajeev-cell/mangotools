@@ -21,6 +21,7 @@ import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
+import flowCss from './stageFlow.module.css';
 import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 import { useFormDraft } from './useFormDraft.ts';
 
@@ -93,9 +94,8 @@ function LowCubeNotice(props: PourRecordsProps) {
     <InlineAlert tone={answered ? 'warning' : 'danger'} role="status">
       <div class={page.stack} data-cube-low={answered ? 'answered' : 'open'}>
         <strong>{(answered ? fl.cubeAnswered : fl.cubeLowTitle)[lang]}</strong>
-        <p>
-          {lowCubeText(stage, lang)}. {fl.cubeLimitNote[lang]}
-        </p>
+        <p>{lowCubeText(stage, lang)}</p>
+        <p>{fl.cubeLimitNote[lang]}</p>
         {!answered && <CubeAnswerForm {...props} />}
       </div>
     </InlineAlert>
@@ -124,7 +124,7 @@ function CubeResultFields(props: PourRecordsProps) {
   return (
     <section class={page.stack} data-cube-results="">
       <strong>{st.cubeHeading[lang]}</strong>
-      <div class={page.form}>
+      <div class={flowCss.cubeFields}>
         <Field id={`grade-${stage.id}`} label={fl.gradeLabel[lang]} help={fl.gradeHelp[lang]}>
           <Select
             id={`grade-${stage.id}`}
