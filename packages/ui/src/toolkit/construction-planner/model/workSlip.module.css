@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: paper must beat the screen theme. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -13,9 +14,9 @@
   width: min(100%, 780px);
   max-height: calc(100vh - 24px);
   overflow-y: auto;
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
-  border: 1px solid var(--color-border, #c9d4e8);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 16px;
   display: grid;
@@ -47,9 +48,9 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -70,7 +71,7 @@
 .status {
   margin: 0;
   font-size: 14px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .metaGrid {
@@ -79,8 +80,8 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface-subtle, #f4f7fc);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
   font-size: 14px;
 }
 
@@ -91,14 +92,14 @@
 
 .metaLabel {
   font-size: 12px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .snapshotWrap {
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   overflow: hidden;
-  background: var(--color-surface-subtle, #dfeafc);
+  background: var(--color-surface-subtle);
 }
 
 .snapshotImg {
@@ -117,7 +118,7 @@
   margin: 0 0 6px;
   font-size: 1rem;
   font-weight: 700;
-  border-bottom: 1px solid var(--color-border, #c9d4e8);
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 4px;
 }
 
@@ -130,7 +131,7 @@
 }
 
 .item {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 10px 12px;
   display: grid;
@@ -146,36 +147,28 @@
 .itemMeta {
   margin: 0;
   font-size: 14px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .blocked {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: #b3261e;
-}
-
-:global([data-theme="dark"]) .blocked {
-  color: #ff9b8f;
+  color: var(--color-danger);
 }
 
 .planned {
-  color: #1665f5;
+  color: var(--color-primary);
   font-size: 13px;
-}
-
-:global([data-theme="dark"]) .planned {
-  color: #8fb8ff;
 }
 
 .input {
   width: 100%;
   min-height: 40px;
   padding: 4px 8px;
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface);
   color: inherit;
   font: inherit;
 }
@@ -183,19 +176,24 @@
 .noteLine {
   margin-top: 6px;
   padding-top: 4px;
-  border-bottom: 1px dashed var(--color-border, #8fa0be);
+  border-bottom: 1px dashed var(--color-border);
   min-height: 22px;
   font-size: 12px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .footerNote {
   margin: 0;
   font-size: 12px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 @media print {
+  /* Paper is white in dark mode too. */
+  .dialog :where(*) {
+    color: #0b1736 !important;
+    background-color: transparent !important;
+  }
   .backdrop {
     position: static;
     background: #ffffff;

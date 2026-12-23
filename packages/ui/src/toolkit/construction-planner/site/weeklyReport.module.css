@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: paper must beat the screen theme. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -13,9 +14,9 @@
   width: min(100%, 760px);
   max-height: calc(100vh - 24px);
   overflow-y: auto;
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
-  border: 1px solid var(--color-border, #c9d4e8);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 16px;
   display: grid;
@@ -43,8 +44,8 @@
   align-items: flex-end;
   padding: 10px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface-subtle, #f4f7fc);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 
 .field {
@@ -58,9 +59,9 @@
   min-height: 40px;
   padding: 4px 10px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
 }
@@ -81,10 +82,10 @@
 }
 
 .card {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 10px 12px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface);
   display: grid;
   gap: 4px;
 }
@@ -92,7 +93,7 @@
 .cardTitle {
   margin: 0;
   font-size: 13px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .cardValue {
@@ -108,11 +109,11 @@
 }
 
 .photoPick {
-  border: 2px solid var(--color-border, #c9d4e8);
+  border: 2px solid var(--color-border);
   border-radius: 8px;
   padding: 4px;
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
   display: grid;
   gap: 4px;
@@ -120,7 +121,7 @@
 }
 
 .photoPick[aria-pressed="true"] {
-  border-color: var(--color-primary, #1665f5);
+  border-color: var(--color-primary);
 }
 
 .photoPick img {
@@ -140,9 +141,9 @@
   min-height: 42px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -158,10 +159,15 @@
 .note {
   margin: 0;
   font-size: 13px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 @media print {
+  /* Paper is white in dark mode too. */
+  .dialog :where(*) {
+    color: #0b1736 !important;
+    background-color: transparent !important;
+  }
   .backdrop {
     position: static;
     background: #ffffff;
