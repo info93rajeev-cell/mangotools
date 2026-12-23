@@ -160,6 +160,31 @@ export function DrawingControls(props: Props) {
 
   return (
     <div class={wsCss.toolbarBar}>
+      <div class={wsCss.toolbarGroup}>
+        {props.onFindParts && (
+          <button
+            type="button"
+            class={wsCss.markToggleBtn}
+            disabled={!hasSheet || props.findingParts}
+            onClick={props.onFindParts}
+          >
+            <Icon name="search" />
+            <span>{partTagText(ps.findBtn, lang)}</span>
+          </button>
+        )}
+        {props.onToggleMarking && (
+          <button
+            type="button"
+            class={wsCss.markToggleBtn}
+            aria-pressed={markingMode}
+            disabled={!hasSheet}
+            onClick={props.onToggleMarking}
+          >
+            <Icon name={markingMode ? 'x' : 'square-plus'} />
+            <span>{dwgText(markingMode ? ds.cancelMarkBtn : ds.markPartBtn, lang)}</span>
+          </button>
+        )}
+      </div>
       <ZoomIconGroup
         zoom={props.zoom}
         setZoom={props.setZoom}
@@ -186,29 +211,6 @@ export function DrawingControls(props: Props) {
             />
             <span>/ {props.pages}</span>
           </label>
-        )}
-        {props.onFindParts && (
-          <button
-            type="button"
-            class={wsCss.markToggleBtn}
-            disabled={!hasSheet || props.findingParts}
-            onClick={props.onFindParts}
-          >
-            <Icon name="search" />
-            <span>{partTagText(ps.findBtn, lang)}</span>
-          </button>
-        )}
-        {props.onToggleMarking && (
-          <button
-            type="button"
-            class={wsCss.markToggleBtn}
-            aria-pressed={markingMode}
-            disabled={!hasSheet}
-            onClick={props.onToggleMarking}
-          >
-            <Icon name={markingMode ? 'x' : 'square-plus'} />
-            <span>{dwgText(markingMode ? ds.cancelMarkBtn : ds.markPartBtn, lang)}</span>
-          </button>
         )}
       </div>
     </div>

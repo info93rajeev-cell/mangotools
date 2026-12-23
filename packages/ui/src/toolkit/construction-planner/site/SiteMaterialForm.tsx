@@ -13,7 +13,10 @@ import {
 } from './materialsMoneyActions.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { PaidChoice } from './PaidChoice.tsx';
 import { ReceiptFields, useReceipt } from './ReceiptFields.tsx';
+import type { SiteLedgerStockItem } from './siteEngineSchemas.ts';
+import { localTodayIso } from './siteFormat.ts';
 import {
   MATERIAL_PRESET_LABELS,
   MOVEMENT_KIND_LABELS,
@@ -91,6 +94,7 @@ function MainFields({ draft, lang, onPatch }: FieldsProps) {
         <input
           id="cp-mat-date"
           type="date"
+          max={localTodayIso()}
           class={css.dateInput}
           value={draft.date}
           onInput={(e) => {
@@ -109,15 +113,15 @@ function MainFields({ draft, lang, onPatch }: FieldsProps) {
               onValue={(v) => onPatch({ amount: v })}
             />
           </Field>
-          <Field id="cp-mat-paid" label={ms.paidAmountLabel[lang]}>
-            <NumberField
+          {draft.amount.trim() !== '' && (
+            <PaidChoice
               id="cp-mat-paid"
-              prefix="₹"
-              value={draft.paidAmount}
-              placeholder="10000"
-              onValue={(v) => onPatch({ paidAmount: v })}
+              mode={draft.paidMode ?? 'full'}
+              amount={draft.paidAmount}
+              lang={lang}
+              onPatch={onPatch}
             />
-          </Field>
+          )}
         </>
       )}
     </>
@@ -173,6 +177,8 @@ interface FormProps {
   busy: boolean;
   onClose?: () => void;
   onSave: (entry: MaterialMovement) => Promise<void>;
+  /** What is in hand now, to ask before the stock goes below zero. */
+  stock: SiteLedgerStockItem[];
 }
 
 export function SiteMaterialForm(props: FormProps) {
@@ -222,7 +228,16 @@ export function SiteMaterialForm(props: FormProps) {
   );
 }
 
-function useMaterialDraft({ todayIso, lang, busy, onSave, initialKind }: FormProps) {
+/** Null when there is enough. Otherwise the quantity the records say is in hand. */
+function shortStock(entry: MaterialMovement, stock: SiteLedgerStockItem[]): string | null {
+  if (entry.kind === 'received') return null;
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const held = stock.find((s) => same(s.material, entry.material) && same(s.unit, entry.unit));
+  const inHand = held?.inHand ?? '0';
+  return Number(entry.quantity) > Number(inHand) ? inHand : null;
+}
+
+function useMaterialDraft({ todayIso, lang, busy, onSave, initialKind, stock }: FormProps) {
   const [draft, setDraft] = useState<MaterialDraft>(() => ({
     date: todayIso,
     kind: initialKind,
@@ -231,11 +246,13 @@ function useMaterialDraft({ todayIso, lang, busy, onSave, initialKind }: FormPro
     quantity: '',
     amount: '',
     paidAmount: '',
+    paidMode: 'full',
     supplier: '',
     stageId: '',
     note: '',
   }));
   const [error, setError] = useState('');
+  const [asked, setAsked] = useState('');
 
   const patch = (next: Partial<MaterialDraft>) => {
     setDraft((prev) => ({ ...prev, ...next }));
@@ -247,6 +264,12 @@ function useMaterialDraft({ todayIso, lang, busy, onSave, initialKind }: FormPro
     event.preventDefault();
     const res = validateMaterialDraft(draft, lang);
     if (res.error || !res.entry) return setError(res.error ?? ms.qtyError[lang]);
+    const askKey = `${res.entry.kind} ${res.entry.material} ${res.entry.quantity}`;
+    const short = shortStock(res.entry, stock);
+    if (short !== null && asked !== askKey) {
+      setAsked(askKey);
+      return setError(`${pg.overUse[lang]} ${short} ${unitName(res.entry.unit, lang)}`);
+    }
     setError('');
     if (receipt.busy || busy) return;
     const failure = await receipt.submit(res.entry);

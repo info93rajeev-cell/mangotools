@@ -1,6 +1,9 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import printCss from '../printReport.module.css';
+import { billState } from './billPayments.ts';
+import { rupees } from './contract.ts';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
@@ -12,6 +15,7 @@ import {
 } from './siteMaterialsMoneyStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { storeyLabel } from './stageBuilder.ts';
+import { stageFullName } from './stageDependencies.ts';
 
 function printMaterialName(name: string, lang: SiteLanguage): string {
   return MATERIAL_PRESET_LABELS[name.toLowerCase()]?.[lang] ?? name;
@@ -20,9 +24,12 @@ function printMaterialName(name: string, lang: SiteLanguage): string {
 export function SitePrintSummary({
   project,
   lang,
+  hidden = false,
 }: {
   project: ConstructionProject;
   lang: SiteLanguage;
+  /** Stays mounted so its totals are ready the moment they are printed. */
+  hidden?: boolean;
 }) {
   const site = project.site;
   const hasSiteData = Boolean(
@@ -41,7 +48,7 @@ export function SitePrintSummary({
     };
   }, [site, hasSiteData, lang]);
 
-  if (!site || !hasSiteData) return null;
+  if (!site || !hasSiteData || hidden) return null;
   const out = ledgerRes?.ok ? ledgerRes.output : null;
   const doneStages = site.stages.filter((s) => s.status === 'done').length;
 
@@ -90,6 +97,23 @@ export function SitePrintSummary({
           </tbody>
         </table>
       )}
+      {site.stages.length > 0 && (
+        <section>
+          <h3>{pg.stageStatus[lang]}</h3>
+          <ul>
+            {site.stages
+              .filter((stage) => stage.status !== 'not-started')
+              .map((stage) => (
+                <li key={stage.id}>
+                  {stage.status === 'done' ? '✓' : `${stage.progressPercent}%`}{' '}
+                  {stageFullName(stage, lang, site.role)}
+                  {stage.actualFinish ? ` · ${formatSiteDate(stage.actualFinish, lang)}` : ''}
+                  {stage.holdPointConfirmedBy ? ` · ${stage.holdPointConfirmedBy}` : ''}
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
       {out && out.stock.length > 0 && (
         <section>
           <h3>{ms.stockHeading[lang]}</h3>
@@ -109,7 +133,8 @@ export function SitePrintSummary({
             {site.expenses.map((e) => (
               <li key={e.id}>
                 {formatSiteDate(e.date, lang)} · {EXPENSE_CATEGORY_LABELS[e.category][lang]} ·{' '}
-                {e.description}: {formatInr(e.amount)}
+                {e.description}: {formatInr(e.amount)} · {pg.colPaid[lang]}{' '}
+                {formatInr(rupees(billState(e).paid))}
               </li>
             ))}
           </ul>

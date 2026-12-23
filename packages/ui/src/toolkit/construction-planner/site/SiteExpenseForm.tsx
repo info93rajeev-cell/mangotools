@@ -7,6 +7,7 @@ import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
 import { type ExpenseDraft, validateExpenseDraft } from './materialsMoneyActions.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { PaidChoice } from './PaidChoice.tsx';
 import {
   EXPENSE_CATEGORY_LABELS,
   siteMaterialsStrings as ms,
@@ -60,6 +61,7 @@ export function SiteExpenseForm({
     description: '',
     amount: '',
     paidAmount: '',
+    paidMode: 'full',
     stageId: '',
   }));
   const [error, setError] = useState('');
@@ -93,6 +95,7 @@ export function SiteExpenseForm({
         <input
           id="cp-exp-date"
           type="date"
+          max={todayIso}
           class={css.dateInput}
           value={draft.date}
           onInput={(e) => {
@@ -118,15 +121,13 @@ export function SiteExpenseForm({
           onValue={(v) => patch({ amount: v })}
         />
       </Field>
-      <Field id="cp-exp-paid" label={ms.paidAmountLabel[lang]}>
-        <NumberField
-          id="cp-exp-paid"
-          prefix="₹"
-          value={draft.paidAmount}
-          placeholder="3500"
-          onValue={(v) => patch({ paidAmount: v })}
-        />
-      </Field>
+      <PaidChoice
+        id="cp-exp-paid"
+        mode={draft.paidMode ?? 'full'}
+        amount={draft.paidAmount}
+        lang={lang}
+        onPatch={patch}
+      />
       <div class={page.wide}>
         <Field id="cp-exp-stage" label={ms.stageLinkLabel[lang]}>
           <Select

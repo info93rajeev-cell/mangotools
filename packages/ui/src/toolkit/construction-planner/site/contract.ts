@@ -2,12 +2,14 @@ import type {
   BuildModel,
   ContractStage,
   MemberSiteLink,
+  PaymentProof,
   SiteManagement,
   SiteStage,
 } from '@mangotools/runtime';
+import { plainNumber } from './moneyInput.ts';
 import { stageTemplateById } from './stageStrings.ts';
 export function paise(input: string) {
-  const raw = input.trim();
+  const raw = plainNumber(input);
   if (!/^\d{1,12}(?:\.\d{1,2})?$/.test(raw)) return null;
   const [r, p = ''] = raw.split('.');
   return BigInt(r + p.padEnd(2, '0'));
@@ -48,7 +50,17 @@ export function removeTerm(site: SiteManagement, termId: string) {
   if (site.expenses.some((e) => e.contractStageId === termId)) return site;
   return { ...site, contractStages: site.contractStages?.filter((t) => t.id !== termId) };
 }
-interface Payment {
+/** Only what was filled in, so an empty box is never stored. */
+export function paymentProof(p: PaymentProof): PaymentProof {
+  const receivedBy = p.receivedBy?.trim();
+  const reference = p.reference?.trim();
+  return {
+    ...(p.paidVia && { paidVia: p.paidVia }),
+    ...(receivedBy && { receivedBy }),
+    ...(reference && { reference }),
+  };
+}
+interface Payment extends PaymentProof {
   id: string;
   date: string;
   amount: string;
@@ -70,6 +82,7 @@ export function pay(site: SiteManagement, termId: string, p: Payment) {
     paidAmount: value,
     contractStageId: term.id,
     stageId: term.stageIds[0],
+    ...paymentProof(p),
     ...(!due && { earlyReason: p.reason.trim() }),
   };
   return { ...site, expenses: [...site.expenses, entry] };

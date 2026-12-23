@@ -27,7 +27,7 @@ export async function selectedDrawingRows(
   return checked.map((file, index) => {
     const previous = index === 0 ? first.sheet : emptyDrawingRow().sheet;
     const title = file.name.replace(/\.[^.]+$/, '');
-    const number = /^([AS]-[\w.]+)/i.exec(title)?.[1] ?? '';
+    const number = /^([AS]-[\w.]+)/i.exec(title)?.[1] ?? title.slice(0, 24);
     return {
       file,
       sheet: {

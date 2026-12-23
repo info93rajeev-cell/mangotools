@@ -1,5 +1,6 @@
 import { err, ok } from '@mangotools/core';
 import { compare } from '@mangotools/engine-numeric';
+import { paidOnBill } from './bills.ts';
 import type { LedgerInput } from './schema.ts';
 
 function validateWorkers(input: LedgerInput) {
@@ -29,7 +30,12 @@ export function validate(input: LedgerInput) {
   const materials = validateMaterials(input);
   if (!materials.ok) return materials;
   for (const [i, row] of input.expenses.entries()) {
-    if (compare(row.paidAmount ?? '0', row.amount) > 0)
+    if (
+      compare(
+        paidOnBill(row, () => true),
+        row.amount,
+      ) > 0
+    )
       return err('ESTIMATE_OVERPAID', { path: `expenses.${i}.paidAmount` });
   }
   return validateWorkers(input);
@@ -43,11 +49,19 @@ export function inPeriod(input: LedgerInput, date: string) {
 }
 function validateMaterials(input: LedgerInput) {
   for (const [i, row] of input.materials.entries()) {
-    if (row.kind !== 'received' && (row.amount !== undefined || row.paidAmount !== undefined)) {
+    if (
+      row.kind !== 'received' &&
+      (row.amount !== undefined || row.paidAmount !== undefined || row.laterPayments)
+    ) {
       const field = row.amount !== undefined ? 'amount' : 'paidAmount';
       return err('ESTIMATE_RECEIPT_ONLY', { path: `materials.${i}.${field}` });
     }
-    if (compare(row.paidAmount ?? '0', row.amount ?? '0') > 0)
+    if (
+      compare(
+        paidOnBill(row, () => true),
+        row.amount ?? '0',
+      ) > 0
+    )
       return err('ESTIMATE_OVERPAID', { path: `materials.${i}.paidAmount` });
   }
 

@@ -160,6 +160,26 @@
   color: #ff9b8f;
 }
 
+.planned {
+  color: #1665f5;
+  font-size: 13px;
+}
+
+:global([data-theme="dark"]) .planned {
+  color: #8fb8ff;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border, #c9d4e8);
+  border-radius: 8px;
+  background: var(--color-surface, #ffffff);
+  color: inherit;
+  font: inherit;
+}
+
 .noteLine {
   margin-top: 6px;
   padding-top: 4px;
@@ -195,8 +215,22 @@
   .noPrint {
     display: none;
   }
+  /* A grid cannot be cut between pages without text landing on text. */
+  .dialog,
+  .listsGrid,
+  .list {
+    display: block;
+  }
+  .dialog > *,
+  .listsGrid > *,
+  .item {
+    margin-bottom: 8px;
+  }
+  .sectionHeading {
+    break-after: avoid;
+  }
   .snapshotImg {
-    max-height: 95mm;
+    max-height: 60mm;
   }
   .metaGrid {
     background: #f8fafc;

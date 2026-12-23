@@ -33,7 +33,6 @@ function LabourTabContent({
   setSelectedDate,
   onUpdateSite,
   onOpenBackup,
-  onPrint,
 }: {
   subTab: LabourSubTab;
   editingWorker: SiteWorker | 'new' | null;
@@ -47,7 +46,6 @@ function LabourTabContent({
   setSelectedDate: (d: string) => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
   onOpenBackup: () => void;
-  onPrint: () => void;
 }) {
   const ledger = ledgerRes?.ok ? ledgerRes.output : null;
   return (
@@ -61,6 +59,10 @@ function LabourTabContent({
         <div class="no-print">
           <SiteWorkerForm
             initial={editingWorker === 'new' ? undefined : editingWorker}
+            hasDays={
+              editingWorker !== 'new' &&
+              Object.values(site.attendance).some((day) => day[editingWorker.id])
+            }
             lang={lang}
             busy={busy}
             onCancel={() => setEditingWorker(null)}
@@ -98,7 +100,7 @@ function LabourTabContent({
         </div>
       )}
       {!editingWorker && subTab === 'weekly' && (
-        <SiteWeeklyWageSheet projectName={projectName} site={site} lang={lang} onPrint={onPrint} />
+        <SiteWeeklyWageSheet projectName={projectName} site={site} lang={lang} />
       )}
       <div class="no-print">
         <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
@@ -113,14 +115,12 @@ export function SiteLabourView({
   busy,
   onUpdateSite,
   onOpenBackup,
-  onPrint,
 }: {
   project: ConstructionProject;
   lang: SiteLanguage;
   busy: boolean;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
   onOpenBackup: () => void;
-  onPrint: () => void;
 }) {
   const site = project.site ?? createEmptySite('owner');
   const [subTab, setSubTab] = useState<LabourSubTab>('attendance');
@@ -170,7 +170,6 @@ export function SiteLabourView({
         setSelectedDate={setSelectedDate}
         onUpdateSite={onUpdateSite}
         onOpenBackup={onOpenBackup}
-        onPrint={onPrint}
       />
       <span class="visually-hidden">{s.langToggleLabel[lang]}</span>
     </div>

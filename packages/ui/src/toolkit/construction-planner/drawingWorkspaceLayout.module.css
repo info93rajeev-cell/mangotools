@@ -346,7 +346,7 @@
   background: #ffffff;
   border: 1px solid #0b1736;
   color: #0b1736;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -519,13 +519,6 @@
 
 @media (max-width: 639px) {
   .toolbarBar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .toolbarGroup {
-    flex-wrap: nowrap;
-    flex: none;
+    flex-wrap: wrap;
   }
 }

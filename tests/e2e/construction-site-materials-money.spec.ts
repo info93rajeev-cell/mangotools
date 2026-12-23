@@ -72,7 +72,8 @@ async function recordMaterialsScenario(page: Page) {
   await page.getByRole('button', { name: 'सीमेंट', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('50');
   await page.locator('#cp-mat-amount').fill('20400.50');
-  await page.locator('#cp-mat-paid').fill('10000');
+  await page.locator('[data-paid-mode="part"]').click();
+  await page.locator('#cp-mat-paid').fill('10,000');
   await page.getByText('और जानकारी (वैकल्पिक)').click();
   await page.locator('#cp-mat-supplier').fill('Gupta Traders');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
@@ -86,6 +87,9 @@ async function recordMaterialsScenario(page: Page) {
   await page.getByRole('button', { name: 'सामान लगा', exact: true }).click();
   await page.getByRole('button', { name: 'बर्बाद', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('35');
+  await page.getByRole('button', { name: 'सामान सहेजें' }).click();
+  // More than the records show: asked once, then accepted.
+  await expect(page.getByText(/अभी बचा: 32/)).toBeVisible();
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
   await expect(cementLeft(page)).toHaveText('⚠ -3');
   await expect(page.locator('strong', { hasText: 'सीमेंट' }).first()).toBeVisible();
@@ -102,7 +106,6 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await page.locator('#cp-exp-cat').selectOption('equipment');
   await page.locator('#cp-exp-desc').fill('Mixer hire');
   await page.locator('#cp-exp-amount').fill('3500');
-  await page.locator('#cp-exp-paid').fill('3500');
   await page.getByRole('button', { name: 'खर्च सहेजें' }).click();
   await expect(page.getByText('₹23,900.50').first()).toBeVisible();
   await expect(page.getByText('₹13,500').first()).toBeVisible();

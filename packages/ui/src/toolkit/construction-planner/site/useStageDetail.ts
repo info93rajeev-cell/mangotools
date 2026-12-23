@@ -1,15 +1,15 @@
-import type { SiteStage } from '@mangotools/runtime';
+import type { SiteStage, StageOverride } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SiteLanguage } from './siteStrings.ts';
 import {
-  propRemovalStop,
   unfinishedPredecessors,
   validateFinishStage,
   validateStageTiming,
   waitsNotOver,
 } from './stageActions.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
-import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
+import { defaultWaitDays, type SiteStageRecord, stageFullName } from './stageDependencies.ts';
+import { type StageStop, seenStages, stageStop, wallsBefore } from './stageStop.ts';
 
 function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaultWait: number) {
   const [durationInput, setDurationInput] = useState(String(stage.durationDays ?? defaultDays));
@@ -81,10 +81,34 @@ function createSaveTimingHandler(
       if (check.waitDays !== undefined) next.waitDays = check.waitDays;
       else delete next.waitDays;
       if (draft.engineerInput.trim()) next.holdPointConfirmedBy = draft.engineerInput.trim();
-      else delete next.holdPointConfirmedBy;
+      else if (prev.status !== 'done') delete next.holdPointConfirmedBy;
       return next;
     });
     setTimingSaved(true);
+  };
+}
+
+export type PendingStop = StageStop & { then: 'start' | 'finish' };
+
+function movedStage(
+  prev: SiteStageRecord,
+  then: 'start' | 'finish',
+  todayIso: string,
+  engineer: string,
+  override: StageOverride | undefined,
+): SiteStageRecord {
+  return {
+    ...prev,
+    ...(then === 'start'
+      ? { status: 'in-progress' as const }
+      : {
+          status: 'done' as const,
+          progressPercent: 100,
+          actualFinish: prev.actualFinish ?? todayIso,
+        }),
+    actualStart: prev.actualStart ?? todayIso,
+    ...(engineer ? { holdPointConfirmedBy: engineer } : {}),
+    ...(override ? { overrides: [...(prev.overrides ?? []), override] } : {}),
   };
 }
 
@@ -99,45 +123,38 @@ function createStageCallbacks(
   setActionError: (msg: string) => void,
   setTimingError: (msg: string) => void,
   setTimingSaved: (saved: boolean) => void,
+  setStop: (stop: PendingStop | null) => void,
   allStages: SiteStage[],
   storeys: number,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   role?: SiteRole,
+  wallsFirst: string[] = [],
 ) {
-  const commitStart = () => {
-    const eng = draft.engineerInput.trim();
+  const commit = (then: 'start' | 'finish', override?: StageOverride) => {
     setPendingStartNames([]);
-    setActionError('');
-    onPatchStage((prev) => ({
-      ...prev,
-      status: 'in-progress',
-      actualStart: prev.actualStart ?? todayIso,
-      ...(eng ? { holdPointConfirmedBy: eng } : {}),
-    }));
-  };
-  const commitFinish = () => {
-    const eng = draft.engineerInput.trim();
     setPendingFinishNames([]);
+    setStop(null);
     setActionError('');
-    onPatchStage((prev) => ({
-      ...prev,
-      status: 'done',
-      progressPercent: 100,
-      actualStart: prev.actualStart ?? todayIso,
-      actualFinish: prev.actualFinish ?? todayIso,
-      ...(eng ? { holdPointConfirmedBy: eng } : {}),
-    }));
+    const name = draft.engineerInput.trim();
+    onPatchStage((prev) => movedStage(prev, then, todayIso, name, override));
   };
-  const propStop = () =>
-    propRemovalStop(stage, allStages, storeys, todayIso, draft.engineerInput, lang, role);
+  const commitStart = () => commit('start');
+  const commitFinish = () => commit('finish');
+  /** Shows the stop. True when the work cannot go on yet. */
+  const stopped = (then: 'start' | 'finish') => {
+    const stop = stageStop(stage, { stages: allStages, storeys, todayIso, lang, role });
+    setStop(stop ? { ...stop, then } : null);
+    return stop !== null;
+  };
+  const commitOverride = (item: StageOverride, then: 'start' | 'finish') => commit(then, item);
   const handleStartClick = () => {
     setActionError('');
     const waiting = [
+      ...wallsFirst,
       ...unfinishedPredecessors(stage, allStages, storeys, lang, role),
       ...waitsNotOver(stage, allStages, storeys, todayIso, lang, role),
     ];
-    const stop = propStop();
-    if (stop) return setActionError(stop);
+    if (stopped('start')) return;
     if (waiting.length > 0) setPendingStartNames(waiting);
     else commitStart();
   };
@@ -147,11 +164,11 @@ function createStageCallbacks(
       { ...stage, ...(eng ? { holdPointConfirmedBy: eng } : {}) },
       lang,
     );
-    const stop = propStop() ?? err;
-    if (stop) {
+    if (err) {
       focusMissing(stage.id);
-      return setActionError(stop);
+      return setActionError(err);
     }
+    if (stopped('finish')) return;
     if (unfinishedNames.length > 0) {
       setActionError('');
       setPendingFinishNames(unfinishedNames);
@@ -167,23 +184,34 @@ function createStageCallbacks(
     setTimingSaved,
     onPatchStage,
   );
-  return { commitStart, commitFinish, handleStartClick, handleFinishClick, handleSaveTiming };
+  return {
+    commitStart,
+    commitFinish,
+    commitOverride,
+    handleStartClick,
+    handleFinishClick,
+    handleSaveTiming,
+  };
 }
 
 export function useStageDetailController(
   stage: SiteStageRecord,
-  allStages: SiteStage[],
+  stagesNow: SiteStage[],
   storeys: number,
   todayIso: string,
   lang: SiteLanguage,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   unfinishedNames: string[] = [],
   role?: SiteRole,
+  wallsCarrySlab = false,
 ) {
+  const walls = wallsBefore(stage, stagesNow, wallsCarrySlab);
+  const allStages = seenStages(stage, stagesNow, wallsCarrySlab);
   const template = stageTemplateFor(stage.templateId, role);
   const draft = useStageDraftInputs(stage, template?.days ?? 5, defaultWaitDays(stage.templateId));
   const [pendingStartNames, setPendingStartNames] = useState<string[]>([]);
   const [pendingFinishNames, setPendingFinishNames] = useState<string[]>([]);
+  const [stop, setStop] = useState<PendingStop | null>(null);
   const [actionError, setActionError] = useState('');
   const [timingError, setTimingError] = useState('');
   const [timingSaved, setTimingSaved] = useState(false);
@@ -191,6 +219,7 @@ export function useStageDetailController(
   useEffect(() => {
     setPendingStartNames([]);
     setPendingFinishNames([]);
+    setStop(null);
     setActionError('');
     setTimingError('');
     setTimingSaved(false);
@@ -207,10 +236,12 @@ export function useStageDetailController(
     setActionError,
     setTimingError,
     setTimingSaved,
+    setStop,
     allStages,
     storeys,
     onPatchStage,
     role,
+    walls.map((s) => stageFullName(s, lang, role)),
   );
 
   return {
@@ -220,6 +251,8 @@ export function useStageDetailController(
     setPendingStartNames,
     pendingFinishNames,
     setPendingFinishNames,
+    stop,
+    setStop,
     actionError,
     setActionError,
     timingError,

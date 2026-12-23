@@ -10,10 +10,11 @@ export function PlannerPrintReports({
   planner: ReturnType<typeof useConstructionPlanner>;
 }) {
   if (!p.project) return null;
+  const all = p.printTarget === 'all';
   const sections = p.reportSections;
   return (
     <>
-      {sections.overview && (
+      {all && sections.overview && (
         <PrintSummaryView
           project={p.project}
           overview={p.overview}
@@ -22,9 +23,17 @@ export function PlannerPrintReports({
           recentWork={p.recentWork}
         />
       )}
-      {sections.quantities && <PrintQuantityReport project={p.project} />}
-      {sections.progress && <PrintMemberProgressSection project={p.project} lang={p.siteLang} />}
-      {sections.progress && <SitePrintSummary project={p.project} lang={p.siteLang} />}
+      {(all ? sections.quantities : p.printTarget === 'bbs') && (
+        <PrintQuantityReport project={p.project} lang={p.siteLang} />
+      )}
+      {all && sections.progress && (
+        <PrintMemberProgressSection project={p.project} lang={p.siteLang} />
+      )}
+      <SitePrintSummary
+        project={p.project}
+        lang={p.siteLang}
+        hidden={all ? !sections.progress : p.printTarget !== 'site'}
+      />
     </>
   );
 }

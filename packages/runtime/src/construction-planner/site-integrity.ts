@@ -40,11 +40,43 @@ function validContracts(site: SiteManagement) {
   }
   return true;
 }
+function toPaise(amount: string) {
+  const [rupees = '0', part = ''] = amount.split('.');
+  return BigInt(rupees + part.padEnd(2, '0'));
+}
+
+/** Part payments never add up to more than the bill they belong to. */
+function validPartPayments(site: SiteManagement) {
+  return [...site.materials, ...site.expenses].every((bill) => {
+    if (!bill.payments) return true;
+    if (!hasUniqueIds(bill.payments)) return false;
+    const paid = bill.payments.reduce((sum, p) => sum + toPaise(p.amount), 0n);
+    return paid + toPaise(bill.paidAmount ?? '0') <= toPaise(bill.amount ?? '0');
+  });
+}
+
+/** Money for extra work needs an approved item and never passes its price. */
+function validExtraPayments(site: SiteManagement) {
+  const left = new Map(
+    (site.extraWork ?? [])
+      .filter((item) => item.status === 'approved')
+      .map((item) => [item.id, BigInt(item.pricePaise)]),
+  );
+  for (const e of site.expenses) {
+    if (!e.extraWorkId) continue;
+    const rest = (left.get(e.extraWorkId) ?? 0n) - toPaise(e.amount);
+    if (rest < 0n || e.contractStageId || e.amount !== e.paidAmount) return false;
+    left.set(e.extraWorkId, rest);
+  }
+  return true;
+}
+
 export function isSiteConsistent(site: SiteManagement): boolean {
   if (!hasUniqueIds(site.extraWork ?? []) || !validContracts(site)) return false;
+  if (!validPartPayments(site) || !validExtraPayments(site)) return false;
   const lists = [site.stages, site.workers, site.workerPayments, site.materials, site.expenses];
   if (!lists.every(hasUniqueIds)) return false;
-  if (!hasUniqueIds(site.choices ?? [])) return false;
+  if (!hasUniqueIds(site.choices ?? []) || !hasUniqueIds(site.issues ?? [])) return false;
   if (site.choices?.some((c) => c.stageId && !site.stages.some((stage) => stage.id === c.stageId)))
     return false;
   const workers = new Set(site.workers.map((worker) => worker.id));

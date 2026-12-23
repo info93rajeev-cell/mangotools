@@ -20,6 +20,11 @@ export const STAGE_CATALOG_LATE: readonly StageTemplateMeta[] = [
         hi: 'दरवाज़े-खिड़की का साइज़ और लिंटल ड्रॉइंग से मिलाया',
         en: 'Openings and lintels match the drawing',
       },
+      {
+        id: 'lintel-sunshade',
+        hi: 'लिंटल दोनों तरफ़ दीवार पर टिका है और छज्जे का सरिया ऊपर की तरफ़ है',
+        en: 'Lintels bear on the wall at both sides and sunshade steel is at the top',
+      },
     ],
   },
   {
@@ -207,6 +212,11 @@ export const STAGE_CATALOG_LATE: readonly StageTemplateMeta[] = [
         hi: 'लाइसेंसधारी इलेक्ट्रीशियन ने अर्थिंग और RCCB जाँचा',
         en: 'A licensed electrician has tested earthing and the RCCB',
       },
+      {
+        id: 'insulation',
+        hi: 'वायरिंग का इंसुलेशन और सही फेज़-न्यूट्रल टेस्ट हुआ, रिपोर्ट ली',
+        en: 'Wiring insulation and polarity are tested and the report is kept',
+      },
       { id: 'leaks', hi: 'हर नल और निकासी चलाकर देखी', en: 'Every tap and drain has been run' },
     ],
   },
@@ -228,6 +238,11 @@ export const STAGE_CATALOG_LATE: readonly StageTemplateMeta[] = [
         hi: 'बारिश के पानी का इंतज़ाम स्थानीय नियम के अनुसार है',
         en: 'Rainwater arrangement meets local rules',
       },
+      {
+        id: 'tank-leak',
+        hi: 'ऊपर और नीचे की पानी की टंकी भरकर लीकेज जाँचा',
+        en: 'Overhead and underground tanks are filled and checked for leaks',
+      },
     ],
   },
   {
@@ -243,6 +258,11 @@ export const STAGE_CATALOG_LATE: readonly StageTemplateMeta[] = [
         id: 'snag-list',
         hi: 'बची कमियों की सूची बनाई और ठीक कराईं',
         en: 'Snags are listed and fixed',
+      },
+      {
+        id: 'railings',
+        hi: 'सीढ़ी, बालकनी और छत के किनारे रेलिंग या मुंडेर मज़बूत लगी है',
+        en: 'Stairs, balconies and the roof edge have firm railings or parapets',
       },
       {
         id: 'completion',

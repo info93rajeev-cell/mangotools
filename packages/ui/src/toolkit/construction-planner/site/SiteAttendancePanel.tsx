@@ -10,7 +10,10 @@ import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField } from '../../../primitives/inputs.tsx';
 import {
+  clearWorkerMark,
   markAllUnmarkedPresent,
+  type OvertimeProblem,
+  overtimeProblem,
   setWorkerAttendanceStatus,
   updateWorkerOvertime,
   workersVisibleOnDate,
@@ -35,9 +38,14 @@ function OvertimeInlineEditor({
   busy: boolean;
   onSaveOvertime: (hours: string, rate: string) => void;
 }) {
+  const [problem, setProblem] = useState<OvertimeProblem | null>(null);
   const [hours, setHours] = useState(mark?.overtimeHours ?? '');
   const [rate, setRate] = useState(mark?.overtimeRatePerHour ?? '');
-  const missingRate = hours.trim() !== '' && Number(hours) > 0 && rate.trim() === '';
+  const save = () => {
+    const found = overtimeProblem(mark, hours, rate);
+    setProblem(found);
+    if (!found) onSaveOvertime(hours, rate);
+  };
 
   return (
     <div class={css.overtimeBox}>
@@ -60,13 +68,13 @@ function OvertimeInlineEditor({
           />
         </Field>
       </div>
-      {missingRate && (
-        <InlineAlert tone="warning" role="note">
-          <p>{lb.overtimeNoRateWarning[lang]}</p>
+      {problem && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{lb.overtimeProblems[problem][lang]}</p>
         </InlineAlert>
       )}
       <div>
-        <Button variant="secondary" disabled={busy} onClick={() => onSaveOvertime(hours, rate)}>
+        <Button variant="secondary" disabled={busy} onClick={save}>
           {lb.saveOvertimeBtn[lang]}
         </Button>
       </div>
@@ -170,15 +178,18 @@ function AttendanceDateBar({
       <input
         aria-label={lb.attendanceDateLabel[lang]}
         type="date"
+        max={todayIso}
         value={selectedDate}
         onInput={(e) => {
-          if (e.currentTarget.value) onChangeDate(e.currentTarget.value);
+          const next = e.currentTarget.value;
+          if (next) onChangeDate(next > todayIso ? todayIso : next);
         }}
       />
       <Button
         size="sm"
         icon="chevron-right"
         aria-label={lb.nextDayBtn[lang]}
+        disabled={selectedDate >= todayIso}
         onClick={() => onChangeDate(addCalendarDays(selectedDate, 1))}
       />
       {selectedDate !== todayIso && (
@@ -254,6 +265,7 @@ export function SiteAttendancePanel({
               {lb.addWorkerBtn[lang]}
             </Button>
           </div>
+          <p class={page.muted}>{lb.tapToClear[lang]}</p>
           <div>
             {workers.map((w) => (
               <WorkerAttendanceRow
@@ -262,9 +274,17 @@ export function SiteAttendancePanel({
                 mark={dayBook[w.id]}
                 lang={lang}
                 busy={busy}
-                onSelectStatus={(st) =>
-                  void onUpdateSite((p) => setWorkerAttendanceStatus(p, selectedDate, w, st))
-                }
+                onSelectStatus={(st) => {
+                  const mark = dayBook[w.id];
+                  const clears = mark?.status === st;
+                  if (clears && mark?.overtimeHours && !window.confirm(lb.clearWithOvertime[lang]))
+                    return;
+                  void onUpdateSite((p) =>
+                    clears
+                      ? clearWorkerMark(p, selectedDate, w.id)
+                      : setWorkerAttendanceStatus(p, selectedDate, w, st),
+                  );
+                }}
                 onSaveOvertime={(hrs, r) =>
                   void onUpdateSite((p) => updateWorkerOvertime(p, selectedDate, w, hrs, r))
                 }

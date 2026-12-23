@@ -60,6 +60,17 @@ export function usePlannerStorage() {
     };
   }, [session, store]);
   useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible') void session.catchUp().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('focus', onShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener('focus', onShow);
+    };
+  }, [session]);
+  useEffect(() => {
     if (!project) return;
     void store
       .listProjects()

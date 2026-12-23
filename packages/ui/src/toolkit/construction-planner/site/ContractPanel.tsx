@@ -1,12 +1,17 @@
 import type { ConstructionProject, ContractStage, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
-import { addTerm, openFaults, paise, pay, paymentState, removeTerm, rupees } from './contract.ts';
+import { proofText } from './BillPayments.tsx';
+import { ContractStatementButton } from './ContractStatement.tsx';
+import { addTerm, openFaults, paise, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { payable, payStage, promises, reductions } from './extraWork.ts';
+import { PaymentForm } from './PaymentForm.tsx';
+import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { stagePartProgress } from './stageParts.ts';
 export interface ContractProps {
   project: ConstructionProject;
   site: SiteManagement;
@@ -14,7 +19,14 @@ export interface ContractProps {
   busy: boolean;
   onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
-function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
+function TermsForm({
+  lang,
+  project,
+  site,
+  busy,
+  onUpdateSite,
+  onDone,
+}: ContractProps & { onDone: () => void }) {
   const t = (k: string) => contractText(k, lang);
   const [error, say] = useState('');
   async function save(form: HTMLFormElement) {
@@ -22,7 +34,9 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
       amount = paise(String(data.get('amount'))),
       name = String(data.get('name')).trim();
     const stageIds = data.getAll('links').map(String);
-    if (!amount || !name || !stageIds.length) return say(t('invalid'));
+    if (!name) return say(t('noName'));
+    if (!amount) return say(t('badAmount'));
+    if (!stageIds.length) return say(t('noStage'));
     const term = {
       id: crypto.randomUUID(),
       name,
@@ -32,8 +46,7 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
     };
     try {
       await onUpdateSite((prev) => addTerm(prev, term));
-      form.reset();
-      say('');
+      onDone();
     } catch {
       say(t('saveError'));
     }
@@ -84,73 +97,12 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
     </form>
   );
 }
-function PayForm({
-  term,
-  site,
-  lang,
-  busy,
-  onUpdateSite,
-}: ContractProps & { term: ContractStage }) {
-  const { due, remaining } = paymentState(site, term),
-    t = (k: string) => contractText(k, lang);
-  const [error, say] = useState('');
-  async function save(form: HTMLFormElement) {
-    const data = new FormData(form),
-      amount = String(data.get('amount')),
-      date = String(data.get('date')),
-      reason = String(data.get('reason') ?? '');
-    const sum = paise(amount);
-    if (!sum || sum > remaining || !date) return say(t('money'));
-    if (!due && !reason.trim()) return say(t('reason'));
-    const input = { id: crypto.randomUUID(), date, amount, reason };
-    try {
-      await onUpdateSite((prev) => pay(prev, term.id, input));
-      form.reset();
-      say('');
-    } catch {
-      say(t('saveError'));
-    }
-  }
-  return (
-    <form
-      class={css.summaryPanel}
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save(e.currentTarget);
-      }}
-    >
-      <label>
-        {t('date')}
-        <input
-          name="date"
-          required
-          type="date"
-          class={css.dateInput}
-          defaultValue={localTodayIso()}
-        />
-      </label>
-      <label>
-        {t('amountPaid')}
-        <input name="amount" class={css.inputLarge} required inputMode="decimal" />
-      </label>
-      {!due && (
-        <label>
-          {t('reason')}
-          <input name="reason" required maxLength={500} class={css.inputLarge} />
-        </label>
-      )}
-      {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={busy}>
-        {t('record')}
-      </Button>
-    </form>
-  );
-}
 function StageCard(props: ContractProps & { term: ContractStage }) {
   const { term, site, lang, project } = props,
     t = (k: string) => contractText(k, lang);
   const { entries, state, due, paid, remaining } = paymentState(site, term);
   const [error, say] = useState('');
+  const [paying, setPaying] = useState(false);
   async function remove() {
     if (!window.confirm(t('removeAsk'))) return;
     try {
@@ -159,6 +111,9 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
       say(t('saveError'));
     }
   }
+  const unmatched = site.stages
+    .filter((s) => term.stageIds.includes(s.id) && s.status === 'done')
+    .reduce((sum, s) => sum + (stagePartProgress(project, s)?.pending.length ?? 0), 0);
   const issues = openFaults(term, project.buildModel, project.memberLinks);
   return (
     <section class={css.summaryPanel}>
@@ -176,6 +131,11 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
           .join(' · ')}
       </p>
       {!due && remaining > 0n && <p>{t('pending')}</p>}
+      {unmatched > 0 && (
+        <p role="note">
+          ⚠ {unmatched} {t('partsOpen')}
+        </p>
+      )}
       {issues.map((f, i) => (
         <p key={i}>
           {t('wait')} {f.description}
@@ -184,10 +144,25 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
       {entries.map((e) => (
         <p key={e.id}>
           {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}{' '}
+          {proofText(e, lang) && ` · ${proofText(e, lang)}`}
           {e.earlyReason && ` · ${e.earlyReason}`}
         </p>
       ))}
-      {remaining > 0n && <PayForm {...props} />}
+      {payable(site, remaining) > 0n && !paying && (
+        <Button variant="secondary" disabled={props.busy} onClick={() => setPaying(true)}>
+          {t('record')}
+        </Button>
+      )}
+      {paying && (
+        <PaymentForm
+          lang={lang}
+          busy={props.busy}
+          remaining={payable(site, remaining)}
+          needsReason={!due}
+          onClose={() => setPaying(false)}
+          onPay={(payment) => props.onUpdateSite((prev) => payStage(prev, term.id, payment))}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {!entries.length && (
         <Button variant="ghost" disabled={props.busy} onClick={() => void remove()}>
@@ -199,13 +174,36 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
 }
 export function ContractPanel(props: ContractProps) {
   const { lang, site } = props;
+  const [adding, setAdding] = useState(!site.contractStages?.length);
   return (
     <section class={css.summaryPanel}>
       <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
+      <ContractStatementButton {...props} />
+      {reductions(site) > 0n && (
+        <p role="note">
+          {contractText('cut', lang)} {formatInr(rupees(reductions(site)))} ·{' '}
+          <strong>
+            {contractText('leftInAll', lang)} {formatInr(rupees(promises(site).total))}
+          </strong>
+        </p>
+      )}
+      {promises(site).overpaid > 0n && (
+        <p role="alert">
+          ⚠ {contractText('overpaid', lang)} {formatInr(rupees(promises(site).overpaid))}
+        </p>
+      )}
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}
-      {site.stages.length ? <TermsForm {...props} /> : <p>{contractText('empty', lang)}</p>}
+      {!site.stages.length && <p>{contractText('empty', lang)}</p>}
+      {site.stages.length > 0 && adding && <TermsForm {...props} onDone={() => setAdding(false)} />}
+      {site.stages.length > 0 && !adding && (
+        <div>
+          <Button icon="plus" onClick={() => setAdding(true)}>
+            {contractText('add', lang)}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,10 +1,21 @@
 import type { ExtraWork } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { proofText } from './BillPayments.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
 import { rupees } from './contract.ts';
 import { extraText } from './extraStrings.ts';
-import { decide, propose, signedPrice, totals } from './extraWork.ts';
+import {
+  decide,
+  extraState,
+  payable,
+  payExtra,
+  propose,
+  signedPrice,
+  totals,
+} from './extraWork.ts';
+import { PaymentForm } from './PaymentForm.tsx';
+import { paymentStrings as ps } from './paymentStrings.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -146,6 +157,36 @@ function DecisionForm({
     </form>
   );
 }
+function PayExtra({ item, site, lang, busy, onUpdateSite }: ContractProps & { item: ExtraWork }) {
+  const [open, setOpen] = useState(false);
+  const { entries, remaining: priceLeft } = extraState(site, item);
+  const remaining = payable(site, priceLeft);
+  return (
+    <>
+      {entries.map((e) => (
+        <p key={e.id}>
+          ✓ {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}
+          {proofText(e, lang) && ` · ${proofText(e, lang)}`}
+        </p>
+      ))}
+      {remaining > 0n && !open && (
+        <Button variant="secondary" disabled={busy} onClick={() => setOpen(true)}>
+          {ps.payRest[lang]} · {formatInr(rupees(remaining))}
+        </Button>
+      )}
+      {open && (
+        <PaymentForm
+          lang={lang}
+          busy={busy}
+          remaining={remaining}
+          notBefore={item.decidedOn}
+          onClose={() => setOpen(false)}
+          onPay={(payment) => onUpdateSite((prev) => payExtra(prev, item.id, payment))}
+        />
+      )}
+    </>
+  );
+}
 export function ExtraPanel(props: ContractProps) {
   const { site, lang } = props;
   const { agreed, changes, total, budget } = totals(site);
@@ -181,6 +222,7 @@ export function ExtraPanel(props: ContractProps) {
           <p>
             {extraText('askedBy', lang)} · {item.askedBy} · {formatSiteDate(item.date, lang)}
           </p>
+          {item.status === 'approved' && <PayExtra {...props} item={item} />}
           {item.status === 'proposed' ? (
             <DecisionForm item={item} {...props} />
           ) : (

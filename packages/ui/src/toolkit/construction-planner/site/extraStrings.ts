@@ -5,7 +5,7 @@ const words = {
   agreed: ['Agreed total', 'तय कुल राशि'],
   approvedSum: ['Approved changes', 'मंज़ूर बदलाव'],
   total: ['New contract total', 'नई कुल राशि'],
-  budget: ['Revised budget', 'बदला बजट'],
+  budget: ['Your budget (not changed)', 'आपका बजट (नहीं बदला)'],
   proposed: ['Proposed', 'प्रस्तावित'],
   approved: ['Approved', 'मंज़ूर'],
   refused: ['Refused', 'नामंज़ूर'],

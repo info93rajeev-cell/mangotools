@@ -42,6 +42,23 @@ const labels = {
   bottomMeshY: ['Mesh Y', 'जाली Y'],
   dowels: ['Dowels', 'जोड़ के सरिये'],
   excluded: ['Lap/anchorage not included', 'जोड़ या एंकर की लंबाई शामिल नहीं है'],
+  notForCutting: ['NOT A CUTTING LENGTH', 'इस लंबाई पर सरिया न काटें'],
+  notForCuttingBanner: [
+    'bars in this list are not ready to cut. Their joint, lap and anchorage lengths are missing, so they are shorter than needed on site. Ask the engineer for these lengths and enter them first. The steel weight is also lower than the real need.',
+    'तरह के सरिये अभी काटने लायक नहीं हैं। इनमें जोड़ और सहारे के अंदर जाने की लंबाई नहीं जुड़ी, इसलिए ये साइट की ज़रूरत से छोटे हैं। पहले इंजीनियर से ये लंबाइयाँ लेकर भरें। सरिये का कुल वज़न भी असली ज़रूरत से कम है।',
+  ],
+  overlapRule: [
+    'Concrete is counted with full beam depth and full slab area, so the small part where they meet is counted twice. Beam and column joints are not added.',
+    'कंक्रीट में बीम की पूरी गहराई और छत का पूरा क्षेत्र गिना है, इसलिए दोनों के मिलने का छोटा हिस्सा दो बार गिना है। बीम-कॉलम के जोड़ अलग से नहीं जोड़े हैं।',
+  ],
+  belowMin: [
+    'Below the usual IS 456 minimum. Check with the engineer.',
+    'IS 456 की सामान्य न्यूनतम सीमा से कम है। इंजीनियर से पूछें।',
+  ],
+  aboveMax: [
+    'Wider than the usual IS 456 maximum spacing. Check with the engineer.',
+    'IS 456 की सामान्य अधिकतम दूरी से ज़्यादा है। इंजीनियर से पूछें।',
+  ],
   legCheck: [
     'Confirm leg lengths on the drawing before bending.',
     'मोड़ने से पहले ड्रॉइंग पर भुजाओं की लंबाई जाँचें।',

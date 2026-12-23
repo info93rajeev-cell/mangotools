@@ -10,6 +10,7 @@ import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './sit
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
+import { usePrintAlone } from './usePrintAlone.ts';
 
 function WeeklyWageRow({
   worker,
@@ -42,14 +43,13 @@ export function SiteWeeklyWageSheet({
   projectName,
   site,
   lang,
-  onPrint,
 }: {
   projectName: string;
   site: SiteManagement;
   lang: SiteLanguage;
-  onPrint: () => void;
 }) {
   const [weekStart, setWeekStart] = useState(() => weekBoundsForDate(localTodayIso()).from);
+  const { printing, print } = usePrintAlone();
   const weekEnd = addCalendarDays(weekStart, 6);
   const [weeklyRes, setWeeklyRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
@@ -67,7 +67,11 @@ export function SiteWeeklyWageSheet({
   const workerById = new Map(site.workers.map((w) => [w.id, w]));
 
   return (
-    <section class={css.printableSheet} aria-labelledby="weekly-wage-heading">
+    <section
+      data-print-alone={printing ? '' : undefined}
+      class={css.printableSheet}
+      aria-labelledby="weekly-wage-heading"
+    >
       <div class={`${css.datePickerBar} no-print`}>
         <div class={css.modeCluster}>
           <Button variant="secondary" onClick={() => setWeekStart(addCalendarDays(weekStart, -7))}>
@@ -77,7 +81,7 @@ export function SiteWeeklyWageSheet({
             {lb.nextWeekBtn[lang]}
           </Button>
         </div>
-        <Button variant="primary" class={css.primaryCta} icon="printer" onClick={onPrint}>
+        <Button variant="primary" class={css.primaryCta} icon="printer" onClick={print}>
           {lb.printWeeklyBtn[lang]}
         </Button>
       </div>

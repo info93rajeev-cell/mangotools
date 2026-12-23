@@ -17,7 +17,7 @@ import { attachOwnerSitePlan, installOwnerSiteProject } from './site/ownerProjec
 import type { OwnerWizardResult } from './site/useOwnerWizard.ts';
 import type { ProjectOverviewState, SheetMetadata, WorkspaceTab } from './types.ts';
 import { useDrawingAvailability } from './useDrawingAvailability.ts';
-import { usePlannerControls } from './usePlannerControls.ts';
+import { type PrintTarget, usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
 function useSyncProjectTab(
@@ -140,6 +140,15 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
       await storage.addDrawings(entries);
       notify?.(t.attachmentSaved);
     },
+    printOnly: (target: PrintTarget) =>
+      runAction(async () => {
+        await storage.session.flush();
+        controls.setPrintTarget(target);
+        // Two frames: the first draws the chosen papers, the second is after they are on the page.
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        window.print();
+        controls.setPrintTarget('all');
+      }),
     handlePrint: () =>
       runAction(async () => {
         await storage.session.flush();

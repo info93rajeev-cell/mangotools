@@ -40,6 +40,18 @@ const stageSchema = z.strictObject({
   checksDone: z.array(id),
   holdPointConfirmedBy: text.optional(),
   note: text.optional(),
+  overrides: z
+    .array(
+      z.strictObject({
+        date,
+        by: text.trim().min(1),
+        reason: text.trim().min(1),
+        skipped: z.array(id).max(200),
+        cubeStrength: quantity.optional(),
+      }),
+    )
+    .optional(),
+  cubeResults: z.strictObject({ day7: quantity.optional(), day28: quantity.optional() }).optional(),
 });
 
 const workerSchema = z.strictObject({
@@ -58,12 +70,24 @@ const markSchema = z.strictObject({
   overtimeRatePerHour: money.optional(),
 });
 
+const paidVia = z.enum(['cash', 'upi', 'bank', 'cheque']);
+const proof = {
+  paidVia: paidVia.optional(),
+  receivedBy: text.optional(),
+  reference: text.optional(),
+};
+const partPayments = z
+  .array(z.strictObject({ id, date, amount: money, ...proof }))
+  .min(1)
+  .optional();
+
 const paymentSchema = z.strictObject({
   id,
   workerId: id,
   date,
   amount: money,
   kind: z.enum(['wage', 'advance']),
+  paidVia: paidVia.optional(),
   note: text.optional(),
 });
 
@@ -97,13 +121,14 @@ const materialSchema = z
     quantity,
     amount: money.optional(),
     paidAmount: money.optional(),
+    payments: partPayments,
     supplier: text.optional(),
     stageId: id.optional(),
     note: text.optional(),
   })
   .refine((m) => {
     const dated = m.manufactureWeek !== undefined || m.manufactureYear !== undefined;
-    if (m.kind !== 'received') return !dated && !m.brand && !m.grade && !m.photos;
+    if (m.kind !== 'received') return !dated && !m.brand && !m.grade && !m.photos && !m.payments;
     if (!dated) return true;
     return (
       /^(cement|सीमेंट)$/i.test(m.material) &&
@@ -118,6 +143,9 @@ const contractStage = z.strictObject({
   partIds: z.array(id).optional(),
 });
 const expenseSchema = z.strictObject({
+  ...proof,
+  extraWorkId: id.optional(),
+  payments: partPayments,
   contractStageId: id.optional(),
   earlyReason: text.trim().min(1).optional(),
   id,
@@ -147,6 +175,17 @@ const extraSchema = z
       ? !e.decidedBy && !e.decidedOn
       : !!e.decidedBy && !!e.decidedOn && e.decidedOn >= e.date,
   );
+const issueSchema = z
+  .strictObject({
+    id,
+    date,
+    description: text.trim().min(1),
+    stageId: id.optional(),
+    photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+    closedOn: date.optional(),
+    closedBy: text.trim().min(1).optional(),
+  })
+  .refine((issue) => Boolean(issue.closedOn) === Boolean(issue.closedBy));
 export const siteManagementSchema = z.strictObject({
   extraWork: z.array(extraSchema).optional(),
   role: z.enum(['owner', 'engineer']),
@@ -159,4 +198,5 @@ export const siteManagementSchema = z.strictObject({
   materials: z.array(materialSchema),
   expenses: z.array(expenseSchema),
   contractStages: z.array(contractStage).optional(),
+  issues: z.array(issueSchema).max(500).optional(),
 });

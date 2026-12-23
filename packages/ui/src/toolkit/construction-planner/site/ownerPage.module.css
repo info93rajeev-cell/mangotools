@@ -384,6 +384,43 @@
   color: var(--color-danger);
 }
 
+.issueList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issueList li + li {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.billPay {
+  display: grid;
+  gap: 6px;
+}
+
+.payLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.payLine strong {
+  color: var(--color-danger);
+}
+
+.table tr[data-under] td {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* Forms: two fields in a row, also on a phone. */
 .form {
   display: grid;
@@ -602,6 +639,10 @@
 }
 
 @media (max-width: 767px) {
+  .kpis > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .tabs button {
     padding: 4px 6px;
     font-size: 0.8125rem;
@@ -612,21 +653,44 @@
     padding-block: 4px;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header h1) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header h1) {
     font-size: 1rem !important;
     line-height: 1.3 !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header) {
     padding-block: 2px !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header .title-row) {
+  :global(
+    body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header .title-row
+  ) {
     flex-wrap: nowrap !important;
     align-items: center !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .crumbs) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .crumbs) {
     display: none !important;
   }
+}
+
+/* Papers that exist only while printing. */
+.paper {
+  color: #111;
+}
+
+.paper table {
+  margin-bottom: 14px;
+}
+
+.sign {
+  display: flex;
+  gap: 40px;
+  margin-top: 60px;
+}
+
+.sign span {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 1px solid #111;
 }

@@ -1,5 +1,11 @@
-import { getWorkerHost, type SiteManagement, type SiteStage } from '@mangotools/runtime';
-import { adjustedPlan } from './extraWork.ts';
+import {
+  getWorkerHost,
+  type PartPayment,
+  type SiteManagement,
+  type SiteStage,
+} from '@mangotools/runtime';
+import { paise, rupees } from './contract.ts';
+import { promises } from './extraWork.ts';
 import {
   type HomePlanOutput,
   homePlanOutputSchema,
@@ -71,20 +77,49 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
   };
 }
 
+function laterPayments(payments: PartPayment[] | undefined) {
+  return payments ? { laterPayments: payments.map(({ date, amount }) => ({ date, amount })) } : {};
+}
+
+/** Adds what the contractor is owed, which the ledger engine does not know about. */
+function withPromises(output: SiteLedgerOutput, site: SiteManagement): SiteLedgerOutput {
+  const { due, later } = promises(site);
+  return {
+    ...output,
+    contractorDue: rupees(due),
+    contractorLater: rupees(later),
+    dueToPay: rupees((paise(output.dueToPay) ?? 0n) + due),
+  };
+}
+
 function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
-  const budget = adjustedPlan(site)?.totalBudget;
+  const budget = site.plan?.totalBudget;
   const attendance = Object.entries(site.attendance).flatMap(([date, byWorker]) =>
     Object.entries(byWorker).map(([workerId, mark]) => ({ date, workerId, ...mark })),
   );
   return {
     workers: site.workers,
     attendance,
-    workerPayments: site.workerPayments,
+    workerPayments: site.workerPayments.map(({ paidVia, ...entry }) => entry),
     materials: site.materials.map(
-      ({ brand, grade, manufactureYear, manufactureWeek, photos, ...movement }) => movement,
+      ({ brand, grade, manufactureYear, manufactureWeek, photos, payments, ...movement }) => ({
+        ...movement,
+        ...laterPayments(payments),
+      }),
     ),
     // Agreements are not costs. Each actual payment is already one ordinary expense.
-    expenses: site.expenses.map(({ contractStageId, earlyReason, ...entry }) => entry),
+    expenses: site.expenses.map(
+      ({
+        contractStageId,
+        earlyReason,
+        extraWorkId,
+        paidVia,
+        receivedBy,
+        reference,
+        payments,
+        ...entry
+      }) => ({ ...entry, ...laterPayments(payments) }),
+    ),
     ...(budget ? { totalBudget: budget } : {}),
     ...(range?.from ? { from: range.from } : {}),
     ...(range?.to ? { to: range.to } : {}),
@@ -137,7 +172,8 @@ export async function runSiteLedger(
       return { ok: false, errorMessage: pickText(s.ledgerLoadError, lang) };
     }
     const warnings = (result.warnings ?? []).map((w) => w.messageKey);
-    return { ok: true, output: { ...parsed.data, warnings } };
+    const output = { ...parsed.data, warnings, contractorDue: '0.00', contractorLater: '0.00' };
+    return { ok: true, output: withPromises(output, site) };
   } catch {
     return { ok: false, errorMessage: pickText(s.ledgerLoadError, lang) };
   }

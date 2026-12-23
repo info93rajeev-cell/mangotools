@@ -168,7 +168,7 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
   ).toBeVisible();
   await expect(page.getByText(/4 जनवरी 2027 – 25 जनवरी 2027/)).toBeVisible();
   await expect(page.getByText(/बिना रुकावट का सबसे तेज़ अनुमान/)).toBeVisible();
-  await expect(page.getByText(/₹0 \/ ₹25,00,000/)).toBeVisible();
+  await expect(page.getByText(/₹0 \/ बजट ₹25,00,000/)).toBeVisible();
   await expect(page.getByText(/इसी ब्राउज़र में सेव रहता है/)).toBeVisible();
   await expect(page.getByText(/यह योजना का अनुमान है/)).toBeVisible();
   // Role chooser & Home must not show Engineer tabs; Print button must not compete visually in Owner Home
@@ -199,7 +199,8 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
     .getByRole('dialog', { name: 'अन्य विभाग' })
     .getByRole('button', { name: 'ड्रॉइंग' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Drawings & Scope' })).toBeVisible();
+  // One Hindi drawings page, however it is opened.
+  await expect(page.getByRole('button', { name: 'ड्रॉइंग जोड़ें' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'आज', exact: true }).click();
   await captureHomeMatrixScreenshots(page);
 
@@ -280,7 +281,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
     });
   });
   await page.reload();
-  await expect(page.getByText(/₹20,600 \/ ₹15,00,000/)).toBeVisible();
+  await expect(page.getByText(/₹20,600 \/ बजट ₹15,00,000/)).toBeVisible();
   await expect(page.getByText(/1\/1 मज़दूरों की हाज़िरी दर्ज/)).toBeVisible();
 
   // Upgrade G -> G+1 via owner menu "योजना बदलें" and confirm finished first stage stays done
@@ -293,7 +294,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
-  await expect(page.getByText(/₹20,600 \/ ₹15,00,000/)).toBeVisible();
+  await expect(page.getByText(/₹20,600 \/ बजट ₹15,00,000/)).toBeVisible();
   const designDoneAfterUpgrade = await page.evaluate(async () => {
     const req = indexedDB.open('mangotools_construction_planner', 3);
     return new Promise<string>((resolve) => {

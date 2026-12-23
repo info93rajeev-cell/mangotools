@@ -137,6 +137,7 @@ export function BuildPartsPanel({
       </div>
       {view.selected ? (
         <ModelPartPanel
+          wallsCarrySlab={model.wallsCarrySlab}
           part={view.selected}
           allParts={model.parts}
           rooms={model.rooms}

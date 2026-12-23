@@ -93,6 +93,9 @@ export function exportProject(
             site: {
               ...project.site,
               materials: project.site.materials.map(({ photos, ...movement }) => movement),
+              ...(project.site.issues
+                ? { issues: project.site.issues.map(({ photos, ...issue }) => issue) }
+                : {}),
             },
           }
         : {}),

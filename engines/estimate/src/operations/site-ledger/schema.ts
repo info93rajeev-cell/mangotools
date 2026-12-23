@@ -34,6 +34,9 @@ const paymentSchema = z.strictObject({
   note: text.optional(),
 });
 
+/** Money paid after the bill date, each on its own day. */
+const laterPayments = z.array(z.strictObject({ date, amount: money })).optional();
+
 const materialSchema = z.strictObject({
   id,
   date,
@@ -43,6 +46,7 @@ const materialSchema = z.strictObject({
   quantity,
   amount: money.optional(),
   paidAmount: money.optional(),
+  laterPayments,
   supplier: text.optional(),
   stageId: id.optional(),
   note: text.optional(),
@@ -55,6 +59,7 @@ const expenseSchema = z.strictObject({
   description: text,
   amount: money,
   paidAmount: money.optional(),
+  laterPayments,
   stageId: id.optional(),
 });
 

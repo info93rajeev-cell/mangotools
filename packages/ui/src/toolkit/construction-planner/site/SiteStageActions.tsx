@@ -4,6 +4,7 @@ import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
+import { StageOverrideNotes, StageStopBox } from './StageStopBox.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
@@ -19,10 +20,12 @@ export function StageEngineerField({
   stage,
   c,
   lang,
+  onPatchStage,
 }: {
   stage: SiteStageRecord;
   c: DetailCtrl;
   lang: SiteLanguage;
+  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
 }) {
   if (!c.template?.hold && stage.templateId !== 'prop-removal') return null;
   const missing = c.actionError !== '' && !c.engineerInput.trim();
@@ -30,15 +33,23 @@ export function StageEngineerField({
     <Field
       id={`eng-${stage.id}`}
       label={st.engineerNameLabel[lang]}
-      help={st.engineerNameHelp[lang]}
+      help={(stage.status === 'done' ? st.lockedNote : st.engineerNameHelp)[lang]}
     >
       <TextInput
         id={`eng-${stage.id}`}
         value={c.engineerInput}
+        disabled={stage.status === 'done'}
         invalid={missing}
         placeholder={st.engineerNamePlaceholder[lang]}
         onValue={(v) => {
           c.setEngineerInput(v);
+          // Kept at once, because the 3D pour check looks for the name before this stage ends.
+          if (stage.status !== 'done')
+            onPatchStage((prev) => {
+              const { holdPointConfirmedBy: _, ...rest } = prev;
+              const name = v.trim().slice(0, 500);
+              return name ? { ...rest, holdPointConfirmedBy: name } : rest;
+            });
           c.setTimingSaved(false);
           c.setActionError('');
         }}
@@ -95,6 +106,8 @@ export function StageActionControls({
           </div>
         </InlineAlert>
       )}
+      <StageStopBox c={c} busy={busy} lang={lang} />
+      <StageOverrideNotes stage={stage} lang={lang} />
       {c.actionError && (
         <InlineAlert tone="danger" role="alert">
           <p>{c.actionError}</p>

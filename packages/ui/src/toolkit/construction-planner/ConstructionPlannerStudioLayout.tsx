@@ -257,7 +257,7 @@ function EngineerDrawingStage({ planner: p }: { planner: Planner }) {
     <DrawingViewer
       project={p.project}
       store={p.store}
-      mode={p.activeTab === 'drawings' ? 'workspace' : 'embedded'}
+      mode="workspace"
       lang={p.siteLang}
       focusedDrawing={p.focusedDrawing}
       onClearFocusedDrawing={() => p.setFocusedDrawing(null)}
@@ -281,6 +281,8 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenTab={p.setActiveTab}
         onStartPlan={() => p.openWizard('edit')}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
+        busy={p.isProjectChanging}
+        onUpdateSite={p.updateSite}
       />
     );
   }
@@ -313,7 +315,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onOpenTab={p.setActiveTab}
         onStartPlan={() => p.setWizardOpen(true)}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
-        onPrint={p.handlePrint}
+        onPrint={() => p.printOnly('site')}
         onUpdateSite={p.updateSite}
         onUpdateProject={p.updateProject}
         onOpenDrawingAt={p.openDrawingAt}
@@ -332,7 +334,7 @@ function PlannerEngineerTabStage({ planner: p }: { planner: Planner }) {
         project={p.project}
         lang={p.siteLang}
         onOpenDrawingMark={p.openDrawingAt}
-        onPrint={p.handlePrint}
+        onPrint={() => p.printOnly('bbs')}
       />
     );
   if (p.activeTab === 'revisions')

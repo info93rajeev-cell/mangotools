@@ -6,6 +6,7 @@ import shellCss from './engineerShell.module.css';
 import { engineerText, engineerStrings as es } from './engineerStrings.ts';
 import { MobileBottomBar, type SiteNavItem } from './MobileSiteBar.tsx';
 import type { ProjectMenuTools } from './SiteModeBar.tsx';
+import { moveTab } from './SitePage.tsx';
 import { type BiText, pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
 const SITE_TABS: {
@@ -184,6 +185,7 @@ function DesktopSegmentedTabs({
       <div
         class={shellCss.desktopSegmentedList}
         role="tablist"
+        onKeyDown={moveTab}
         style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       >
         {tabs.map((tab) => (

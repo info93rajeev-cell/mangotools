@@ -14,6 +14,7 @@ import {
   type ModelZone,
   modelStepLabel,
   modelText,
+  PLANNED_DAY_LABELS,
   zoneLabel,
 } from './modelStrings.ts';
 import { roomName } from './roomNames.ts';
@@ -142,7 +143,9 @@ export function togglePartPlanned(model: BuildModel, partId: string, planDate: s
     ...model,
     parts: model.parts.map((part) => {
       if (part.id !== partId) return part;
-      return { ...part, plannedFor: part.plannedFor ? undefined : planDate };
+      // Pressing again on missed work plans it afresh in place of dropping it.
+      const live = part.plannedFor && part.plannedFor >= todayIsoDate();
+      return { ...part, plannedFor: live ? undefined : planDate };
     }),
   };
 }
@@ -182,6 +185,21 @@ export function getRecentWork(parts: BuildPart[], limit = 6): RecentLogItem[] {
     }
   }
   return items.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, limit);
+}
+
+export type PlannedDay = 'missed' | 'today' | 'tomorrow' | 'later';
+
+/** A plan for tomorrow becomes today's work next morning, and missed work after that. */
+export function plannedDay(plannedFor: string, today = todayIsoDate()): PlannedDay {
+  if (plannedFor < today) return 'missed';
+  if (plannedFor === today) return 'today';
+  const next = new Date(`${today}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return plannedFor === next.toISOString().slice(0, 10) ? 'tomorrow' : 'later';
+}
+
+export function plannedDayText(plannedFor: string, lang: SiteLanguage, today?: string): string {
+  return modelText(PLANNED_DAY_LABELS[plannedDay(plannedFor, today)], lang);
 }
 
 export function getPlannedWork(parts: BuildPart[]): BuildPart[] {
@@ -228,7 +246,7 @@ export function buildSectionReportText(opts: {
     .map((p) => {
       const label = `${getPartDisplayName(p, rooms, lang)} (${p.mark})`;
       const step = modelStepLabel(BUILD_PART_STEPS[p.kind][p.log.length] ?? '', role, lang);
-      return `• ${label}: ${step}`;
+      return `• ${plannedDayText(p.plannedFor ?? '', lang)}: ${label}: ${step}`;
     })
     .join('\n');
   const header =
@@ -236,6 +254,6 @@ export function buildSectionReportText(opts: {
       ? `साइट रिपोर्ट · ${scope} · ${formatIsoDate(date)}`
       : `Site report · ${scope} · ${formatIsoDate(date)}`;
   const recentHeading = lang === 'hi' ? 'हाल में हुआ:' : 'Recent work:';
-  const tomHeading = lang === 'hi' ? 'कल का काम:' : 'Tomorrow:';
+  const tomHeading = lang === 'hi' ? 'तय किया हुआ काम:' : 'Planned work:';
   return `${header}\n${trades}\n\n${recentHeading}\n${recent || '-'}\n\n${tomHeading}\n${tomorrow || '-'}`;
 }

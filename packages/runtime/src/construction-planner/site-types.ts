@@ -16,6 +16,23 @@ export interface HomePlanInput {
 
 export type SiteStageStatus = 'not-started' | 'in-progress' | 'blocked' | 'done';
 
+/** Kept when work went ahead although an engineer's check or a waiting time was open. */
+export interface StageOverride {
+  date: string;
+  by: string;
+  reason: string;
+  /** Ids of the stages that were not finished, or whose wait was not over. */
+  skipped: string[];
+  /** Cube strength in N/mm², asked for before props come out early. */
+  cubeStrength?: string;
+}
+
+/** Compressive strength of the cubes of this pour, in N/mm². */
+export interface CubeResults {
+  day7?: string;
+  day28?: string;
+}
+
 export interface SiteStage {
   /** Template stage id plus floor where repeated, e.g. "slab-concrete@1". */
   id: string;
@@ -35,6 +52,8 @@ export interface SiteStage {
   /** Name of the engineer who confirmed a hold point. Never filled automatically. */
   holdPointConfirmedBy?: string;
   note?: string;
+  overrides?: StageOverride[];
+  cubeResults?: CubeResults;
 }
 
 export interface SiteWorker {
@@ -65,7 +84,35 @@ export interface WorkerPayment {
   date: string;
   amount: string;
   kind: 'wage' | 'advance';
+  paidVia?: PaidVia;
   note?: string;
+}
+
+export type PaidVia = 'cash' | 'upi' | 'bank' | 'cheque';
+
+/** Proof kept with a payment: how it was paid, who took it and the UPI, bank or receipt number. */
+export interface PaymentProof {
+  paidVia?: PaidVia;
+  receivedBy?: string;
+  reference?: string;
+}
+
+/** Money paid on a bill after the day it was recorded. */
+export interface PartPayment extends PaymentProof {
+  id: string;
+  date: string;
+  amount: string;
+}
+
+/** A fault the owner sees on site. It needs no 3D part, only words and if possible a photo. */
+export interface SiteIssue {
+  id: string;
+  date: string;
+  description: string;
+  stageId?: string;
+  photos?: string[];
+  closedOn?: string;
+  closedBy?: string;
 }
 
 export interface SiteChoice {
@@ -93,6 +140,7 @@ export interface MaterialMovement {
   /** Total bill amount. Only on "received". */
   amount?: string;
   paidAmount?: string;
+  payments?: PartPayment[];
   supplier?: string;
   stageId?: string;
   note?: string;
@@ -105,8 +153,10 @@ export interface ContractStage {
   stageIds: string[];
   partIds?: string[];
 }
-export interface SiteExpense {
+export interface SiteExpense extends PaymentProof {
   contractStageId?: string;
+  /** Set when the money pays for approved extra work. */
+  extraWorkId?: string;
   earlyReason?: string;
   id: string;
   date: string;
@@ -114,6 +164,7 @@ export interface SiteExpense {
   description: string;
   amount: string;
   paidAmount?: string;
+  payments?: PartPayment[];
   stageId?: string;
 }
 
@@ -141,6 +192,7 @@ export interface SiteManagement {
   materials: MaterialMovement[];
   expenses: SiteExpense[];
   contractStages?: ContractStage[];
+  issues?: SiteIssue[];
 }
 
 export function createEmptySite(role: SiteRole): SiteManagement {

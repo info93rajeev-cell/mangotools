@@ -1,7 +1,12 @@
 import type { SiteManagement } from '@mangotools/runtime';
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { BillPayments, proofText } from './BillPayments.tsx';
+import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import type { ContractProps } from './ContractPanel.tsx';
+import { rupees } from './contract.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { formatInr, formatTableDate } from './siteFormat.ts';
@@ -18,7 +23,8 @@ export function ExpenseTable({
   lang,
   busy,
   onRemove,
-}: {
+  onUpdateSite,
+}: Pick<ContractProps, 'onUpdateSite'> & {
   site: SiteManagement;
   lang: SiteLanguage;
   busy: boolean;
@@ -62,28 +68,44 @@ export function ExpenseTable({
           </thead>
           <tbody>
             {[...site.expenses].reverse().map((entry) => (
-              <tr key={entry.id} data-expense-entry={entry.id}>
-                <td>{formatTableDate(entry.date, lang)}</td>
-                <td>
-                  <strong>{entry.description}</strong>
-                  <small>
-                    {EXPENSE_CATEGORY_LABELS[entry.category][lang]}
-                    {stageName(entry.stageId)}
-                  </small>
-                </td>
-                <td class={page.num}>{formatInr(entry.amount)}</td>
-                <td class={page.num}>{entry.paidAmount ? formatInr(entry.paidAmount) : '–'}</td>
-                <td>
-                  <button
-                    type="button"
-                    class={page.iconBtn}
-                    aria-label={`${ms.deleteEntryBtn[lang]}: ${entry.description}`}
-                    onClick={() => setAsked(entry.id)}
-                  >
-                    <Icon name="trash-2" />
-                  </button>
-                </td>
-              </tr>
+              <Fragment key={entry.id}>
+                <tr data-expense-entry={entry.id}>
+                  <td>{formatTableDate(entry.date, lang)}</td>
+                  <td>
+                    <strong>{entry.description}</strong>
+                    <small>
+                      {EXPENSE_CATEGORY_LABELS[entry.category][lang]}
+                      {stageName(entry.stageId)}
+                    </small>
+                    {proofText(entry, lang) && <small>{proofText(entry, lang)}</small>}
+                  </td>
+                  <td class={page.num}>{formatInr(entry.amount)}</td>
+                  <td class={page.num}>{formatInr(rupees(billState(entry).paid))}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class={page.iconBtn}
+                      aria-label={`${ms.deleteEntryBtn[lang]}: ${entry.description}`}
+                      onClick={() => setAsked(entry.id)}
+                    >
+                      <Icon name="trash-2" />
+                    </button>
+                  </td>
+                </tr>
+                {(billState(entry).remaining > 0n || entry.payments) && (
+                  <tr data-under="">
+                    <td colSpan={5}>
+                      <BillPayments
+                        list="expenses"
+                        bill={entry}
+                        lang={lang}
+                        busy={busy}
+                        onUpdateSite={onUpdateSite}
+                      />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
             {site.expenses.length === 0 && (
               <tr>

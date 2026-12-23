@@ -14,6 +14,7 @@ import type { MemberProgressResult } from './memberProgressAdapter.ts';
 import { SectionSketchSvg } from './SectionSketchSvg.tsx';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
+import { usePlannerDialog } from './usePlannerDialog.ts';
 
 interface SelectedPartPanelProps {
   project: ConstructionProject | null;
@@ -258,6 +259,7 @@ export function SelectedPartPanel(props: SelectedPartPanelProps) {
     );
   }
 
+  const sheet = usePlannerDialog(mobileSheetOpen, onCloseMobileSheet);
   if (mobileSheetOpen) {
     return (
       <>
@@ -268,6 +270,7 @@ export function SelectedPartPanel(props: SelectedPartPanelProps) {
           onClick={onCloseMobileSheet}
         />
         <div
+          ref={sheet}
           class={`${wsCss.cardPanel} ${wsCss.desktopPartOpen}`}
           role="dialog"
           aria-modal="true"

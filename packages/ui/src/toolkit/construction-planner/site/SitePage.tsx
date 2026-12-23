@@ -20,6 +20,17 @@ export function PageHead(props: {
   );
 }
 
+/** Left and right arrows move between tabs, as every tab list on a computer does. */
+export function moveTab(event: KeyboardEvent) {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || !(event.currentTarget instanceof HTMLElement)) return;
+  const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')];
+  const at = tabs.findIndex((tab) => tab === document.activeElement);
+  if (at < 0) return;
+  event.preventDefault();
+  tabs[(at + step + tabs.length) % tabs.length]?.focus();
+}
+
 export function PageTabs<T extends string>(props: {
   label: string;
   tabs: readonly { id: T; label: string }[];
@@ -27,7 +38,7 @@ export function PageTabs<T extends string>(props: {
   onSelect: (id: T) => void;
 }) {
   return (
-    <div class={`${css.tabs} no-print`} role="tablist" aria-label={props.label}>
+    <div class={`${css.tabs} no-print`} role="tablist" aria-label={props.label} onKeyDown={moveTab}>
       {props.tabs.map((tab) => (
         <button
           key={tab.id}

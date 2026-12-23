@@ -67,27 +67,6 @@ export function waitsNotOver(
   return pending;
 }
 
-/** Removing slab props early can bring the slab down, so these are stops and not warnings. */
-export function propRemovalStop(
-  stage: SiteStageRecord,
-  stages: SiteStage[],
-  storeys: number,
-  todayIso: string,
-  engineerName: string,
-  lang: SiteLanguage,
-  role?: SiteRole,
-): string | null {
-  if (stage.templateId !== 'prop-removal') return null;
-  const ownSlab = stages.find((s) => s.id === `slab-concrete@${stage.floor ?? 0}`);
-  if (ownSlab && ownSlab.status !== 'done') return st.propSlabNotCastError[lang];
-  const waiting = [
-    ...unfinishedPredecessors(stage, stages, storeys, lang, role),
-    ...waitsNotOver(stage, stages, storeys, todayIso, lang, role),
-  ];
-  if (waiting.length === 0 || engineerName.trim()) return null;
-  return `${st.propEarlyStartError[lang]}: ${waiting.join(', ')}`;
-}
-
 export function validateFinishStage(stage: SiteStage, lang: SiteLanguage): string | null {
   const template = stageTemplateById(stage.templateId);
   const checks = template?.checks ?? [];
@@ -122,6 +101,8 @@ export function validateStageTiming(
   const wait = parseOptionalDays(waitInput, st.invalidWaitOrDurationError[lang]);
   if (wait.error) return { error: wait.error };
 
+  if (stage.templateId === 'prop-removal' && wait.value !== undefined && wait.value < 7)
+    return { error: st.waitDaysTooFew[lang] };
   if (
     stage.templateId === 'prop-removal' &&
     wait.value !== undefined &&

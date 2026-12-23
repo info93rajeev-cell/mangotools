@@ -11,9 +11,9 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
-import { adjustedPlan } from './extraWork.ts';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import page from './ownerPage.module.css';
+import { SiteIssuesPanel } from './SiteIssuesPanel.tsx';
 import { PageHead } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
@@ -43,6 +43,8 @@ interface SiteTodayHomeProps {
   onOpenTab: (tab: WorkspaceTab) => void;
   onStartPlan: () => void;
   onOpenBackup: () => void;
+  busy: boolean;
+  onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
 function useTodayEngineData(
@@ -99,10 +101,12 @@ function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
     <details class={page.more}>
       <summary>{pickText(s.glossaryTitle, lang)}</summary>
       <ul class={css.glossaryList}>
-        <li>{pickText(s.glossaryBbs, lang)}</li>
+        <li>{pickText(s.glossaryPcc, lang)}</li>
+        <li>{pickText(s.glossaryFooting, lang)}</li>
+        <li>{pickText(s.glossaryPlinth, lang)}</li>
+        <li>{pickText(s.glossaryHold, lang)}</li>
         <li>{pickText(s.glossaryShuttering, lang)}</li>
         <li>{pickText(s.glossaryWait, lang)}</li>
-        <li>{pickText(s.glossaryRevision, lang)}</li>
       </ul>
     </details>
   );
@@ -114,7 +118,8 @@ function budgetSummary(
   lang: SiteLanguage,
 ): string {
   const spent = ledger ? formatInr(ledger.totalCost) : '—';
-  if (planBudget) return `${spent} / ${formatInr(planBudget)}`;
+  if (planBudget)
+    return `${pickText(s.totalSpentWord, lang)} ${spent} / ${pickText(s.budgetWord, lang)} ${formatInr(planBudget)}`;
   return `${spent} ${pickText(s.spentWord, lang)} · ${pickText(s.noBudgetNote, lang)}`;
 }
 
@@ -154,6 +159,8 @@ export function SiteTodayHome({
   onOpenTab,
   onStartPlan,
   onOpenBackup,
+  busy,
+  onUpdateSite,
 }: SiteTodayHomeProps) {
   const todayIso = localTodayIso();
   const site = project.site;
@@ -175,8 +182,11 @@ export function SiteTodayHome({
 
   const memberCount = currentRevision(project)?.members.length ?? 0;
 
+  const budgetLeft = ledgerRes?.ok ? ledgerRes.output.budgetRemaining : null;
   const attention = (schedule: SiteScheduleOutput | null, lowStock: SiteLedgerStockItem[]) => (
-    <TodayAttention {...{ project, lang, schedule, lowStock, onOpenTab, onOpenBackup }} />
+    <TodayAttention
+      {...{ project, lang, schedule, lowStock, budgetLeft, onOpenTab, onOpenBackup }}
+    />
   );
 
   if (!site?.plan) {
@@ -205,7 +215,8 @@ export function SiteTodayHome({
     site,
     stage: activeSiteStage(site.stages),
     today: todayIso,
-    moneyNote: budgetSummary(adjustedPlan(site)?.totalBudget, ledger, lang),
+    parts: project.buildModel?.parts,
+    moneyNote: budgetSummary(site.plan.totalBudget, ledger, lang),
     lang,
   });
   return (
@@ -236,6 +247,7 @@ export function SiteTodayHome({
         </div>
         <div class={page.stack}>
           {attention(schedule, lowStockItems(ledger))}
+          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
           <OwnerMemberProgressCard
             memberCount={memberCount}
             progressResult={memberProgress}

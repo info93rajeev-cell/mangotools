@@ -1,6 +1,7 @@
 import { defineOperation, type OpWarning, ok, type WorkingStep, warning } from '@mangotools/core';
 import { add, compare, div, isZero, mul, sub, toFixedString } from '@mangotools/engine-numeric';
 import { z } from 'zod';
+import { paidOnBill } from './bills.ts';
 import { openDues } from './dues.ts';
 import { labourBook } from './labour.ts';
 import { type LedgerInput, ledgerInput, ledgerOutput } from './schema.ts';
@@ -26,9 +27,11 @@ function calculate(input: LedgerInput) {
   let bills = '0';
   let cash = add(people.paid, goods.paid);
   for (const row of input.expenses) {
-    if (!inPeriod(input, row.date)) continue;
-    bills = add(bills, row.amount);
-    cash = add(cash, row.paidAmount ?? '0');
+    cash = add(
+      cash,
+      paidOnBill(row, (day) => inPeriod(input, day)),
+    );
+    if (inPeriod(input, row.date)) bills = add(bills, row.amount);
   }
   const labour = toFixedString(people.labour, 2);
   const material = toFixedString(goods.material, 2);

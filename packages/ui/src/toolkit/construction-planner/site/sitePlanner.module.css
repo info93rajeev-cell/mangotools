@@ -599,11 +599,13 @@
 }
 
 .mobileTabBtn[aria-current="page"],
+.mobileTabBtn[aria-pressed="true"],
 .mobileTabBtn[aria-expanded="true"] {
   background: var(--color-tint-blue);
   color: var(--color-text);
 }
 
+.mobileTabBtn[aria-pressed="true"]::after,
 .mobileTabBtn[aria-current="page"]::after {
   content: "";
   position: absolute;

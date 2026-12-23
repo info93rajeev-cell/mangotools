@@ -6,10 +6,12 @@ import {
 import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { entryCount } from './backupCompare.ts';
 import { backupFileName } from './backupPresentation.ts';
 import { backupModalStrings as bs, localizeBackupError } from './backupStrings.ts';
 import styles from './constructionPlanner.module.css';
 import { recordBackupDownload } from './site/backupReminder.ts';
+import { formatSiteDate } from './site/siteFormat.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { useBackupSize } from './useBackupSize.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
@@ -36,13 +38,36 @@ function triggerDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+function VersionLine({
+  label,
+  project,
+  lang,
+}: {
+  label: string;
+  project: ConstructionProject;
+  lang: SiteLanguage;
+}) {
+  const day = project.updatedAt.slice(0, 10);
+  return (
+    <p class={styles.conflictDesc}>
+      {label}: <strong>{day ? formatSiteDate(day, lang) : '–'}</strong> · {entryCount(project)}{' '}
+      {bs.entriesWord[lang]}
+    </p>
+  );
+}
+
 function ConflictView({
   conflict,
+  here,
+  file,
   lang,
   onResolve,
   onCancel,
 }: {
   conflict: ImportConflict;
+  /** The open project, when it is the one the file would replace. */
+  here: ConstructionProject | null;
+  file: ConstructionProject | null;
   lang: SiteLanguage;
   onResolve: (res: 'replace' | 'copy') => void;
   onCancel: () => void;
@@ -56,24 +81,21 @@ function ConflictView({
         <h3 class={styles.conflictTitle}>{bs.conflictTitle[lang]}</h3>
       </div>
       <p class={styles.conflictDesc}>
-        {lang === 'hi' ? (
-          <>
-            प्रोजेक्ट <strong>{conflict.existingProjectName}</strong> (ID: {conflict.existingProjectId}
-            ) पहले से मौजूद है।
-          </>
-        ) : (
-          <>
-            Project <strong>{conflict.existingProjectName}</strong> (ID:{' '}
-            {conflict.existingProjectId}) already exists.
-          </>
-        )}
+        <strong>{conflict.existingProjectName}</strong>
       </p>
+      {here && <VersionLine label={bs.hereLabel[lang]} project={here} lang={lang} />}
+      {file && <VersionLine label={bs.fileLabel[lang]} project={file} lang={lang} />}
+      {here && file && entryCount(file) < entryCount(here) && (
+        <p class={styles.conflictDesc} role="note">
+          ⚠ {bs.fewerWarning[lang]}
+        </p>
+      )}
       <div class={styles.conflictActions}>
-        <Button variant="primary" onClick={() => onResolve('replace')}>
-          {bs.replaceBtn[lang]}
-        </Button>
-        <Button variant="secondary" onClick={() => onResolve('copy')}>
+        <Button variant="primary" onClick={() => onResolve('copy')}>
           {bs.copyBtn[lang]}
+        </Button>
+        <Button variant="secondary" onClick={() => onResolve('replace')}>
+          {bs.replaceBtn[lang]}
         </Button>
         <Button variant="ghost" onClick={onCancel}>
           {bs.cancelBtn[lang]}
@@ -149,6 +171,7 @@ function useExportImportState(
 ) {
   const [includeDrawings, setIncludeDrawings] = useState(true);
   const [conflict, setConflict] = useState<ImportConflict | null>(null);
+  const [fileProject, setFileProject] = useState<ConstructionProject | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -176,6 +199,8 @@ function useExportImportState(
       setPendingText(text);
       const res = importProject(text, { existingProjectIds });
       if (res.status === 'conflict') {
+        const inFile = importProject(text, { existingProjectIds: [] });
+        setFileProject(inFile.status === 'success' ? inFile.project : null);
         setConflict(res);
       } else {
         await onProjectImported(res);
@@ -211,6 +236,7 @@ function useExportImportState(
     includeDrawings,
     setIncludeDrawings,
     conflict,
+    fileProject,
     setConflict,
     errorMsg,
     handleExport,
@@ -280,6 +306,8 @@ export function ExportImportModal({
         {state.conflict ? (
           <ConflictView
             conflict={state.conflict}
+            here={project?.id === state.conflict.existingProjectId ? project : null}
+            file={state.fileProject}
             lang={lang}
             onResolve={state.handleResolve}
             onCancel={() => state.setConflict(null)}

@@ -5,6 +5,7 @@ import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, TextInput } from '../../../primitives/inputs.tsx';
 import { isValidMoney } from './labourActions.ts';
+import { plainNumber } from './moneyInput.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -21,7 +22,10 @@ interface SiteWorkerFormProps {
     trade: string;
     dailyWage: string;
     phone?: string;
+    fixPastDays?: boolean;
   }) => void;
+  /** True when attendance is already marked, so a new wage may be a correction. */
+  hasDays?: boolean;
 }
 
 function HighWageConfirm({
@@ -48,6 +52,31 @@ function HighWageConfirm({
         {lb.highWageConfirmSuffix[lang]}
       </span>
     </label>
+  );
+}
+
+/** A raise and a typing mistake need opposite treatment of the days already marked. */
+function WageChangeReason(props: {
+  fix: boolean;
+  lang: SiteLanguage;
+  onPick: (fix: boolean) => void;
+}) {
+  const { lang } = props;
+  return (
+    <fieldset class={css.fieldsetReset}>
+      <legend class={css.stageMetaLabel}>{lb.wageChangeAsk[lang]}</legend>
+      {[false, true].map((fix) => (
+        <label key={String(fix)} class={css.highWageConfirm}>
+          <input
+            type="radio"
+            name="wage-change"
+            checked={props.fix === fix}
+            onChange={() => props.onPick(fix)}
+          />
+          <span>{(fix ? lb.wageMistake : lb.wageRaise)[lang]}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
@@ -82,14 +111,23 @@ function TradePicker({
   );
 }
 
-export function SiteWorkerForm({ initial, lang, busy, onCancel, onSave }: SiteWorkerFormProps) {
+export function SiteWorkerForm({
+  initial,
+  hasDays,
+  lang,
+  busy,
+  onCancel,
+  onSave,
+}: SiteWorkerFormProps) {
+  const [fixPastDays, setFixPastDays] = useState(false);
   const [name, setName] = useState(initial?.name ?? '');
   const [trade, setTrade] = useState(initial?.trade ?? lb.trades[0][lang]);
   const [dailyWage, setDailyWage] = useState(initial?.dailyWage ?? '');
   const [phone, setPhone] = useState(initial?.phone ?? '');
   const [highWageConfirmed, setHighWageConfirmed] = useState(false);
   const [error, setError] = useState('');
-  const isHighWage = isValidMoney(dailyWage) && Number(dailyWage) > 5000;
+  const isHighWage = isValidMoney(dailyWage) && Number(plainNumber(dailyWage)) > 5000;
+  const wageChanged = hasDays && plainNumber(dailyWage) !== initial?.dailyWage;
 
   const handleSubmit = (event: Event) => {
     event.preventDefault();
@@ -107,6 +145,7 @@ export function SiteWorkerForm({ initial, lang, busy, onCancel, onSave }: SiteWo
       name,
       trade: trade.trim() || lb.trades[1][lang],
       dailyWage,
+      ...(wageChanged && fixPastDays ? { fixPastDays } : {}),
       ...(phone.trim() ? { phone: phone.trim() } : {}),
     });
   };
@@ -145,6 +184,7 @@ export function SiteWorkerForm({ initial, lang, busy, onCancel, onSave }: SiteWo
           <TextInput id="cp-worker-phone" type="tel" value={phone} onValue={setPhone} />
         </Field>
       </div>
+      {wageChanged && <WageChangeReason fix={fixPastDays} lang={lang} onPick={setFixPastDays} />}
       {isHighWage && (
         <HighWageConfirm
           dailyWage={dailyWage}

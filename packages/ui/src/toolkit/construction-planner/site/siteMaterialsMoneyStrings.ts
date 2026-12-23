@@ -54,7 +54,7 @@ export const siteMaterialsStrings = {
   quantityLabel: { hi: 'मात्रा', en: 'Quantity' },
   dateLabel: { hi: 'तारीख़', en: 'Date' },
   billAmountLabel: { hi: 'कुल बिल रकम ₹ (वैकल्पिक)', en: 'Bill amount ₹ (optional)' },
-  paidAmountLabel: { hi: 'नकद दिया ₹ (वैकल्पिक)', en: 'Cash paid ₹ (optional)' },
+  paidAmountLabel: { hi: 'अभी कितना दिया ₹', en: 'Paid now ₹' },
   supplierLabel: { hi: 'दुकानदार / सप्लायर (वैकल्पिक)', en: 'Supplier (optional)' },
   stageLinkLabel: { hi: 'किस काम के लिए (वैकल्पिक)', en: 'Link to work stage (optional)' },
   noStageOption: { hi: 'सामान्य / कोई विशेष चरण नहीं', en: 'General / no stage' },
@@ -74,6 +74,11 @@ export const siteMaterialsStrings = {
     hi: 'बिल और भुगतान में केवल सही अंक लिखें (जैसे 20400.50)।',
     en: 'Enter valid numbers for bill and paid amounts.',
   },
+  reasonLabel: { hi: 'कारण', en: 'Reason' },
+  futureDateError: {
+    hi: 'यह तारीख़ अभी नहीं आई है। आज या पहले की तारीख़ चुनें।',
+    en: 'This date has not come yet. Choose today or an earlier date.',
+  },
   overpaidError: {
     hi: 'दिया गया पैसा कुल बिल से ज़्यादा नहीं हो सकता।',
     en: 'Paid amount cannot exceed the total bill amount.',
@@ -89,7 +94,7 @@ export const siteMoneyStrings = {
   tabSpending: { hi: 'हिसाब व खर्च', en: 'Spending' },
   tabFirstBudget: { hi: 'पहला बजट', en: 'First budget' },
   totalCostLabel: { hi: 'कुल खर्च (लागत)', en: 'Total cost' },
-  cashPaidLabel: { hi: 'नकद भुगतान', en: 'Cash paid' },
+  cashPaidLabel: { hi: 'अब तक दिया', en: 'Paid so far' },
   payableLabel: { hi: 'बकाया (देना बाकी)', en: 'Still to pay' },
   workerAdvanceLabel: { hi: 'मज़दूरों के पास एडवांस', en: 'Advance with workers' },
   workerAdvanceNote: {

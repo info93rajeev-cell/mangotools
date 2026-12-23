@@ -157,3 +157,37 @@ it('names the parts that hold the work up', async () => {
     { id: 'wall', code: 'pressure-test', partIds: ['HW1', 'unplaced'] },
   ]);
 });
+
+it('builds walls before the slab in a house without columns', async () => {
+  const extra = async (parts: Part[], input: object) => {
+    const r = await executeOperation(sitePartGuards, { parts, ...input }, {}, createTestContext());
+    return r.ok && r.value.parts[0]?.openGuards;
+  };
+  const walls = { wallsCarrySlab: true };
+  expect(await extra([make('wall', 0), make('slab', 0)], walls)).toEqual([]);
+  expect(await extra([make('slab', 2), make('wall', 0)], walls)).toEqual([
+    { code: 'walls-built', canOverride: true },
+  ]);
+  expect(await extra([make('slab', 2), make('wall', 1)], walls)).toEqual([]);
+});
+it('holds a pour for its steel check and curing for a full week', async () => {
+  const extra = async (part: Part, input: object) => {
+    const r = await executeOperation(
+      sitePartGuards,
+      { parts: [part], ...input },
+      {},
+      createTestContext(),
+    );
+    return r.ok && r.value.parts[0]?.openGuards;
+  };
+  const open = { uninspectedPours: [{ kind: 'column', level: 0 }] };
+  expect(await extra(make('column', 1), open)).toEqual([
+    { code: 'steel-inspection', canOverride: true },
+  ]);
+  expect(await extra(make('column', 1, ['a'], 1), open)).toEqual([]);
+  const cast = { ...make('column', 2), lastStepOn: '2026-12-01' };
+  expect(await extra(cast, { today: '2026-12-07' })).toEqual([
+    { code: 'curing-days', canOverride: false },
+  ]);
+  expect(await extra(cast, { today: '2026-12-08' })).toEqual([]);
+});

@@ -99,6 +99,7 @@ export function memberStr(key: keyof typeof ms, lang: SiteLanguage): string {
 }
 
 export const REPORT_HI: Record<Exclude<keyof typeof rs, 'shapeDimensionLabels'>, string> = {
+  readyToCut: 'काटने के लिए तैयार',
   savedMembers: 'सहेजे गए हिस्से',
   portion: 'हिस्सा',
   status: 'स्थिति',

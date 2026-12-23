@@ -1,4 +1,5 @@
 import { add, compare, sub, toFixedString } from '@mangotools/engine-numeric';
+import { paidOnBill } from './bills.ts';
 import type { LedgerInput, LedgerOutput } from './schema.ts';
 import { throughEnd } from './validate.ts';
 
@@ -12,7 +13,13 @@ export function openDues(input: LedgerInput, workers: LedgerOutput['workers']) {
   let advance = '0';
   for (const row of [...input.materials, ...input.expenses]) {
     if (!throughEnd(input, row.date)) continue;
-    toPay = add(toPay, sub(row.amount ?? '0', row.paidAmount ?? '0'));
+    toPay = add(
+      toPay,
+      sub(
+        row.amount ?? '0',
+        paidOnBill(row, (day) => throughEnd(input, day)),
+      ),
+    );
   }
   for (const { balanceToDate } of workers) {
     if (compare(balanceToDate, '0') > 0) toPay = add(toPay, balanceToDate);

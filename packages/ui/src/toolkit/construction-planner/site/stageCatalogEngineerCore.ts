@@ -176,6 +176,10 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
         hi: 'Backfill और plinth fill का anti-termite उपचार दर्ज है',
         en: 'Anti-termite treatment of backfill and plinth fill is recorded',
       },
+      dpc: {
+        hi: 'DPC की मोटाई, mix और निरंतरता ड्रॉइंग से मिलाई',
+        en: 'DPC thickness, mix and continuity match the drawing',
+      },
     },
   },
   columns: {
@@ -222,6 +226,10 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
         hi: 'Conduit और sleeves reinforcement के बीच हैं; crossing और slab depth जाँची',
         en: 'Conduits and sleeves are placed between reinforcement; crossings and slab depth are checked',
       },
+      'stair-steel': {
+        hi: 'Waist slab, landing और cantilever की main bars, development length और top steel जाँचे',
+        en: 'Main bars, development length and top steel of waist slabs, landings and cantilevers are checked',
+      },
     },
   },
   'slab-concrete': {
@@ -255,8 +263,8 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
         en: 'Written stripping permission is given after checking cube strength and slab age',
       },
       'prop-span': {
-        hi: 'लंबे span, cantilever और transfer member का stripping क्रम अलग तय है',
-        en: 'Stripping sequence for long spans, cantilevers and transfer members is set separately',
+        hi: '6 m से लंबी beam में 21 दिन, cantilever, transfer member और PPC/PSC का stripping समय अलग तय है',
+        en: 'Beams over 6 m keep props for 21 days; cantilevers, transfer members and PPC/PSC concrete have their own time',
       },
       'upper-load': {
         hi: 'ऊपरी floor के staging load के लिए back-propping जाँची',

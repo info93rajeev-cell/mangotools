@@ -6,7 +6,13 @@ import {
   type PartFault,
 } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
-import { formatIsoDate, getPartDisplayName, shortRoomName, todayIsoDate } from './modelActions.ts';
+import {
+  formatIsoDate,
+  getPartDisplayName,
+  plannedDayText,
+  shortRoomName,
+  todayIsoDate,
+} from './modelActions.ts';
 import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import {
   MODEL_TRADE_LABELS,
@@ -35,6 +41,10 @@ export interface WorkSlipItem {
   blockedBy: string;
   stepsDone: number;
   stepsTotal: number;
+  /** Key of the next step, so a slip can hold one kind of work only. */
+  stepKey: string;
+  /** Today, tomorrow, missed, with its date. Empty when not planned. */
+  planned: string;
 }
 
 export interface WorkSlipData {
@@ -43,6 +53,7 @@ export interface WorkSlipData {
   room: string;
   trade: string;
   date: string;
+  worker?: string;
   done: WorkSlipItem[];
   running: WorkSlipItem[];
   tomorrow: WorkSlipItem[];
@@ -55,6 +66,7 @@ function toSlipItem(
   rooms: BuildRoom[],
   guards: PartGuards,
   lang: SiteLanguage,
+  today: string,
 ): WorkSlipItem {
   const steps = BUILD_PART_STEPS[part.kind];
   const stepsDone = part.log.length;
@@ -73,6 +85,10 @@ function toSlipItem(
     blockedBy: guard.message,
     stepsDone,
     stepsTotal: steps.length,
+    stepKey: nextStepKey ?? '',
+    planned: part.plannedFor
+      ? `${plannedDayText(part.plannedFor, lang, today)} · ${formatIsoDate(part.plannedFor)}`
+      : '',
   };
 }
 
@@ -104,12 +120,13 @@ export function buildWorkSlipData(opts: {
 
   for (const part of filteredParts) {
     const stepsTotal = BUILD_PART_STEPS[part.kind].length;
-    const item = toSlipItem(part, allParts, rooms, guards, lang);
+    const item = toSlipItem(part, allParts, rooms, guards, lang, date);
     if (part.log.length >= stepsTotal) {
       done.push(item);
-    } else {
-      if (part.log.length > 0) running.push(item);
-      if (part.plannedFor) tomorrow.push(item);
+    } else if (part.plannedFor) {
+      tomorrow.push(item);
+    } else if (part.log.length > 0) {
+      running.push(item);
     }
   }
 
@@ -144,7 +161,8 @@ function formatSlipList(
 ): string {
   if (!items.length) return `${heading}:\n- ${modelText(ws.emptyList, lang)}`;
   const lines = items.map((item) => {
-    const base = `• ${item.name} (${item.mark}) — ${item.nextStep}`;
+    const when = item.planned ? `[${item.planned}] ` : '';
+    const base = `• ${when}${item.name} (${item.mark}) — ${item.nextStep}`;
     const blocked = item.blockedBy
       ? `\n  ${modelText(ws.mustFinishFirstLabel, lang)}: ${item.blockedBy}`
       : '';
@@ -153,16 +171,28 @@ function formatSlipList(
   return `${heading}:\n${lines.join('\n')}`;
 }
 
+/** Only one worker's kind of work, with the worker's name on it. Finished work stays a count. */
+export function slipFor(slip: WorkSlipData, stepKey: string, worker: string): WorkSlipData {
+  const keep = (item: WorkSlipItem) => !stepKey || item.stepKey === stepKey;
+  return {
+    ...slip,
+    worker: worker.trim(),
+    running: slip.running.filter(keep),
+    tomorrow: slip.tomorrow.filter(keep),
+  };
+}
+
 export function buildWorkSlipText(slip: WorkSlipData, lang: SiteLanguage): string {
   const header = [
     `${modelText(ws.title, lang)} · ${slip.projectName}`,
+    ...(slip.worker ? [`${modelText(ws.workerLabel, lang)}: ${slip.worker}`] : []),
     `${modelText(ws.floorLabel, lang)}: ${slip.floor} · ${modelText(ws.roomLabel, lang)}: ${slip.room}`,
     `${modelText(ws.tradeLabel, lang)}: ${slip.trade} · ${modelText(ws.dateLabel, lang)}: ${formatIsoDate(slip.date)}`,
   ].join('\n');
   const sections = [
-    formatSlipList(modelText(ws.doneHeading, lang), slip.done, lang),
-    formatSlipList(modelText(ws.runningHeading, lang), slip.running, lang),
     formatSlipList(modelText(ws.tomorrowHeading, lang), slip.tomorrow, lang),
+    formatSlipList(modelText(ws.runningHeading, lang), slip.running, lang),
+    `${modelText(ws.doneHeading, lang)}: ${slip.done.length}`,
   ].join('\n\n');
   const faultSection = slip.openFaults.length
     ? `\n\n${fs.workSlipHeading[lang]}:\n${slip.openFaults
