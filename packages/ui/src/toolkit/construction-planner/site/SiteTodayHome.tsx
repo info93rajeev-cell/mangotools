@@ -40,6 +40,7 @@ interface SiteTodayHomeProps {
   onStartPlan: () => void;
   onOpenBackup: () => void;
   busy: boolean;
+  onMarkDay: (day: string) => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
@@ -156,6 +157,7 @@ export function SiteTodayHome({
   onStartPlan,
   onOpenBackup,
   busy,
+  onMarkDay,
   onUpdateSite,
 }: SiteTodayHomeProps) {
   const todayIso = localTodayIso();
@@ -182,6 +184,7 @@ export function SiteTodayHome({
   const attention = (schedule: SiteScheduleOutput | null, lowStock: SiteLedgerStockItem[]) => (
     <TodayAttention
       {...{ project, lang, schedule, lowStock, budgetLeft, onOpenTab, onOpenBackup }}
+      {...{ busy, onMarkDay, onUpdateSite }}
     />
   );
 

@@ -1,10 +1,14 @@
 import { Field } from '../../../primitives/Field.tsx';
+import { Icon } from '../../../primitives/Icon.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { amountInWords, spokenAmount } from './amountWords.ts';
 import { type AreaUnit, areaEquivalents } from './areaConverter.ts';
+import menuCss from './projectMenu.module.css';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { storeyLabel } from './stageBuilder.ts';
+import { wizardStrings as wz } from './wizardStrings.ts';
 
 const QUICK_STOREYS = [1, 2, 3, 4, 5] as const;
 
@@ -23,6 +27,7 @@ export function NameStep({
     <Field
       id="cp-wizard-name"
       label={pickText(s.step1Label, lang)}
+      hideLabel
       help={pickText(s.step1Help, lang)}
       error={error || undefined}
     >
@@ -91,6 +96,7 @@ export function AreaStep({
       <Field
         id="cp-wizard-area"
         label={areaLabel}
+        hideLabel
         help={pickText(s.step2Help, lang)}
         error={error || undefined}
       >
@@ -177,6 +183,7 @@ export function StartDateStep({
       <Field
         id="cp-wizard-start-date"
         label={pickText(s.step4Label, lang)}
+        hideLabel
         help={pickText(s.step4Help, lang)}
         error={error || undefined}
       >
@@ -209,29 +216,30 @@ export function BudgetStep({
   error: string;
   onChange: (val: string) => void;
 }) {
-  const trimmed = value.trim();
+  const amount = spokenAmount(value);
+  const words = value.trim() && !error ? amountInWords(amount, lang) : '';
   return (
     <div class={css.siteShell}>
       <Field
         id="cp-wizard-budget"
         label={pickText(s.step5Label, lang)}
+        hideLabel
         help={pickText(s.step5Help, lang)}
         error={error || undefined}
       >
-        <NumberField
+        <TextInput
           id="cp-wizard-budget"
           name="totalBudget"
-          prefix="₹"
           class={css.inputLarge}
           value={value}
-          placeholder="2500000"
+          placeholder={wz.budgetExample[lang]}
           enterKeyHint="next"
           onValue={onChange}
         />
       </Field>
-      {trimmed && !error && /^\d{1,12}(\.\d{1,2})?$/.test(trimmed) && (
-        <p class={css.equivalentNote}>
-          {pickText(s.budgetWord, lang)}: <strong>{formatInr(trimmed)}</strong>
+      {words && (
+        <p class={css.equivalentNote} role="status">
+          {pickText(s.budgetWord, lang)}: <strong>{formatInr(amount)}</strong> ({words})
         </p>
       )}
     </div>
@@ -253,14 +261,19 @@ export function DrawingsStep({
     <div class={css.siteShell}>
       <p class={css.leadText}>{pickText(s.step6PrivacyNote, lang)}</p>
       <div class={css.fileDropBox}>
-        <label for="cp-wizard-drawings">{pickText(s.chooseFilesLabel, lang)}</label>
+        <p>{pickText(s.chooseFilesLabel, lang)}</p>
         <input
           id="cp-wizard-drawings"
           type="file"
+          class={`visually-hidden ${menuCss.fileInput}`}
           multiple
           accept=".dxf,.pdf,.png,.jpg,.jpeg,.webp"
           onChange={(e) => onSelectFiles([...(e.currentTarget.files ?? [])])}
         />
+        <label for="cp-wizard-drawings" class={menuCss.fileBtn}>
+          <Icon name="file-plus" />
+          {wz.chooseFile[lang]}
+        </label>
       </div>
       {fileNames.length > 0 && (
         <div>

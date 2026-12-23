@@ -1,4 +1,5 @@
 import { Button } from '../../primitives/Button.tsx';
+import { InlineAlert } from '../../primitives/feedback.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import styles from './constructionPlanner.module.css';
 import {
@@ -10,6 +11,7 @@ import {
 import { drawingGroupStatus } from './drawingGroupStatus.ts';
 import css from './drawingPackage.module.css';
 import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import { projectStrings as pt } from './site/projectStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { DrawingCategory, SheetMetadata } from './types.ts';
 
@@ -18,6 +20,8 @@ interface DrawingPackageCardProps {
   lang?: SiteLanguage;
   onOpenUpload: () => void;
   onViewCategory: (cat: DrawingCategory) => void;
+  /** Opens the drawings page, where the type of a sheet is set. */
+  onOpenDrawings?: () => void;
 }
 
 interface GroupBoxProps {
@@ -92,8 +96,10 @@ export function DrawingPackageCard({
   lang = 'en',
   onOpenUpload,
   onViewCategory,
+  onOpenDrawings,
 }: DrawingPackageCardProps) {
   const byCategory = (cat: DrawingCategory) => sheets.filter((s) => s.category === cat);
+  const unsorted = byCategory('unsorted').length;
 
   return (
     <section class={styles.drawingCard} aria-labelledby="drawing-heading">
@@ -111,6 +117,16 @@ export function DrawingPackageCard({
         </Button>
       </div>
 
+      {unsorted > 0 && (
+        <InlineAlert tone="info" role="status">
+          <p data-unsorted-sheets="">{pt.unsortedFmt(unsorted, lang)}</p>
+          {onOpenDrawings && (
+            <Button size="sm" onClick={onOpenDrawings}>
+              {pt.openDrawings[lang]}
+            </Button>
+          )}
+        </InlineAlert>
+      )}
       <div class={styles.drawingGrid}>
         <DrawingGroupBox
           id="architectural"

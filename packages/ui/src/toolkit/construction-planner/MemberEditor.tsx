@@ -199,6 +199,7 @@ export function MemberEditor({
             }}
             onRemoveMember={(id) => void run(id)}
             onOpenDrawing={p.openDrawingAt}
+            onOpenDrawings={() => p.setActiveTab('drawings')}
           />
         </div>
       )}

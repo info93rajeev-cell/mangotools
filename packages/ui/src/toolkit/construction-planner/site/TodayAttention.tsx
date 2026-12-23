@@ -1,4 +1,4 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import type { ComponentChildren } from 'preact';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
@@ -11,6 +11,7 @@ import { needsBackupReminder } from './backupReminder.ts';
 import { choiceName } from './ChoicesPanel.tsx';
 import { lateChoices } from './choices.ts';
 import { cubeReminder, lowCubeText, openLowCubes } from './cubeResult.ts';
+import { MissedDaysNotice } from './MissedDaysNotice.tsx';
 import { materialName, unitName } from './materialNames.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -34,6 +35,9 @@ interface AttentionProps {
   budgetLeft: string | null;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenBackup: () => void;
+  busy: boolean;
+  onMarkDay: (day: string) => void;
+  onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
 function Notice(props: {
@@ -151,6 +155,9 @@ export function TodayAttention(props: AttentionProps) {
           </p>
         )}
         <SafetyNotices {...props} />
+        {project.site && (
+          <MissedDaysNotice {...props} site={project.site} today={localTodayIso()} />
+        )}
         {lowStock.length > 0 && (
           <Notice
             title={s.stockAlertTitle[lang]}

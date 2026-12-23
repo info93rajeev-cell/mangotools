@@ -24,6 +24,7 @@ import {
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
+import { OwnerNoModel } from './OwnerNoModel.tsx';
 import { buildWorkSlipData } from './workSlip.ts';
 
 export interface ModelProgressViewProps {
@@ -33,6 +34,8 @@ export interface ModelProgressViewProps {
   busy: boolean;
   onUpdateProject: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawings: () => void;
+  onOpenWork?: () => void;
+  onOpenSample?: () => void;
 }
 
 function ModelContentGrid(props: {
@@ -344,7 +347,16 @@ export function ModelProgressView(props: ModelProgressViewProps) {
     model?.parts.length,
   ]);
   if (!model?.parts.length) {
-    return <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />;
+    return props.role === 'owner' && props.onOpenWork && props.onOpenSample ? (
+      <OwnerNoModel
+        lang={lang}
+        onOpenWork={props.onOpenWork}
+        onOpenSample={props.onOpenSample}
+        onOpenDrawings={props.onOpenDrawings}
+      />
+    ) : (
+      <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />
+    );
   }
   return (
     <ModelActiveBody

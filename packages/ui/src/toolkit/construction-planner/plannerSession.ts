@@ -27,6 +27,12 @@ export class PlannerSession {
     this.committed = this.project = project;
     this.listener(project, 'saved', '');
   }
+  /** Nothing is open any more, for example after the last project was deleted. */
+  close() {
+    this.failure = null;
+    this.committed = this.project = null;
+    this.listener(null, 'saved', '');
+  }
   async install(
     project: ConstructionProject,
     drawings = new Map<string, ArrayBuffer>(),

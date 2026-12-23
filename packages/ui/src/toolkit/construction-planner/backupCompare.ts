@@ -13,6 +13,9 @@ export function entryCount({ site, buildModel }: ConstructionProject): number {
     site?.expenses,
     site?.contractStages,
     site?.extraWork,
+    site?.issues,
+    site?.choices,
+    ...(site?.stages ?? []).map((stage) => stage.photos),
     buildModel?.faults,
     ...(buildModel?.parts ?? []).map((part) => part.log),
   ];

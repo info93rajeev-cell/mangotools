@@ -3,6 +3,7 @@ import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { barText } from './barStrings.ts';
 import { memberDimensionSummary, memberTypeLabel } from './drawingLinkHelpers.ts';
+import { EmptyMembers } from './EmptyMembers.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
 import { draftToSketchInput, drawingLinksForMember, isSketchReady } from './memberPreviewHelper.ts';
@@ -92,6 +93,7 @@ export function MemberRightColumn({
   onSelectMember,
   onRemoveMember,
   onOpenDrawing,
+  onOpenDrawings,
 }: {
   project: ConstructionProject | null;
   revision: Revision | undefined;
@@ -101,6 +103,7 @@ export function MemberRightColumn({
   onSelectMember: (next: MemberDraft) => void;
   onRemoveMember: (memberId: string) => void;
   onOpenDrawing: (drawingId: string, memberId: string) => void;
+  onOpenDrawings?: () => void;
 }) {
   const previewMember = draftToSketchInput(draft);
   const previewDims = memberDimensionSummary(previewMember);
@@ -175,7 +178,10 @@ export function MemberRightColumn({
           </div>
         </div>
         {!members.length ? (
-          <p class={evCss.mutedNote}>{memberStr('noMembers', lang)}</p>
+          <EmptyMembers
+            text={memberStr('noMembers', lang)}
+            {...{ project, lang, onOpenDrawings }}
+          />
         ) : (
           <ul class={evCss.savedList}>
             {members.map((member) => (

@@ -1,11 +1,8 @@
-import {
-  type ConstructionProject,
-  CURRENT_SCHEMA_VERSION,
-  createEmptySite,
-} from '@mangotools/runtime';
+import { type ConstructionProject, CURRENT_SCHEMA_VERSION } from '@mangotools/runtime';
 import { createSampleBuildModel } from './model/sampleBuildModel.ts';
-import { createSampleMemberLinks, createSampleStages } from './sampleDrawingAssets.ts';
+import { createSampleMemberLinks } from './sampleDrawingAssets.ts';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
+import { createSampleSite } from './site/sampleSite.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
 
 export const SAMPLE_PROJECT_ID = 'sample-p01-residence';
@@ -222,16 +219,7 @@ export function createSampleProject(): ConstructionProject {
     createdAt: '2026-11-15T08:00:00.000Z',
     updatedAt: '2026-11-15T10:24:00.000Z',
     overview,
-    site: {
-      ...createEmptySite('engineer'),
-      plan: {
-        builtUpAreaSqFtPerFloor: '1450',
-        storeys: 4,
-        startDate: '2026-11-15',
-        totalBudget: '4500000',
-      },
-      stages: createSampleStages(),
-    },
+    site: createSampleSite(),
     memberLinks: createSampleMemberLinks(),
     buildModel: createSampleBuildModel(),
     revisions: [

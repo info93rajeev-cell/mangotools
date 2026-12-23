@@ -117,6 +117,9 @@ export function ProjectOverviewCard({
                 <option value="3 (G + 3)">3 (G + 3)</option>
                 <option value="4 (G + 4)">4 (G + 4)</option>
                 <option value="5 (G + 5)">5 (G + 5)</option>
+                {/^G\+\d/.test(overview.floors) && (
+                  <option value={overview.floors}>{overview.floors}</option>
+                )}
               </select>
               <span class={styles.selectArrow}>
                 <Icon name="chevron-down" />

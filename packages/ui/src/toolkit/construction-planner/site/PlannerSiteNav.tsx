@@ -8,6 +8,8 @@ import type { WorkspaceTab } from '../types.ts';
 import type { useConstructionPlanner } from '../useConstructionPlanner.ts';
 import shellCss from './engineerShell.module.css';
 import { engineerText, engineerStrings as es } from './engineerStrings.ts';
+import menuCss from './projectMenu.module.css';
+import { projectStrings as pt } from './projectStrings.ts';
 import { deriveFloorBadge, type ProjectMenuTools, SiteModeBar } from './SiteModeBar.tsx';
 import { SiteNavigation } from './SiteNavigation.tsx';
 
@@ -26,7 +28,9 @@ export function buildProjectMenuTools(p: Planner): Omit<ProjectMenuTools, 'onSho
     onSelectProject: (id) => void p.selectProject(id),
     onNewProject: () => (p.siteRole === 'owner' ? p.openWizard('create') : void p.createProject()),
     onEditPlan: () => p.openWizard('edit'),
-    onLoadSample: p.loadSample,
+    onLoadSample: () => void p.loadSample(),
+    onResetSample: () => void p.resetSample(),
+    onDeleteProject: () => p.setDeleteAsked(true),
     onPrint: p.handlePrint,
     onOpenBackup: () => p.setIsExportModalOpen(true),
   };
@@ -59,6 +63,7 @@ export function PlannerSiteNav({
           lang={p.siteLang}
           busy={p.isProjectChanging}
           tools={projectTools}
+          activeTab={p.activeTab}
           onChangeLang={p.setSiteLang}
           onSwitchRole={onSwitchRole}
         />
@@ -72,6 +77,14 @@ export function PlannerSiteNav({
             </Button>
           )}
         </InlineAlert>
+      )}
+      {isOwnerView && projectTools.isSample && (
+        <div class={`${menuCss.sampleLine} no-print`} role="note" data-sample-banner="">
+          <span>{pt.sampleBanner[p.siteLang]}</span>
+          <Button size="sm" disabled={p.isProjectChanging} onClick={() => p.openWizard('create')}>
+            {pt.startMine[p.siteLang]}
+          </Button>
+        </div>
       )}
       {showSampleBanner && (
         <div class={`${shellCss.sampleBanner} no-print`} role="note">

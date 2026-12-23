@@ -96,6 +96,15 @@ describe('EV-2 Drawing Link Helpers & Real Member Progress', () => {
     const store = runtime.createMemoryProjectStore();
     const session = new PlannerSession(store, () => {});
     await projectActions(session, async () => {}).loadSample();
+    // The beams of the sample are not started, so some are recorded here.
+    await session.update((p) => ({
+      ...p,
+      memberLinks: p.memberLinks?.map((link) =>
+        link.memberId === 'b7-beam-design'
+          ? { ...link, done: [{ id: 'd1', date: '2026-11-25', count: 12 }] }
+          : link,
+      ),
+    }));
     const sample = session.project;
     expect(sample).not.toBeNull();
     if (!sample) return;
