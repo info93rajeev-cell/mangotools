@@ -24,6 +24,7 @@ export function uninspectedPours(stages: readonly SiteStage[]) {
 }
 
 const POUR_STAGES = ['footing', 'plinth', 'columns', 'slab-concrete'];
+export const isPour = (stage: SiteStage) => POUR_STAGES.includes(stage.templateId);
 export const CUBE_STAGES = ['footing', 'slab-concrete'];
 export const CURING_DAYS = { ordinary: 7, blended: 10 } as const;
 

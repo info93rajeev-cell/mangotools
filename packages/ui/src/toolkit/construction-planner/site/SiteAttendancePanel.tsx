@@ -274,13 +274,17 @@ export function SiteAttendancePanel({
                 mark={dayBook[w.id]}
                 lang={lang}
                 busy={busy}
-                onSelectStatus={(st) =>
+                onSelectStatus={(st) => {
+                  const mark = dayBook[w.id];
+                  const clears = mark?.status === st;
+                  if (clears && mark?.overtimeHours && !window.confirm(lb.clearWithOvertime[lang]))
+                    return;
                   void onUpdateSite((p) =>
-                    p.attendance[selectedDate]?.[w.id]?.status === st
+                    clears
                       ? clearWorkerMark(p, selectedDate, w.id)
                       : setWorkerAttendanceStatus(p, selectedDate, w, st),
-                  )
-                }
+                  );
+                }}
                 onSaveOvertime={(hrs, r) =>
                   void onUpdateSite((p) => updateWorkerOvertime(p, selectedDate, w, hrs, r))
                 }

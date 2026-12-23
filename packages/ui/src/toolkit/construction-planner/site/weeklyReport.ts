@@ -13,7 +13,7 @@ import { openIssues } from './siteIssues.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
-import { openOverrides } from './stageStop.ts';
+import { overrideText, shownOverrides } from './stageStop.ts';
 import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
 export interface ReportPhotoChoice {
@@ -251,10 +251,9 @@ export function buildWeeklyReportData(opts: {
     .filter((f) => f.status !== 'closed')
     .map((f) => f.description)
     .concat(openIssues(site).map((issue) => issue.description));
-  const skippedChecks = openOverrides(site?.stages ?? []).map((st) => {
-    const last = st.overrides?.at(-1);
-    return `${stageLabel(st, lang, role)} (${last?.by}: ${last?.reason})`;
-  });
+  const skippedChecks = shownOverrides(site?.stages ?? [], weekStart).map((stage) =>
+    overrideText(stage, lang, role),
+  );
 
   return {
     projectName: project.name,

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyProject } from '../projectModel.ts';
 import { payBill, removeBillPayment } from './billPayments.ts';
 import { addTerm } from './contract.ts';
-import { decide, payExtra, propose } from './extraWork.ts';
+import { decide, payExtra, payStage, promises, propose } from './extraWork.ts';
 import {
   addOrUpdateWorker,
   clearWorkerMark,
@@ -13,6 +13,7 @@ import {
 } from './labourActions.ts';
 import { plainNumber } from './moneyInput.ts';
 import { paymentsCsv } from './paymentsCsv.ts';
+import { materialsCsv } from './siteCsvExports.ts';
 import { runSiteLedger } from './siteEngineAdapter.ts';
 import { realEstimateWorkerHost } from './testEngineHost.ts';
 
@@ -145,5 +146,59 @@ describe('money faults found by the review team', () => {
     const rows = csv.split('\r\n');
     expect(rows).toHaveLength(3);
     expect(rows[2]).toMatch(/2026-01-20.*10000\.00.*upi.*UTR9/);
+  });
+
+  it('takes an approved price cut off what the contractor is owed, on every figure', () => {
+    const stage = {
+      id: 's1',
+      templateId: 'custom',
+      status: 'done' as const,
+      progressPercent: 100,
+      checksDone: [],
+    };
+    const term = { id: 't1', name: 'Slab', amountPaise: '10000000', stageIds: ['s1'] };
+    const extra = (id: string, pricePaise: string) => ({
+      id,
+      pricePaise,
+      status: 'approved' as const,
+      extraDays: 0,
+      change: id,
+      why: id,
+      askedBy: 'Owner',
+      date: '2026-01-05',
+      decidedBy: 'Owner',
+      decidedOn: '2026-01-06',
+    });
+    const site = {
+      ...addTerm({ ...createEmptySite('owner'), stages: [stage] }, term),
+      extraWork: [extra('up', '5000000'), extra('down', '-1000000')],
+    };
+    expect(promises(site)).toMatchObject({ due: 10000000n, later: 4000000n, total: 14000000n });
+    const day = { date: '2026-01-08', reason: '' };
+    const one = payStage(site, 't1', { id: 'a', amount: '100000', ...day });
+    expect(promises(one)).toMatchObject({ due: 0n, later: 4000000n });
+    expect(payExtra(one, 'up', { id: 'b', amount: '50000', ...day })).toBe(one);
+    const all = payExtra(one, 'up', { id: 'b', amount: '40000', ...day });
+    expect(promises(all)).toMatchObject({ total: 0n, overpaid: 0n });
+    const cutLater = { ...all, extraWork: [...site.extraWork, extra('late', '-500000')] };
+    expect(promises(cutLater).overpaid).toBe(500000n);
+  });
+
+  it('exports the whole amount paid and what is left', () => {
+    const site = payBill(credit, 'materials', 'm1', { ...part, amount: '2500' });
+    const csv = materialsCsv({ ...createEmptyProject('p', '2026-01-01T00:00:00.000Z'), site });
+    expect(csv).toContain('"12500.00","7500.00"');
+  });
+
+  it('takes overtime off with 0', () => {
+    const mark = { status: 'present' as const, dailyWage: '800', overtimeHours: '2' };
+    const worker = { id: 'w1', name: 'Ram', trade: 'Mason', dailyWage: '800', active: true };
+    const site: SiteManagement = {
+      ...createEmptySite('owner'),
+      workers: [worker],
+      attendance: { '2026-01-05': { w1: { ...mark, overtimeRatePerHour: '100' } } },
+    };
+    const next = updateWorkerOvertime(site, '2026-01-05', worker, '0', '100');
+    expect(next.attendance['2026-01-05']?.w1).toEqual({ status: 'present', dailyWage: '800' });
   });
 });

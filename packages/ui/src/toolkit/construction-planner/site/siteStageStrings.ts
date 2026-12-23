@@ -100,11 +100,24 @@ export const siteStageStrings = {
     hi: 'इंजीनियर का पूरा नाम और साफ़ कारण लिखें।',
     en: 'Enter the engineer’s full name and a clear reason.',
   },
+  overrideCubeLow: {
+    hi: 'यह ताकत बहुत कम है। M20 कंक्रीट की 70% ताकत (14 N/mm²) से पहले बल्ली खोलना यहाँ दर्ज नहीं होगा।',
+    en: 'This strength is too low. Early removal is not recorded below 70% of M20 concrete (14 N/mm²).',
+  },
+  fixDate: { hi: 'ढलाई की तारीख़ सुधारें', en: 'Correct the pour date' },
+  fixDateHint: {
+    hi: 'बल्ली और तराई के दिन इसी तारीख़ से गिने जाते हैं, इसलिए बदलाव नाम और कारण के साथ दर्ज होगा।',
+    en: 'Prop and curing days are counted from this date, so a change is kept with a name and a reason.',
+  },
+  dateChanged: { hi: 'ढलाई की तारीख़ बदली', en: 'Pour date changed' },
   overrideCubeMissing: {
     hi: 'क्यूब की ताकत अंक में लिखें, जैसे 16.5।',
     en: 'Enter the cube strength as a number, such as 16.5.',
   },
-  overrideShown: { hi: 'बाकी जाँच के बिना आगे बढ़ा', en: 'Went ahead with a check open' },
+  overrideShown: {
+    hi: 'इंजीनियर की ज़िम्मेदारी पर आगे बढ़ा',
+    en: 'Went ahead on the engineer’s word',
+  },
   lockedNote: {
     hi: 'यह काम पूरा हो चुका है, इसलिए जाँच और नाम बंद हैं। बदलना हो तो “वापस चालू खोलें” दबाएँ।',
     en: 'This work is finished, so its checks and name are locked. Press Reopen stage to change them.',

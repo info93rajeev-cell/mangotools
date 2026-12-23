@@ -29,7 +29,9 @@ function agreedRows({ site, lang }: Props) {
     .map((item) => {
       const day = item.decidedOn ? formatSiteDate(item.decidedOn, lang) : '';
       const name = `${extraText('title', lang)}: ${item.change} (${item.decidedBy}, ${day})`;
-      return { id: item.id, name, amount: BigInt(item.pricePaise), ...extraState(site, item) };
+      const amount = BigInt(item.pricePaise);
+      const state = extraState(site, item);
+      return { id: item.id, name, amount, ...state, remaining: amount - state.paid };
     });
   return [...stages, ...extras];
 }

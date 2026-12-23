@@ -1,5 +1,5 @@
 import type { ExtraWork, PaymentProof, SiteManagement } from '@mangotools/runtime';
-import { paise, paymentProof, paymentState, rupees } from './contract.ts';
+import { paise, pay, paymentProof, paymentState, rupees } from './contract.ts';
 import { plainNumber } from './moneyInput.ts';
 
 export function signedPrice(value: string) {
@@ -35,7 +35,7 @@ export function payExtra(
   const item = site.extraWork?.find((e) => e.id === id);
   const amount = paise(p.amount);
   if (!item || !amount || !p.date || site.expenses.some((e) => e.id === p.id)) return site;
-  if (amount > extraState(site, item).remaining) return site;
+  if (amount > payable(site, extraState(site, item).remaining)) return site;
   const value = rupees(amount);
   const entry = {
     id: p.id,
@@ -49,9 +49,16 @@ export function payExtra(
   };
   return { ...site, expenses: [...site.expenses, entry] };
 }
+/** Approved price cuts. They belong to no single stage, so they come off the whole contract. */
+export function reductions(site: SiteManagement): bigint {
+  return (site.extraWork ?? [])
+    .filter((item) => item.status === 'approved' && BigInt(item.pricePaise) < 0n)
+    .reduce((sum, item) => sum - BigInt(item.pricePaise), 0n);
+}
 /**
  * Money promised to the contractor and not yet given. "due" is for finished and checked stages;
- * "later" is for the other agreed stages and approved extra work.
+ * "later" is for the other agreed stages and approved extra work. A price cut comes off what is
+ * due later first, then off what is due now. "overpaid" is what was given beyond the new total.
  */
 export function promises(site: SiteManagement) {
   let due = 0n;
@@ -62,12 +69,21 @@ export function promises(site: SiteManagement) {
     if (state.due) due += state.remaining;
     else later += state.remaining;
   }
-  for (const item of site.extraWork ?? []) {
-    if (item.status !== 'approved') continue;
-    const price = BigInt(item.pricePaise);
-    later += price < 0n ? price : extraState(site, item).remaining;
-  }
-  return { due, later: later > 0n ? later : 0n };
+  for (const item of site.extraWork ?? []) later += extraState(site, item).remaining;
+  const left = due + later - reductions(site);
+  const total = left > 0n ? left : 0n;
+  const dueNow = due < total ? due : total;
+  return { due: dueNow, later: total - dueNow, total, overpaid: left < 0n ? -left : 0n };
+}
+/** The most that can still be paid on one stage or extra without passing the contract total. */
+export function payable(site: SiteManagement, remaining: bigint): bigint {
+  const { total } = promises(site);
+  return remaining < total ? remaining : total;
+}
+/** Records a stage payment only within the new contract total. */
+export function payStage(site: SiteManagement, termId: string, payment: Parameters<typeof pay>[2]) {
+  const amount = paise(payment.amount);
+  return amount && amount > promises(site).total ? site : pay(site, termId, payment);
 }
 export function propose(site: SiteManagement, item: ExtraWork) {
   const prior = site.extraWork ?? [];

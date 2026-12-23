@@ -30,6 +30,9 @@ const terms = {
     'parts of this work are not done in the 3D record. Check on site before paying.',
     'हिस्से 3D में अभी पूरे नहीं हैं। भुगतान से पहले साइट पर देख लें।',
   ],
+  cut: ['Approved price cuts', 'मंज़ूर कटौती'],
+  leftInAll: ['Left to pay in all', 'कुल मिलाकर बाकी'],
+  overpaid: ['Paid more than the new total by', 'नई कुल राशि से ज़्यादा दिया'],
   remove: ['Remove this stage', 'यह चरण हटाएँ'],
   removeAsk: [
     'Remove this agreed stage? To correct it, remove it and add it again.',

@@ -5,7 +5,15 @@ import { proofText } from './BillPayments.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
 import { rupees } from './contract.ts';
 import { extraText } from './extraStrings.ts';
-import { decide, extraState, payExtra, propose, signedPrice, totals } from './extraWork.ts';
+import {
+  decide,
+  extraState,
+  payable,
+  payExtra,
+  propose,
+  signedPrice,
+  totals,
+} from './extraWork.ts';
 import { PaymentForm } from './PaymentForm.tsx';
 import { paymentStrings as ps } from './paymentStrings.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
@@ -151,7 +159,8 @@ function DecisionForm({
 }
 function PayExtra({ item, site, lang, busy, onUpdateSite }: ContractProps & { item: ExtraWork }) {
   const [open, setOpen] = useState(false);
-  const { entries, remaining } = extraState(site, item);
+  const { entries, remaining: priceLeft } = extraState(site, item);
+  const remaining = payable(site, priceLeft);
   return (
     <>
       {entries.map((e) => (

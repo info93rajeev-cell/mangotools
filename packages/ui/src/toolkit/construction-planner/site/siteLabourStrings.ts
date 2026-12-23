@@ -97,6 +97,10 @@ export const siteLabourStrings = {
     hi: 'गलत लगी? उसी बटन को दोबारा दबाएँ।',
     en: 'Marked wrong? Press the same button again.',
   },
+  clearWithOvertime: {
+    hi: 'हाज़िरी हटाने पर इस दिन का ओवरटाइम भी हट जाएगा। हटाएँ?',
+    en: 'Clearing this mark also removes the overtime of this day. Clear it?',
+  },
   overtimeProblems: {
     mark: {
       hi: 'पहले इस दिन की हाज़िरी (पूरा या आधा) लगाएँ।',

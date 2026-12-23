@@ -74,6 +74,7 @@ export const siteMaterialsStrings = {
     hi: 'बिल और भुगतान में केवल सही अंक लिखें (जैसे 20400.50)।',
     en: 'Enter valid numbers for bill and paid amounts.',
   },
+  reasonLabel: { hi: 'कारण', en: 'Reason' },
   futureDateError: {
     hi: 'यह तारीख़ अभी नहीं आई है। आज या पहले की तारीख़ चुनें।',
     en: 'This date has not come yet. Choose today or an earlier date.',

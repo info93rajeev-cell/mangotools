@@ -2,6 +2,7 @@ import type { MaterialMovement, SiteExpense, SiteStage } from '@mangotools/runti
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import type { WorkspaceTab } from '../types.ts';
+import { isPour } from './pourChecks.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
@@ -24,6 +25,8 @@ export function StageProgressBlock({
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
   onFinish: () => void;
 }) {
+  // The dates of a finished pour change only through the signed correction.
+  const locked = stage.status === 'done' && isPour(stage);
   return (
     <div class={css.stageSectionBlock}>
       <span class={css.stageMetaLabel}>{st.progressLabel[lang]}</span>
@@ -51,6 +54,7 @@ export function StageProgressBlock({
             type="date"
             class={css.dateInput}
             value={stage.actualStart ?? ''}
+            disabled={locked}
             onInput={(e) => {
               const v = e.currentTarget.value;
               if (v) onPatchStage((prev) => ({ ...prev, actualStart: v }));
@@ -58,7 +62,7 @@ export function StageProgressBlock({
           />
         </Field>
         {/* Finishing goes through the checks; a finished stage's date can only be corrected. */}
-        {stage.status === 'done' && (
+        {stage.status === 'done' && !locked && (
           <Field id={`finish-${stage.id}`} label={st.actualFinishLabel[lang]}>
             <input
               id={`finish-${stage.id}`}

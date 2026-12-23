@@ -8,8 +8,8 @@ import {
   waitsNotOver,
 } from './stageActions.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
-import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
-import { type StageStop, stageStop } from './stageStop.ts';
+import { defaultWaitDays, type SiteStageRecord, stageFullName } from './stageDependencies.ts';
+import { type StageStop, seenStages, stageStop, wallsBefore } from './stageStop.ts';
 
 function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaultWait: number) {
   const [durationInput, setDurationInput] = useState(String(stage.durationDays ?? defaultDays));
@@ -128,6 +128,7 @@ function createStageCallbacks(
   storeys: number,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   role?: SiteRole,
+  wallsFirst: string[] = [],
 ) {
   const commit = (then: 'start' | 'finish', override?: StageOverride) => {
     setPendingStartNames([]);
@@ -149,6 +150,7 @@ function createStageCallbacks(
   const handleStartClick = () => {
     setActionError('');
     const waiting = [
+      ...wallsFirst,
       ...unfinishedPredecessors(stage, allStages, storeys, lang, role),
       ...waitsNotOver(stage, allStages, storeys, todayIso, lang, role),
     ];
@@ -194,14 +196,17 @@ function createStageCallbacks(
 
 export function useStageDetailController(
   stage: SiteStageRecord,
-  allStages: SiteStage[],
+  stagesNow: SiteStage[],
   storeys: number,
   todayIso: string,
   lang: SiteLanguage,
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void,
   unfinishedNames: string[] = [],
   role?: SiteRole,
+  wallsCarrySlab = false,
 ) {
+  const walls = wallsBefore(stage, stagesNow, wallsCarrySlab);
+  const allStages = seenStages(stage, stagesNow, wallsCarrySlab);
   const template = stageTemplateFor(stage.templateId, role);
   const draft = useStageDraftInputs(stage, template?.days ?? 5, defaultWaitDays(stage.templateId));
   const [pendingStartNames, setPendingStartNames] = useState<string[]>([]);
@@ -236,6 +241,7 @@ export function useStageDetailController(
     storeys,
     onPatchStage,
     role,
+    walls.map((s) => stageFullName(s, lang, role)),
   );
 
   return {

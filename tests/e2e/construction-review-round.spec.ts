@@ -99,13 +99,18 @@ test('stops a slab whose steel was not checked, and props on the day of the pour
   await stop.locator('#cp-stop-by').fill('अ. वर्मा');
   await stop.locator('#cp-stop-reason').fill('मैंने साइट पर देखा');
   await stop.locator('button', { hasText: 'ज़िम्मेदारी पर' }).click();
-  await expect(slab.getByText('बाकी जाँच के बिना आगे बढ़ा')).toBeVisible();
+  await expect(slab.getByText('इंजीनियर की ज़िम्मेदारी पर आगे बढ़ा')).toBeVisible();
 
   for (const box of await slab.locator('[data-stage-checks] input').all()) await box.check();
   await slab.locator('#eng-slab-concrete\\@0').fill('अ. वर्मा');
   await slab.getByRole('button', { name: 'काम पूरा करें', exact: true }).click();
   await expect(slab.locator('[data-cube-results]')).toBeVisible();
   await expect(slab.locator('[data-stage-checks] input').first()).toBeDisabled();
+
+  // The pour date cannot be moved back quietly to get round the wait.
+  await slab.getByText('और जानकारी', { exact: true }).click();
+  await expect(slab.locator('#start-slab-concrete\\@0')).toBeDisabled();
+  await expect(slab.locator('#finish-slab-concrete\\@0')).toHaveCount(0);
 
   const props = await open('prop-removal@0');
   await props.getByRole('button', { name: 'काम शुरू करें', exact: true }).click();
@@ -114,7 +119,7 @@ test('stops a slab whose steel was not checked, and props on the day of the pour
 
   await page.getByRole('button', { name: 'आज', exact: true }).click();
   await expect(page.locator('[data-attention]')).toContainText('तराई चालू रखें');
-  await expect(page.locator('[data-attention]')).toContainText('बाकी जाँच के बिना');
+  await expect(page.locator('[data-attention]')).toContainText('मैंने साइट पर देखा');
 });
 
 test('writes and closes a fault without a 3D model, and prints only the wage sheet', async ({

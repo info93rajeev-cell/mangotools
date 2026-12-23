@@ -3,8 +3,9 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { proofText } from './BillPayments.tsx';
 import { ContractStatementButton } from './ContractStatement.tsx';
-import { addTerm, openFaults, paise, pay, paymentState, removeTerm, rupees } from './contract.ts';
+import { addTerm, openFaults, paise, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
+import { payable, payStage, promises, reductions } from './extraWork.ts';
 import { PaymentForm } from './PaymentForm.tsx';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
@@ -147,7 +148,7 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
           {e.earlyReason && ` · ${e.earlyReason}`}
         </p>
       ))}
-      {remaining > 0n && !paying && (
+      {payable(site, remaining) > 0n && !paying && (
         <Button variant="secondary" disabled={props.busy} onClick={() => setPaying(true)}>
           {t('record')}
         </Button>
@@ -156,10 +157,10 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
         <PaymentForm
           lang={lang}
           busy={props.busy}
-          remaining={remaining}
+          remaining={payable(site, remaining)}
           needsReason={!due}
           onClose={() => setPaying(false)}
-          onPay={(payment) => props.onUpdateSite((prev) => pay(prev, term.id, payment))}
+          onPay={(payment) => props.onUpdateSite((prev) => payStage(prev, term.id, payment))}
         />
       )}
       {error && <p role="alert">{error}</p>}
@@ -178,6 +179,19 @@ export function ContractPanel(props: ContractProps) {
     <section class={css.summaryPanel}>
       <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
       <ContractStatementButton {...props} />
+      {reductions(site) > 0n && (
+        <p role="note">
+          {contractText('cut', lang)} {formatInr(rupees(reductions(site)))} ·{' '}
+          <strong>
+            {contractText('leftInAll', lang)} {formatInr(rupees(promises(site).total))}
+          </strong>
+        </p>
+      )}
+      {promises(site).overpaid > 0n && (
+        <p role="alert">
+          ⚠ {contractText('overpaid', lang)} {formatInr(rupees(promises(site).overpaid))}
+        </p>
+      )}
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}

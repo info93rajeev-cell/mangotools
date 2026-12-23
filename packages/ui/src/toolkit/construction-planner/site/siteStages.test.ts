@@ -39,7 +39,7 @@ function realEstimateWorkerHost(): runtime.WorkerHost {
 }
 
 import { pourFollowUp } from './pourChecks.ts';
-import { openOverrides, stageStop } from './stageStop.ts';
+import { seenStages, shownOverrides, stageStop, wallsBefore } from './stageStop.ts';
 
 describe('CP-6 stage workflow and safety rules', () => {
   afterEach(() => {
@@ -121,9 +121,24 @@ describe('CP-6 stage workflow and safety rules', () => {
     const went = { ...pour, overrides: [answer] };
     expect(stageStop(went, site)).toBeNull();
     const all = stages.map((s) => (s.id === pour.id ? went : s));
-    expect(openOverrides(all).map((s) => s.id)).toEqual(['slab-concrete@0']);
+    expect(shownOverrides(all, '2027-02-01').map((s) => s.id)).toEqual(['slab-concrete@0']);
     const later = all.map((s) => (s.id === 'slab-steel@0' ? { ...s, status: 'done' as const } : s));
-    expect(openOverrides(later)).toEqual([]);
+    expect(shownOverrides(later, '2027-02-01')).toEqual([]);
+    // Closed later, but it still belongs in the report of its own week.
+    expect(shownOverrides(later, '2027-01-04')).toHaveLength(1);
+  });
+
+  it('builds walls before the slab in a house without columns', () => {
+    const stages = createSiteStages(1) as SiteStageRecord[];
+    const find = (id: string) => stages.find((s) => s.id === id) as SiteStageRecord;
+    const bricks = find('brickwork@0');
+    const slab = find('slab-steel@0');
+    const site = { storeys: 1, todayIso: '2027-01-10', lang: 'en' as const };
+    expect(stageStop(bricks, { ...site, stages })).not.toBeNull();
+    expect(stageStop(bricks, { ...site, stages: seenStages(bricks, stages, true) })).toBeNull();
+    expect(stageStop(slab, { ...site, stages: seenStages(slab, stages, true) })).toBeNull();
+    expect(wallsBefore(slab, stages, true).map((s) => s.id)).toEqual(['brickwork@0']);
+    expect(wallsBefore(slab, stages, false)).toEqual([]);
   });
 
   it('asks for curing and cube results after a pour', () => {

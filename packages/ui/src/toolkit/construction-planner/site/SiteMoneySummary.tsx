@@ -28,7 +28,7 @@ function PromisedBox({ out, lang }: OutProps) {
   return (
     <div data-promised="">
       <span>{ps.contractorLater[lang]}</span>
-      <strong>{formatInr(rupees(promised))}</strong>
+      <strong>{formatInr(out.contractorLater)}</strong>
       {out.budgetRemaining && (
         <span>
           {ps.afterPromises[lang]}: {formatInr(rupees(signedPaise(out.budgetRemaining) - promised))}

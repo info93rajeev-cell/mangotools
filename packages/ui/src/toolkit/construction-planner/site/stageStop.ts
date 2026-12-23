@@ -14,6 +14,9 @@ import { stageTemplateById } from './stageStrings.ts';
 /** IS 456 cl. 11.3.1: no slab prop comes out before 7 days, whoever signs for it. */
 export const MIN_PROP_DAYS = 7;
 
+/** 70% of M20, the lowest grade for reinforced concrete. Below this no early removal is recorded. */
+export const MIN_PROP_CUBE = 14;
+
 export interface StageStop {
   text: string;
   /** Empty when nobody can let the work go ahead. */
@@ -76,10 +79,53 @@ export function stageStop(stage: SiteStageRecord, site: Site): StageStop | null 
   return answered ? null : stop;
 }
 
-/** Stages that went ahead while the check they skipped is still open. Shown until it is done. */
-export function openOverrides(stages: SiteStage[]): SiteStage[] {
+/**
+ * Exceptions people must see: a skipped check that is still open, and anything an engineer
+ * allowed or corrected since the given day, such as props taken out early.
+ */
+export function shownOverrides(stages: SiteStage[], since: string): SiteStage[] {
   const open = new Set(stages.filter((s) => s.status !== 'done').map((s) => s.id));
-  return stages.filter((stage) =>
-    stage.overrides?.some((item) => item.skipped.some((id) => open.has(id))),
+  return stages
+    .filter((stage) =>
+      stage.overrides?.some(
+        (item) => item.date >= since || item.skipped.some((id) => open.has(id)),
+      ),
+    )
+    .sort(
+      (a, b) => Number(b.templateId === 'prop-removal') - Number(a.templateId === 'prop-removal'),
+    );
+}
+
+/** One line for a list: who allowed it, why, and the cube strength if one was asked for. */
+export function overrideText(stage: SiteStage, lang: SiteLanguage, role?: SiteRole): string {
+  const last = stage.overrides?.at(-1);
+  if (!last) return stageFullName(stage, lang, role);
+  const cube = last.cubeStrength ? `, ${last.cubeStrength} N/mm²` : '';
+  return `${stageFullName(stage, lang, role)} (${last.by}: ${last.reason}${cube})`;
+}
+
+/**
+ * In a house without columns the walls carry the slab: brickwork does not wait for props, and
+ * the columns stage is not needed. Returns the stages as this stage should see them.
+ */
+export function seenStages(
+  stage: SiteStageRecord,
+  stages: SiteStage[],
+  wallsCarrySlab: boolean,
+): SiteStage[] {
+  if (!wallsCarrySlab) return stages;
+  const skip = stage.templateId === 'brickwork' ? 'prop-removal' : 'columns';
+  return stages.map((s) => {
+    if (s.templateId !== skip || s.status === 'done') return s;
+    return { ...s, status: 'done' as const, actualFinish: undefined };
+  });
+}
+
+/** The walls that must stand before this slab, in a house without columns. */
+export function wallsBefore(stage: SiteStageRecord, stages: SiteStage[], wallsCarrySlab: boolean) {
+  const onWalls = ['slab-steel', 'slab-concrete'].includes(stage.templateId);
+  if (!wallsCarrySlab || !onWalls) return [];
+  return stages.filter(
+    (s) => s.templateId === 'brickwork' && s.floor === stage.floor && s.status !== 'done',
   );
 }

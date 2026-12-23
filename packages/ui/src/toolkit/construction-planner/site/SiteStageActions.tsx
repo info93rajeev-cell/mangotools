@@ -20,10 +20,12 @@ export function StageEngineerField({
   stage,
   c,
   lang,
+  onPatchStage,
 }: {
   stage: SiteStageRecord;
   c: DetailCtrl;
   lang: SiteLanguage;
+  onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
 }) {
   if (!c.template?.hold && stage.templateId !== 'prop-removal') return null;
   const missing = c.actionError !== '' && !c.engineerInput.trim();
@@ -41,6 +43,13 @@ export function StageEngineerField({
         placeholder={st.engineerNamePlaceholder[lang]}
         onValue={(v) => {
           c.setEngineerInput(v);
+          // Kept at once, because the 3D pour check looks for the name before this stage ends.
+          if (stage.status !== 'done')
+            onPatchStage((prev) => {
+              const { holdPointConfirmedBy: _, ...rest } = prev;
+              const name = v.trim().slice(0, 500);
+              return name ? { ...rest, holdPointConfirmedBy: name } : rest;
+            });
           c.setTimingSaved(false);
           c.setActionError('');
         }}

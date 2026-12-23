@@ -44,8 +44,14 @@ export const paymentStrings = {
   paidNone: { hi: 'अभी नहीं दिया', en: 'Not paid yet' },
   paidQuestion: { hi: 'पैसा दे दिया?', en: 'Is it paid?' },
   contractorDue: { hi: 'इसमें ठेकेदार का', en: 'Of this, to the contractor' },
-  contractorLater: { hi: 'ठेकेदार को आगे देना है', en: 'Promised to the contractor' },
-  afterPromises: { hi: 'यह देने के बाद बजट बचेगा', en: 'Budget left after that' },
+  contractorLater: {
+    hi: 'ठेकेदार को आगे देना है (अभी नहीं)',
+    en: 'For the contractor later (not due yet)',
+  },
+  afterPromises: {
+    hi: 'ठेकेदार को सब देने के बाद बजट बचेगा',
+    en: 'Budget left after paying the contractor in full',
+  },
   missingBill: {
     hi: 'सामान की एंट्री में बिल की रकम नहीं है, इसलिए कुल खर्च कम दिख रहा है।',
     en: 'material entries have no bill amount, so the total cost is too low.',

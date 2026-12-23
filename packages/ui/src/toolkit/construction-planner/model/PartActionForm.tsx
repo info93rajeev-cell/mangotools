@@ -1,8 +1,10 @@
 import { BUILD_PART_STEPS, type BuildPart, type SiteRole } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
+import { calendarDaysBetween } from '../site/siteFormat.ts';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import type { ModelPartPanelProps } from './ModelPartPanel.tsx';
 import { todayIsoDate } from './modelActions.ts';
+import { GUARD_TEXTS } from './modelGuardStrings.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
 import { photoError, photoText } from './photoStrings.ts';
@@ -158,6 +160,12 @@ interface StepProps {
 function unavailable(part: BuildPart) {
   return !part.confirmed || part.log.length >= BUILD_PART_STEPS[part.kind].length;
 }
+/** The day typed here counts, not only today: seven full days after the pour. */
+function curedTooSoon(part: BuildPart, date: string): boolean {
+  const steps: readonly string[] = BUILD_PART_STEPS[part.kind];
+  const pour = part.log.at(-1)?.date;
+  return steps[part.log.length] === 'cured' && !!pour && calendarDaysBetween(pour, date) < 7;
+}
 function useStepForm(props: StepProps) {
   const { part, lang, role, busy, guardBlocked, hardLock, onWarn, guardMessage } = props;
   const draft = usePhotoDraft();
@@ -183,6 +191,7 @@ function useStepForm(props: StepProps) {
     if (disabled) return;
     if (blocked) return onWarn(`${modelText(ms.guardBlockedPrefix, lang)}${guardMessage}`);
     if (missing) return onWarn(modelText(ms.overrideMissingFields, lang));
+    if (curedTooSoon(part, date)) return onWarn(modelText(GUARD_TEXTS['curing-days'], lang));
     const allowedBy = guardBlocked
       ? { name: overrideName.trim(), reason: overrideReason.trim() }
       : undefined;

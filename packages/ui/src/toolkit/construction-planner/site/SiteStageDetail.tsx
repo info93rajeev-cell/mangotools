@@ -21,7 +21,7 @@ import {
   StageProgressBlock,
 } from './SiteStageLinkedPanel.tsx';
 import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
-import { CubeResultFields } from './StageStopBox.tsx';
+import { PourRecords } from './StageStopBox.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -235,6 +235,7 @@ export function SiteStageDetail({
   onOpenStage,
 }: SiteStageDetailProps) {
   const role = project?.site?.role;
+  const own = { stage, lang, onPatchStage };
   const stageMembers = stageMembersSummary(project, stage.id, memberProgress);
   const c = useStageDetailController(
     stage,
@@ -245,6 +246,7 @@ export function SiteStageDetail({
     onPatchStage,
     [...unfinishedStageNames(stageMembers), ...unfinishedParts(project, stage)],
     role,
+    project?.buildModel?.wallsCarrySlab,
   );
   const progress = (
     <StageProgressBlock
@@ -276,14 +278,12 @@ export function SiteStageDetail({
             }}
           />
           <StagePartsLine stage={stage} project={project} lang={lang} onOpenTab={onOpenTab} />
-          <CubeResultFields stage={stage} lang={lang} onPatchStage={onPatchStage} />
-          <StageEngineerField stage={stage} c={c} lang={lang} />
+          <PourRecords {...own} />
+          <StageEngineerField {...own} c={c} />
           <StageActionControls
-            stage={stage}
+            {...own}
             c={c}
             busy={busy}
-            lang={lang}
-            onPatchStage={onPatchStage}
             allStages={allStages}
             onOpenStage={onOpenStage}
             role={role}
@@ -306,7 +306,7 @@ export function SiteStageDetail({
             <div class={page.moreBody}>
               {stage.status === 'done' && progress}
               <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
-              <StageNoteField stage={stage} c={c} lang={lang} onPatchStage={onPatchStage} />
+              <StageNoteField {...own} c={c} />
               <StageLinkedRecords
                 stageId={stage.id}
                 materials={materials}

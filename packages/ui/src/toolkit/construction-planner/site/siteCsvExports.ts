@@ -1,6 +1,8 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { csvCell } from '../bbsReport.ts';
 import { localFileDate, projectFileSlug } from '../projectFileName.ts';
+import { billState } from './billPayments.ts';
+import { rupees } from './contract.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 function stageNameForCsv(project: ConstructionProject, stageId: string | undefined): string {
@@ -48,6 +50,13 @@ export function attendanceCsv(project: ConstructionProject): string {
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
 
+/** With every later part payment, the same figures as on the screen. */
+function paidAndLeft(bill: Parameters<typeof billState>[0]): string[] {
+  if (!bill.amount) return ['', ''];
+  const { paid, remaining } = billState(bill);
+  return [rupees(paid), rupees(remaining)];
+}
+
 export function materialsCsv(project: ConstructionProject): string {
   const site = project.site;
   const headers = [
@@ -60,6 +69,7 @@ export function materialsCsv(project: ConstructionProject): string {
     'Unit',
     'Bill amount',
     'Paid amount',
+    'Left to pay',
     'Supplier',
     'Stage',
     'Note',
@@ -73,7 +83,7 @@ export function materialsCsv(project: ConstructionProject): string {
     m.quantity,
     m.unit,
     m.amount ?? '',
-    m.paidAmount ?? '',
+    ...paidAndLeft(m),
     m.supplier ?? '',
     stageNameForCsv(project, m.stageId),
     m.note ?? '',
@@ -91,6 +101,7 @@ export function expensesCsv(project: ConstructionProject): string {
     'Description',
     'Amount',
     'Paid amount',
+    'Left to pay',
     'Stage',
   ];
   const rows = (site?.expenses ?? []).map((e) => [
@@ -100,7 +111,7 @@ export function expensesCsv(project: ConstructionProject): string {
     e.category,
     e.description,
     e.amount,
-    e.paidAmount ?? '',
+    ...paidAndLeft(e),
     stageNameForCsv(project, e.stageId),
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');

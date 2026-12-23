@@ -16,12 +16,12 @@ import { paymentStrings as ps } from './paymentStrings.ts';
 import { CURING_DAYS, pourFollowUp } from './pourChecks.ts';
 import { selectText } from './selectionStrings.ts';
 import type { SiteLedgerStockItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
-import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { openIssues } from './siteIssues.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
-import { openOverrides } from './stageStop.ts';
+import { overrideText, shownOverrides } from './stageStop.ts';
 
 interface AttentionProps {
   project: ConstructionProject;
@@ -88,14 +88,14 @@ function DelayNotice({ schedule, lang, onOpenTab }: AttentionProps) {
 function SafetyNotices({ project, lang, onOpenTab }: AttentionProps) {
   const stages = project.site?.stages ?? [];
   const role = project.site?.role;
-  const skipped = openOverrides(stages);
+  const skipped = shownOverrides(stages, addCalendarDays(localTodayIso(), -14));
   const { curing, cubes } = pourFollowUp(stages, localTodayIso());
   const open = { action: s.openWorkLink[lang], onAction: () => onOpenTab('work') };
   return (
     <>
       {skipped.length > 0 && (
         <Notice title={st.overrideShown[lang]} {...open}>
-          {skipped.map((stage) => stageFullName(stage, lang, role)).join(', ')}
+          {skipped.map((stage) => overrideText(stage, lang, role)).join(', ')}
         </Notice>
       )}
       {curing.length > 0 && (

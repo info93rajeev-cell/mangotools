@@ -153,6 +153,9 @@ export function clearWorkerMark(
 
 export type OvertimeProblem = 'mark' | 'hours' | 'rate';
 
+/** An empty box and 0 both mean that there was no overtime. */
+const noHours = (raw: string) => /^0*(\.0*)?$/.test(plainNumber(raw));
+
 /** Empty hours take the overtime off. Otherwise both boxes must hold a usable number. */
 export function overtimeProblem(
   mark: AttendanceMark | undefined,
@@ -160,7 +163,7 @@ export function overtimeProblem(
   rateRaw: string,
 ): OvertimeProblem | null {
   if (!mark || mark.status === 'absent') return 'mark';
-  if (!hoursRaw.trim()) return null;
+  if (noHours(hoursRaw)) return null;
   if (!isValidQuantity(hoursRaw) || Number(plainNumber(hoursRaw)) > 16) return 'hours';
   return isValidMoney(rateRaw) ? null : 'rate';
 }
@@ -176,7 +179,7 @@ export function updateWorkerOvertime(
   const prev = dayBook[worker.id];
   if (!prev || overtimeProblem(prev, hoursRaw, rateRaw)) return site;
   const next: AttendanceMark = { status: prev.status, dailyWage: prev.dailyWage };
-  if (hoursRaw.trim()) {
+  if (!noHours(hoursRaw)) {
     next.overtimeHours = plainNumber(hoursRaw);
     next.overtimeRatePerHour = plainNumber(rateRaw);
   }
