@@ -56,7 +56,6 @@ export function SiteWorkspaceTab({
         busy={busy}
         onUpdateSite={onUpdateSite}
         onOpenBackup={onOpenBackup}
-        onPrint={onPrint}
       />
     );
   }

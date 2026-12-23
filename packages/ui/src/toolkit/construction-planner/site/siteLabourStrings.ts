@@ -79,9 +79,34 @@ export const siteLabourStrings = {
     hi: ' सही है।',
     en: ' is correct.',
   },
-  paymentValidationError: {
-    hi: 'मज़दूर चुनें और 0 से ज़्यादा सही रकम लिखें।',
-    en: 'Select a worker and enter a valid positive payment amount.',
+  largePaymentAsk: {
+    hi: 'बड़ी रकम है। सही है तो "भुगतान सहेजें" दोबारा दबाएँ।',
+    en: 'This is a large amount. If it is right, press "Save payment" again.',
+  },
+  wageChangeAsk: { hi: 'मज़दूरी क्यों बदली?', en: 'Why did the wage change?' },
+  wageRaise: {
+    hi: 'आगे से नई मज़दूरी। पुरानी हाज़िरी वैसी ही रहे।',
+    en: 'New wage from now on. Keep past days as they are.',
+  },
+  wageMistake: {
+    hi: 'पहले गलत लिखी थी। पुरानी हाज़िरी भी सुधारें।',
+    en: 'It was typed wrong. Correct the past days too.',
+  },
+  futureDay: { hi: 'आगे के दिन की हाज़िरी नहीं लग सकती।', en: 'Future days cannot be marked.' },
+  tapToClear: {
+    hi: 'गलत लगी? उसी बटन को दोबारा दबाएँ।',
+    en: 'Marked wrong? Press the same button again.',
+  },
+  overtimeProblems: {
+    mark: {
+      hi: 'पहले इस दिन की हाज़िरी (पूरा या आधा) लगाएँ।',
+      en: 'First mark this day as full or half.',
+    },
+    hours: {
+      hi: 'घंटे सही लिखें, जैसे 2 या 1.5। एक दिन में 16 से ज़्यादा नहीं।',
+      en: 'Enter valid hours, such as 2 or 1.5. Not more than 16 in a day.',
+    },
+    rate: { hi: 'प्रति घंटा दर लिखें, जैसे 150।', en: 'Enter the rate per hour, such as 150.' },
   },
   ledgerFixtureHint: {
     hi: 'नोट: मुख्य खाता इंजन जुड़ने तक स्थानीय गणना दिखाई जा रही है।',

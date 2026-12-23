@@ -38,4 +38,18 @@ describe('Real construction project lifecycle', () => {
     await expect(session.flush()).rejects.toThrow('Storage full');
     expect((await store.getProject('project-a'))?.name).toBe(original.name);
   });
+  it('keeps the entries of two open tabs', async () => {
+    const store = createMemoryProjectStore();
+    const a = new PlannerSession(store, () => {});
+    const b = new PlannerSession(store, () => {});
+    await a.install(createEmptyProject('p', '2026-11-29'));
+    await b.open('p');
+    await a.update((p) => ({ ...p, name: 'From A' }));
+    await b.update((p) => ({ ...p, overview: { ...projectOverview(p), location: 'From B' } }));
+    const saved = await store.getProject('p');
+    expect(saved?.name).toBe('From A');
+    expect(saved?.overview?.location).toBe('From B');
+    await a.catchUp();
+    expect(a.project?.overview?.location).toBe('From B');
+  });
 });

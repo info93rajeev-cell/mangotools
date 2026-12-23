@@ -2,7 +2,11 @@ import type { MaterialMovement, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { BillPayments } from './BillPayments.tsx';
+import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import type { ContractProps } from './ContractPanel.tsx';
+import { rupees } from './contract.ts';
 import { materialName, unitName } from './materialNames.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -84,12 +88,16 @@ export function StockTable({
   );
 }
 
+type Pay = Pick<ContractProps, 'busy' | 'onUpdateSite'>;
+
 function EntryRow({
   entry,
   site,
   lang,
+  busy,
+  onUpdateSite,
   onAsk,
-}: {
+}: Pay & {
   entry: MaterialMovement;
   site: SiteManagement;
   lang: SiteLanguage;
@@ -98,38 +106,54 @@ function EntryRow({
   const stage = site.stages.find((item) => item.id === entry.stageId);
   const extra = [entry.supplier, stage && stageFullName(stage, lang, site.role), entry.note];
   const name = materialName(entry.material, lang);
+  const { paid } = billState(entry);
   return (
-    <tr data-material-entry={entry.id}>
-      <td>{formatTableDate(entry.date, lang)}</td>
-      <td>
-        <strong>{name}</strong>
-        <small>{MOVEMENT_KIND_LABELS[entry.kind][lang]}</small>
-        {extra.some(Boolean) && <small>{extra.filter(Boolean).join(' · ')}</small>}
-        <ReceiptHistory entry={entry} lang={lang} />
-      </td>
-      <td class={css.num}>
-        {entry.quantity}
-        <small>{unitName(entry.unit, lang)}</small>
-      </td>
-      <td class={css.num}>
-        {entry.amount ? formatInr(entry.amount) : '–'}
-        {entry.paidAmount && (
-          <small>
-            {pg.colPaid[lang]} {formatInr(entry.paidAmount)}
-          </small>
-        )}
-      </td>
-      <td>
-        <button
-          type="button"
-          class={css.iconBtn}
-          aria-label={`${ms.deleteEntryBtn[lang]}: ${name}, ${formatSiteDate(entry.date, lang)}`}
-          onClick={onAsk}
-        >
-          <Icon name="trash-2" />
-        </button>
-      </td>
-    </tr>
+    <>
+      <tr data-material-entry={entry.id}>
+        <td>{formatTableDate(entry.date, lang)}</td>
+        <td>
+          <strong>{name}</strong>
+          <small>{MOVEMENT_KIND_LABELS[entry.kind][lang]}</small>
+          {extra.some(Boolean) && <small>{extra.filter(Boolean).join(' · ')}</small>}
+          <ReceiptHistory entry={entry} lang={lang} />
+        </td>
+        <td class={css.num}>
+          {entry.quantity}
+          <small>{unitName(entry.unit, lang)}</small>
+        </td>
+        <td class={css.num}>
+          {entry.amount ? formatInr(entry.amount) : '–'}
+          {entry.amount && (
+            <small>
+              {pg.colPaid[lang]} {formatInr(rupees(paid))}
+            </small>
+          )}
+        </td>
+        <td>
+          <button
+            type="button"
+            class={css.iconBtn}
+            aria-label={`${ms.deleteEntryBtn[lang]}: ${name}, ${formatSiteDate(entry.date, lang)}`}
+            onClick={onAsk}
+          >
+            <Icon name="trash-2" />
+          </button>
+        </td>
+      </tr>
+      {entry.kind === 'received' && entry.amount && (
+        <tr data-under="">
+          <td colSpan={5}>
+            <BillPayments
+              list="materials"
+              bill={entry}
+              lang={lang}
+              busy={busy}
+              onUpdateSite={onUpdateSite}
+            />
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 
@@ -137,11 +161,11 @@ export function EntriesTable({
   site,
   lang,
   busy,
+  onUpdateSite,
   onRemove,
-}: {
+}: Pay & {
   site: SiteManagement;
   lang: SiteLanguage;
-  busy: boolean;
   onRemove: (id: string) => void;
 }) {
   const [asked, setAsked] = useState<string | null>(null);
@@ -184,6 +208,8 @@ export function EntriesTable({
                 entry={entry}
                 site={site}
                 lang={lang}
+                busy={busy}
+                onUpdateSite={onUpdateSite}
                 onAsk={() => setAsked(entry.id)}
               />
             ))}

@@ -50,5 +50,9 @@ export const pageStrings = {
   tabContract: { hi: 'ठेकेदार', en: 'Contractor' },
   tabExtra: { hi: 'अतिरिक्त काम', en: 'Extra work' },
   addExpense: { hi: 'खर्च लिखें', en: 'Add expense' },
+  overUse: {
+    hi: 'रिकॉर्ड में इतना सामान नहीं है। फिर भी सही है तो दोबारा सहेजें। अभी बचा:',
+    en: 'The records do not show this much. If it is right, save again. In hand now:',
+  },
   close: { hi: 'बंद करें', en: 'Close' },
 } as const satisfies Record<string, BiText>;

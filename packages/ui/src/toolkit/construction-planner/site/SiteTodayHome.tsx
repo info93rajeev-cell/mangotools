@@ -11,7 +11,6 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
-import { adjustedPlan } from './extraWork.ts';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import page from './ownerPage.module.css';
 import { PageHead } from './SitePage.tsx';
@@ -114,7 +113,8 @@ function budgetSummary(
   lang: SiteLanguage,
 ): string {
   const spent = ledger ? formatInr(ledger.totalCost) : '—';
-  if (planBudget) return `${spent} / ${formatInr(planBudget)}`;
+  if (planBudget)
+    return `${pickText(s.totalSpentWord, lang)} ${spent} / ${pickText(s.budgetWord, lang)} ${formatInr(planBudget)}`;
   return `${spent} ${pickText(s.spentWord, lang)} · ${pickText(s.noBudgetNote, lang)}`;
 }
 
@@ -175,8 +175,11 @@ export function SiteTodayHome({
 
   const memberCount = currentRevision(project)?.members.length ?? 0;
 
+  const budgetLeft = ledgerRes?.ok ? ledgerRes.output.budgetRemaining : null;
   const attention = (schedule: SiteScheduleOutput | null, lowStock: SiteLedgerStockItem[]) => (
-    <TodayAttention {...{ project, lang, schedule, lowStock, onOpenTab, onOpenBackup }} />
+    <TodayAttention
+      {...{ project, lang, schedule, lowStock, budgetLeft, onOpenTab, onOpenBackup }}
+    />
   );
 
   if (!site?.plan) {
@@ -205,7 +208,7 @@ export function SiteTodayHome({
     site,
     stage: activeSiteStage(site.stages),
     today: todayIso,
-    moneyNote: budgetSummary(adjustedPlan(site)?.totalBudget, ledger, lang),
+    moneyNote: budgetSummary(site.plan.totalBudget, ledger, lang),
     lang,
   });
   return (

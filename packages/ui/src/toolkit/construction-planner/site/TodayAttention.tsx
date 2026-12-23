@@ -12,9 +12,10 @@ import { lateChoices } from './choices.ts';
 import { materialName, unitName } from './materialNames.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { paymentStrings as ps } from './paymentStrings.ts';
 import { selectText } from './selectionStrings.ts';
 import type { SiteLedgerStockItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
-import { formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
 interface AttentionProps {
@@ -22,6 +23,7 @@ interface AttentionProps {
   lang: SiteLanguage;
   schedule: SiteScheduleOutput | null;
   lowStock: SiteLedgerStockItem[];
+  budgetLeft: string | null;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenBackup: () => void;
 }
@@ -98,6 +100,15 @@ export function TodayAttention(props: AttentionProps) {
                   `${materialName(item.material, lang)}: ${item.inHand} ${unitName(item.unit, lang)}`,
               )
               .join(', ')}
+          </Notice>
+        )}
+        {props.budgetLeft?.startsWith('-') && (
+          <Notice
+            title={ps.overBudget[lang]}
+            action={ps.openMoney[lang]}
+            onAction={() => onOpenTab('money')}
+          >
+            {ps.overBudgetBy[lang]} {formatInr(props.budgetLeft.slice(1))}
           </Notice>
         )}
         <DelayNotice {...props} />

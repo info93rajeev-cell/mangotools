@@ -14,19 +14,17 @@ const terms = {
   paid: ['Paid', 'पूरा भुगतान हुआ'],
   left: ['Remaining', 'बाकी'],
   paidSum: ['Paid so far', 'अब तक दिया'],
-  date: ['Payment date', 'भुगतान की तारीख'],
-  reason: ['Reason for paying early', 'पहले भुगतान करने का कारण'],
-  amountPaid: ['Payment amount (₹)', 'भुगतान राशि (₹)'],
   record: ['Record contractor payment', 'ठेकेदार का भुगतान दर्ज करें'],
   wait: ['Open fault. Consider waiting.', 'कमी खुली है। भुगतान से पहले जाँच लें।'],
   pending: ['Check pending work or checks before payment.', 'भुगतान से पहले अधूरा काम और जाँच देख लें।'],
-  invalid: [
-    'Enter a name, a positive amount and at least one site stage.',
-    'नाम, धनराशि और कम से कम एक चरण भरें।',
+  noName: ['Enter a name for this stage.', 'इस चरण का नाम लिखें।'],
+  badAmount: [
+    'Enter a valid amount, such as 250000 or 2,50,000.',
+    'सही राशि लिखें, जैसे 250000 या 2,50,000।',
   ],
-  money: [
-    'Enter the payment date and a positive amount within the remaining balance.',
-    'तारीख और बकाया राशि तक ही भुगतान भरें।',
+  noStage: [
+    'Tick at least one site stage that must be complete.',
+    'साइट का कम से कम एक चरण चुनें जो पूरा होना चाहिए।',
   ],
   remove: ['Remove this stage', 'यह चरण हटाएँ'],
   removeAsk: [

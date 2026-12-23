@@ -1,7 +1,6 @@
 import * as runtime from '@mangotools/runtime';
 import { createEmptySite } from '@mangotools/runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { createEmptyProject } from '../projectModel.ts';
 import {
   addMaterialMovement,
@@ -11,29 +10,7 @@ import {
 } from './materialsMoneyActions.ts';
 import { attendanceCsv, expensesCsv, materialsCsv } from './siteCsvExports.ts';
 import { runHomePlan, runSiteLedger } from './siteEngineAdapter.ts';
-
-function realEstimateWorkerHost(): runtime.WorkerHost {
-  const handle = runtime.createRequestHandler(engineLoaders, (signal) =>
-    runtime.createBrowserContext({ signal }),
-  );
-  let nextId = 1;
-  return {
-    async run(operationId, input, params) {
-      const response = await handle({ id: nextId++, type: 'run', operationId, input, params });
-      if (!response?.ok) {
-        return {
-          ok: false,
-          error: response?.error ?? {
-            code: 'INTERNAL_ERROR',
-            messageKey: 'errors.INTERNAL_ERROR',
-          },
-        };
-      }
-      return { ok: true, value: response.value, warnings: response.warnings };
-    },
-    dispose() {},
-  };
-}
+import { realEstimateWorkerHost } from './testEngineHost.ts';
 
 describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
   afterEach(() => {
@@ -43,7 +20,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
   it('validates material bills and expense paidAmount constraints', () => {
     const overpaid = validateMaterialDraft(
       {
-        date: '2027-01-04',
+        date: '2026-01-04',
         kind: 'received',
         material: 'cement',
         unit: 'bag',
@@ -60,7 +37,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
 
     const paidNoBill = validateMaterialDraft(
       {
-        date: '2027-01-04',
+        date: '2026-01-04',
         kind: 'received',
         material: 'cement',
         unit: 'bag',
@@ -77,7 +54,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
 
     const badExp = validateExpenseDraft(
       {
-        date: '2027-01-05',
+        date: '2026-01-05',
         category: 'equipment',
         description: 'Mixer',
         amount: '3000',
@@ -97,13 +74,13 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
       plan: {
         builtUpAreaSqFtPerFloor: '1000',
         storeys: 2,
-        startDate: '2027-01-04',
+        startDate: '2026-01-04',
         totalBudget: '2500000',
       },
     };
     const rec = validateMaterialDraft(
       {
-        date: '2027-01-04',
+        date: '2026-01-04',
         kind: 'received',
         material: 'cement',
         unit: 'bag',
@@ -118,7 +95,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
     ).entry;
     const used = validateMaterialDraft(
       {
-        date: '2027-01-05',
+        date: '2026-01-05',
         kind: 'used',
         material: 'cement',
         unit: 'bag',
@@ -133,7 +110,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
     ).entry;
     const exp = validateExpenseDraft(
       {
-        date: '2027-01-05',
+        date: '2026-01-05',
         category: 'transport',
         description: 'Truck hire',
         amount: '1500',
@@ -181,16 +158,16 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
 
   it('exports formula-safe CSVs using shared csvCell escaping', () => {
     const project = {
-      ...createEmptyProject('p-csv', '2027-01-01T00:00:00.000Z'),
+      ...createEmptyProject('p-csv', '2026-01-01T00:00:00.000Z'),
       name: '=InjectedName',
       site: {
         ...createEmptySite('owner'),
         workers: [{ id: 'w1', name: 'Ram', trade: 'Mason', dailyWage: '900', active: true }],
-        attendance: { '2027-01-04': { w1: { status: 'present' as const, dailyWage: '900' } } },
+        attendance: { '2026-01-04': { w1: { status: 'present' as const, dailyWage: '900' } } },
         materials: [
           {
             id: 'm1',
-            date: '2027-01-04',
+            date: '2026-01-04',
             kind: 'received' as const,
             material: '+steel',
             quantity: '100',
@@ -201,7 +178,7 @@ describe('CP-8 materials, money, home.plan engine and CSV exports', () => {
         expenses: [
           {
             id: 'e1',
-            date: '2027-01-05',
+            date: '2026-01-05',
             category: 'other' as const,
             description: '-fee',
             amount: '500',

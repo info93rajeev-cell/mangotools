@@ -384,6 +384,30 @@
   color: var(--color-danger);
 }
 
+.billPay {
+  display: grid;
+  gap: 6px;
+}
+
+.payLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.payLine strong {
+  color: var(--color-danger);
+}
+
+.table tr[data-under] td {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* Forms: two fields in a row, also on a phone. */
 .form {
   display: grid;
@@ -629,4 +653,25 @@
   :global(body:has([data-site-mode="owner"]) .crumbs) {
     display: none !important;
   }
+}
+
+/* Papers that exist only while printing. */
+.paper {
+  color: #111;
+}
+
+.paper table {
+  margin-bottom: 14px;
+}
+
+.sign {
+  display: flex;
+  gap: 40px;
+  margin-top: 60px;
+}
+
+.sign span {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 1px solid #111;
 }

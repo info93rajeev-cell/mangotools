@@ -104,7 +104,7 @@ import {
   totals,
 } from '../../packages/ui/src/toolkit/construction-planner/site/extraWork.ts';
 
-it('applies signed approvals once to the original budget without booking expenses and locks approved records', async () => {
+it('applies signed approvals once, leaves the owner budget alone, books no expense and locks approved records', async () => {
   const plan = {
     builtUpAreaSqFtPerFloor: '1000',
     storeys: 1,
@@ -132,10 +132,15 @@ it('applies signed approvals once to the original budget without booking expense
   expect(decide(approved, { ...d, status: 'refused' })).toBe(approved);
   const follow = propose(approved, { ...item, id: 'correction', pricePaise: '-20' });
   const revised = decide(follow, { ...d, id: 'correction' });
-  expect(totals(revised)).toEqual({ agreed: 10001n, changes: 81n, total: 10082n, budget: 50081n });
+  expect(totals(revised)).toEqual({ agreed: 10001n, changes: 81n, total: 10082n, budget: 50000n });
   expect(await runSiteLedger(revised)).toMatchObject({
     ok: true,
-    output: { budgetRemaining: '500.81', expense: '0.00', cashPaid: '0.00' },
+    output: {
+      budgetRemaining: '500.00',
+      contractorLater: '100.82',
+      expense: '0.00',
+      cashPaid: '0.00',
+    },
   });
   const project = { ...createSampleProject(), site: approved };
   expect(() => assertRevisionsImmutable(project, { ...project, site: pending })).toThrow(

@@ -48,10 +48,7 @@ export class PlannerSession {
     const operation = this.queue.then(async () => {
       if (this.failure) throw this.failure;
       if (!this.committed) throw new Error(t.notLoaded);
-      const next = { ...change(this.committed), updatedAt: new Date().toISOString() };
-      await this.store.saveProject(next, drawings);
-      const saved = await this.store.getProject(next.id);
-      if (!saved) throw new Error(t.reopenFailed);
+      const saved = await this.commit(this.committed, change, drawings);
       this.committed = saved;
       if (generation === this.generation) {
         this.project = saved;
@@ -75,6 +72,36 @@ export class PlannerSession {
       this.listener(this.project, 'error', this.failure.message);
     });
     return operation;
+  }
+  /** When another tab saved first, the same change is made again on top of what it saved. */
+  private async commit(
+    base: ConstructionProject,
+    change: Update,
+    drawings?: Map<string, ArrayBuffer>,
+    triesLeft = 3,
+  ): Promise<ConstructionProject> {
+    const next = { ...change(base), updatedAt: new Date().toISOString() };
+    try {
+      await this.store.saveProject(next, drawings);
+    } catch (error) {
+      const stale = error instanceof Error && /another tab/.test(error.message);
+      const latest = stale && triesLeft > 0 ? await this.store.getProject(base.id) : null;
+      if (!latest) throw error;
+      return this.commit(latest, change, drawings, triesLeft - 1);
+    }
+    const saved = await this.store.getProject(next.id);
+    if (!saved) throw new Error(t.reopenFailed);
+    return saved;
+  }
+  /** Shows what another tab saved meanwhile. Never runs over an unsaved change. */
+  async catchUp() {
+    await this.queue;
+    if (this.failure || !this.committed || this.project !== this.committed) return;
+    const latest = await this.store.getProject(this.committed.id);
+    if (!latest || latest.version === this.committed?.version) return;
+    if (this.project !== this.committed) return;
+    this.committed = this.project = latest;
+    this.listener(latest, 'saved', '');
   }
   async flush() {
     await this.queue;

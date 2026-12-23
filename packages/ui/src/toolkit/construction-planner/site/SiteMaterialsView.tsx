@@ -86,6 +86,7 @@ export function SiteMaterialsView({
               key={form ?? 'received'}
               initialKind={form ?? 'received'}
               stages={site.stages}
+              stock={ledgerRes?.ok ? ledgerRes.output.stock : []}
               todayIso={localTodayIso()}
               lang={lang}
               busy={busy}
@@ -102,6 +103,7 @@ export function SiteMaterialsView({
               site={site}
               lang={lang}
               busy={busy}
+              onUpdateSite={onUpdateSite}
               onRemove={(id) => void onUpdateSite((prev) => removeMaterialMovement(prev, id))}
             />
           </div>

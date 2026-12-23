@@ -65,7 +65,24 @@ export interface WorkerPayment {
   date: string;
   amount: string;
   kind: 'wage' | 'advance';
+  paidVia?: PaidVia;
   note?: string;
+}
+
+export type PaidVia = 'cash' | 'upi' | 'bank' | 'cheque';
+
+/** Proof kept with a payment: how it was paid, who took it and the UPI, bank or receipt number. */
+export interface PaymentProof {
+  paidVia?: PaidVia;
+  receivedBy?: string;
+  reference?: string;
+}
+
+/** Money paid on a bill after the day it was recorded. */
+export interface PartPayment extends PaymentProof {
+  id: string;
+  date: string;
+  amount: string;
 }
 
 export interface SiteChoice {
@@ -93,6 +110,7 @@ export interface MaterialMovement {
   /** Total bill amount. Only on "received". */
   amount?: string;
   paidAmount?: string;
+  payments?: PartPayment[];
   supplier?: string;
   stageId?: string;
   note?: string;
@@ -105,8 +123,10 @@ export interface ContractStage {
   stageIds: string[];
   partIds?: string[];
 }
-export interface SiteExpense {
+export interface SiteExpense extends PaymentProof {
   contractStageId?: string;
+  /** Set when the money pays for approved extra work. */
+  extraWorkId?: string;
   earlyReason?: string;
   id: string;
   date: string;
@@ -114,6 +134,7 @@ export interface SiteExpense {
   description: string;
   amount: string;
   paidAmount?: string;
+  payments?: PartPayment[];
   stageId?: string;
 }
 

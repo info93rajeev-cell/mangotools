@@ -1,9 +1,10 @@
-import type { SiteManagement, SiteWorker, WorkerPayment } from '@mangotools/runtime';
+import type { PaidVia, SiteManagement, SiteWorker, WorkerPayment } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { ConfirmRemove } from './ConfirmRemove.tsx';
 import {
   addWorkerPaymentEntry,
   hasWorkerRecords,
@@ -12,10 +13,13 @@ import {
   removeWorkerPaymentEntry,
   setWorkerActive,
 } from './labourActions.ts';
+import { plainNumber } from './moneyInput.ts';
+import { PAID_VIA, paymentStrings as ps } from './paymentStrings.ts';
 import { absDecimalText, isNegativeAmount } from './siteDecimal.ts';
 import type { SiteLedgerWorkerSummary } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
+import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
@@ -145,6 +149,7 @@ function PaymentAmountAndDateFields({
             id="cp-pay-date"
             type="date"
             class={css.dateInput}
+            max={localTodayIso()}
             value={date}
             onInput={(e) => {
               if (e.currentTarget.value) onDate(e.currentTarget.value);
@@ -158,6 +163,9 @@ function PaymentAmountAndDateFields({
     </>
   );
 }
+
+/** Above this a second press is asked for, because one extra zero is easy to type. */
+const LARGE_PAYMENT = 50000;
 
 function PaymentEntryForm({
   workers,
@@ -175,14 +183,21 @@ function PaymentEntryForm({
   const [date, setDate] = useState(localTodayIso());
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
+  const [paidVia, setPaidVia] = useState<PaidVia>('cash');
+  const [bigAmount, setBigAmount] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = (event: Event) => {
     event.preventDefault();
     const targetWorker = workerId || workers[0]?.id || '';
-    if (!targetWorker || !isValidMoney(amount)) return setError(lb.paymentValidationError[lang]);
+    if (!targetWorker || !isValidMoney(amount)) return setError(ps.badAmount[lang]);
+    if (date > localTodayIso()) return setError(ms.futureDateError[lang]);
+    if (Number(plainNumber(amount)) > LARGE_PAYMENT && bigAmount !== amount) {
+      setBigAmount(amount);
+      return setError(`${formatInr(plainNumber(amount))}: ${lb.largePaymentAsk[lang]}`);
+    }
     setError('');
-    onSave({ workerId: targetWorker, kind, date, amount, note });
+    onSave({ workerId: targetWorker, kind, date, amount, note, paidVia });
     setAmount('');
     setNote('');
   };
@@ -211,6 +226,17 @@ function PaymentEntryForm({
           />
         </Field>
       </div>
+      <Field id="cp-pay-via" label={ps.via[lang]}>
+        <Select
+          id="cp-pay-via"
+          value={paidVia}
+          options={Object.entries(PAID_VIA).map(([value, label]) => ({
+            value,
+            label: label[lang],
+          }))}
+          onValue={(v) => setPaidVia(v as PaidVia)}
+        />
+      </Field>
       <PaymentAmountAndDateFields
         amount={amount}
         date={date}
@@ -253,6 +279,7 @@ export function SitePaymentsPanel({
   onUpdateSite: (updater: (prev: SiteManagement) => SiteManagement) => Promise<void>;
 }) {
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [askedPay, setAskedPay] = useState<string | null>(null);
   const byId = new Map((summaries ?? []).map((item) => [item.workerId, item]));
   const nameById = new Map(site.workers.map((w) => [w.id, w.name]));
 
@@ -292,19 +319,27 @@ export function SitePaymentsPanel({
           <h3 class={css.summaryPanelTitle}>{lb.recentPaymentsTitle[lang]}</h3>
           {[...site.workerPayments].reverse().map((pay) => (
             <div key={pay.id} class={css.paymentLogRow}>
+              {askedPay === pay.id && (
+                <ConfirmRemove
+                  lang={lang}
+                  busy={busy}
+                  onCancel={() => setAskedPay(null)}
+                  onConfirm={() => {
+                    setAskedPay(null);
+                    void onUpdateSite((prev) => removeWorkerPaymentEntry(prev, pay.id));
+                  }}
+                />
+              )}
               <div>
                 <strong>{nameById.get(pay.workerId) ?? pay.workerId}</strong> ·{' '}
                 {pay.kind === 'advance' ? lb.paymentKindAdvance[lang] : lb.paymentKindWage[lang]}
                 <p class={css.stageDateLine}>
                   {formatSiteDate(pay.date, lang)} · {formatInr(pay.amount)}
+                  {pay.paidVia ? ` · ${PAID_VIA[pay.paidVia][lang]}` : ''}
                   {pay.note ? ` · ${pay.note}` : ''}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                disabled={busy}
-                onClick={() => void onUpdateSite((prev) => removeWorkerPaymentEntry(prev, pay.id))}
-              >
+              <Button variant="ghost" disabled={busy} onClick={() => setAskedPay(pay.id)}>
                 {lb.deleteEntryBtn[lang]}
               </Button>
             </div>

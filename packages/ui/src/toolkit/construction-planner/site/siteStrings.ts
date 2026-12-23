@@ -175,6 +175,7 @@ export const siteStrings = {
   noWorkersNote: { hi: 'कोई मज़दूर नहीं जुड़ा — मज़दूर में जोड़ें', en: 'No workers yet — add in Labour' },
   attendanceMarkedSuffix: { hi: 'मज़दूरों की हाज़िरी दर्ज', en: 'workers marked today' },
   budgetRowTitle: { hi: 'पैसा और बजट', en: 'Money and budget' },
+  totalSpentWord: { hi: 'कुल खर्च', en: 'Total cost' },
   spentWord: { hi: 'खर्च', en: 'Spent' },
   budgetWord: { hi: 'बजट', en: 'Budget' },
   noBudgetNote: { hi: 'बजट नहीं लिखा गया', en: 'No budget entered' },

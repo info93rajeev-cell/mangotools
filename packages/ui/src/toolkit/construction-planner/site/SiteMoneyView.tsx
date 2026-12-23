@@ -5,10 +5,11 @@ import { Button } from '../../../primitives/Button.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
 import { ExpenseTable } from './ExpenseTable.tsx';
 import { ExtraPanel } from './ExtraPanel.tsx';
-import { adjustedPlan } from './extraWork.ts';
 import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { paymentStrings as ps } from './paymentStrings.ts';
+import { paymentsCsv } from './paymentsCsv.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
 import { LedgerSummaryCards } from './SiteMoneySummary.tsx';
@@ -68,6 +69,15 @@ function MoneyExportsCard({
           }
         >
           {my.csvExpensesBtn[lang]}
+        </Button>
+        <Button
+          size="sm"
+          icon="download"
+          onClick={() =>
+            downloadSiteCsv(siteCsvFileName(project.name, 'payments'), paymentsCsv(project))
+          }
+        >
+          {ps.paymentsCsv[lang]}
         </Button>
         <Button size="sm" icon="printer" onClick={onPrint}>
           {my.printSummaryBtn[lang]}
@@ -142,7 +152,7 @@ export function SiteMoneyView({
       {subTab === 'contract' && <ContractPanel {...shared} />}
       {subTab === 'extra' && <ExtraPanel {...shared} />}
       {subTab === 'first-budget' && (
-        <SiteHomePlanPanel plan={adjustedPlan(site)} lang={lang} onStartPlan={onStartPlan} />
+        <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
       )}
       {subTab === 'spending' && (
         <>
@@ -172,6 +182,7 @@ export function SiteMoneyView({
                 site={site}
                 lang={lang}
                 busy={busy}
+                onUpdateSite={onUpdateSite}
                 onRemove={(id) => void onUpdateSite((prev) => removeSiteExpense(prev, id))}
               />
               <MoneyExportsCard project={project} lang={lang} onPrint={onPrint} />

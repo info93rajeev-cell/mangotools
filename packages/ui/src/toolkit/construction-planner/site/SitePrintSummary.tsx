@@ -1,6 +1,9 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import printCss from '../printReport.module.css';
+import { billState } from './billPayments.ts';
+import { rupees } from './contract.ts';
+import { pageStrings as pg } from './ownerPageStrings.ts';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
@@ -109,7 +112,8 @@ export function SitePrintSummary({
             {site.expenses.map((e) => (
               <li key={e.id}>
                 {formatSiteDate(e.date, lang)} · {EXPENSE_CATEGORY_LABELS[e.category][lang]} ·{' '}
-                {e.description}: {formatInr(e.amount)}
+                {e.description}: {formatInr(e.amount)} · {pg.colPaid[lang]}{' '}
+                {formatInr(rupees(billState(e).paid))}
               </li>
             ))}
           </ul>

@@ -132,7 +132,13 @@ export const homePlanOutputSchema = z.strictObject({
 
 export type SiteScheduleItem = z.infer<typeof siteScheduleItemSchema>;
 export type SiteScheduleOutput = z.infer<typeof siteScheduleOutputSchema>;
-export type SiteLedgerOutput = z.infer<typeof siteLedgerOutputSchema> & { warnings: string[] };
+export type SiteLedgerOutput = z.infer<typeof siteLedgerOutputSchema> & {
+  warnings: string[];
+  /** Part of dueToPay: finished and checked contractor stages not fully paid. */
+  contractorDue: string;
+  /** Agreed stages and approved extra work that are not due yet. Not in dueToPay. */
+  contractorLater: string;
+};
 export type SiteLedgerWorkerSummary = SiteLedgerOutput['workers'][number];
 export type SiteLedgerStockItem = SiteLedgerOutput['stock'][number];
 export type SiteLedgerUnpricedOvertime = SiteLedgerOutput['unpricedOvertime'][number];

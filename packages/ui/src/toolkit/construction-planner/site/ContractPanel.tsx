@@ -1,9 +1,12 @@
 import type { ConstructionProject, ContractStage, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { proofText } from './BillPayments.tsx';
+import { ContractStatementButton } from './ContractStatement.tsx';
 import { addTerm, openFaults, paise, pay, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { PaymentForm } from './PaymentForm.tsx';
+import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
@@ -22,7 +25,9 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
       amount = paise(String(data.get('amount'))),
       name = String(data.get('name')).trim();
     const stageIds = data.getAll('links').map(String);
-    if (!amount || !name || !stageIds.length) return say(t('invalid'));
+    if (!name) return say(t('noName'));
+    if (!amount) return say(t('badAmount'));
+    if (!stageIds.length) return say(t('noStage'));
     const term = {
       id: crypto.randomUUID(),
       name,
@@ -84,73 +89,12 @@ function TermsForm({ lang, project, site, busy, onUpdateSite }: ContractProps) {
     </form>
   );
 }
-function PayForm({
-  term,
-  site,
-  lang,
-  busy,
-  onUpdateSite,
-}: ContractProps & { term: ContractStage }) {
-  const { due, remaining } = paymentState(site, term),
-    t = (k: string) => contractText(k, lang);
-  const [error, say] = useState('');
-  async function save(form: HTMLFormElement) {
-    const data = new FormData(form),
-      amount = String(data.get('amount')),
-      date = String(data.get('date')),
-      reason = String(data.get('reason') ?? '');
-    const sum = paise(amount);
-    if (!sum || sum > remaining || !date) return say(t('money'));
-    if (!due && !reason.trim()) return say(t('reason'));
-    const input = { id: crypto.randomUUID(), date, amount, reason };
-    try {
-      await onUpdateSite((prev) => pay(prev, term.id, input));
-      form.reset();
-      say('');
-    } catch {
-      say(t('saveError'));
-    }
-  }
-  return (
-    <form
-      class={css.summaryPanel}
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save(e.currentTarget);
-      }}
-    >
-      <label>
-        {t('date')}
-        <input
-          name="date"
-          required
-          type="date"
-          class={css.dateInput}
-          defaultValue={localTodayIso()}
-        />
-      </label>
-      <label>
-        {t('amountPaid')}
-        <input name="amount" class={css.inputLarge} required inputMode="decimal" />
-      </label>
-      {!due && (
-        <label>
-          {t('reason')}
-          <input name="reason" required maxLength={500} class={css.inputLarge} />
-        </label>
-      )}
-      {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={busy}>
-        {t('record')}
-      </Button>
-    </form>
-  );
-}
 function StageCard(props: ContractProps & { term: ContractStage }) {
   const { term, site, lang, project } = props,
     t = (k: string) => contractText(k, lang);
   const { entries, state, due, paid, remaining } = paymentState(site, term);
   const [error, say] = useState('');
+  const [paying, setPaying] = useState(false);
   async function remove() {
     if (!window.confirm(t('removeAsk'))) return;
     try {
@@ -184,10 +128,25 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
       {entries.map((e) => (
         <p key={e.id}>
           {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}{' '}
+          {proofText(e, lang) && ` · ${proofText(e, lang)}`}
           {e.earlyReason && ` · ${e.earlyReason}`}
         </p>
       ))}
-      {remaining > 0n && <PayForm {...props} />}
+      {remaining > 0n && !paying && (
+        <Button variant="secondary" disabled={props.busy} onClick={() => setPaying(true)}>
+          {t('record')}
+        </Button>
+      )}
+      {paying && (
+        <PaymentForm
+          lang={lang}
+          busy={props.busy}
+          remaining={remaining}
+          needsReason={!due}
+          onClose={() => setPaying(false)}
+          onPay={(payment) => props.onUpdateSite((prev) => pay(prev, term.id, payment))}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {!entries.length && (
         <Button variant="ghost" disabled={props.busy} onClick={() => void remove()}>
@@ -202,6 +161,7 @@ export function ContractPanel(props: ContractProps) {
   return (
     <section class={css.summaryPanel}>
       <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
+      <ContractStatementButton {...props} />
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}

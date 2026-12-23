@@ -5,22 +5,23 @@ import type {
   SiteWorker,
   WorkerPayment,
 } from '@mangotools/runtime';
+import { plainNumber } from './moneyInput.ts';
 import { addCalendarDays } from './siteFormat.ts';
 
 const MONEY_RE = /^\d{1,12}(\.\d{1,2})?$/;
 const QTY_RE = /^\d{1,12}(\.\d{1,4})?$/;
 
 export function isValidMoney(raw: string): boolean {
-  const s = raw.trim();
+  const s = plainNumber(raw);
   return MONEY_RE.test(s) && Number(s) > 0;
 }
 
 export function isValidNonNegativeMoney(raw: string): boolean {
-  return MONEY_RE.test(raw.trim());
+  return MONEY_RE.test(plainNumber(raw));
 }
 
 export function isValidQuantity(raw: string): boolean {
-  const s = raw.trim();
+  const s = plainNumber(raw);
   return QTY_RE.test(s) && Number(s) > 0;
 }
 
@@ -29,18 +30,36 @@ export function hasWorkerRecords(site: SiteManagement, workerId: string): boolea
   return Object.values(site.attendance).some((dayMap) => Boolean(dayMap[workerId]));
 }
 
+/** Used only when the old wage was typed wrong. A real raise leaves past days alone. */
+function rewage(book: SiteManagement['attendance'], workerId: string, dailyWage: string) {
+  return Object.fromEntries(
+    Object.entries(book).map(([date, day]) => {
+      const mark = day[workerId];
+      return [date, mark ? { ...day, [workerId]: { ...mark, dailyWage } } : day];
+    }),
+  );
+}
+
 export function addOrUpdateWorker(
   site: SiteManagement,
-  input: { id?: string; name: string; trade: string; dailyWage: string; phone?: string },
+  input: {
+    id?: string;
+    name: string;
+    trade: string;
+    dailyWage: string;
+    phone?: string;
+    fixPastDays?: boolean;
+  },
 ): SiteManagement {
   const cleanName = input.name.trim().slice(0, 500);
   const cleanTrade = input.trade.trim().slice(0, 500);
-  const cleanWage = input.dailyWage.trim();
+  const cleanWage = plainNumber(input.dailyWage);
   const cleanPhone = input.phone?.trim().slice(0, 30);
 
   if (input.id) {
     return {
       ...site,
+      ...(input.fixPastDays && { attendance: rewage(site.attendance, input.id, cleanWage) }),
       workers: site.workers.map((w) =>
         w.id === input.id
           ? {
@@ -119,6 +138,33 @@ export function markAllUnmarkedPresent(site: SiteManagement, dateIso: string): S
   return { ...site, attendance: { ...site.attendance, [dateIso]: dayBook } };
 }
 
+export function clearWorkerMark(
+  site: SiteManagement,
+  dateIso: string,
+  workerId: string,
+): SiteManagement {
+  const { [workerId]: _, ...rest } = site.attendance[dateIso] ?? {};
+  const { [dateIso]: __, ...others } = site.attendance;
+  return {
+    ...site,
+    attendance: Object.keys(rest).length ? { ...others, [dateIso]: rest } : others,
+  };
+}
+
+export type OvertimeProblem = 'mark' | 'hours' | 'rate';
+
+/** Empty hours take the overtime off. Otherwise both boxes must hold a usable number. */
+export function overtimeProblem(
+  mark: AttendanceMark | undefined,
+  hoursRaw: string,
+  rateRaw: string,
+): OvertimeProblem | null {
+  if (!mark || mark.status === 'absent') return 'mark';
+  if (!hoursRaw.trim()) return null;
+  if (!isValidQuantity(hoursRaw) || Number(plainNumber(hoursRaw)) > 16) return 'hours';
+  return isValidMoney(rateRaw) ? null : 'rate';
+}
+
 export function updateWorkerOvertime(
   site: SiteManagement,
   dateIso: string,
@@ -126,17 +172,18 @@ export function updateWorkerOvertime(
   hoursRaw: string,
   rateRaw: string,
 ): SiteManagement {
-  const dayBook = { ...(site.attendance[dateIso] ?? {}) };
-  const prev = dayBook[worker.id] ?? { status: 'present' as const, dailyWage: worker.dailyWage };
-  const nextMark: AttendanceMark = { status: prev.status, dailyWage: prev.dailyWage };
-  const hrs = hoursRaw.trim();
-  const rate = rateRaw.trim();
-  if (hrs && Number(hrs) > 0 && QTY_RE.test(hrs)) {
-    nextMark.overtimeHours = hrs;
-    if (rate && MONEY_RE.test(rate)) nextMark.overtimeRatePerHour = rate;
+  const dayBook = site.attendance[dateIso] ?? {};
+  const prev = dayBook[worker.id];
+  if (!prev || overtimeProblem(prev, hoursRaw, rateRaw)) return site;
+  const next: AttendanceMark = { status: prev.status, dailyWage: prev.dailyWage };
+  if (hoursRaw.trim()) {
+    next.overtimeHours = plainNumber(hoursRaw);
+    next.overtimeRatePerHour = plainNumber(rateRaw);
   }
-  dayBook[worker.id] = nextMark;
-  return { ...site, attendance: { ...site.attendance, [dateIso]: dayBook } };
+  return {
+    ...site,
+    attendance: { ...site.attendance, [dateIso]: { ...dayBook, [worker.id]: next } },
+  };
 }
 
 export function addWorkerPaymentEntry(
@@ -147,8 +194,9 @@ export function addWorkerPaymentEntry(
     id: `pay-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     workerId: draft.workerId,
     date: draft.date,
-    amount: draft.amount.trim(),
+    amount: plainNumber(draft.amount),
     kind: draft.kind,
+    ...(draft.paidVia ? { paidVia: draft.paidVia } : {}),
     ...(draft.note?.trim() ? { note: draft.note.trim().slice(0, 500) } : {}),
   };
   return { ...site, workerPayments: [...site.workerPayments, entry] };

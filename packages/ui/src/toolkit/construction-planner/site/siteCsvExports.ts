@@ -108,7 +108,7 @@ export function expensesCsv(project: ConstructionProject): string {
 
 export function siteCsvFileName(
   projectName: string,
-  kind: 'attendance' | 'materials' | 'expenses',
+  kind: 'attendance' | 'materials' | 'expenses' | 'payments',
   date = new Date(),
 ): string {
   return `${projectFileSlug(projectName)}-${kind}-${localFileDate(date)}.csv`;
