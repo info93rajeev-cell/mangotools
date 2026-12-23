@@ -3,6 +3,14 @@
   display: none;
 }
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  /* Only the bar schedule needs the wide paper. */
+  .bbsPage {
+    page: bbs;
+  }
   :global(
     body:has([data-planner-root])
       :not([data-planner-root]):not([data-planner-root] *):not(:has([data-planner-root]))
@@ -118,5 +126,11 @@
   .signatureLine {
     border-bottom: 0.5pt solid #000;
     height: 12mm;
+  }
+  .paper :where(h1, h2, h3, h4, dt, dd, p, span, caption, strong, figcaption) {
+    color: #000 !important;
+  }
+  .paper h2 {
+    margin-top: 6mm;
   }
 }

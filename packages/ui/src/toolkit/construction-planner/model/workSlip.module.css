@@ -229,14 +229,41 @@
   .sectionHeading {
     break-after: avoid;
   }
-  .snapshotImg {
-    max-height: 60mm;
-  }
   .metaGrid {
     background: #f8fafc;
     border-color: #cbd5e1;
   }
   .item {
     border-color: #cbd5e1;
+  }
+}
+
+/* The printed slip: one row per job. */
+.slipTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+
+.slipTable th,
+.slipTable td {
+  padding: 1mm 1.5mm;
+  border: 0.5pt solid #555;
+  text-align: left;
+  vertical-align: top;
+}
+
+.slipTable thead {
+  display: table-header-group;
+}
+
+.slipTable tr {
+  height: 7mm;
+  break-inside: avoid;
+}
+
+@media print {
+  .snapshotImg {
+    max-height: 55mm;
   }
 }

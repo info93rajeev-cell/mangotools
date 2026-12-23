@@ -326,3 +326,42 @@
 .blueIconBox {
   display: none;
 }
+
+/* On paper the totals are a plain table and no shape card is cut in two. */
+@media print {
+  .bbsTopGrid {
+    display: block;
+  }
+  .cardPanel {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .badgeSuccess {
+    display: none;
+  }
+  .kpiGrid {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .kpiTile {
+    display: table-row;
+    break-inside: avoid;
+  }
+  .kpiTile dt,
+  .kpiTile dd {
+    display: table-cell;
+    padding: 2pt;
+    border: 0.5pt solid #555;
+    font-size: 9pt;
+  }
+  .kpiTile dd {
+    text-align: right;
+  }
+  .shapeTile {
+    break-inside: avoid;
+    background: none;
+  }
+}

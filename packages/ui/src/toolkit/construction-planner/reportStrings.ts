@@ -9,6 +9,7 @@ export const reportStrings = {
   overview: 'Project and member summary',
   drawings: 'Drawing sheets',
   sheet: 'Sheet',
+  marks: 'Marks',
   title: 'Title',
   category: 'Category',
   totalMembers: 'Total members',
