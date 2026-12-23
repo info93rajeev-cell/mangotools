@@ -120,9 +120,6 @@ export function ModelHeaderBar(props: {
     <div class={css.headerRow}>
       <h2 class={css.heading}>{modelText(ms.heading, lang)}</h2>
       <div class={css.row}>
-        <button type="button" class={`${css.pillBtn} ${css.goBtn}`} onClick={onOpenSlip}>
-          {modelText(ws.openBtn, lang)}
-        </button>
         <button
           type="button"
           class={css.pillBtn}
@@ -139,6 +136,9 @@ export function ModelHeaderBar(props: {
           onClick={() => onListMode(true)}
         >
           {modelText(ms.viewList, lang)}
+        </button>
+        <button type="button" class={`${css.pillBtn} ${css.slipBtn}`} onClick={onOpenSlip}>
+          {modelText(ws.openBtn, lang)}
         </button>
       </div>
     </div>

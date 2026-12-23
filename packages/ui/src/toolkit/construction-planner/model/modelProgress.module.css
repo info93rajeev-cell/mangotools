@@ -13,8 +13,8 @@
 }
 
 .heading {
-  font-size: clamp(20px, 3vw, 26px);
-  line-height: 1.2;
+  font-size: 1.1875rem;
+  line-height: 1.4;
   margin: 0;
   font-weight: 700;
 }
@@ -34,30 +34,38 @@
 .pillBtn {
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
+/* Selected is pale blue everywhere; solid amber is only the one main action. */
 .pillBtn[aria-pressed="true"] {
-  background: var(--accent, #1665f5);
-  color: var(--on-accent, #ffffff);
-  border-color: var(--accent, #1665f5);
+  background: var(--color-tint-blue);
+  border-color: var(--color-primary);
+}
+
+.toggleBtn[aria-pressed="true"]::before {
+  content: "✓ " / "";
+}
+
+.slipBtn {
+  margin-left: 12px;
 }
 
 .roomSelect {
   min-height: 40px;
   height: 40px;
   padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   line-height: 1.2;
@@ -73,9 +81,9 @@
 .stage {
   position: relative;
   height: min(68vh, 640px);
-  background: var(--color-surface-subtle, #dfeafc);
+  background: var(--color-surface-subtle);
   border-radius: 14px;
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   overflow: hidden;
 }
 
@@ -116,10 +124,10 @@
   min-height: 40px;
   min-width: 40px;
   padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-weight: 700;
   font-size: 16px;
   cursor: pointer;
@@ -141,8 +149,8 @@
   gap: 4px 12px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text, #0b1736);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+  color: var(--color-text);
+  text-shadow: 0 1px 2px var(--color-surface);
 }
 
 .swatch {
@@ -156,9 +164,9 @@
 }
 
 .panel {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface);
   padding: 14px;
   display: grid;
   gap: 10px;
@@ -171,16 +179,16 @@
 }
 
 .soft {
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
   font-size: 14px;
   margin: 0;
 }
 
 .specBox {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 8px 10px;
-  background: var(--color-surface-subtle, #f4f7fc);
+  background: var(--color-surface-subtle);
   font-size: 13px;
   display: grid;
   gap: 4px;
@@ -190,8 +198,8 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  color: var(--color-accent-text);
   border: 1px dashed #d97706;
   font-size: 12px;
   font-weight: 700;
@@ -215,12 +223,8 @@
 }
 
 .stepDone {
-  color: #0b7a40;
+  color: var(--color-success);
   font-weight: 700;
-}
-
-:global([data-theme="dark"]) .stepDone {
-  color: #4ade80;
 }
 
 .stepNext {
@@ -228,20 +232,16 @@
 }
 
 .guardAlert {
-  color: #b3261e;
+  color: var(--color-danger);
   font-weight: 600;
   font-size: 14px;
   margin: 0;
 }
 
-:global([data-theme="dark"]) .guardAlert {
-  color: #ff9b8f;
-}
-
 .form {
   display: grid;
   gap: 8px;
-  border-top: 1px solid var(--color-border, #c9d4e8);
+  border-top: 1px solid var(--color-border);
   padding-top: 10px;
 }
 
@@ -257,9 +257,9 @@
   min-height: 40px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
 }
@@ -277,7 +277,7 @@
 }
 
 .overrideBox {
-  border: 1px dashed #b3261e;
+  border: 1px dashed var(--color-danger);
   border-radius: 10px;
   padding: 10px;
   display: grid;
@@ -300,7 +300,7 @@
 
 .historyList li {
   padding: 6px 0;
-  border-top: 1px solid var(--color-border, #c9d4e8);
+  border-top: 1px solid var(--color-border);
 }
 
 .fallbackList {
@@ -318,9 +318,9 @@
   text-align: left;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -339,7 +339,7 @@
 }
 
 .reportSection {
-  border-top: 1px solid var(--color-border, #c9d4e8);
+  border-top: 1px solid var(--color-border);
   padding-top: 16px;
   display: grid;
   gap: 12px;
@@ -365,7 +365,7 @@
 
 .reportList li {
   padding: 6px 0;
-  border-top: 1px solid var(--color-border, #c9d4e8);
+  border-top: 1px solid var(--color-border);
 }
 
 .progressRow {
@@ -380,24 +380,37 @@
 .progressTrack {
   height: 10px;
   border-radius: 6px;
-  background: var(--color-border, #c9d4e8);
+  background: var(--color-border);
   overflow: hidden;
 }
 
 .progressFill {
   display: block;
   height: 100%;
-  background: #1665f5;
+  background: var(--color-primary);
 }
 
 .emptyCard {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface);
   padding: 20px;
   display: grid;
   gap: 10px;
   justify-items: start;
+}
+
+@media (max-width: 767px) {
+  .pillBtn,
+  .roomSelect,
+  .input,
+  .zoomBtn {
+    min-height: 44px;
+  }
+
+  .slipBtn {
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 880px) {

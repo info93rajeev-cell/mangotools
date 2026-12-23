@@ -208,10 +208,9 @@
 }
 
 .langBtn[aria-pressed="true"] {
-  background: var(--color-surface);
+  background: var(--color-tint-blue);
   color: var(--color-text);
-  border-color: var(--color-focus);
-  box-shadow: inset 0 -3px 0 var(--color-focus);
+  border-color: var(--color-primary);
 }
 
 .roleCard {
@@ -437,8 +436,8 @@
 
 .unitBtn[aria-pressed="true"],
 .storeyBtn[aria-pressed="true"] {
-  border-color: var(--color-focus);
-  background: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface));
+  border-color: var(--color-primary);
+  background: var(--color-tint-blue);
   color: var(--color-text);
 }
 

@@ -1,7 +1,7 @@
 .section {
   display: grid;
   gap: 8px;
-  border-top: 1px solid var(--color-border, #c9d4e8);
+  border-top: 1px solid var(--color-border);
   padding-top: 10px;
 }
 
@@ -24,8 +24,8 @@
   gap: 8px;
   padding: 10px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface-subtle, #f4f7fc);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 
 .field {
@@ -40,9 +40,9 @@
   min-height: 40px;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
 }
@@ -58,9 +58,9 @@
   min-height: 38px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #c9d4e8);
-  background: var(--color-surface, #ffffff);
-  color: var(--color-text, #0b1736);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -72,11 +72,6 @@
   color: #b3261e;
 }
 
-:global([data-theme="dark"]) .btnDanger {
-  border-color: #ff9b8f;
-  color: #ff9b8f;
-}
-
 .cardList {
   list-style: none;
   margin: 0;
@@ -86,11 +81,11 @@
 }
 
 .card {
-  border: 1px solid var(--color-border, #c9d4e8);
+  border: 1px solid var(--color-border);
   border-left: 4px solid #b3261e;
   border-radius: 10px;
   padding: 10px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface);
   display: grid;
   gap: 6px;
 }
@@ -115,35 +110,20 @@
   color: #9b1c1c;
 }
 
-:global([data-theme="dark"]) .badge {
-  background: #450a0a;
-  color: #fecaca;
-}
-
 .badgeFixed {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-:global([data-theme="dark"]) .badgeFixed {
-  background: #451a03;
-  color: #fde68a;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  color: var(--color-accent-text);
 }
 
 .badgeClosed {
-  background: #dcfce7;
-  color: #166534;
-}
-
-:global([data-theme="dark"]) .badgeClosed {
-  background: #052e16;
-  color: #bbf7d0;
+  background: var(--color-tint-green);
+  color: var(--color-success);
 }
 
 .meta {
   margin: 0;
   font-size: 13px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
 }
 
 .error {
@@ -153,15 +133,11 @@
   color: #b3261e;
 }
 
-:global([data-theme="dark"]) .error {
-  color: #ff9b8f;
-}
-
 .history {
   margin: 0;
   padding-left: 16px;
   font-size: 12px;
-  color: var(--color-text-muted, #4b5876);
+  color: var(--color-text-muted);
   display: grid;
   gap: 3px;
 }
