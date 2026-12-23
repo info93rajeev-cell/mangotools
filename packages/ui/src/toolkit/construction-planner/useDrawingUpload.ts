@@ -57,5 +57,5 @@ export function useDrawingUpload(
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, sheet: { ...row.sheet, ...patch } } : row)),
     );
-  return { rows, busy, error, selectFiles, submit, change };
+  return { rows, busy, error, setError, selectFiles, submit, change };
 }

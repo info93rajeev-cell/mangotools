@@ -1,5 +1,5 @@
 import type { ConstructionProject } from '@mangotools/runtime';
-import { displayedShape, memberNotes, rowNotes } from './barReview.ts';
+import { displayedShape, memberNotes, notForCutting, rowNotes } from './barReview.ts';
 import { barText } from './barStrings.ts';
 import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { localFileDate, projectFileSlug } from './projectFileName.ts';
@@ -40,6 +40,7 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     t.projectName,
     t.revision,
     ...BBS_COLUMNS.map(([, label]) => label),
+    t.readyToCut,
     barText('details'),
     t.shape,
     t.dimensions,
@@ -50,6 +51,7 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     project.name,
     String(revisionNumber),
     ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
+    notForCutting(item) ? barText('notForCutting') : 'yes',
     [memberNotes(project, revision, item.memberId), rowNotes(item)].filter(Boolean).join(' · '),
     displayedShape(item.shapeDetails),
     Object.entries(item.shapeDetails.dimensionsMm)

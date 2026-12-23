@@ -13,6 +13,7 @@ import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import page from './ownerPage.module.css';
+import { SiteIssuesPanel } from './SiteIssuesPanel.tsx';
 import { PageHead } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
@@ -42,6 +43,8 @@ interface SiteTodayHomeProps {
   onOpenTab: (tab: WorkspaceTab) => void;
   onStartPlan: () => void;
   onOpenBackup: () => void;
+  busy: boolean;
+  onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
 function useTodayEngineData(
@@ -98,10 +101,12 @@ function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
     <details class={page.more}>
       <summary>{pickText(s.glossaryTitle, lang)}</summary>
       <ul class={css.glossaryList}>
-        <li>{pickText(s.glossaryBbs, lang)}</li>
+        <li>{pickText(s.glossaryPcc, lang)}</li>
+        <li>{pickText(s.glossaryFooting, lang)}</li>
+        <li>{pickText(s.glossaryPlinth, lang)}</li>
+        <li>{pickText(s.glossaryHold, lang)}</li>
         <li>{pickText(s.glossaryShuttering, lang)}</li>
         <li>{pickText(s.glossaryWait, lang)}</li>
-        <li>{pickText(s.glossaryRevision, lang)}</li>
       </ul>
     </details>
   );
@@ -154,6 +159,8 @@ export function SiteTodayHome({
   onOpenTab,
   onStartPlan,
   onOpenBackup,
+  busy,
+  onUpdateSite,
 }: SiteTodayHomeProps) {
   const todayIso = localTodayIso();
   const site = project.site;
@@ -208,6 +215,7 @@ export function SiteTodayHome({
     site,
     stage: activeSiteStage(site.stages),
     today: todayIso,
+    parts: project.buildModel?.parts,
     moneyNote: budgetSummary(site.plan.totalBudget, ledger, lang),
     lang,
   });
@@ -236,6 +244,7 @@ export function SiteTodayHome({
             onOpenBackup={onOpenBackup}
           />
           <TodayStepsCard steps={steps} lang={lang} onOpenTab={onOpenTab} />
+          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
         </div>
         <div class={page.stack}>
           {attention(schedule, lowStockItems(ledger))}

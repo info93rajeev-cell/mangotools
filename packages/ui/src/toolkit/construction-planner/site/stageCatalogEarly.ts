@@ -217,6 +217,11 @@ export const STAGE_CATALOG_EARLY: readonly StageTemplateMeta[] = [
         hi: 'भराई और फ़र्श के नीचे दीमक की दवा हुई',
         en: 'Backfill and floor base are treated for termites',
       },
+      {
+        id: 'dpc',
+        hi: 'दीवार के नीचे सीलन रोकने की परत (DPC) पूरी लगी है',
+        en: 'The damp-proof course (DPC) under the walls is complete',
+      },
     ],
   },
 ];

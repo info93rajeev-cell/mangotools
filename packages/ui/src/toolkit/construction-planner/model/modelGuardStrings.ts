@@ -21,6 +21,18 @@ export const GUARD_TEXTS = {
     hi: 'पहले इस मंज़िल के कॉलम ढलें',
     en: 'First cast the columns of this floor',
   },
+  'steel-inspection': {
+    hi: 'ढलाई से पहले इंजीनियर सरिया और शटरिंग जाँचें। “काम” में इस मंज़िल की वह जाँच पूरी करें',
+    en: 'The engineer must check steel and shuttering before the pour. Finish that check under Work',
+  },
+  'walls-built': {
+    hi: 'यह घर दीवारों पर टिका है। पहले इस मंज़िल की दीवारें बनें',
+    en: 'The walls carry this house. First build the walls of this floor',
+  },
+  'curing-days': {
+    hi: 'ढलाई के बाद कम से कम 7 दिन तराई ज़रूरी है (PPC/PSC सीमेंट या गर्मी में 10 या ज़्यादा)',
+    en: 'Cure for at least 7 days after the pour (10 or more for PPC/PSC cement or hot weather)',
+  },
 } as const satisfies Record<string, BiText>;
 
 /** Shown when a check cannot be made because nothing is recorded. */
@@ -44,6 +56,14 @@ export const GUARD_NOTES = {
 } as const satisfies Record<string, BiText>;
 
 export const modelGuardStrings = {
+  noColumnsHouse: {
+    hi: 'इस घर में कॉलम नहीं हैं, दीवारें ही छत उठाती हैं',
+    en: 'This house has no columns. The walls carry the slab',
+  },
+  noColumnsHint: {
+    hi: 'ड्रॉइंग में एक भी कॉलम न हो तभी चुनें। तब पहले दीवार बनेगी, फिर छत।',
+    en: 'Choose this only when the drawing shows no columns. Then walls are built first and the slab after.',
+  },
   failed: {
     hi: 'काम के क्रम की जाँच नहीं हो सकी। पेज दोबारा खोलें।',
     en: 'The work order could not be checked. Reload the page.',

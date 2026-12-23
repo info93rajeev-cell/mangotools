@@ -1,4 +1,4 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import type { BuildModel, ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import type { SiteLanguage } from '../site/siteStrings.ts';
@@ -8,6 +8,7 @@ import {
   accept,
   type Drawing,
   type Fields,
+  floorBase,
   initial,
   type Layer,
   load,
@@ -24,9 +25,10 @@ interface Props {
   lang: SiteLanguage;
   error: string;
   onAttach: () => void;
+  model?: BuildModel | undefined;
   update?: (fn: (project: ConstructionProject) => ConstructionProject) => Promise<void>;
 }
-function useFloor({ text, sheet, lang, update }: Props) {
+function useFloor({ text, sheet, lang, update, model: saved }: Props) {
   const [drawing, draw] = useState<Drawing>();
   const [layers, map] = useState<Layer[]>([]);
   const [hidden, hide] = useState<string[]>([]);
@@ -58,7 +60,9 @@ function useFloor({ text, sheet, lang, update }: Props) {
   function change(v: Fields) {
     show(undefined);
     say('');
-    set((f) => ({ ...f, confirm: '', ...v }));
+    // The floor number decides how high it stands, so its height is filled in with it.
+    const base = v.level ? floorBase(saved, Number(v.level)) : null;
+    set((f) => ({ ...f, confirm: '', ...(base ? { baseMm: base } : {}), ...v }));
   }
   async function act(save: boolean) {
     wait(true);

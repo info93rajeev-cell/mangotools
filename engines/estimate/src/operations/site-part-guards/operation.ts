@@ -76,7 +76,11 @@ function roomCheck(part: Part, evidence: Evidence, code: Check): CheckResult {
   };
 }
 
+/** A slab or a week of curing cannot be argued with, whoever signs. */
+const NO_OVERRIDE: ReadonlySet<Guard['code']> = new Set(['prop-removal', 'curing-days']);
+
 interface Site {
+  input: GuardInput;
   evidence: Evidence;
   columns: Map<number, string[]>;
   finished: Set<number>;
@@ -91,19 +95,44 @@ function columnCheck(part: Part, columns: Site['columns'], open: Hold[], notes: 
   else if (pending.length) open.push({ code: 'columns-cast', pending });
 }
 
-function next(part: Part, { evidence, columns, finished }: Site) {
+/** IS 456 cl. 13.5: ordinary cement is cured for at least 7 days, blended cement for longer. */
+const MIN_CURING_DAYS = 7;
+const DAY_MS = 86_400_000;
+
+/** Nobody can look at the bars after the pour, and nobody can cure for a week in one day. */
+function pourChecks(part: Part, step: string | null, input: GuardInput): Hold[] {
+  const same = (pour: { kind: string; level: number }) =>
+    pour.kind === part.kind && (part.kind === 'footing' || pour.level === part.level);
+  if (step === 'cast' && input.uninspectedPours?.some(same))
+    return [{ code: 'steel-inspection', pending: [] }];
+  if (step !== 'cured' || !part.lastStepOn || !input.today) return [];
+  const days = (Date.parse(input.today) - Date.parse(part.lastStepOn)) / DAY_MS;
+  return days < MIN_CURING_DAYS ? [{ code: 'curing-days', pending: [] }] : [];
+}
+
+/** In a house without columns the slab rests on the walls of its storey. */
+function wallCheck(part: Part, step: string | null, input: GuardInput): Hold[] {
+  if (!input.wallsCarrySlab || part.kind !== 'slab' || step !== 'cast') return [];
+  const pending = input.parts
+    .filter((p) => p.kind === 'wall' && p.level === part.level && p.stepsDone < 1)
+    .map((p) => p.id);
+  return pending.length ? [{ code: 'walls-built', pending }] : [];
+}
+
+function next(part: Part, { evidence, columns, finished, input }: Site) {
   const nextStep = BUILD_PART_STEPS[part.kind][part.stepsDone] ?? null;
-  const open: Hold[] = [];
+  const open = [...pourChecks(part, nextStep, input), ...wallCheck(part, nextStep, input)];
   const notes: Note[] = [];
   if (nextStep === 'deshuttered' && !finished.has(part.level))
     open.push({ code: 'prop-removal', pending: [] });
   for (const code of checksBefore(part, nextStep)) {
+    if (input.wallsCarrySlab && code === 'slab-deshuttered') continue;
     const result = roomCheck(part, evidence, code);
     if (result.open) open.push(result.open);
     if (result.note) notes.push(result.note);
   }
-  columnCheck(part, columns, open, notes);
-  const openGuards = open.map(({ code }) => ({ code, canOverride: code !== 'prop-removal' }));
+  if (!input.wallsCarrySlab) columnCheck(part, columns, open, notes);
+  const openGuards = open.map(({ code }) => ({ code, canOverride: !NO_OVERRIDE.has(code) }));
   const row = { id: part.id, nextStep, openGuards, ...(notes.length && { notes }) };
   const heldUpBy = open
     .filter(({ pending }) => pending.length)
@@ -111,7 +140,8 @@ function next(part: Part, { evidence, columns, finished }: Site) {
   return { row, heldUpBy };
 }
 
-function calculate({ parts, finishedPropRemovalLevels }: GuardInput) {
+function calculate(input: GuardInput) {
+  const { parts, finishedPropRemovalLevels } = input;
   const columns: Site['columns'] = new Map();
   const finished = new Set(finishedPropRemovalLevels);
   const ids = new Set<string>();
@@ -128,7 +158,7 @@ function calculate({ parts, finishedPropRemovalLevels }: GuardInput) {
       columns.set(part.level, pending);
     }
   }
-  const answers = parts.map((part) => next(part, { evidence, columns, finished }));
+  const answers = parts.map((part) => next(part, { evidence, columns, finished, input }));
   const results = answers.map(({ row }) => row);
   const working = results.map((row, i) => ({
     ref: `parts.${i}.nextStep`,

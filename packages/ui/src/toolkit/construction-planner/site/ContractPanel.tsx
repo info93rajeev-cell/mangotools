@@ -10,6 +10,7 @@ import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { stagePartProgress } from './stageParts.ts';
 export interface ContractProps {
   project: ConstructionProject;
   site: SiteManagement;
@@ -103,6 +104,9 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
       say(t('saveError'));
     }
   }
+  const unmatched = site.stages
+    .filter((s) => term.stageIds.includes(s.id) && s.status === 'done')
+    .reduce((sum, s) => sum + (stagePartProgress(project, s)?.pending.length ?? 0), 0);
   const issues = openFaults(term, project.buildModel, project.memberLinks);
   return (
     <section class={css.summaryPanel}>
@@ -120,6 +124,11 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
           .join(' · ')}
       </p>
       {!due && remaining > 0n && <p>{t('pending')}</p>}
+      {unmatched > 0 && (
+        <p role="note">
+          ⚠ {unmatched} {t('partsOpen')}
+        </p>
+      )}
       {issues.map((f, i) => (
         <p key={i}>
           {t('wait')} {f.description}

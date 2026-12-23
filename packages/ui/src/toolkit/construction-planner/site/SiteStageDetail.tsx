@@ -21,12 +21,14 @@ import {
   StageProgressBlock,
 } from './SiteStageLinkedPanel.tsx';
 import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
+import { CubeResultFields } from './StageStopBox.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageReferences } from './stageCatalogEngineer.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
+import { stagePartProgress } from './stageParts.ts';
 import { useStageDetailController } from './useStageDetail.ts';
 
 interface SiteStageDetailProps {
@@ -123,6 +125,38 @@ function unfinishedStageNames(rows: ReturnType<typeof stageMembersSummary>): str
     .map((row) => `${row.member.label} (${row.remaining})`);
 }
 
+function unfinishedParts(project: ConstructionProject | null, stage: SiteStageRecord): string[] {
+  const pending = stagePartProgress(project, stage)?.pending ?? [];
+  const marks = pending.slice(0, 5).map((part) => `3D ${part.mark}`);
+  return pending.length > 5 ? [...marks, `+${pending.length - 5}`] : marks;
+}
+
+/** The 3D record beside the stage, so the two can never disagree without anybody seeing it. */
+function StagePartsLine({
+  stage,
+  project,
+  lang,
+  onOpenTab,
+}: Pick<SiteStageDetailProps, 'stage' | 'lang' | 'onOpenTab'> & {
+  project: ConstructionProject | null;
+}) {
+  const parts = stagePartProgress(project, stage);
+  if (!parts) return null;
+  const done = parts.total - parts.pending.length;
+  const differs = (stage.status === 'done') !== (parts.pending.length === 0);
+  return (
+    <p class={page.payLine} data-stage-parts={differs ? 'differs' : 'same'}>
+      <span>
+        {pg.in3d[lang]}: {done}/{parts.total}
+        {differs && ` · ${(parts.pending.length ? pg.in3dPending : pg.in3dAllDone)[lang]}`}
+      </span>
+      <Button size="sm" onClick={() => onOpenTab('model-3d')}>
+        {pg.open3d[lang]}
+      </Button>
+    </p>
+  );
+}
+
 function StageIntro({
   hold,
   templateId,
@@ -209,7 +243,7 @@ export function SiteStageDetail({
     todayIso,
     lang,
     onPatchStage,
-    unfinishedStageNames(stageMembers),
+    [...unfinishedStageNames(stageMembers), ...unfinishedParts(project, stage)],
     role,
   );
   const progress = (
@@ -235,12 +269,14 @@ export function SiteStageDetail({
             stage={stage}
             checks={c.template?.checks ?? []}
             lang={lang}
-            disabled={busy}
+            disabled={busy || stage.status === 'done'}
             onToggleCheck={(checkId) => {
               c.setActionError('');
               onPatchStage((p) => ({ ...p, checksDone: toggledChecks(p.checksDone, checkId) }));
             }}
           />
+          <StagePartsLine stage={stage} project={project} lang={lang} onOpenTab={onOpenTab} />
+          <CubeResultFields stage={stage} lang={lang} onPatchStage={onPatchStage} />
           <StageEngineerField stage={stage} c={c} lang={lang} />
           <StageActionControls
             stage={stage}

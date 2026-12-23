@@ -29,7 +29,8 @@ describe('steps for today', () => {
     };
     expect(checks.length).toBeGreaterThan(0);
     expect(states(marked, [])).toEqual(['done', 'next', 'optional', 'optional']);
-    expect(states(marked, checks)).toEqual(['done', 'done', 'optional', 'optional']);
+    // All checks ticked is not the end: the work still has to be marked finished.
+    expect(states(marked, checks)).toEqual(['done', 'next', 'optional', 'optional']);
   });
 });
 

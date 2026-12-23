@@ -4,7 +4,6 @@ import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import {
   nextOpenStage,
-  propRemovalStop,
   toggleStageCheck,
   unfinishedPredecessors,
   validateFinishStage,
@@ -38,6 +37,9 @@ function realEstimateWorkerHost(): runtime.WorkerHost {
     dispose() {},
   };
 }
+
+import { pourFollowUp } from './pourChecks.ts';
+import { openOverrides, stageStop } from './stageStop.ts';
 
 describe('CP-6 stage workflow and safety rules', () => {
   afterEach(() => {
@@ -77,18 +79,66 @@ describe('CP-6 stage workflow and safety rules', () => {
       createSiteStages(2).map((s) =>
         ids.includes(s.id) ? { ...s, status: 'done' as const, actualFinish: '2027-01-10' } : s,
       ) as SiteStageRecord[];
-    const stop = (stages: SiteStageRecord[], today: string, name: string) => {
+    const stop = (stages: SiteStageRecord[], today: string) => {
       const prop = stages.find((s) => s.id === 'prop-removal@0');
       if (!prop) throw new Error('Missing stage');
-      return propRemovalStop(prop, stages, 2, today, name, 'en');
+      return stageStop(prop, { stages, storeys: 2, todayIso: today, lang: 'en' });
     };
-    expect(stop(cast([]), '2027-03-01', 'A. Verma')).toContain('not recorded as cast');
+    expect(stop(cast([]), '2027-03-01')).toMatchObject({ skipped: [] });
+    expect(stop(cast([]), '2027-03-01')?.text).toContain('not recorded as cast');
     const lowerOnly = cast(['slab-concrete@0']);
-    expect(stop(lowerOnly, '2027-03-01', '')).toContain('too early');
-    expect(stop(lowerOnly, '2027-03-01', 'A. Verma')).toBeNull();
+    expect(stop(lowerOnly, '2027-03-01')?.text).toContain('too early');
     const both = cast(['slab-concrete@0', 'slab-concrete@1']);
-    expect(stop(both, '2027-01-23', '')).toContain('not before');
-    expect(stop(both, '2027-01-24', '')).toBeNull();
+    expect(stop(both, '2027-01-23')?.names[0]).toContain('not before');
+    expect(stop(both, '2027-01-24')).toBeNull();
+    // Nobody can allow it in the first week. After that only a signed answer lets it pass.
+    expect(stop(both, '2027-01-16')).toMatchObject({ skipped: [], needsCube: false });
+    expect(stop(both, '2027-01-17')).toMatchObject({ needsCube: true });
+    const answer = {
+      date: '2027-01-17',
+      by: 'A. Verma',
+      reason: 'Cubes passed',
+      skipped: ['slab-concrete@0', 'slab-concrete@1'],
+      cubeStrength: '22',
+    };
+    const signed = both.map((s) => (s.id === 'prop-removal@0' ? { ...s, overrides: [answer] } : s));
+    expect(stop(signed, '2027-01-17')).toBeNull();
+    expect(stop(signed, '2027-01-16')).not.toBeNull();
+  });
+
+  it('stops a pour until its steel inspection is finished, and keeps showing a skipped one', () => {
+    const stages = createSiteStages(1) as SiteStageRecord[];
+    const pour = stages.find((s) => s.id === 'slab-concrete@0');
+    if (!pour) throw new Error('Missing stage');
+    const site = { stages, storeys: 1, todayIso: '2027-01-10', lang: 'en' as const };
+    expect(stageStop(pour, site)).toMatchObject({ skipped: ['slab-steel@0'], needsCube: false });
+    const answer = {
+      date: '2027-01-10',
+      by: 'A. Verma',
+      reason: 'Checked by phone',
+      skipped: ['slab-steel@0'],
+    };
+    const went = { ...pour, overrides: [answer] };
+    expect(stageStop(went, site)).toBeNull();
+    const all = stages.map((s) => (s.id === pour.id ? went : s));
+    expect(openOverrides(all).map((s) => s.id)).toEqual(['slab-concrete@0']);
+    const later = all.map((s) => (s.id === 'slab-steel@0' ? { ...s, status: 'done' as const } : s));
+    expect(openOverrides(later)).toEqual([]);
+  });
+
+  it('asks for curing and cube results after a pour', () => {
+    const stages = createSiteStages(1).map((s) =>
+      s.id === 'slab-concrete@0'
+        ? { ...s, status: 'done' as const, actualFinish: '2027-01-01' }
+        : s,
+    ) as SiteStageRecord[];
+    expect(pourFollowUp(stages, '2027-01-03').curing[0]?.day).toBe(3);
+    expect(pourFollowUp(stages, '2027-01-03').cubes).toEqual([]);
+    expect(pourFollowUp(stages, '2027-01-12')).toMatchObject({
+      curing: [],
+      cubes: [{ due: 'day7' }],
+    });
+    expect(pourFollowUp(stages, '2027-02-01').cubes[0]?.due).toBe('day28');
   });
 
   it('computes real baseline schedule and honours duration override via engine', async () => {

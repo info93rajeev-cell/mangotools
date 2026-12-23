@@ -76,7 +76,7 @@ export function isSiteConsistent(site: SiteManagement): boolean {
   if (!validPartPayments(site) || !validExtraPayments(site)) return false;
   const lists = [site.stages, site.workers, site.workerPayments, site.materials, site.expenses];
   if (!lists.every(hasUniqueIds)) return false;
-  if (!hasUniqueIds(site.choices ?? [])) return false;
+  if (!hasUniqueIds(site.choices ?? []) || !hasUniqueIds(site.issues ?? [])) return false;
   if (site.choices?.some((c) => c.stageId && !site.stages.some((stage) => stage.id === c.stageId)))
     return false;
   const workers = new Set(site.workers.map((worker) => worker.id));

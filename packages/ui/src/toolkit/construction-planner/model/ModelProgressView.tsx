@@ -90,6 +90,7 @@ function ModelContentGrid(props: {
         />
       )}
       <ModelPartPanel
+        wallsCarrySlab={model.wallsCarrySlab}
         part={selectedPart}
         allParts={model.parts}
         rooms={model.rooms}
@@ -165,6 +166,7 @@ function modelNoticeText(webglFailed: boolean, noPositions: boolean, lang: SiteL
 }
 
 function ModelWorkSlipPortal(props: {
+  workers: readonly string[] | undefined;
   open: boolean;
   projectName: string;
   model: BuildModel;
@@ -190,6 +192,7 @@ function ModelWorkSlipPortal(props: {
   return (
     <ModelWorkSlip
       slip={slip}
+      workers={props.workers}
       imageDataUrl={s.slipImage}
       lang={lang}
       onClose={() => s.setSlipOpen(false)}
@@ -198,6 +201,7 @@ function ModelWorkSlipPortal(props: {
 }
 
 interface ActiveBodyProps {
+  workers?: readonly string[];
   projectName: string;
   model: BuildModel;
   visibleParts: BuildModel['parts'];
@@ -307,6 +311,7 @@ function ModelActiveBody(props: ActiveBodyProps) {
         onUpdateModel={onUpdateModel}
       />
       <ModelWorkSlipPortal
+        workers={props.workers}
         open={s.slipOpen}
         projectName={props.projectName}
         model={model}
@@ -344,6 +349,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
   return (
     <ModelActiveBody
       projectName={project.name}
+      workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
       model={model}
       visibleParts={visibleParts}
       filteredParts={filteredParts}

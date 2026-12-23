@@ -29,7 +29,10 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
     await refresh();
   };
   const loadSample = async () => {
+    // The sample opens in the view the person is already in.
+    const role = session.project?.site?.role;
     const { sample, drawings } = freshSampleBundle();
+    if (role && sample.site) sample.site = { ...sample.site, role };
     await session.install(sample, drawings);
     await saveMemberRevision(session, sample.revisions[0].members);
     await refresh();

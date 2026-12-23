@@ -40,6 +40,18 @@ const stageSchema = z.strictObject({
   checksDone: z.array(id),
   holdPointConfirmedBy: text.optional(),
   note: text.optional(),
+  overrides: z
+    .array(
+      z.strictObject({
+        date,
+        by: text.trim().min(1),
+        reason: text.trim().min(1),
+        skipped: z.array(id).max(200),
+        cubeStrength: quantity.optional(),
+      }),
+    )
+    .optional(),
+  cubeResults: z.strictObject({ day7: quantity.optional(), day28: quantity.optional() }).optional(),
 });
 
 const workerSchema = z.strictObject({
@@ -163,6 +175,17 @@ const extraSchema = z
       ? !e.decidedBy && !e.decidedOn
       : !!e.decidedBy && !!e.decidedOn && e.decidedOn >= e.date,
   );
+const issueSchema = z
+  .strictObject({
+    id,
+    date,
+    description: text.trim().min(1),
+    stageId: id.optional(),
+    photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+    closedOn: date.optional(),
+    closedBy: text.trim().min(1).optional(),
+  })
+  .refine((issue) => Boolean(issue.closedOn) === Boolean(issue.closedBy));
 export const siteManagementSchema = z.strictObject({
   extraWork: z.array(extraSchema).optional(),
   role: z.enum(['owner', 'engineer']),
@@ -175,4 +198,5 @@ export const siteManagementSchema = z.strictObject({
   materials: z.array(materialSchema),
   expenses: z.array(expenseSchema),
   contractStages: z.array(contractStage).optional(),
+  issues: z.array(issueSchema).max(500).optional(),
 });

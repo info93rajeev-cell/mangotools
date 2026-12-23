@@ -281,3 +281,10 @@ export const modelStrings = {
   factPipe: { hi: 'पाइप', en: 'Pipe' },
   factNote: { hi: 'जाँच', en: 'Test / note' },
 } as const;
+
+export const PLANNED_DAY_LABELS = {
+  missed: { hi: 'छूटा हुआ', en: 'Missed' },
+  today: { hi: 'आज', en: 'Today' },
+  tomorrow: { hi: 'कल', en: 'Tomorrow' },
+  later: { hi: 'आगे', en: 'Later' },
+} as const;

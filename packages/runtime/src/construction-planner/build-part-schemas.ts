@@ -104,6 +104,7 @@ export const buildModelSchema = z
   .strictObject({
     rooms: z.array(roomSchema).max(500),
     parts: z.array(partSchema).max(5000),
+    wallsCarrySlab: z.boolean().optional(),
     faults: z.array(faultSchema).max(500).optional(),
   })
   .refine(isConsistent);

@@ -36,7 +36,7 @@ export function BarShapeSvg({
   const u = shape === 'u-shape' && !singleReturn;
   const tie = shape === 'closed-tie';
   const values = Object.entries(dims)
-    .map(([k, n]) => k + ' = ' + (n ?? '?'))
+    .map(([k, n]) => k + ' = ' + (n ?? (lang === 'hi' ? 'इंजीनियर से पूछें' : 'ask engineer')))
     .join(' · ');
   return (
     <div style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>

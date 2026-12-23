@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { formatIsoDate, getPartDisplayName } from './modelActions.ts';
+import { modelGuardStrings as gs } from './modelGuardStrings.ts';
 import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './modelStrings.ts';
@@ -19,6 +20,7 @@ import { openFaultGuardWarning } from './partFaults.ts';
 import { workText } from './roomWorkStrings.ts';
 import { PhotoList } from './StepPhotos.tsx';
 export interface ModelPartPanelProps {
+  wallsCarrySlab?: boolean;
   part: BuildPart | null;
   allParts: BuildPart[];
   rooms: BuildRoom[];
@@ -98,6 +100,36 @@ function PartHistoryList({
         ))
       )}
     </ul>
+  );
+}
+
+/** Asked only where it matters: a wall or slab in a drawing without a single column. */
+function NoColumnsChoice({
+  part,
+  allParts,
+  wallsCarrySlab,
+  lang,
+  busy,
+  onUpdateModel,
+}: Omit<ModelPartPanelProps, 'part'> & { part: BuildPart }) {
+  const asks = part.kind === 'wall' || part.kind === 'slab';
+  if (!asks || !onUpdateModel || allParts.some((p) => p.kind === 'column')) return null;
+  return (
+    <label class={css.checkboxRow}>
+      <input
+        type="checkbox"
+        checked={wallsCarrySlab ?? false}
+        disabled={busy}
+        onChange={(e) => {
+          const on = e.currentTarget.checked;
+          void onUpdateModel((m) => ({ ...m, wallsCarrySlab: on }));
+        }}
+      />
+      <span>
+        {modelText(gs.noColumnsHouse, lang)}
+        <small class={css.soft}> {modelText(gs.noColumnsHint, lang)}</small>
+      </span>
+    </label>
   );
 }
 
@@ -182,6 +214,7 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
           {warnText || guard.message}
         </p>
       )}
+      <NoColumnsChoice {...props} part={part} />
       {guard.note && <p class={css.soft}>{guard.note}</p>}
       <PartActionForm
         key={part.id}

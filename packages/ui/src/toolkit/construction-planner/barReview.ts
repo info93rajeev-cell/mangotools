@@ -24,11 +24,23 @@ export function legs(shape: Shape, d: Record<string, string>, end?: SavedBar['en
   return { a: d.leg, b: span, c: d.leg };
 }
 
+/**
+ * A straight beam or column bar with no end extension and no lap is measured between faces only.
+ * Cut to that length it cannot pass into the support, so it is never offered as ready to cut.
+ */
+export function notForCutting(item: SavedBar): boolean {
+  if (item.memberType !== 'beam' && item.memberType !== 'column') return false;
+  if (item.lap || item.shapeDetails.shapeType === 'closed-tie') return false;
+  const { leg, extension } = item.shapeDetails.dimensionsMm;
+  return !(Number(leg ?? extension) > 0);
+}
+
 export function rowNotes(item: SavedBar, lang: SiteLanguage = 'en') {
   const d = item.shapeDetails.dimensionsMm;
   const notes: string[] = [];
   if (item.endCondition === 'l-both' || item.endCondition === 'u-both')
     notes.push(barText(item.endCondition, lang));
+  if (notForCutting(item)) notes.push(barText('notForCutting', lang));
   if (item.lap)
     notes.push(
       barText('lapCount', lang) + ' ' + item.lap.count + ' × ' + item.lap.lengthMm + ' mm',

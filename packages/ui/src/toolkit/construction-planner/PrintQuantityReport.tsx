@@ -8,8 +8,15 @@ import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
 import { cuttingMethodName } from './reportLabels.ts';
 import { reportStrings as t } from './reportStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 
-export function PrintQuantityReport({ project }: { project: ConstructionProject | null }) {
+export function PrintQuantityReport({
+  project,
+  lang = 'en',
+}: {
+  project: ConstructionProject | null;
+  lang?: SiteLanguage;
+}) {
   const revision = currentRevision(project);
   if (!project || !revision) return null;
   if (!revision.calculationOutput)
@@ -25,10 +32,10 @@ export function PrintQuantityReport({ project }: { project: ConstructionProject 
     <section class={css.paper} data-construction-report="" aria-hidden="true">
       <PrintRevisionHeader project={project} />
       <p>{t.review}</p>
-      <QuantityReport output={revision.calculationOutput} includeSchedule={false} />
+      <QuantityReport output={revision.calculationOutput} lang={lang} includeSchedule={false} />
       {revision.members.map((m) => (
         <p key={m.id}>
-          <strong>{m.label}</strong> · {memberNotes(project, revision, m.id)}
+          <strong>{m.label}</strong> · {memberNotes(project, revision, m.id, lang)}
         </p>
       ))}
       <PrintBbsSchedule output={revision.calculationOutput} />

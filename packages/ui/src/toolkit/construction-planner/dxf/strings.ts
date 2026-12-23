@@ -83,6 +83,10 @@ const words = {
     'This sheet or floor is already linked. Check the floor number.',
     'यह शीट या मंज़िल पहले से जुड़ी है। मंज़िल जाँचें।',
   ],
+  OVERLAP: [
+    'This floor starts inside the floor below. Enter the height of the slab top below as the floor height, then review again.',
+    'यह मंज़िल नीचे वाली मंज़िल के अंदर आ रही है। फ़र्श की ऊँचाई में नीचे की छत के ऊपर की ऊँचाई लिखें और फिर जाँचें।',
+  ],
   CHANGED: [
     'The saved geometry differs. Your saved work has been kept.',
     'सहेजा नक्शा अलग है। पहले का काम सुरक्षित है।',
@@ -112,7 +116,7 @@ export const label = (key: string, lang: SiteLanguage) =>
   words[key as keyof typeof words]?.[lang === 'hi' ? 1 : 0] ?? key;
 export function failure(error: unknown, lang: SiteLanguage, save = false) {
   const code = error instanceof Error ? error.message : '';
-  if (['FLOOR', 'CHANGED'].includes(code)) return label(code, lang);
+  if (['FLOOR', 'CHANGED', 'OVERLAP'].includes(code)) return label(code, lang);
   if (code.includes('ASCII') || code === 'CIVIL_DXF_INVALID') return label('ascii', lang);
   if (code === 'CIVIL_DXF_LIMIT') return label('limit', lang);
   if (code === 'CIVIL_DXF_OPENINGS') return label('issue', lang);

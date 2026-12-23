@@ -120,11 +120,26 @@ export function review(text: string, layers: Layer[], f: Fields) {
     },
   });
 }
+/** Top of what is already saved below this floor, so a new floor never lands inside it. */
+export function floorBase(model: BuildModel | undefined, level: number): string | null {
+  const tops = (model?.parts ?? [])
+    .filter((p) => p.level === level - 1 && (p.kind === 'slab' || p.kind === 'wall'))
+    .flatMap((p) => p.boxes.map((b) => Number(b.z) + Number(b.dz)));
+  return tops.length ? String(Math.round(Math.max(...tops))) : null;
+}
+
 export function accept(model: BuildModel | undefined, review: Review, sheet: string): BuildModel {
   const rooms = [...(model?.rooms ?? [])],
     parts = [...(model?.parts ?? [])];
   const level = review.parts[0]?.level;
   if (level === undefined) throw Error('EMPTY');
+  const below = floorBase(model, level);
+  const lowest = Math.min(
+    ...review.parts
+      .filter((p) => p.kind === 'wall')
+      .flatMap((p) => p.boxes.map((b) => Number(b.z))),
+  );
+  if (below !== null && lowest < Number(below) - 1) throw Error('OVERLAP');
   const prior = parts.filter((p) => p.level === level && p.dxfDrawingId);
   if (
     prior.some((p) => p.dxfDrawingId !== sheet) ||
@@ -159,5 +174,5 @@ export function accept(model: BuildModel | undefined, review: Review, sheet: str
         log: [],
       });
   }
-  return { rooms, parts };
+  return { ...model, rooms, parts };
 }

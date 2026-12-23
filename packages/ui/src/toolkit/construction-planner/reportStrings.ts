@@ -54,6 +54,7 @@ export const reportStrings = {
   tonnes: 'Weight (t)',
   method: 'Cutting method',
   shape: 'Shape',
+  readyToCut: 'Ready to cut',
   dimensions: 'Shape dimensions (mm)',
   shapeDimensionUnit: '{dimension} (mm)',
   shapeDimensionLabels: {

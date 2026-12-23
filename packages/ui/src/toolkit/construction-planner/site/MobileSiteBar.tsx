@@ -3,6 +3,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import { backupModalStrings as bs } from '../backupStrings.ts';
 import type { WorkspaceTab } from '../types.ts';
+import { usePlannerDialog } from '../usePlannerDialog.ts';
 import shellCss from './engineerShell.module.css';
 import { OwnerSheetActions, type ProjectMenuTools } from './SiteModeBar.tsx';
 import css from './sitePlanner.module.css';
@@ -106,6 +107,7 @@ function MoreOverflowSheet({
   onClose: () => void;
   onSelect: (tab: WorkspaceTab) => void;
 }) {
+  const sheet = usePlannerDialog(true, onClose);
   return (
     <>
       <button
@@ -115,6 +117,7 @@ function MoreOverflowSheet({
         onClick={onClose}
       />
       <div
+        ref={sheet}
         id="site-more-sheet"
         class={css.moreSheet}
         role="dialog"

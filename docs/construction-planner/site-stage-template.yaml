@@ -118,6 +118,7 @@ stages:
     checks:
       - { id: layers, hi: मिट्टी परतों में डालकर पानी और मशीन से कुटाई की, en: Soil is filled in layers, watered and compacted }
       - { id: backfill-termite, hi: भराई और फ़र्श के नीचे दीमक की दवा हुई, en: Backfill and floor base are treated for termites }
+      - { id: dpc, hi: दीवार के नीचे सीलन रोकने की परत (DPC) पूरी लगी है, en: The damp-proof course (DPC) under the walls is complete }
   - id: columns
     phase: structure
     each: floor
@@ -145,6 +146,7 @@ stages:
       - { id: slab-bars, hi: इंजीनियर ने बीम और छत का सरिया जाँचा, en: The engineer has checked beam and slab steel }
       - { id: slab-cover, hi: कवर ब्लॉक और ऊपर के सरिये की कुर्सी लगी है, en: Cover blocks and top-steel chairs are in place }
       - { id: conduits, hi: पंखे के बॉक्स, बिजली पाइप और प्लंबिंग की जगह लगी है, en: Fan boxes, conduits and plumbing sleeves are fixed }
+      - { id: stair-steel, hi: सीढ़ी और छज्जे का सरिया ऊपर-नीचे सही जगह है, इंजीनियर ने देखा, en: The engineer has seen that stair and cantilever steel is in the right place, top and bottom }
   - id: slab-concrete
     phase: structure
     each: floor
@@ -168,7 +170,7 @@ stages:
     en: Removing slab props and shuttering
     checks:
       - { id: prop-permission, hi: इंजीनियर ने बल्ली खोलने की लिखित अनुमति दी, en: The engineer has given written permission to remove props }
-      - { id: prop-span, hi: 6 मीटर से लंबी बीम और छज्जे के लिए अलग समय पूछा, en: Separate timing was asked for beams over 6 m and cantilevers }
+      - { id: prop-span, hi: 6 मीटर से लंबी बीम के नीचे 21 दिन रुके, छज्जे और PPC सीमेंट के लिए इंजीनियर से दिन पूछे, en: 21 days are given to beams over 6 m, and the engineer has set the days for cantilevers and PPC cement }
       - { id: upper-load, hi: ऊपर की छत की शटरिंग का वज़न इस छत पर नहीं है या इंजीनियर ने देखा है, en: Load from shuttering of the floor above has been considered }
   - id: brickwork
     phase: walls
@@ -181,6 +183,7 @@ stages:
       - { id: bricks-soaked, hi: ईंटें लगाने से पहले भिगोईं (AAC ब्लॉक में निर्माता का नियम), en: Bricks were soaked (for AAC follow the maker's instructions) }
       - { id: wall-plumb, hi: दीवार सीधी और लेवल में है, en: Walls are plumb and level }
       - { id: openings, hi: दरवाज़े-खिड़की का साइज़ और लिंटल ड्रॉइंग से मिलाया, en: Openings and lintels match the drawing }
+      - { id: lintel-sunshade, hi: लिंटल दोनों तरफ़ दीवार पर टिका है और छज्जे का सरिया ऊपर की तरफ़ है, en: Lintels bear on the wall at both sides and sunshade steel is at the top }
   - id: services
     phase: walls
     each: floor
@@ -286,6 +289,7 @@ stages:
     en: Electrical, tap and sanitary fittings
     checks:
       - { id: earthing, hi: लाइसेंसधारी इलेक्ट्रीशियन ने अर्थिंग और RCCB जाँचा, en: A licensed electrician has tested earthing and the RCCB }
+      - { id: insulation, hi: वायरिंग का इंसुलेशन और सही फेज़-न्यूट्रल टेस्ट हुआ, रिपोर्ट ली, en: Wiring insulation and polarity are tested and the report is kept }
       - { id: leaks, hi: हर नल और निकासी चलाकर देखी, en: Every tap and drain has been run }
   - id: outside-works
     phase: finishing
@@ -297,6 +301,7 @@ stages:
     checks:
       - { id: sewer-slope, hi: सीवर लाइन की ढाल और चैंबर जाँचे, en: Sewer slope and chambers are checked }
       - { id: rain-harvest, hi: बारिश के पानी का इंतज़ाम स्थानीय नियम के अनुसार है, en: Rainwater arrangement meets local rules }
+      - { id: tank-leak, hi: ऊपर और नीचे की पानी की टंकी भरकर लीकेज जाँचा, en: Overhead and underground tanks are filled and checked for leaks }
   - id: final-handover
     phase: handover
     each: once
@@ -311,6 +316,7 @@ stages:
     en: Final inspection and handover
     checks:
       - { id: snag-list, hi: बची कमियों की सूची बनाई और ठीक कराईं, en: Snags are listed and fixed }
+      - { id: railings, hi: सीढ़ी, बालकनी और छत के किनारे रेलिंग या मुंडेर मज़बूत लगी है, en: Stairs, balconies and the roof edge have firm railings or parapets }
       - { id: completion, hi: पूर्णता / रहने का प्रमाणपत्र लिया, en: Completion or occupancy certificate is obtained }
       - { id: warranties, hi: बिल, वारंटी और असली बने नक्शे संभालकर रखे, en: Bills, warranties and as-built drawings are kept }
       - { id: final-payment, hi: आख़िरी भुगतान कमियाँ ठीक होने के बाद किया, en: Final payment is made after snags are fixed }

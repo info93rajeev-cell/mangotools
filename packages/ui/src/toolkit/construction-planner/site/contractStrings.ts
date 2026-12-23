@@ -26,6 +26,10 @@ const terms = {
     'Tick at least one site stage that must be complete.',
     'साइट का कम से कम एक चरण चुनें जो पूरा होना चाहिए।',
   ],
+  partsOpen: [
+    'parts of this work are not done in the 3D record. Check on site before paying.',
+    'हिस्से 3D में अभी पूरे नहीं हैं। भुगतान से पहले साइट पर देख लें।',
+  ],
   remove: ['Remove this stage', 'यह चरण हटाएँ'],
   removeAsk: [
     'Remove this agreed stage? To correct it, remove it and add it again.',

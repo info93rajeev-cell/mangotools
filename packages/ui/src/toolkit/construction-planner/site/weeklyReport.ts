@@ -1,8 +1,19 @@
-import { BUILD_PART_STEPS, type ConstructionProject, type SiteStage } from '@mangotools/runtime';
+import {
+  BUILD_PART_STEPS,
+  type BuildPart,
+  type ConstructionProject,
+  type SiteStage,
+} from '@mangotools/runtime';
+import { getPartDisplayName } from '../model/modelActions.ts';
+import { zoneLabel } from '../model/modelStrings.ts';
+import { materialName, unitName } from './materialNames.ts';
 import type { SiteLedgerOutput, SiteScheduleOutput } from './siteEngineSchemas.ts';
-import { addCalendarDays, formatInr, formatSiteDate } from './siteFormat.ts';
+import { addCalendarDays, calendarDaysBetween, formatInr, formatSiteDate } from './siteFormat.ts';
+import { openIssues } from './siteIssues.ts';
+import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
-import { stageTemplateFor } from './stageCatalogEngineer.ts';
+import { stageFullName } from './stageDependencies.ts';
+import { openOverrides } from './stageStop.ts';
 import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
 export interface ReportPhotoChoice {
@@ -25,6 +36,8 @@ export interface WeeklyReportData {
   moneyPaidText: string | null;
   moneyDueText: string | null;
   openFaults: string[];
+  /** Work that went ahead with an engineer's check still open, with who allowed it. */
+  skippedChecks: string[];
   nextWeekPlan: string[];
 }
 
@@ -37,9 +50,27 @@ export function weekStartMonday(iso: string): string {
 }
 
 function stageLabel(stage: SiteStage, lang: SiteLanguage, role: 'owner' | 'engineer'): string {
-  if (stage.customName) return stage.customName;
-  const tpl = stageTemplateFor(stage.templateId, role);
-  return tpl ? tpl[lang] : stage.templateId;
+  return stageFullName(stage, lang, role);
+}
+
+/** Stages whose forecast dates touch next week, so the plan is not empty while a schedule exists. */
+function nextWeekStages(
+  project: ConstructionProject,
+  schedule: SiteScheduleOutput | null,
+  weekStart: string,
+  lang: SiteLanguage,
+): string[] {
+  const start = project.site?.plan?.startDate;
+  if (!start || !schedule) return [];
+  const from = calendarDaysBetween(start, addCalendarDays(weekStart, 7));
+  const due = new Set(
+    schedule.items
+      .filter((item) => item.forecastStart < from + 7 && item.forecastFinish > from)
+      .map((item) => item.id),
+  );
+  return (project.site?.stages ?? [])
+    .filter((stage) => due.has(stage.id) && stage.status !== 'done')
+    .map((stage) => stageLabel(stage, lang, project.site?.role ?? 'owner'));
 }
 
 export function collectReportPhotos(project: ConstructionProject): ReportPhotoChoice[] {
@@ -50,6 +81,11 @@ export function collectReportPhotos(project: ConstructionProject): ReportPhotoCh
         choices.push({ id: `${entry.id}-${idx}`, label: `${part.mark} (${entry.date})`, base64 });
       });
     }
+  }
+  for (const issue of project.site?.issues ?? []) {
+    issue.photos?.forEach((base64, idx) => {
+      choices.push({ id: `${issue.id}-${idx}`, label: `⚠ ${issue.description}`, base64 });
+    });
   }
   for (const fault of project.buildModel?.faults ?? []) {
     fault.photos?.forEach((base64, idx) => {
@@ -86,18 +122,22 @@ function collectPartItems(
   weekEnd: string,
   nextStart: string,
   nextEnd: string,
+  lang: SiteLanguage,
 ) {
+  const parts = project.buildModel?.parts ?? [];
+  const name = (part: BuildPart) =>
+    `${getPartDisplayName(part, project.buildModel?.rooms ?? [], lang)}, ${zoneLabel(String(part.level), parts, lang)}`;
   const done: string[] = [];
   const running: string[] = [];
   const plan: string[] = [];
   for (const part of project.buildModel?.parts ?? []) {
     const totalSteps = BUILD_PART_STEPS[part.kind].length;
     if (part.log.some((e) => e.date >= weekStart && e.date <= weekEnd)) {
-      if (part.log.length >= totalSteps) done.push(part.mark);
-      else running.push(`${part.mark} (${part.log.length}/${totalSteps})`);
+      if (part.log.length >= totalSteps) done.push(name(part));
+      else running.push(`${name(part)} (${part.log.length}/${totalSteps})`);
     }
     if (part.plannedFor && part.plannedFor >= nextStart && part.plannedFor <= nextEnd) {
-      plan.push(part.mark);
+      plan.push(name(part));
     }
   }
   return { done, running, plan };
@@ -129,6 +169,7 @@ function collectWorkItems(
     weekEnd,
     addCalendarDays(weekStart, 7),
     addCalendarDays(weekStart, 13),
+    lang,
   );
   return {
     workDone: [...workDone, ...parts.done],
@@ -197,7 +238,7 @@ export function buildWeeklyReportData(opts: {
         });
   const materials = (site?.materials ?? [])
     .filter((m) => m.kind === 'received' && m.date >= weekStart && m.date <= weekEnd)
-    .map((m) => `${m.material}: ${m.quantity} ${m.unit}`);
+    .map((m) => `${materialName(m.material, lang)}: ${m.quantity} ${unitName(m.unit, lang)}`);
   const { moneyPaidText, moneyDueText } = resolveMoneyTexts(
     project,
     ledger,
@@ -208,7 +249,12 @@ export function buildWeeklyReportData(opts: {
   );
   const openFaults = (project.buildModel?.faults ?? [])
     .filter((f) => f.status !== 'closed')
-    .map((f) => f.description);
+    .map((f) => f.description)
+    .concat(openIssues(site).map((issue) => issue.description));
+  const skippedChecks = openOverrides(site?.stages ?? []).map((st) => {
+    const last = st.overrides?.at(-1);
+    return `${stageLabel(st, lang, role)} (${last?.by}: ${last?.reason})`;
+  });
 
   return {
     projectName: project.name,
@@ -223,7 +269,8 @@ export function buildWeeklyReportData(opts: {
     moneyPaidText,
     moneyDueText,
     openFaults,
-    nextWeekPlan,
+    skippedChecks,
+    nextWeekPlan: [...nextWeekPlan, ...nextWeekStages(project, schedule, weekStart, lang)],
   };
 }
 
@@ -244,6 +291,8 @@ export function weeklyReportRows(report: WeeklyReportData, lang: SiteLanguage): 
     rows.push([wr.moneyPaid[lang], report.moneyPaidText ?? wr.notRecorded[lang]]);
     rows.push([wr.moneyDue[lang], report.moneyDueText ?? wr.notRecorded[lang]]);
   }
+  if (report.skippedChecks.length)
+    rows.push([st.overrideShown[lang], report.skippedChecks.join(', ')]);
   rows.push([wr.openFaults[lang], list(report.openFaults, wr.none[lang])]);
   rows.push([wr.nextWeekPlan[lang], list(report.nextWeekPlan, wr.emptyPlan[lang])]);
   return rows;

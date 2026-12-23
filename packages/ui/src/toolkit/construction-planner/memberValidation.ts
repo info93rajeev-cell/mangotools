@@ -50,7 +50,7 @@ export function memberWarnings(draft: MemberDraft, lang: SiteLanguage = 'en'): M
       key: axis,
       message: draft.values.mainBarsRunAlong ? barText('long', lang) : barText('confirm', lang),
     });
-  return warnings;
+  return [...warnings, ...codeLimitWarnings(draft, lang)];
 }
 
 function spacingAxes(draft: MemberDraft): [string, string][] {
@@ -82,4 +82,25 @@ function fieldError(field: MemberField, raw: string, lang: SiteLanguage): string
   if (field.key.toLowerCase().includes('count') && !Number.isInteger(value))
     return memberStr('positive', lang);
   return '';
+}
+
+/** IS 456 cl. 6.1.2 and 26.3.3: warnings only, because the drawing and the engineer decide. */
+function codeLimitWarnings(draft: MemberDraft, lang: SiteLanguage): MemberNotice[] {
+  const value = (key: string) => Number(draft.values[key]);
+  const out: MemberNotice[] = [];
+  const grade = Number(/^M\s*(\d+)/i.exec(draft.values.concreteGrade ?? '')?.[1]);
+  if (grade < 20) out.push({ key: 'concreteGrade', message: barText('belowMin', lang) });
+  const wide = (key: string, limit: number) => {
+    if (limit > 0 && value(key) > limit) out.push({ key, message: barText('aboveMax', lang) });
+  };
+  if (draft.type === 'slab') {
+    const depth = value('thicknessMm') - value('clearCoverMm');
+    if (value('thicknessMm') < 100)
+      out.push({ key: 'thicknessMm', message: barText('belowMin', lang) });
+    wide('mainBarSpacingMm', Math.min(3 * depth, 300));
+    wide('distBarSpacingMm', Math.min(5 * depth, 450));
+  }
+  if (draft.type === 'column')
+    wide('tieSpacingMm', Math.min(value('widthMm'), value('depthMm'), 300));
+  return out;
 }

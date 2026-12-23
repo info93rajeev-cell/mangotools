@@ -21,8 +21,12 @@ export const siteStageStrings = {
   durationOverrideLabel: { hi: 'अनुमानित दिन (बदलें)', en: 'Planned duration (days)' },
   waitDaysLabel: { hi: 'पहले प्रतीक्षा के दिन', en: 'Wait days before stage' },
   waitDaysHelp: {
-    hi: 'जैसे स्लैब के बाद टेक हटाने के लिए सामान्य प्रतीक्षा 14 दिन है। ज़रूरत पर बढ़ा सकते हैं।',
-    en: 'For example, prop removal waits 14 days by default. Increase for heavy spans or weather.',
+    hi: 'बल्ली खोलने से पहले: 6 मीटर तक की बीम 14 दिन, उससे लंबी बीम 21 दिन। PPC या PSC सीमेंट और ठंड में इंजीनियर से ज़्यादा दिन पूछें।',
+    en: 'Before props come out: 14 days for beams up to 6 m, 21 days for longer beams. With PPC or PSC cement or in cold weather, ask the engineer for more days.',
+  },
+  waitDaysTooFew: {
+    hi: 'बल्ली 7 दिन से पहले कभी नहीं खोलनी चाहिए। 7 या ज़्यादा दिन लिखें।',
+    en: 'Props must never come out before 7 days. Enter 7 or more.',
   },
   waitDaysEngineerRule: {
     hi: '14 दिन से कम टेक हटाने के लिए साइट इंजीनियर का नाम लिखना ज़रूरी है।',
@@ -70,13 +74,55 @@ export const siteStageStrings = {
   },
   notBeforePrefix: { hi: 'इस तारीख़ से पहले नहीं', en: 'not before' },
   propEarlyStartError: {
-    hi: 'रुकिए — बल्ली खोलने का समय अभी नहीं हुआ। पहले इंजीनियर से पूछें और उनका नाम लिखें',
-    en: 'Stop: it is too early to remove props. Ask the engineer and enter their name first',
+    hi: 'रुकिए। बल्ली खोलने का समय अभी नहीं हुआ। अभी खोली तो छत गिर सकती है।',
+    en: 'Stop. It is too early to remove the props. The slab can fall if they come out now.',
   },
   propSlabNotCastError: {
     hi: 'रुकिए — इस मंज़िल की छत की ढलाई अभी पूरी दर्ज नहीं है। पहले ढलाई का चरण पूरा करें',
     en: 'Stop: this slab is not recorded as cast. Finish the slab concrete stage first',
   },
+  propNeverBefore: {
+    hi: 'रुकिए। ढलाई के 7 दिन पूरे होने से पहले बल्ली कोई नहीं खुलवा सकता, छत गिर सकती है। सबसे पहली तारीख़:',
+    en: 'Stop. Nobody can allow the props out within 7 days of the pour, because the slab can fall. Earliest date:',
+  },
+  inspectionStop: {
+    hi: 'रुकिए। इंजीनियर की यह जाँच बाकी है। काम आगे बढ़ा तो यह ढक जाएगी और फिर देखी नहीं जा सकेगी।',
+    en: 'Stop. This engineer’s check is still open. If work goes ahead it will be covered and cannot be seen again.',
+  },
+  overrideHint: {
+    hi: 'सही तरीका: पहले ऊपर लिखी जाँच पूरी करें। सिर्फ़ इंजीनियर इसे आगे बढ़ा सकते हैं। नाम और कारण रिपोर्ट में दिखेंगे।',
+    en: 'The right way is to finish the check first. Only the engineer can let it go ahead. The name and reason will show in the reports.',
+  },
+  overrideReason: { hi: 'आगे बढ़ने का कारण', en: 'Reason for going ahead' },
+  overrideCube: { hi: 'क्यूब की ताकत (N/mm²)', en: 'Cube strength (N/mm²)' },
+  overrideBtn: { hi: 'इंजीनियर की ज़िम्मेदारी पर आगे बढ़ें', en: 'Go ahead on the engineer’s word' },
+  overrideMissing: {
+    hi: 'इंजीनियर का पूरा नाम और साफ़ कारण लिखें।',
+    en: 'Enter the engineer’s full name and a clear reason.',
+  },
+  overrideCubeMissing: {
+    hi: 'क्यूब की ताकत अंक में लिखें, जैसे 16.5।',
+    en: 'Enter the cube strength as a number, such as 16.5.',
+  },
+  overrideShown: { hi: 'बाकी जाँच के बिना आगे बढ़ा', en: 'Went ahead with a check open' },
+  lockedNote: {
+    hi: 'यह काम पूरा हो चुका है, इसलिए जाँच और नाम बंद हैं। बदलना हो तो “वापस चालू खोलें” दबाएँ।',
+    en: 'This work is finished, so its checks and name are locked. Press Reopen stage to change them.',
+  },
+  cubeHeading: { hi: 'क्यूब जाँच का नतीजा', en: 'Cube test result' },
+  cubeDay7: { hi: '7 दिन (N/mm²)', en: '7 days (N/mm²)' },
+  cubeDay28: { hi: '28 दिन (N/mm²)', en: '28 days (N/mm²)' },
+  cubeHelp: {
+    hi: 'नतीजा इंजीनियर को दिखाएँ। 28 दिन की ताकत ड्रॉइंग के ग्रेड के हिसाब से होनी चाहिए।',
+    en: 'Show the result to the engineer. The 28-day strength must suit the grade on the drawing.',
+  },
+  curingNow: { hi: 'तराई चालू रखें', en: 'Keep curing' },
+  curingDay: { hi: 'दिन', en: 'day' },
+  curingRule: {
+    hi: 'साधारण सीमेंट कम से कम 7 दिन, PPC/PSC या गर्मी में 10 दिन',
+    en: 'At least 7 days for ordinary cement, 10 for PPC/PSC or hot weather',
+  },
+  cubeDue: { hi: 'क्यूब की रिपोर्ट लें', en: 'Get the cube report' },
   startAnywayBtn: { hi: 'चेतावनी समझकर फिर भी शुरू करें', en: 'Start anyway' },
   linkedRecordsTitle: { hi: 'इस चरण से जुड़ा सामान और खर्च', en: 'Linked materials and expenses' },
   noLinkedMaterials: {

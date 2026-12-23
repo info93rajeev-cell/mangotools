@@ -1,8 +1,10 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { InlineAlert } from '../../primitives/feedback.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
 import { BbsSchedule } from './BbsSchedule.tsx';
-import { displayedShape } from './barReview.ts';
+import { displayedShape, notForCutting } from './barReview.ts';
+import { barText } from './barStrings.ts';
 import type { SavedOutput } from './bbsReport.ts';
 import { DiameterDonutSvg } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
@@ -115,10 +117,18 @@ export function QuantityReport({
     filterType === 'all'
       ? output.bbsItems
       : output.bbsItems.filter((item) => item.memberType === filterType);
+  const blocked = output.bbsItems.filter(notForCutting).length;
   const filteredOutput: SavedOutput = { ...output, bbsItems: filteredItems };
 
   return (
     <div class={`${styles.report} ${evCss.studioSection}`}>
+      {blocked > 0 && (
+        <InlineAlert tone="danger" role="note">
+          <p data-not-for-cutting="">
+            <strong>{blocked}</strong> {barText('notForCuttingBanner', lang)}
+          </p>
+        </InlineAlert>
+      )}
       <div class={evCss.bbsTopGrid}>
         <div class={evCss.cardPanel}>
           <div class={evCss.cardHeaderRow}>
@@ -154,6 +164,7 @@ export function QuantityReport({
               <dd>{formatQuantity(String(totalLenNum), 3)}</dd>
             </div>
           </dl>
+          <p class={evCss.mutedNote}>{barText('overlapRule', lang)}</p>
           <SummaryTable
             title={reportStr('byType', lang)}
             headers={[

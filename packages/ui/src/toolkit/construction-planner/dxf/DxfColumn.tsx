@@ -2,6 +2,7 @@ import type { DrawingReference } from '@mangotools/runtime';
 import type { WorkspaceCenterColumn } from '../DrawingCenterColumn.tsx';
 import { DrawingFiltersBar } from '../DrawingWorkspaceSubpanels.tsx';
 import wsCss from '../drawingWorkspaceLayout.module.css';
+import { RoomWork } from '../model/RoomWork.tsx';
 import { DxfPanel } from './DxfPanel.tsx';
 export function DxfColumn({
   project,
@@ -29,11 +30,15 @@ export function DxfColumn({
         key={[project?.id, drawing.id, drawing.uploadedAt].join('/')}
         text={source.dxf ?? ''}
         sheet={drawing.id}
+        model={project?.buildModel}
         update={onUpdateProject}
         lang={lang}
         error={source.error}
         onAttach={() => onReattach(drawing.id)}
       />
+      {project?.buildModel?.rooms.length && onUpdateProject ? (
+        <RoomWork model={project.buildModel} update={onUpdateProject} lang={lang} />
+      ) : null}
     </div>
   );
 }

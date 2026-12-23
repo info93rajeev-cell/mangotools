@@ -384,6 +384,19 @@
   color: var(--color-danger);
 }
 
+.issueList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issueList li + li {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
 .billPay {
   display: grid;
   gap: 6px;
@@ -636,21 +649,23 @@
     padding-block: 4px;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header h1) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header h1) {
     font-size: 1rem !important;
     line-height: 1.3 !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header) {
     padding-block: 2px !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .tool-header .title-row) {
+  :global(
+    body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .tool-header .title-row
+  ) {
     flex-wrap: nowrap !important;
     align-items: center !important;
   }
 
-  :global(body:has([data-site-mode="owner"]) .crumbs) {
+  :global(body:has(:is([data-site-mode="owner"], [data-site-mode="engineer"])) .crumbs) {
     display: none !important;
   }
 }

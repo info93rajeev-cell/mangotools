@@ -17,6 +17,10 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
         hi: 'Opening size, sill/lintel level और lintel bearing ड्रॉइंग से मिलाए',
         en: 'Opening size, sill and lintel levels and lintel bearing match the drawing',
       },
+      'lintel-sunshade': {
+        hi: 'Lintel bearing और sunshade की top bars, anchorage और cover जाँचे',
+        en: 'Lintel bearing and the top bars, anchorage and cover of sunshades are checked',
+      },
     },
   },
   services: {
@@ -150,8 +154,12 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
     refs: 'IS 732, IS 3043, IS 2065',
     checks: {
       earthing: {
-        hi: 'Insulation resistance, earth resistance, polarity और RCCB trip test की report है',
-        en: 'Insulation resistance, earth resistance, polarity and RCCB trip test reports are available',
+        hi: 'Earth resistance और RCCB trip test की report है',
+        en: 'Earth resistance and RCCB trip test reports are available',
+      },
+      insulation: {
+        hi: 'Insulation resistance और polarity test की report है',
+        en: 'Insulation resistance and polarity test reports are available',
       },
       leaks: {
         hi: 'Fixture flow, trap seal और drainage test पास हैं',
@@ -174,6 +182,10 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
         hi: 'Recharge structure स्वीकृत नक्शे और उपनियम के अनुसार है',
         en: 'Recharge structure follows the sanctioned plan and bye-laws',
       },
+      'tank-leak': {
+        hi: 'Water-retaining tanks का leakage test दर्ज है',
+        en: 'Leakage test of water-retaining tanks is recorded',
+      },
     },
   },
   'final-handover': {
@@ -186,6 +198,10 @@ export const ENGINEER_STAGES_LATE: Readonly<Record<string, EngineerStageText>> =
       'snag-list': {
         hi: 'Snag list बंद है और re-inspection की तारीख़ दर्ज है',
         en: 'Snag list is closed with re-inspection dates',
+      },
+      railings: {
+        hi: 'Railing और parapet की ऊँचाई व anchorage ड्रॉइंग और उपनियम के अनुसार है',
+        en: 'Height and fixing of railings and parapets follow the drawing and bye-laws',
       },
       completion: {
         hi: 'Completion / occupancy certificate मिला',

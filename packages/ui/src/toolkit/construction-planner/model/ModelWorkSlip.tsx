@@ -7,6 +7,7 @@ import { partFaultStrings as fs } from './partFaultStrings.ts';
 import css from './workSlip.module.css';
 import {
   shareWorkSlip,
+  slipFor,
   type WorkSlipData,
   type WorkSlipItem,
   type WorkSlipShareStatus,
@@ -40,6 +41,7 @@ function SlipListSection({
         <ul class={css.list}>
           {items.map((item) => (
             <li key={item.id} class={css.item}>
+              {item.planned && <strong class={css.planned}>{item.planned}</strong>}
               <div class={css.itemTitle}>
                 {item.name} ({item.mark})
               </div>
@@ -67,6 +69,7 @@ function SlipMetaGrid({ slip, lang }: { slip: WorkSlipData; lang: SiteLanguage }
     [modelText(ws.roomLabel, lang), slip.room],
     [modelText(ws.tradeLabel, lang), slip.trade],
     [modelText(ws.dateLabel, lang), formatIsoDate(slip.date)],
+    ...(slip.worker ? [[modelText(ws.workerLabel, lang), slip.worker] as [string, string]] : []),
   ];
   return (
     <div class={css.metaGrid}>
@@ -81,13 +84,68 @@ function SlipMetaGrid({ slip, lang }: { slip: WorkSlipData; lang: SiteLanguage }
 }
 
 export interface ModelWorkSlipProps {
+  workers?: readonly string[];
   slip: WorkSlipData;
   imageDataUrl: string | null;
   lang: SiteLanguage;
   onClose: () => void;
 }
 
-export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSlipProps) {
+/** Whose slip it is and which work. A mason does not need the painter's list. */
+function SlipPicker(props: {
+  slip: WorkSlipData;
+  workers: readonly string[];
+  stepKey: string;
+  worker: string;
+  lang: SiteLanguage;
+  onStep: (v: string) => void;
+  onWorker: (v: string) => void;
+}) {
+  const { slip, workers, lang } = props;
+  const steps = new Map(
+    [...slip.tomorrow, ...slip.running].map((item) => [item.stepKey, item.nextStep]),
+  );
+  return (
+    <div class={`${css.metaGrid} ${css.noPrint}`}>
+      <label class={css.metaItem}>
+        <span class={css.metaLabel}>{modelText(ws.workerPick, lang)}</span>
+        <input
+          class={css.input}
+          list="work-slip-workers"
+          value={props.worker}
+          maxLength={160}
+          onInput={(e) => props.onWorker(e.currentTarget.value)}
+        />
+        <datalist id="work-slip-workers">
+          {workers.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      </label>
+      <label class={css.metaItem}>
+        <span class={css.metaLabel}>{modelText(ws.stepPick, lang)}</span>
+        <select
+          class={css.input}
+          value={props.stepKey}
+          onChange={(e) => props.onStep(e.currentTarget.value)}
+        >
+          <option value="">{modelText(ws.allSteps, lang)}</option>
+          {[...steps].map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+export function ModelWorkSlip(props: ModelWorkSlipProps) {
+  const { imageDataUrl, lang, onClose } = props;
+  const [stepKey, setStepKey] = useState('');
+  const [worker, setWorker] = useState('');
+  const slip = slipFor(props.slip, stepKey, worker);
   const [statusMsg, setStatusMsg] = useState('');
   const [sharing, setSharing] = useState(false);
   const dialogRef = usePlannerDialog(true, onClose);
@@ -138,6 +196,15 @@ export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSl
             {statusMsg}
           </p>
         )}
+        <SlipPicker
+          slip={props.slip}
+          workers={props.workers ?? []}
+          stepKey={stepKey}
+          worker={worker}
+          lang={lang}
+          onStep={setStepKey}
+          onWorker={setWorker}
+        />
         <SlipMetaGrid slip={slip} lang={lang} />
         {imageDataUrl ? (
           <div class={css.snapshotWrap}>
@@ -148,18 +215,13 @@ export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSl
         )}
         <div class={css.listsGrid}>
           <SlipListSection
-            heading={modelText(ws.doneHeading, lang)}
-            items={slip.done}
+            heading={modelText(ws.tomorrowHeading, lang)}
+            items={slip.tomorrow}
             lang={lang}
           />
           <SlipListSection
             heading={modelText(ws.runningHeading, lang)}
             items={slip.running}
-            lang={lang}
-          />
-          <SlipListSection
-            heading={modelText(ws.tomorrowHeading, lang)}
-            items={slip.tomorrow}
             lang={lang}
           />
           {slip.openFaults.length > 0 && (
@@ -184,6 +246,9 @@ export function ModelWorkSlip({ slip, imageDataUrl, lang, onClose }: ModelWorkSl
             </section>
           )}
         </div>
+        <p class={css.status}>
+          {modelText(ws.doneHeading, lang)}: {slip.done.length}
+        </p>
         <p class={css.footerNote}>{modelText(ws.footerNote, lang)}</p>
       </div>
     </div>

@@ -1,4 +1,9 @@
-import type { SiteManagement, SiteStage } from '@mangotools/runtime';
+import {
+  BUILD_PART_STEPS,
+  type BuildPart,
+  type SiteManagement,
+  type SiteStage,
+} from '@mangotools/runtime';
 import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import css from './ownerPage.module.css';
@@ -7,22 +12,50 @@ import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 export interface TodayStep {
-  id: 'attendance' | 'checks' | 'material' | 'money';
+  id: 'start' | 'attendance' | 'planned' | 'checks' | 'material' | 'money';
   tab: WorkspaceTab;
   title: string;
   note: string;
   state: 'next' | 'done' | 'open' | 'optional';
 }
 
-function attendanceStep(site: SiteManagement, today: string, lang: SiteLanguage): TodayStep {
+/** Until the work is started nothing else on the page can move. */
+function startStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep[] {
+  if (stage?.status !== 'not-started') return [];
+  const name = stage.customName ?? stageTemplateById(stage.templateId)?.[lang] ?? '';
+  return [{ id: 'start', tab: 'work', title: pg.stepStart[lang], note: name, state: 'open' }];
+}
+
+function plannedStep(parts: readonly BuildPart[], today: string, lang: SiteLanguage): TodayStep[] {
+  const due = parts.filter(
+    (part) =>
+      part.plannedFor &&
+      part.plannedFor <= today &&
+      part.log.length < BUILD_PART_STEPS[part.kind].length,
+  );
+  if (!due.length) return [];
+  const missed = due.filter((part) => (part.plannedFor ?? '') < today).length;
+  const marks = due.slice(0, 3).map((part) => part.mark);
+  const more = due.length > 3 ? ` +${due.length - 3}` : '';
+  const late = missed ? ` · ${missed} ${pg.plannedMissed[lang]}` : '';
+  const note = `${marks.join(', ')}${more}${late}`;
+  return [{ id: 'planned', tab: 'model-3d', title: pg.stepPlanned[lang], note, state: 'open' }];
+}
+
+function attendanceStep(
+  site: SiteManagement,
+  today: string,
+  lang: SiteLanguage,
+  needsWorkers: boolean,
+): TodayStep {
   const active = site.workers.filter((worker) => worker.active);
   const base = { id: 'attendance', tab: 'labour' } as const;
   if (!active.length)
     return {
       ...base,
       title: pg.stepAddWorker[lang],
-      note: s.noWorkersNote[lang],
-      state: 'open',
+      note: needsWorkers ? s.noWorkersNote[lang] : pg.addWorkerLater[lang],
+      state: needsWorkers ? 'open' : 'optional',
     };
   const book = site.attendance[today] ?? {};
   const marked = active.filter((worker) => book[worker.id]).length;
@@ -38,12 +71,13 @@ function checksStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep
   if (!stage) return null;
   const checks = stageTemplateById(stage.templateId)?.checks ?? [];
   const ticked = checks.filter((check) => stage.checksDone.includes(check.id)).length;
+  const ready = stage.status !== 'not-started' && checks.length > 0 && ticked === checks.length;
   return {
     id: 'checks',
     tab: 'work',
-    title: pg.stepChecks[lang],
+    title: ready ? pg.stepFinish[lang] : pg.stepChecks[lang],
     note: checks.length ? `${ticked}/${checks.length} ${pg.checksDone[lang]}` : pg.noChecks[lang],
-    state: checks.length === 0 ? 'optional' : ticked === checks.length ? 'done' : 'open',
+    state: checks.length === 0 ? 'optional' : ticked === checks.length && !ready ? 'done' : 'open',
   };
 }
 
@@ -53,13 +87,17 @@ export function todaySteps(opts: {
   stage: SiteStage | undefined;
   today: string;
   moneyNote: string;
+  parts?: readonly BuildPart[];
   lang: SiteLanguage;
 }): TodayStep[] {
   const { site, stage, today, moneyNote, lang } = opts;
   const entries = site.materials.filter((entry) => entry.date === today).length;
   const checks = checksStep(stage, lang);
+  const phase = stage && stageTemplateById(stage.templateId)?.phase;
   const steps: TodayStep[] = [
-    attendanceStep(site, today, lang),
+    ...startStep(stage, lang),
+    attendanceStep(site, today, lang, phase !== 'prepare'),
+    ...plannedStep(opts.parts ?? [], today, lang),
     ...(checks ? [checks] : []),
     {
       id: 'material',

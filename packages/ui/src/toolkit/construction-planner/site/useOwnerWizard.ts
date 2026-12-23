@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { DrawingEntry } from '../drawingBatch.ts';
 import { emptyDrawingRow, selectedDrawingRows } from '../drawingUploadRows.ts';
 import { type AreaUnit, toSqFtString } from './areaConverter.ts';
+import { plainNumber } from './moneyInput.ts';
 import { localTodayIso, parseCalendarDate } from './siteFormat.ts';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
@@ -62,7 +63,7 @@ function validateStep(
     return pickText(s.step2Error, lang);
   if (step === 4 && !parseCalendarDate(state.startDate)) return pickText(s.step4Error, lang);
   if (step === 5 && state.budget.trim()) {
-    const val = state.budget.trim();
+    const val = plainNumber(state.budget);
     if (!MONEY_RE.test(val) || Number(val) <= 0) return pickText(s.step5Error, lang);
   }
   return '';
@@ -76,7 +77,7 @@ function buildPlan(state: {
   budget?: string;
 }): HomePlanInput {
   const sqFt = toSqFtString(state.areaInput, state.areaUnit) ?? '1000';
-  const budget = state.budget?.trim();
+  const budget = plainNumber(state.budget ?? '');
   return {
     builtUpAreaSqFtPerFloor: sqFt,
     storeys: state.storeys,

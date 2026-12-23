@@ -9,6 +9,9 @@ export interface FocusedDrawingTarget {
   memberId?: string;
 }
 
+/** What a print button means: the whole report, the owner's page, or the bar list alone. */
+export type PrintTarget = 'all' | 'site' | 'bbs';
+
 export interface ReportSectionFlags {
   overview: boolean;
   quantities: boolean;
@@ -80,7 +83,11 @@ export function usePlannerControls() {
   const [backupNoticeTick, setBackupNoticeTick] = useState(0);
   const [reportSections, setReportSections] = useState<ReportSectionFlags>(DEFAULT_REPORT_SECTIONS);
 
+  const [printTarget, setPrintTarget] = useState<PrintTarget>('all');
+
   return {
+    printTarget,
+    setPrintTarget,
     isProjectChanging,
     setIsProjectChanging,
     activeTab,

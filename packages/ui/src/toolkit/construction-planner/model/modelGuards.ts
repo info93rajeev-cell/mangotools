@@ -8,8 +8,9 @@ import {
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { z } from 'zod';
+import { uninspectedPours } from '../site/pourChecks.ts';
 import type { SiteLanguage } from '../site/siteStrings.ts';
-import { shortRoomName } from './modelActions.ts';
+import { shortRoomName, todayIsoDate } from './modelActions.ts';
 import { GUARD_NOTES, GUARD_TEXTS, modelGuardStrings as gs } from './modelGuardStrings.ts';
 import { modelText } from './modelStrings.ts';
 
@@ -21,6 +22,9 @@ const code = z.enum([
   'pressure-test',
   'prop-removal',
   'columns-cast',
+  'steel-inspection',
+  'curing-days',
+  'walls-built',
 ]);
 const outputSchema = z.object({
   parts: z.array(
@@ -72,6 +76,7 @@ export interface PartGuardResult {
 export async function runPartGuards(
   parts: readonly BuildPart[],
   siteStages: readonly SiteStage[],
+  wallsCarrySlab = false,
 ): Promise<PartGuards> {
   const finishedPropRemovalLevels = siteStages
     .filter((stage) => stage.id.startsWith(PROP_STAGE) && stage.status === 'done')
@@ -85,7 +90,11 @@ export async function runPartGuards(
         level,
         roomIds,
         stepsDone: log.length,
+        ...(log.length ? { lastStepOn: log.at(-1)?.date } : {}),
       })),
+    uninspectedPours: uninspectedPours(siteStages),
+    today: todayIsoDate(),
+    wallsCarrySlab,
     finishedPropRemovalLevels,
   };
   try {
@@ -105,18 +114,25 @@ const NO_STAGES: readonly SiteStage[] = [];
 export function usePartGuards(project: ConstructionProject | null): PartGuards {
   const parts = project?.buildModel?.parts ?? NO_PARTS;
   const siteStages = project?.site?.stages ?? NO_STAGES;
-  const [answer, setAnswer] = useState<{ parts: unknown; stages: unknown; guards: PartGuards }>();
+  const wallsCarrySlab = project?.buildModel?.wallsCarrySlab ?? false;
+  const [answer, setAnswer] = useState<{
+    parts: unknown;
+    stages: unknown;
+    walls: boolean;
+    guards: PartGuards;
+  }>();
   useEffect(() => {
     let alive = true;
-    void runPartGuards(parts, siteStages).then((guards) => {
-      if (alive) setAnswer({ parts, stages: siteStages, guards });
+    void runPartGuards(parts, siteStages, wallsCarrySlab).then((guards) => {
+      if (alive) setAnswer({ parts, stages: siteStages, walls: wallsCarrySlab, guards });
     });
     return () => {
       alive = false;
     };
-  }, [parts, siteStages]);
+  }, [parts, siteStages, wallsCarrySlab]);
   // An answer about older records must never clear a newer step.
-  const current = answer?.parts === parts && answer.stages === siteStages;
+  const current =
+    answer?.parts === parts && answer.stages === siteStages && answer.walls === wallsCarrySlab;
   return current ? answer.guards : { status: 'loading' };
 }
 

@@ -52,6 +52,11 @@ export const STAGE_CATALOG_STRUCTURE: readonly StageTemplateMeta[] = [
         hi: 'पंखे के बॉक्स, बिजली पाइप और प्लंबिंग की जगह लगी है',
         en: 'Fan boxes, conduits and plumbing sleeves are fixed',
       },
+      {
+        id: 'stair-steel',
+        hi: 'सीढ़ी और छज्जे का सरिया ऊपर-नीचे सही जगह है, इंजीनियर ने देखा',
+        en: 'The engineer has seen that stair and cantilever steel is in the right place, top and bottom',
+      },
     ],
   },
   {
@@ -97,8 +102,8 @@ export const STAGE_CATALOG_STRUCTURE: readonly StageTemplateMeta[] = [
       },
       {
         id: 'prop-span',
-        hi: '6 मीटर से लंबी बीम और छज्जे के लिए अलग समय पूछा',
-        en: 'Separate timing was asked for beams over 6 m and cantilevers',
+        hi: '6 मीटर से लंबी बीम के नीचे 21 दिन रुके, छज्जे और PPC सीमेंट के लिए इंजीनियर से दिन पूछे',
+        en: '21 days are given to beams over 6 m, and the engineer has set the days for cantilevers and PPC cement',
       },
       {
         id: 'upper-load',

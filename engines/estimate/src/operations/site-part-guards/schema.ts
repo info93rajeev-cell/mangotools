@@ -38,10 +38,25 @@ const part = z.strictObject({
   level: z.int().min(-1).max(60),
   roomIds: z.array(id).max(50),
   stepsDone: z.int().nonnegative(),
+  /** Day of the last recorded step, so curing days can be counted. */
+  lastStepOn: z.iso.date().optional(),
 });
 export type Part = z.infer<typeof part>;
 export const guardInput = z.strictObject({
   parts: z.array(part).max(5000),
+  /** Pours whose steel and shuttering check is still open under Work. */
+  uninspectedPours: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['footing', 'column', 'beam', 'slab']),
+        level: z.int().min(-1).max(60),
+      }),
+    )
+    .max(260)
+    .optional(),
+  today: z.iso.date().optional(),
+  /** A house without columns: the walls go up first and the slab rests on them. */
+  wallsCarrySlab: z.boolean().optional(),
   finishedPropRemovalLevels: z.array(z.int().min(-1).max(60)).max(62).optional(),
 });
 export type GuardInput = z.infer<typeof guardInput>;
@@ -52,6 +67,9 @@ const guard = z.strictObject({
     'pressure-test',
     'prop-removal',
     'columns-cast',
+    'steel-inspection',
+    'curing-days',
+    'walls-built',
   ]),
   canOverride: z.boolean(),
 });

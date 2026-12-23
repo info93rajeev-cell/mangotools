@@ -13,10 +13,15 @@ import { materialName, unitName } from './materialNames.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { paymentStrings as ps } from './paymentStrings.ts';
+import { CURING_DAYS, pourFollowUp } from './pourChecks.ts';
 import { selectText } from './selectionStrings.ts';
 import type { SiteLedgerStockItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { openIssues } from './siteIssues.ts';
+import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { stageFullName } from './stageDependencies.ts';
+import { openOverrides } from './stageStop.ts';
 
 interface AttentionProps {
   project: ConstructionProject;
@@ -79,15 +84,61 @@ function DelayNotice({ schedule, lang, onOpenTab }: AttentionProps) {
   );
 }
 
+/** Skipped engineer checks, curing and cube results: what nobody can put right later. */
+function SafetyNotices({ project, lang, onOpenTab }: AttentionProps) {
+  const stages = project.site?.stages ?? [];
+  const role = project.site?.role;
+  const skipped = openOverrides(stages);
+  const { curing, cubes } = pourFollowUp(stages, localTodayIso());
+  const open = { action: s.openWorkLink[lang], onAction: () => onOpenTab('work') };
+  return (
+    <>
+      {skipped.length > 0 && (
+        <Notice title={st.overrideShown[lang]} {...open}>
+          {skipped.map((stage) => stageFullName(stage, lang, role)).join(', ')}
+        </Notice>
+      )}
+      {curing.length > 0 && (
+        <Notice title={st.curingNow[lang]} {...open}>
+          {curing
+            .map(
+              ({ stage, day }) =>
+                `${stageFullName(stage, lang, role)}: ${st.curingDay[lang]} ${day}/${CURING_DAYS.blended}`,
+            )
+            .join(', ')}
+          . {st.curingRule[lang]}
+        </Notice>
+      )}
+      {cubes.length > 0 && (
+        <Notice title={st.cubeDue[lang]} {...open}>
+          {cubes
+            .map(
+              ({ stage, due }) =>
+                `${stageFullName(stage, lang, role)}: ${(due === 'day7' ? st.cubeDay7 : st.cubeDay28)[lang]}`,
+            )
+            .join(', ')}
+        </Notice>
+      )}
+    </>
+  );
+}
+
 /** Every warning in one short list, the most serious first. */
 export function TodayAttention(props: AttentionProps) {
   const { project, lang, schedule, lowStock, onOpenTab, onOpenBackup } = props;
+  const issues = openIssues(project.site);
   const choices = project.site ? lateChoices(project.site, schedule, localTodayIso()) : [];
   return (
     <section class={css.card} aria-labelledby="today-attention-heading">
       <h3 id="today-attention-heading">{pg.attention[lang]}</h3>
       <div data-attention="">
         <FaultNotice {...props} />
+        {issues.length > 0 && (
+          <p class={css.muted}>
+            ⚠ {pg.issues[lang]}: {issues.map((issue) => issue.description).join(', ')}
+          </p>
+        )}
+        <SafetyNotices {...props} />
         {lowStock.length > 0 && (
           <Notice
             title={s.stockAlertTitle[lang]}

@@ -28,9 +28,11 @@ export function DrawingUploadModal({
     if (!state.busy) onClose();
   });
   if (!isOpen) return null;
-  const submitDisabled =
-    state.busy ||
-    state.rows.some((row) => !row.file || !row.sheet.sheetNumber.trim() || !row.sheet.name.trim());
+  const missing = () => {
+    if (state.rows.some((row) => !row.file)) return us.needFile;
+    if (state.rows.some((row) => !row.sheet.sheetNumber.trim())) return us.needNumber;
+    return state.rows.some((row) => !row.sheet.name.trim()) ? us.needTitle : null;
+  };
   const submitLabel = state.busy
     ? pickUploadText(us.saving, lang)
     : pickUploadText(state.rows.length > 1 ? us.attachMany : us.attachOne, lang);
@@ -51,15 +53,21 @@ export function DrawingUploadModal({
         </div>
         <form
           class={`${styles.modalForm} ${controls.form}`}
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
+            const issue = missing();
+            if (issue) {
+              state.setError(pickUploadText(issue, lang));
+              event.currentTarget.querySelector<HTMLElement>('input:invalid')?.focus();
+              return;
+            }
             void state.submit();
           }}
         >
           <p>{pickUploadText(us.dwgNotice, lang)}</p>
           {existingSheet && <p>{pickUploadText(us.reattachNotice, lang)}</p>}
           <fieldset disabled={state.busy}>
-            <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
             <label>
               {pickUploadText(us.selectFile, lang)}
               <input
@@ -69,13 +77,14 @@ export function DrawingUploadModal({
                 onChange={(event) => void state.selectFiles([...(event.currentTarget.files ?? [])])}
               />
             </label>
+            <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
           </fieldset>
           {state.error && <p role="alert">{state.error}</p>}
           <div class={styles.conflictActions}>
             <Button disabled={state.busy} onClick={onClose}>
               {pickUploadText(us.cancel, lang)}
             </Button>
-            <Button type="submit" variant="primary" disabled={submitDisabled}>
+            <Button type="submit" variant="primary" disabled={state.busy}>
               {submitLabel}
             </Button>
           </div>

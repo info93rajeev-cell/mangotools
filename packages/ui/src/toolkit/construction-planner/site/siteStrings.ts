@@ -84,8 +84,8 @@ export const siteStrings = {
     en: 'Built-up area per floor (sq ft)',
   },
   step2Help: {
-    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो ऊपर यूनिट चुनें — हम अपने आप वर्ग फुट में बदल देंगे।',
-    en: 'If you know the area in Gaj or sq m, choose that unit above to convert automatically to sq ft.',
+    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो ऊपर यूनिट चुनें — हम अपने आप वर्ग फुट में बदल देंगे। लंबाई-चौड़ाई भी लिख सकते हैं, जैसे 30x40।',
+    en: 'If you know the area in Gaj or sq m, choose that unit above to convert automatically to sq ft. You can also type length and width, such as 30x40.',
   },
   unitSqft: { hi: 'वर्ग फुट (sq ft)', en: 'sq ft' },
   step2LabelGaj: {
@@ -100,8 +100,8 @@ export const siteStrings = {
   unitSqm: { hi: 'वर्ग मीटर (sq m)', en: 'sq m' },
   areaEquivalentPrefix: { hi: 'बराबर मान:', en: 'Equivalent:' },
   step2Error: {
-    hi: '0 से बड़ा सही नंबर लिखें, जैसे 1000।',
-    en: 'Enter a positive number greater than 0, such as 1000.',
+    hi: '0 से बड़ा नंबर लिखें, जैसे 1000 या 30x40।',
+    en: 'Enter a number greater than 0, such as 1000 or 30x40.',
   },
   step3Label: { hi: 'कुल कितनी मंज़िल बनानी हैं?', en: 'How many storeys are you building?' },
   step3Help: {
@@ -216,21 +216,29 @@ export const siteStrings = {
   stageDaysLabel: { hi: 'इस चरण के दिन', en: 'This stage' },
   daysWord: { hi: 'दिन', en: 'days' },
   glossaryTitle: { hi: 'शब्दों का आसान मतलब', en: 'Quick guide to terms' },
-  glossaryBbs: {
-    hi: 'BBS: हर सरिये की लंबाई, मोटाई और गिनती की सूची।',
-    en: 'BBS: List of every steel bar length, size and count.',
+  glossaryPcc: {
+    hi: 'PCC: नींव के नीचे बिना सरिये की पतली कंक्रीट, ताकि ऊपर का काम साफ़ और बराबर रहे।',
+    en: 'PCC: a thin layer of concrete without steel under the foundation.',
+  },
+  glossaryFooting: {
+    hi: 'फुटिंग: कॉलम के नीचे का चौड़ा पैर, जो घर का वज़न ज़मीन पर फैलाता है।',
+    en: 'Footing: the wide foot under a column that spreads the weight on the ground.',
+  },
+  glossaryPlinth: {
+    hi: 'प्लिंथ: ज़मीन से घर के फ़र्श तक का उठा हुआ हिस्सा।',
+    en: 'Plinth: the raised part between the ground and the house floor.',
   },
   glossaryShuttering: {
     hi: 'शटरिंग: गीली कंक्रीट को रोकने वाला लकड़ी या लोहे का ढाँचा।',
     en: 'Shuttering: Temporary mould that holds wet concrete.',
   },
+  glossaryHold: {
+    hi: 'रोक बिंदु: यहाँ काम रोककर इंजीनियर की जाँच ज़रूरी है, फिर आगे बढ़ें।',
+    en: 'Hold point: stop here until the engineer has checked the work.',
+  },
   glossaryWait: {
     hi: 'प्रतीक्षा: कंक्रीट मज़बूत होने तक रुकने के ज़रूरी दिन।',
     en: 'Wait: Required curing/strength days before next step.',
-  },
-  glossaryRevision: {
-    hi: 'रिवीज़न: ड्रॉइंग या हिसाब में बाद में किया गया बदलाव।',
-    en: 'Revision: A later update to a drawing or calculation.',
   },
   menuBtn: { hi: 'मेनू', en: 'Menu' },
   savedShort: { hi: 'सेव', en: 'Saved' },
