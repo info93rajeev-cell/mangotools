@@ -107,9 +107,29 @@ export function localTodayIso(now = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-/** For tables: the year is left out while it is the current one. */
+const SHORT_HI = [
+  'जन.',
+  'फ़र.',
+  'मार्च',
+  'अप्रै.',
+  'मई',
+  'जून',
+  'जुला.',
+  'अग.',
+  'सितं.',
+  'अक्टू.',
+  'नवं.',
+  'दिस.',
+] as const;
+
+/** For tables: short month, and the year only when it is not the current one. */
 export function formatTableDate(isoDate: string, lang: SiteLanguage): string {
-  const full = formatSiteDate(isoDate, lang);
-  const year = localTodayIso().slice(0, 4);
-  return isoDate.startsWith(year) ? full.replace(new RegExp(`,? ${year}$`), '') : full;
+  const parsed = parseCalendarDate(isoDate);
+  if (!parsed) return isoDate;
+  const month =
+    lang === 'hi'
+      ? (SHORT_HI[parsed.month - 1] ?? '')
+      : (MONTHS_EN[parsed.month - 1]?.slice(0, 3) ?? '');
+  const year = String(parsed.year) === localTodayIso().slice(0, 4) ? '' : ` ${parsed.year}`;
+  return `${parsed.day} ${month}${year}`;
 }

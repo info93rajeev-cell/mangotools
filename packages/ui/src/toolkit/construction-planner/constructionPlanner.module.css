@@ -707,7 +707,7 @@
 
 .summaryTopRow {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-items: center;
 }
@@ -1039,11 +1039,11 @@
   white-space: nowrap;
 }
 
-.itemNameCell {
+.itemName {
   display: flex;
   align-items: center;
   gap: 8px;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .rowGraphicWrap {
@@ -1062,7 +1062,7 @@
 .rowItemName {
   font-weight: 600;
   color: var(--color-text);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .rowPortion {
@@ -1104,12 +1104,6 @@
 .typeBadge_slab {
   background: var(--color-tint-blue);
   color: var(--color-sky-text);
-}
-
-.rowActionCell {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .openItemBtn {
@@ -1201,7 +1195,7 @@
 
 .memberQuickRow {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
 }
@@ -1602,5 +1596,69 @@
     display: block !important;
     margin: 0 !important;
     padding: 0 !important;
+  }
+}
+
+/* One title size for every tab, the same place on each. */
+.tabTitle {
+  margin: 4px 0 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+/* Card titles carry no icon boxes: the words say it. */
+.cardIconBlue {
+  display: none;
+}
+
+/* Project details in two columns, so codes and grades are never cut. */
+.overviewCard .formRowTwoCols,
+.overviewCard .formRowThreeCols,
+.overviewCard .formRowThreeColsRow2,
+.overviewCard .formRowThreeColsRow3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.overviewCard .formRowThreeColsRow3 > :last-child {
+  grid-column: 1 / -1;
+}
+
+.formSelect.hasPrefixIcon {
+  padding-left: 32px;
+}
+
+/* A narrow screen shows each recent part as a small block, with the button in view. */
+@media (max-width: 599px) {
+  .recentTable thead {
+    display: none;
+  }
+
+  .recentTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .recentTable td {
+    padding: 0;
+    border: 0;
+  }
+
+  .recentTable td:first-child {
+    flex: 1 1 100%;
+  }
+
+  .recentTable td:last-child {
+    margin-left: auto;
+  }
+
+  .openItemBtn {
+    min-height: 44px;
+    padding-inline: 16px;
   }
 }

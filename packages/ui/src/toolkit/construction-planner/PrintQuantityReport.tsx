@@ -32,7 +32,12 @@ export function PrintQuantityReport({
     <section class={css.paper} data-construction-report="" aria-hidden="true">
       <PrintRevisionHeader project={project} />
       <p>{t.review}</p>
-      <QuantityReport output={revision.calculationOutput} lang={lang} includeSchedule={false} />
+      <QuantityReport
+        output={revision.calculationOutput}
+        lang={lang}
+        includeSchedule={false}
+        precise
+      />
       {revision.members.map((m) => (
         <p key={m.id}>
           <strong>{m.label}</strong> · {memberNotes(project, revision, m.id, lang)}

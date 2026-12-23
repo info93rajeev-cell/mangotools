@@ -69,7 +69,7 @@ export function BbsPanel({
               >
                 {project?.revisions.map((r) => (
                   <option key={r.revisionNumber} value={r.revisionNumber}>
-                    {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
+                    {r.revisionNumber} · {formatPlannerDate(r.createdAt, true, lang)}
                   </option>
                 ))}
               </select>

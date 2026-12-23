@@ -54,6 +54,7 @@ test.describe('EV-3 Members (Concrete & Rebar) and BBS & Quantities', () => {
     await expect(bbsTable).not.toContainText('F1 - Footing Set');
 
     // Click S-02 sheet button inside BBS table -> jumps back to Drawings with S-02 open!
+    await bbsTable.locator('button[aria-expanded="false"]').first().click();
     await bbsTable.getByRole('button', { name: 'S-02' }).first().click();
     await expect(page.getByRole('combobox', { name: 'शीट चुनें' })).toHaveValue('s-02');
     await expect(page.locator('canvas[aria-label="Page 1"]')).toBeVisible({ timeout: 10000 });

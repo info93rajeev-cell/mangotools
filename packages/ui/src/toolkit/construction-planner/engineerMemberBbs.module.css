@@ -228,32 +228,6 @@
   gap: 14px;
 }
 
-.donutLegend {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1 1 150px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.8125rem;
-}
-
-.donutLegend li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.legendSwatch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .swatchDot {
   width: 10px;
   height: 10px;
@@ -346,4 +320,9 @@
   border: 1px solid var(--color-border);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+/* No icon boxes beside headings. */
+.blueIconBox {
+  display: none;
 }
