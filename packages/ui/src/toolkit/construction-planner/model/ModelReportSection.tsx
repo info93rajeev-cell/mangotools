@@ -93,8 +93,9 @@ export function ModelReportSection(props: ModelReportSectionProps) {
             ) : (
               recent.map((item) => (
                 <li key={`${item.part.id}-${item.stepKey}-${item.date}`}>
-                  <b>{formatIsoDate(item.date)}</b> {getPartDisplayName(item.part, rooms, lang)} (
-                  {item.part.mark}): {modelStepLabel(item.stepKey, role, lang)}
+                  <b>{formatIsoDate(item.date, lang)}</b>{' '}
+                  {getPartDisplayName(item.part, rooms, lang)} ({item.part.mark}):{' '}
+                  {modelStepLabel(item.stepKey, role, lang)}
                 </li>
               ))
             )}

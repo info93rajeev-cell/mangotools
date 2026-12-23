@@ -65,7 +65,7 @@ function FaultNotice({ project, lang, onOpenTab }: AttentionProps) {
     >
       {part ? `${part.mark} · ` : ''}
       {oldest.description}
-      {oldestDate ? ` (${formatIsoDate(oldestDate)})` : ''}
+      {oldestDate ? ` (${formatIsoDate(oldestDate, lang)})` : ''}
     </Notice>
   );
 }
