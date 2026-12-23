@@ -90,6 +90,10 @@ for (const scheme of ['light', 'dark'] as const) {
     test('project PDF reload and backup-copy preserve bytes', async ({ page }) => {
       await newProject(page);
       await attachPdf(page);
+      // The closed window gives its place in the history back before the page is loaded again.
+      await expect
+        .poll(() => page.evaluate(() => (history.state as { cpBack?: number })?.cpBack ?? 0))
+        .toBe(0);
       await page.reload();
       await expect(named(page, 'textbox', 'Project name')).toHaveValue('Construction acceptance');
       await expect(named(page, 'textbox', 'Location')).toHaveValue('Acceptance site');
@@ -308,7 +312,9 @@ async function sampleRecoveryTimes(page: Page) {
     const select = named(page, 'combobox', 'Switch project');
     const previous = (await select.count()) ? await select.inputValue() : '';
     const started = Date.now();
-    await button(page, 'Sample Project').click();
+    // There is one sample. A second press opens it again, so a new one needs a reset.
+    const again = previous.startsWith('sample-');
+    await button(page, again ? 'Reset sample' : 'Sample Project').click();
     await menu.click();
     await expect(named(page, 'combobox', 'Switch project')).not.toHaveValue(previous, {
       timeout: 3000,

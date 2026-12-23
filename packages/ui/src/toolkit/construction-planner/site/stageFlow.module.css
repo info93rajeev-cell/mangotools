@@ -45,6 +45,16 @@
   font-weight: 700;
 }
 
+/* The heading names the floor already. It stays in the row for screen readers. */
+.floorRows [data-floor] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .legend {
   display: flex;
   align-items: center;

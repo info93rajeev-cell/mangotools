@@ -121,8 +121,11 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
       .toBeGreaterThan(200);
     await expect(page.getByRole('button', { name: /B7 - Beam Design/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /S2 - Slab Zone/ }).first()).toBeVisible();
-    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('remaining');
+    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('in-progress');
     await expect(page.getByRole('button', { name: /B7 - Beam Design/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /S2 - Slab Zone/ })).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('remaining');
+    await expect(page.getByRole('button', { name: /B7 - Beam Design/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /S2 - Slab Zone/ }).first()).toBeVisible();
     await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('all');
 

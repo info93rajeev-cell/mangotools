@@ -58,7 +58,7 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('2500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 async function captureStagesThemePair(
@@ -110,7 +110,7 @@ test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reloa
   // Hold stage: "approvals" must show hold notice and require all checks + manual engineer name
   const approvalsCard = page.locator('[data-stage-id="approvals"]');
   await approvalsCard.getByRole('button', { name: /नक्शा पास और ज़मीन के कागज़/ }).click();
-  await expect(approvalsCard.getByText(/रुकिए — आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ/)).toBeVisible();
+  await expect(approvalsCard.getByText(/रुकिए। आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ/)).toBeVisible();
   await approvalsCard.getByRole('button', { name: 'काम शुरू करें' }).click();
   await expect(approvalsCard.getByText(/चेतावनी: इससे पहले के ये काम/)).toBeVisible();
   await approvalsCard.getByRole('button', { name: 'चेतावनी समझकर फिर भी शुरू करें' }).click();

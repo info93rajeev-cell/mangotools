@@ -161,7 +161,7 @@ export const siteStrings = {
   },
   setupPlanBtn: { hi: 'साइट योजना शुरू करें', en: 'Set up site plan' },
   holdStageWarning: {
-    hi: 'रुकिए — आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ',
+    hi: 'रुकिए। आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ',
     en: 'Hold point — get site engineer inspection before moving ahead',
   },
   fastestEstimateLabel: {

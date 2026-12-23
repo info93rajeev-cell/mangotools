@@ -228,7 +228,11 @@ export function StageRowCard({
         <div class={css.stageHeaderMain}>
           <div class={css.stageTitleRow}>
             <span class={css.stageName}>{title}</span>
-            {floor && <span class={css.stageFloorPill}>{floor}</span>}
+            {floor && (
+              <span class={css.stageFloorPill} data-floor="">
+                {floor}
+              </span>
+            )}
           </div>
           <LateLine sched={sched} startDate={startDate} lang={lang} />
           <StageRowBadges

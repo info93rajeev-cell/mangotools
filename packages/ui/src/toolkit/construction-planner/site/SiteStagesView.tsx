@@ -126,7 +126,7 @@ function FloorGroups({
   return (
     <>
       {groups.map(({ floor, stages: own }) => (
-        <div key={floor ?? 'house'} class={page.rows}>
+        <div key={floor ?? 'house'} class={`${page.rows} ${flowCss.floorRows}`}>
           <h3 class={flowCss.floorHead}>
             {floor === undefined ? fl.wholeHouse[lang] : floorLabel(floor, lang)}
           </h3>

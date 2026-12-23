@@ -73,7 +73,7 @@ async function completeOwnerWizard(page: Page) {
   await expect(page.getByText('₹25,00,000')).toBeVisible();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
 
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 async function createLegacyV2BackupJson(
@@ -225,7 +225,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('1500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 
   await expect(page.getByText(/4 जनवरी 2027 – 25 जनवरी 2027/)).toBeVisible();
 
@@ -293,7 +293,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बदलाव सहेजें' }).click();
   await expect(page.getByText(/₹20,600 \/ बजट ₹15,00,000/)).toBeVisible();
   const designDoneAfterUpgrade = await page.evaluate(async () => {
     const req = indexedDB.open('mangotools_construction_planner', 3);
