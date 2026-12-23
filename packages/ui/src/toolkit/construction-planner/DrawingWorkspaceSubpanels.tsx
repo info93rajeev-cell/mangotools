@@ -1,4 +1,5 @@
 import type { ConstructionProject, DrawingReference } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { DrawingControls } from './DrawingControls.tsx';
 import type { RenderedMarkItem } from './DrawingMarkOverlay.tsx';
@@ -36,8 +37,9 @@ export function DrawingFiltersBar({
   onChangeFilters: (next: SheetMarkFilters) => void;
 }) {
   const floorKeys = distinctFloorKeys(project);
+  const [open, setOpen] = useState(false);
   return (
-    <div class={wsCss.filtersRow}>
+    <div class={`${wsCss.filtersRow} ${open ? wsCss.filtersOpen : ''}`}>
       <select
         aria-label={lang === 'hi' ? dwgText(ds.selectSheetLabel, 'hi') : t.selectSheet}
         class={wsCss.filterSelect}
@@ -51,9 +53,17 @@ export function DrawingFiltersBar({
           </option>
         ))}
       </select>
+      <button
+        type="button"
+        class={wsCss.filterToggle}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {dwgText(ds.filterBtn, lang)}
+      </button>
       <select
         aria-label={dwgText(ds.filterFloor, lang)}
-        class={wsCss.filterSelect}
+        class={`${wsCss.filterSelect} ${wsCss.filterExtra}`}
         value={filters.floor}
         onChange={(e) => onChangeFilters({ ...filters, floor: e.currentTarget.value })}
       >
@@ -68,7 +78,7 @@ export function DrawingFiltersBar({
       </select>
       <select
         aria-label={dwgText(ds.filterType, lang)}
-        class={wsCss.filterSelect}
+        class={`${wsCss.filterSelect} ${wsCss.filterExtra}`}
         value={filters.type}
         onChange={(e) => onChangeFilters({ ...filters, type: e.currentTarget.value })}
       >
@@ -83,7 +93,7 @@ export function DrawingFiltersBar({
       </select>
       <select
         aria-label={dwgText(ds.filterState, lang)}
-        class={wsCss.filterSelect}
+        class={`${wsCss.filterSelect} ${wsCss.filterExtra}`}
         value={filters.state}
         onChange={(e) => onChangeFilters({ ...filters, state: e.currentTarget.value })}
       >

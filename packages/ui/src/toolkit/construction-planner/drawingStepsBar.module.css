@@ -52,7 +52,7 @@
 .done .badge {
   background: var(--color-success);
   border-color: var(--color-success);
-  color: #ffffff;
+  color: var(--color-surface);
 }
 
 .next {
@@ -71,5 +71,10 @@
 @media (max-width: 639px) {
   .bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 3px;
+  }
+
+  .step {
+    padding: 3px 6px;
   }
 }

@@ -63,7 +63,10 @@
 }
 
 .sheetGroupTitle {
-  margin: 10px 0 4px;
+  min-height: 32px;
+  margin: 4px 0;
+  line-height: 32px;
+  cursor: pointer;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-text-muted);
@@ -83,8 +86,8 @@
   justify-content: space-between;
   gap: 6px;
   width: 100%;
-  min-height: 44px;
-  padding: 6px 8px;
+  min-height: 40px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: var(--color-surface-subtle);
@@ -104,7 +107,9 @@
 
 .sheetMeta {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -119,6 +124,8 @@
 }
 
 .sheetSubLine {
+  margin-left: auto;
+  white-space: nowrap;
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
@@ -139,6 +146,17 @@
   margin: 0;
   font-size: 0.75rem;
   color: var(--color-text-muted);
+}
+
+.tabTitle {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.filterToggle {
+  display: none;
 }
 
 .drawingColumn {
@@ -503,8 +521,61 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
+  .tabTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .filtersRow > select:first-child {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .filterToggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border-input);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .filtersOpen .filterToggle {
+    background: var(--color-tint-blue);
+    border-color: var(--color-primary);
+  }
+
+  .filtersRow:not(.filtersOpen) .filterExtra {
+    display: none;
+  }
+
+  /* One row of tools; the rest is a swipe away, so the drawing starts higher. */
   .toolbarBar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 4px;
+  }
+
+  .toolbarGroup {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .iconToolBtn,
+  .markToggleBtn {
+    min-width: 44px;
+    min-height: 44px;
+    white-space: nowrap;
   }
 }

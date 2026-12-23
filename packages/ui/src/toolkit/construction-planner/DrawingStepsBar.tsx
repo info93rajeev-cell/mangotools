@@ -68,6 +68,8 @@ export function DrawingStepsBar({
   lang: SiteLanguage;
 }) {
   const steps = computeDrawingSteps(project, sheetParts, drawing?.category);
+  // Nothing left to do, nothing to show.
+  if (steps.every((step) => step.state === 'done')) return null;
   return (
     <ol class={css.bar} aria-label={BAR_LABEL[lang]}>
       {steps.map((step, index) => (

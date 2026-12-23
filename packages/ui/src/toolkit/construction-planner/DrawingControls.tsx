@@ -194,7 +194,7 @@ export function DrawingControls(props: Props) {
         lbl={lbl}
       />
       <div class={wsCss.toolbarGroup}>
-        {props.pages > 0 && (
+        {props.pages > 1 && (
           <label class={wsCss.toolbarGroup} style={{ fontSize: '0.8125rem' }}>
             <span>{lbl('drawingPage', t.drawingPage)}</span>
             <input
