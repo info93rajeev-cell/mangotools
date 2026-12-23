@@ -4,6 +4,7 @@ import type {
   SiteExpense,
   SiteStage,
 } from '@mangotools/runtime';
+import type { ComponentChildren } from 'preact';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
@@ -15,6 +16,7 @@ import { stageMembersSummary } from '../stageProgressHelpers.ts';
 import type { WorkspaceTab } from '../types.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { PourRecords } from './PourRecords.tsx';
 import { type DetailCtrl, StageActionControls, StageEngineerField } from './SiteStageActions.tsx';
 import {
   StageChecksBlock,
@@ -22,7 +24,8 @@ import {
   StageProgressBlock,
 } from './SiteStageLinkedPanel.tsx';
 import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
-import { PourRecords } from './StageStopBox.tsx';
+import { StagePartsLine } from './StagePartsLine.tsx';
+import { StageProof } from './StageProof.tsx';
 import { StageTestRecordBlock } from './StageTestRecord.tsx';
 import { formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
@@ -32,6 +35,7 @@ import { siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageReferences } from './stageCatalogEngineer.ts';
 import { stageChecks, toggleTick } from './stageChecks.ts';
 import { defaultWaitDays, type SiteStageRecord } from './stageDependencies.ts';
+import { stageFlowStrings as fl, stageDraftKey } from './stageFlowStrings.ts';
 import { pipePhotoCount, stagePartProgress } from './stageParts.ts';
 import { tradeStageStrings as tt } from './tradeStageStrings.ts';
 import { useStageDetailController } from './useStageDetail.ts';
@@ -52,6 +56,8 @@ interface SiteStageDetailProps {
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
   onOpenStage: (stageId: string) => void;
+  /** Planned first and last day of this stage, for the slip. */
+  dates?: { start: string; finish: string } | null;
 }
 
 function showsWait(stage: SiteStageRecord): boolean {
@@ -87,7 +93,7 @@ function TimingBlock({
           <Field
             id={`wait-${stage.id}`}
             label={st.waitDaysLabel[lang]}
-            help={(stage.templateId === 'prop-removal' ? st.waitDaysHelp : tt.waitHelp)[lang]}
+            help={(stage.templateId === 'prop-removal' ? st.waitDaysHelp : fl.waitHelp)[lang]}
           >
             <TextInput
               id={`wait-${stage.id}`}
@@ -135,32 +141,6 @@ function unfinishedParts(
   const rooms = project?.buildModel?.rooms ?? [];
   const marks = pending.slice(0, 5).map((part) => `3D ${partTitle(part, rooms, lang)}`);
   return pending.length > 5 ? [...marks, `+${pending.length - 5}`] : marks;
-}
-
-/** The 3D record beside the stage, so the two can never disagree without anybody seeing it. */
-function StagePartsLine({
-  stage,
-  project,
-  lang,
-  onOpenTab,
-}: Pick<SiteStageDetailProps, 'stage' | 'lang' | 'onOpenTab'> & {
-  project: ConstructionProject | null;
-}) {
-  const parts = stagePartProgress(project, stage);
-  if (!parts) return null;
-  const done = parts.total - parts.pending.length;
-  const differs = (stage.status === 'done') !== (parts.pending.length === 0);
-  return (
-    <p class={page.payLine} data-stage-parts={differs ? 'differs' : 'same'}>
-      <span>
-        {pg.in3d[lang]}: {done}/{parts.total}
-        {differs && ` · ${(parts.pending.length ? pg.in3dPending : pg.in3dAllDone)[lang]}`}
-      </span>
-      <Button size="sm" onClick={() => onOpenTab('model-3d')}>
-        {pg.open3d[lang]}
-      </Button>
-    </p>
-  );
 }
 
 /** A finished stage says who checked it. An open one says that somebody must. */
@@ -237,6 +217,29 @@ function StageNoteField({
   );
 }
 
+function MoreDetails(
+  props: Pick<SiteStageDetailProps, 'busy' | 'materials' | 'expenses' | 'onOpenTab'> & {
+    own: Pick<SiteStageDetailProps, 'stage' | 'lang' | 'onPatchStage'>;
+    c: DetailCtrl;
+    progress: ComponentChildren;
+  },
+) {
+  const { own, c, busy, progress, materials, expenses, onOpenTab } = props;
+  const { stage, lang } = own;
+  // The wait before props come out is a safety value, so it is never folded away.
+  return (
+    <details class={page.more} open={stage.templateId === 'prop-removal' || undefined}>
+      <summary>{pg.more[lang]}</summary>
+      <div class={page.moreBody}>
+        {stage.status === 'done' && progress}
+        <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
+        <StageNoteField {...own} c={c} />
+        <StageLinkedRecords stageId={stage.id} {...{ materials, expenses, lang, onOpenTab }} />
+      </div>
+    </details>
+  );
+}
+
 export function SiteStageDetail({
   stage,
   project = null,
@@ -253,9 +256,12 @@ export function SiteStageDetail({
   onUpdateProject,
   onOpenDrawingAt,
   onOpenStage,
+  dates = null,
 }: SiteStageDetailProps) {
   const role = project?.site?.role;
   const own = { stage, lang, onPatchStage };
+  const draftKey = stageDraftKey(project?.id, stage.id);
+  const wallsCarrySlab = project?.buildModel?.wallsCarrySlab;
   const stageMembers = stageMembersSummary(project, stage.id, memberProgress);
   const c = useStageDetailController(
     stage,
@@ -269,15 +275,8 @@ export function SiteStageDetail({
     project?.buildModel,
   );
   const photos = pipePhotoCount(project, stage);
-  const progress = (
-    <StageProgressBlock
-      stage={stage}
-      lang={lang}
-      busy={busy}
-      onPatchStage={onPatchStage}
-      onFinish={c.handleFinishClick}
-    />
-  );
+  const flow = { stages: allStages, todayIso, wallsCarrySlab };
+  const progress = <StageProgressBlock {...own} busy={busy} onFinish={c.handleFinishClick} />;
   return (
     <div class={css.stageDetailBody}>
       <StageIntro hold={c.template?.hold === true} stage={stage} role={role} lang={lang} />
@@ -294,20 +293,21 @@ export function SiteStageDetail({
               onPatchStage((p) => ({ ...p, checksDone: toggleTick(p.checksDone, checkId) }));
             }}
           />
-          <StagePartsLine stage={stage} project={project} lang={lang} onOpenTab={onOpenTab} />
-          <PourRecords {...own} />
+          <StagePartsLine {...{ stage, project, lang, onOpenTab }} rows={stageMembers} />
+          <PourRecords {...own} draftKey={draftKey} />
           <StageTestRecordBlock key={stage.id} {...own} role={role} />
           <StageEngineerField {...own} c={c} />
-          <StageActionControls
-            {...own}
-            c={c}
-            busy={busy}
-            allStages={allStages}
-            onOpenStage={onOpenStage}
-            role={role}
-          />
+          <StageActionControls {...own} {...{ c, busy, flow, draftKey, onOpenStage, role }} />
         </div>
         <div class={page.stack}>
+          {project?.site && (
+            <StageProof
+              {...own}
+              {...{ busy, flow, dates }}
+              projectName={project.name}
+              site={project.site}
+            />
+          )}
           {(stage.status === 'in-progress' || stage.status === 'blocked') && progress}
           <StageMembersProgressBlock
             project={project}
@@ -318,22 +318,7 @@ export function SiteStageDetail({
             onUpdateProject={onUpdateProject}
             onOpenDrawingAt={onOpenDrawingAt}
           />
-          {/* The wait before props come out is a safety value, so it is never folded away. */}
-          <details class={page.more} open={stage.templateId === 'prop-removal' || undefined}>
-            <summary>{pg.more[lang]}</summary>
-            <div class={page.moreBody}>
-              {stage.status === 'done' && progress}
-              <TimingBlock stage={stage} c={c} busy={busy} lang={lang} />
-              <StageNoteField {...own} c={c} />
-              <StageLinkedRecords
-                stageId={stage.id}
-                materials={materials}
-                expenses={expenses}
-                lang={lang}
-                onOpenTab={onOpenTab}
-              />
-            </div>
-          </details>
+          <MoreDetails {...{ own, c, busy, progress, materials, expenses, onOpenTab }} />
         </div>
       </div>
     </div>

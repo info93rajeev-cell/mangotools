@@ -55,7 +55,9 @@ function validateStageActualDates(
 function stageActuals(stage: SiteStage, startDate: string) {
   const actual: { startDay?: number; finishDay?: number } = {};
   if (stage.actualStart) actual.startDay = calendarDaysBetween(startDate, stage.actualStart);
-  if (stage.actualFinish) actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
+  // A pour that was opened again keeps its date, but the work is not finished.
+  if (stage.status === 'done' && stage.actualFinish)
+    actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
   return actual;
 }
 
@@ -246,11 +248,4 @@ export async function runHomePlan(
   } catch {
     return homePlanFailure(lang);
   }
-}
-
-export function activeSiteStage(stages: SiteStage[]): SiteStage | undefined {
-  return (
-    stages.find((stage) => stage.status === 'in-progress' || stage.status === 'blocked') ??
-    stages.find((stage) => stage.status !== 'done')
-  );
 }

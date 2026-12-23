@@ -17,7 +17,7 @@ async function newHouse(page: Page) {
   await next.click();
   await page.locator('#cp-wizard-budget').fill('10,00,000');
   await next.click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
   await expect(page.locator('[data-today-step="start"]')).toHaveAttribute('data-state', 'next');
 }
 

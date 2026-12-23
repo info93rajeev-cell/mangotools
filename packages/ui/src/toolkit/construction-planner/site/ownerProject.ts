@@ -3,6 +3,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   createEmptySite,
   type SiteManagement,
+  type SiteRole,
   type SiteStage,
 } from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from '../constructionPlannerStrings.ts';
@@ -26,7 +27,10 @@ function stageHasRecords(stage: SiteStage, site: SiteManagement): boolean {
     stage.durationDays !== undefined ||
     stage.waitDays !== undefined ||
     stage.holdPointConfirmedBy ||
-    stage.note
+    stage.note ||
+    stage.photos?.length ||
+    stage.overrides?.length ||
+    stage.cubeResults
   ) {
     return true;
   }
@@ -89,6 +93,28 @@ function overviewFloorsLabel(storeys: number): string {
   return storeyCode(storeys);
 }
 
+/** Storeys in the words of the project form: "3 (G + 3)" is 4. Null when nothing is chosen. */
+export function storeysFromOverview(floors: string | undefined): number | null {
+  const text = floors?.trim() ?? '';
+  if (/^G(\s*\(|$)/.test(text)) return 1;
+  const above = /G\s*\+\s*(\d{1,2})/.exec(text);
+  return above ? Number(above[1]) + 1 : null;
+}
+
+/** Floors changed in the project form also change the site plan and its stages. */
+export function withFloors(
+  project: ConstructionProject,
+  floors: string,
+  lang: SiteLanguage,
+): ConstructionProject {
+  const next = { ...project, overview: { ...projectOverview(project), floors } };
+  const storeys = storeysFromOverview(floors);
+  const { site } = project;
+  if (!site?.plan || !storeys || storeys === site.plan.storeys) return next;
+  const stages = syncStagesForStoreys(site, storeys, lang);
+  return { ...next, site: { ...site, plan: { ...site.plan, storeys }, stages } };
+}
+
 export async function installOwnerSiteProject(
   session: PlannerSession,
   input: OwnerWizardResult,
@@ -129,6 +155,8 @@ export async function attachOwnerSitePlan(
   session: PlannerSession,
   input: OwnerWizardResult,
   lang: SiteLanguage = 'en',
+  /** The view the person is in. A new site must not turn an engineer into an owner. */
+  role: SiteRole = 'owner',
 ): Promise<void> {
   await session.flush();
   const current = session.project;
@@ -148,7 +176,7 @@ export async function attachOwnerSitePlan(
   ) {
     throw new Error(t.drawingBundleTooLarge);
   }
-  const baseSite = current.site ?? createEmptySite('owner');
+  const baseSite = current.site ?? createEmptySite(role);
   const nextStages = baseSite.stages.length
     ? syncStagesForStoreys(baseSite, input.plan.storeys, lang)
     : createSiteStages(input.plan.storeys);
@@ -157,6 +185,7 @@ export async function attachOwnerSitePlan(
       ...project,
       name: input.projectName || project.name,
       drawings: [...project.drawings, ...references],
+      overview: { ...projectOverview(project), floors: overviewFloorsLabel(input.plan.storeys) },
       site: {
         ...baseSite,
         role: project.site?.role ?? baseSite.role,

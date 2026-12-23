@@ -24,6 +24,7 @@ import {
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
+import { OwnerNoModel } from './OwnerNoModel.tsx';
 import { RoomWork } from './RoomWork.tsx';
 import { buildWorkSlipData } from './workSlip.ts';
 
@@ -34,6 +35,8 @@ export interface ModelProgressViewProps {
   busy: boolean;
   onUpdateProject: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawings: () => void;
+  onOpenWork?: () => void;
+  onOpenSample?: () => void;
 }
 
 function ModelContentGrid(props: {
@@ -330,6 +333,15 @@ function ModelActiveBody(props: ActiveBodyProps) {
   );
 }
 
+function NoModel(props: ModelProgressViewProps) {
+  const { lang, role, onOpenWork, onOpenSample, onOpenDrawings } = props;
+  return role === 'owner' && onOpenWork && onOpenSample ? (
+    <OwnerNoModel {...{ lang, onOpenWork, onOpenSample, onOpenDrawings }} />
+  ) : (
+    <ModelEmptyState lang={lang} onOpenDrawings={onOpenDrawings} />
+  );
+}
+
 export function ModelProgressView(props: ModelProgressViewProps) {
   const { project, lang, role, busy, onUpdateProject } = props;
   const s = useModelViewState();
@@ -369,7 +381,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
           onUpdateProject={onUpdateProject}
         />
       ) : (
-        <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />
+        <NoModel {...props} />
       )}
       <RoomWork
         lang={lang}

@@ -1,4 +1,5 @@
 import type { SiteStage } from '@mangotools/runtime';
+import { isPour } from './pourChecks.ts';
 import { addCalendarDays, formatSiteDate } from './siteFormat.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -134,8 +135,19 @@ export function stageDateText(isoDate: string, lang: SiteLanguage): string {
   return formatSiteDate(isoDate, lang);
 }
 
-/** The stage to work on after this one: something already running first, then the next in order. */
-export function nextOpenStage(stages: SiteStage[], currentId: string): SiteStage | undefined {
-  const others = stages.filter((stage) => stage.id !== currentId && stage.status !== 'done');
-  return others.find((stage) => stage.status !== 'not-started') ?? others[0];
+/** A finished pour that was opened again. Its date is kept, because props and curing depend on it. */
+export const isReopenedPour = (stage: SiteStage): boolean =>
+  stage.status !== 'done' && isPour(stage) && Boolean(stage.actualFinish);
+
+export function reopenStage(stage: SiteStageRecord): SiteStageRecord {
+  const { actualFinish, ...rest } = stage;
+  const kept = isPour(stage) && actualFinish ? { actualFinish } : {};
+  return { ...rest, ...kept, status: 'in-progress' };
+}
+
+/** Takes back a start by mistake. Ticks, notes and photos stay; only the start itself goes. */
+export function undoStageStart(stage: SiteStageRecord): SiteStageRecord {
+  if (stage.status === 'done' || isReopenedPour(stage)) return stage;
+  const { actualStart: _, ...rest } = stage;
+  return { ...rest, status: 'not-started', progressPercent: 0 };
 }

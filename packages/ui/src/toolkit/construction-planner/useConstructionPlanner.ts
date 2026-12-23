@@ -13,28 +13,38 @@ import {
   projectRecentWork,
   projectSheets,
 } from './projectModel.ts';
-import { attachOwnerSitePlan, installOwnerSiteProject } from './site/ownerProject.ts';
+import { attachOwnerSitePlan, installOwnerSiteProject, withFloors } from './site/ownerProject.ts';
 import type { OwnerWizardResult } from './site/useOwnerWizard.ts';
 import type { ProjectOverviewState, SheetMetadata, WorkspaceTab } from './types.ts';
 import { useDrawingAvailability } from './useDrawingAvailability.ts';
 import { type PrintTarget, usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
+/** A project without site records was started by an engineer; an owner's has them from the start. */
+const DEFAULT_ROLE: SiteRole = 'engineer';
+
+type Controls = ReturnType<typeof usePlannerControls>;
+
+/** A project opens on its first tab. Only a reload of the page keeps the tab that was open. */
 function useSyncProjectTab(
   project: ReturnType<typeof usePlannerStorage>['project'],
-  setWizardOpen: (open: boolean) => void,
-  setActiveTab: (tab: WorkspaceTab) => void,
+  { setWizardOpen, resetTab, restoreTab }: Controls,
 ) {
-  const lastProjectId = useRef<string | null>(null);
+  const lastProjectId = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const id = project?.id ?? null;
+    const id = project?.id;
     if (id === lastProjectId.current) return;
+    const firstLoad = lastProjectId.current === undefined;
     lastProjectId.current = id;
-    if (!project) return;
+    if (!project || !id) return resetTab('setup', '');
     setWizardOpen(false);
-    setActiveTab(project.site?.role === 'owner' ? 'today' : 'setup');
-  }, [project, setActiveTab, setWizardOpen]);
+    if (firstLoad && restoreTab(id)) return;
+    resetTab(firstTab(project.site?.role), id);
+  }, [project]);
 }
+
+const firstTab = (role: SiteRole | undefined): WorkspaceTab =>
+  role === 'owner' ? 'today' : 'setup';
 
 function createSitePlannerHandlers(
   storage: ReturnType<typeof usePlannerStorage>,
@@ -44,6 +54,14 @@ function createSitePlannerHandlers(
   return {
     setOverviewField: (key: keyof ProjectOverviewState, value: string) => {
       if (!storage.project) return storage.setError(t.createFirst);
+      if (key === 'floors') {
+        const { project } = storage;
+        // Tried here first, so floors that still hold records are refused before anything changes.
+        return void runAction(async () => {
+          withFloors(project, value, controls.siteLang);
+          await storage.updateProject((p) => withFloors(p, value, controls.siteLang));
+        });
+      }
       void runAction(() =>
         storage.updateProject((p) =>
           key === 'projectName'
@@ -56,12 +74,13 @@ function createSitePlannerHandlers(
       controls.setIsProjectChanging(true);
       try {
         if (storage.project && controls.wizardMode === 'edit') {
-          await attachOwnerSitePlan(storage.session, result, controls.siteLang);
+          const role = storage.project.site?.role ?? DEFAULT_ROLE;
+          await attachOwnerSitePlan(storage.session, result, controls.siteLang, role);
         } else {
           await installOwnerSiteProject(storage.session, result, storage.refresh);
         }
         controls.setWizardOpen(false);
-        controls.setActiveTab('today');
+        controls.resetTab('today');
       } finally {
         controls.setIsProjectChanging(false);
       }
@@ -73,7 +92,7 @@ function createSitePlannerHandlers(
           ...p,
           site: p.site ? { ...p.site, role: nextRole } : createEmptySite(nextRole),
         }));
-        controls.setActiveTab(nextRole === 'owner' ? 'today' : 'setup');
+        controls.resetTab(firstTab(nextRole));
       });
     },
     updateSite: async (updater: (site: SiteManagement) => SiteManagement) => {
@@ -81,7 +100,7 @@ function createSitePlannerHandlers(
       await runAction(() =>
         storage.updateProject((p) => ({
           ...p,
-          site: updater(p.site ?? createEmptySite('owner')),
+          site: updater(p.site ?? createEmptySite(DEFAULT_ROLE)),
         })),
       );
     },
@@ -93,7 +112,7 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
   const storage = usePlannerStorage();
   const attached = useDrawingAvailability(storage.project, storage.store);
   const sheets = projectSheets(storage.project, attached);
-  useSyncProjectTab(storage.project, controls.setWizardOpen, controls.setActiveTab);
+  useSyncProjectTab(storage.project, controls);
 
   const runAction = async (action: () => Promise<unknown>) => {
     try {
@@ -114,7 +133,7 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     ...storage,
     ...controls,
     ...createSitePlannerHandlers(storage, controls, runAction),
-    siteRole: storage.project?.site?.role ?? ('engineer' as SiteRole),
+    siteRole: storage.project?.site?.role ?? DEFAULT_ROLE,
     overview: { ...projectOverview(storage.project), projectName: storage.project?.name ?? '' },
     sheets,
     metrics: {
@@ -123,7 +142,9 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     },
     recentWork: projectRecentWork(storage.project),
     uploadSheet: sheets.find((sheet) => sheet.id === controls.uploadTarget),
-    loadSample: () => changeProject(storage.loadSample),
+    loadSample: (role?: SiteRole) => changeProject(() => storage.loadSample(role)),
+    resetSample: () => changeProject(storage.resetSample),
+    deleteProject: (id: string) => changeProject(() => storage.deleteProject(id)),
     createProject: () => changeProject(storage.newProject),
     selectProject: (id: string) => changeProject(() => storage.openProject(id)),
     exportProjectFile: async (include: boolean) => {

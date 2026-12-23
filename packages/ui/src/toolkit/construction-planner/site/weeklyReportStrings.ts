@@ -1,4 +1,4 @@
-import type { BiText } from './siteStrings.ts';
+import type { BiText, SiteLanguage } from './siteStrings.ts';
 
 export const weeklyReportStrings = {
   openBtn: { hi: 'हफ़्ते की रिपोर्ट', en: 'Weekly report' },
@@ -12,6 +12,11 @@ export const weeklyReportStrings = {
   workDone: { hi: 'पूरा हुआ काम', en: 'Work done' },
   workRunning: { hi: 'चालू काम', en: 'Work running' },
   lateWork: { hi: 'देरी से चल रहा काम', en: 'Late work' },
+  heldUpBy: { hi: 'रुका काम', en: 'Held up by' },
+  houseLateFmt: (days: number, lang: SiteLanguage) =>
+    lang === 'hi'
+      ? `घर अभी तय समय से ${days} दिन पीछे है।`
+      : `The house is ${days} ${days === 1 ? 'day' : 'days'} behind plan.`,
   workerDays: { hi: 'मज़दूर दिन', en: 'Worker days' },
   materialsReceived: { hi: 'आया हुआ सामान', en: 'Material received' },
   moneyPaid: { hi: 'इस हफ़्ते दिया पैसा', en: 'Paid this week' },
@@ -37,10 +42,12 @@ export const weeklyReportStrings = {
     en: 'Could not share. You can use Print instead.',
   },
   localNote: {
-    hi: 'यह रिपोर्ट आपके फ़ोन पर ही बनती है — कहीं अपलोड नहीं होती।',
-    en: 'This report is built locally on your device — nothing is uploaded.',
+    hi: 'यह रिपोर्ट आपके फ़ोन पर ही बनती है। कहीं अपलोड नहीं होती।',
+    en: 'This report is built locally on your device. Nothing is uploaded.',
   },
   none: { hi: 'कोई नहीं', en: 'None' },
   emptyLate: { hi: 'कोई देरी नहीं।', en: 'Nothing late.' },
   emptyPlan: { hi: 'अगले हफ़्ते का काम तय नहीं है।', en: 'No work planned for next week yet.' },
-} as const satisfies Readonly<Record<string, BiText>>;
+} as const satisfies Readonly<
+  Record<string, BiText | ((days: number, lang: SiteLanguage) => string)>
+>;

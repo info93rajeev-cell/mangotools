@@ -13,9 +13,10 @@ import {
   installOwnerSiteProject,
   syncStagesForStoreys,
 } from './ownerProject.ts';
-import { activeSiteStage, runSiteLedger, runSiteSchedule } from './siteEngineAdapter.ts';
+import { runSiteLedger, runSiteSchedule } from './siteEngineAdapter.ts';
 import { addCalendarDays, calendarDaysBetween, formatInr, formatSiteDate } from './siteFormat.ts';
 import { createSiteStages, storeyLabel } from './stageBuilder.ts';
+import { activeSiteStage } from './stageOrder.ts';
 import { STAGE_PHASES, STAGE_TEMPLATES } from './stageStrings.ts';
 
 function realEstimateWorkerHost(): runtime.WorkerHost {

@@ -27,6 +27,12 @@ export class PlannerSession {
     this.committed = this.project = project;
     this.listener(project, 'saved', '');
   }
+  /** Nothing is open any more, for example after the last project was deleted. */
+  close() {
+    this.failure = null;
+    this.committed = this.project = null;
+    this.listener(null, 'saved', '');
+  }
   async install(
     project: ConstructionProject,
     drawings = new Map<string, ArrayBuffer>(),
@@ -41,9 +47,9 @@ export class PlannerSession {
     const generation = ++this.generation;
     const previous = this.project;
     this.project = change(previous);
+    // Photos live in the model and in the site records, so a full disk can hit either.
     const modelEdit =
-      previous.buildModel !== this.project.buildModel ||
-      previous.site?.materials !== this.project.site?.materials;
+      previous.buildModel !== this.project.buildModel || previous.site !== this.project.site;
     this.listener(this.project, 'saving', '');
     const operation = this.queue.then(async () => {
       if (this.failure) throw this.failure;

@@ -124,9 +124,12 @@ export function SiteLabourView({
   project,
   lang,
   busy,
+  firstDay,
   onUpdateSite,
   onOpenBackup,
 }: {
+  /** The day to open, when a forgotten day was chosen on the Today page. */
+  firstDay?: string | null | undefined;
   project: ConstructionProject;
   lang: SiteLanguage;
   busy: boolean;
@@ -135,7 +138,7 @@ export function SiteLabourView({
 }) {
   const site = project.site ?? createEmptySite('owner');
   const [subTab, setSubTab] = useState<LabourSubTab>('attendance');
-  const [selectedDate, setSelectedDate] = useState(localTodayIso);
+  const [selectedDate, setSelectedDate] = useState(() => firstDay ?? localTodayIso());
   const [editingWorker, setEditingWorker] = useState<SiteWorker | 'new' | null>(null);
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 

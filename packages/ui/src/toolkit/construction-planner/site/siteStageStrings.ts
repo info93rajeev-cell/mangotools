@@ -100,10 +100,6 @@ export const siteStageStrings = {
     hi: 'इंजीनियर का पूरा नाम और साफ़ कारण लिखें।',
     en: 'Enter the engineer’s full name and a clear reason.',
   },
-  overrideCubeLow: {
-    hi: 'यह ताकत बहुत कम है। M20 कंक्रीट की 70% ताकत (14 N/mm²) से पहले बल्ली खोलना यहाँ दर्ज नहीं होगा।',
-    en: 'This strength is too low. Early removal is not recorded below 70% of M20 concrete (14 N/mm²).',
-  },
   fixDate: { hi: 'ढलाई की तारीख़ सुधारें', en: 'Correct the pour date' },
   fixDateHint: {
     hi: 'बल्ली और तराई के दिन इसी तारीख़ से गिने जाते हैं, इसलिए बदलाव नाम और कारण के साथ दर्ज होगा।',
@@ -150,6 +146,6 @@ export const siteStageStrings = {
   linkedExpensesSub: { hi: 'खर्च की एंट्री', en: 'Expenses' },
   openMoneyLink: { hi: 'पैसा देखें', en: 'View money' },
   criticalTag: { hi: 'मुख्य पथ', en: 'Critical' },
-  holdTag: { hi: 'इंजीनियर जाँच ज़रूरी', en: 'Engineer hold' },
+  holdTag: { hi: 'इंजीनियर जाँच ज़रूरी', en: 'Engineer check needed' },
   waitBadgePrefix: { hi: 'प्रतीक्षा', en: 'Wait' },
 } as const;

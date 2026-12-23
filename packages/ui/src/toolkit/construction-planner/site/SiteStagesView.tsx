@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { Icon } from '../../../primitives/Icon.tsx';
 import { type MemberProgressResult, runMemberProgress } from '../memberProgressAdapter.ts';
 import type { WorkspaceTab } from '../types.ts';
 import page from './ownerPage.module.css';
@@ -10,7 +11,7 @@ import { pageStrings as pg } from './ownerPageStrings.ts';
 import { PageHead } from './SitePage.tsx';
 import { StageRowCard } from './SiteStageRowCard.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
-import { activeSiteStage, type EngineResponse, runSiteSchedule } from './siteEngineAdapter.ts';
+import { type EngineResponse, runSiteSchedule } from './siteEngineAdapter.ts';
 import type { SiteScheduleItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
@@ -18,7 +19,16 @@ import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { updateOneStage } from './stageActions.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
-import { STAGE_PHASES, type StagePhaseMeta, stageTemplateById } from './stageStrings.ts';
+import flowCss from './stageFlow.module.css';
+import { stageFlowStrings as fl, stageDraftKey } from './stageFlowStrings.ts';
+import { activeSiteStage, floorGroups, inPhaseOrder } from './stageOrder.ts';
+import {
+  floorLabel,
+  STAGE_PHASES,
+  type StagePhaseMeta,
+  stageTemplateById,
+} from './stageStrings.ts';
+import { hasFormDraft } from './useFormDraft.ts';
 
 interface SiteStagesViewProps {
   project: ConstructionProject;
@@ -98,82 +108,63 @@ function PhasePicker({
   );
 }
 
+type RowFor = (stage: SiteStageRecord) => ComponentChildren;
+
+/** One heading for each floor. A phase that has no floors, such as the foundation, has none. */
+function FloorGroups({
+  stages,
+  row,
+  lang,
+}: {
+  stages: SiteStageRecord[];
+  row: RowFor;
+  lang: SiteLanguage;
+}) {
+  const groups = floorGroups(stages);
+  if (groups.length === 1 && groups[0]?.floor === undefined)
+    return <div class={page.rows}>{stages.map(row)}</div>;
+  return (
+    <>
+      {groups.map(({ floor, stages: own }) => (
+        <div key={floor ?? 'house'} class={`${page.rows} ${flowCss.floorRows}`}>
+          <h3 class={flowCss.floorHead}>
+            {floor === undefined ? fl.wholeHouse[lang] : floorLabel(floor, lang)}
+          </h3>
+          {own.map(row)}
+        </div>
+      ))}
+    </>
+  );
+}
+
 function PhaseStagesGroup({
   phase,
-  project,
-  memberProgress,
   stages,
-  allStages,
-  schedById,
-  startDate,
-  todayIso,
-  storeys,
-  site,
   expandedId,
   lang,
-  busy,
-  onToggleId,
-  onUpdateSite,
-  onUpdateProject,
-  onOpenTab,
-  onOpenDrawingAt,
+  row,
 }: {
   phase: StagePhaseMeta;
-  project: ConstructionProject;
-  memberProgress: MemberProgressResult;
   stages: SiteStageRecord[];
-  allStages: SiteStageRecord[];
-  schedById: Map<string, SiteScheduleItem>;
-  startDate: string;
-  todayIso: string;
-  storeys: number;
-  site: SiteManagement;
   expandedId: string;
   lang: SiteLanguage;
-  busy: boolean;
-  onToggleId: (id: string) => void;
-  onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
-  onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
-  onOpenTab: (tab: WorkspaceTab) => void;
-  onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
+  row: RowFor;
 }) {
   if (stages.length === 0) return null;
   const fold = finishedBefore(stages);
-  const row = (stage: SiteStageRecord) => (
-    <StageRowCard
-      key={stage.id}
-      stage={stage}
-      project={project}
-      memberProgress={memberProgress}
-      sched={schedById.get(stage.id)}
-      startDate={startDate}
-      todayIso={todayIso}
-      expanded={expandedId === stage.id}
-      allStages={allStages}
-      storeys={storeys}
-      site={site}
-      lang={lang}
-      busy={busy}
-      onToggleExpand={() => onToggleId(stage.id)}
-      onPatchStage={(updater) =>
-        void onUpdateSite((prevSite) => ({
-          ...prevSite,
-          stages: updateOneStage(prevSite.stages as SiteStageRecord[], stage.id, updater),
-        }))
-      }
-      onUpdateProject={onUpdateProject}
-      onOpenTab={onOpenTab}
-      onOpenDrawingAt={onOpenDrawingAt}
-      onOpenStage={(id) => {
-        if (expandedId !== id) onToggleId(id);
-        requestAnimationFrame(() =>
-          document.querySelector(`[data-stage-id="${id}"]`)?.scrollIntoView({ block: 'start' }),
-        );
-      }}
-    />
+  const hasShield = stages.some(
+    (stage) => stage.status !== 'done' && stageTemplateById(stage.templateId)?.hold,
   );
   return (
     <section class={page.stack} aria-label={phase[lang]}>
+      {hasShield && (
+        <p class={flowCss.legend}>
+          <span class={flowCss.shield}>
+            <Icon name="shield-check" />
+          </span>
+          {fl.shieldLegend[lang]}
+        </p>
+      )}
       <FinishedFold
         count={fold}
         open={stages.slice(0, fold).some((x) => x.id === expandedId)}
@@ -181,8 +172,14 @@ function PhaseStagesGroup({
       >
         {stages.slice(0, fold).map(row)}
       </FinishedFold>
-      <div class={page.rows}>{stages.slice(fold).map(row)}</div>
+      <FloorGroups stages={stages.slice(fold)} row={row} lang={lang} />
     </section>
+  );
+}
+
+function scrollToStage(id: string) {
+  requestAnimationFrame(() =>
+    document.querySelector(`[data-stage-id="${id}"]`)?.scrollIntoView({ block: 'start' }),
   );
 }
 
@@ -193,10 +190,17 @@ function useSiteStagesState(project: ConstructionProject, todayIso: string, lang
     available: false,
     uncalculatedMemberIds: [],
   });
-  const activeStage = activeSiteStage(site?.stages ?? []);
-  const [expandedId, setExpandedId] = useState<string>(activeStage?.id ?? '');
+  const activeStage = activeSiteStage(site?.stages ?? [], {
+    todayIso,
+    wallsCarrySlab: project.buildModel?.wallsCarrySlab,
+  });
+  // A stage with an unfinished answer in it is opened again after a look at another tab.
+  const firstOpen =
+    site?.stages.find((stage) => hasFormDraft(`stop:${stageDraftKey(project.id, stage.id)}`)) ??
+    activeStage;
+  const [expandedId, setExpandedId] = useState<string>(firstOpen?.id ?? '');
   const [phase, setPhase] = useState<StagePhaseMeta['id'] | null>(
-    activeStage ? phaseOf(activeStage as SiteStageRecord) : null,
+    firstOpen ? phaseOf(firstOpen as SiteStageRecord) : null,
   );
 
   useEffect(() => {
@@ -228,7 +232,7 @@ function useSiteStagesState(project: ConstructionProject, todayIso: string, lang
     };
   }, [site, todayIso, lang]);
 
-  return { scheduleRes, memberProgress, expandedId, setExpandedId, phase, setPhase };
+  return { scheduleRes, memberProgress, expandedId, setExpandedId, phase, setPhase, activeStage };
 }
 
 export function SiteStagesView({
@@ -267,6 +271,35 @@ export function SiteStagesView({
 
   const phaseId = state.phase ?? phaseOf(stages.find((stage) => stage.id === state.expandedId));
   const phase = STAGE_PHASES.find((item) => item.id === phaseId) ?? STAGE_PHASES[0];
+  const toggle = (id: string) => {
+    state.setPhase(phaseOf(stages.find((stage) => stage.id === id)));
+    state.setExpandedId((prev) => (prev === id ? '' : id));
+  };
+  const row: RowFor = (stage) => (
+    <StageRowCard
+      key={stage.id}
+      stage={stage}
+      sched={schedById.get(stage.id)}
+      startDate={site.plan?.startDate ?? todayIso}
+      expanded={state.expandedId === stage.id}
+      isCurrent={state.activeStage?.id === stage.id}
+      allStages={stages}
+      storeys={site.plan?.storeys ?? 1}
+      memberProgress={state.memberProgress}
+      {...{ project, todayIso, site, lang, busy, onUpdateProject, onOpenTab, onOpenDrawingAt }}
+      onToggleExpand={() => toggle(stage.id)}
+      onPatchStage={(updater) =>
+        void onUpdateSite((prevSite) => ({
+          ...prevSite,
+          stages: updateOneStage(prevSite.stages as SiteStageRecord[], stage.id, updater),
+        }))
+      }
+      onOpenStage={(id) => {
+        if (state.expandedId !== id) toggle(id);
+        scrollToStage(id);
+      }}
+    />
+  );
 
   return (
     <div class={`${page.page} no-print`}>
@@ -295,26 +328,13 @@ export function SiteStagesView({
       <PhasePicker stages={stages} active={phaseId} lang={lang} onPick={state.setPhase} />
       <PhaseStagesGroup
         phase={phase}
-        project={project}
-        memberProgress={state.memberProgress}
-        stages={stages.filter((stItem) => phaseOf(stItem) === phase.id)}
-        allStages={stages}
-        schedById={schedById}
-        startDate={site.plan?.startDate ?? todayIso}
-        todayIso={todayIso}
-        storeys={site.plan?.storeys ?? 1}
-        site={site}
+        stages={inPhaseOrder(
+          stages.filter((item) => phaseOf(item) === phase.id),
+          (id) => schedById.get(id)?.forecastStart,
+        )}
         expandedId={state.expandedId}
         lang={lang}
-        busy={busy}
-        onToggleId={(id) => {
-          state.setPhase(phaseOf(stages.find((stage) => stage.id === id)));
-          state.setExpandedId((prev) => (prev === id ? '' : id));
-        }}
-        onUpdateSite={onUpdateSite}
-        onUpdateProject={onUpdateProject}
-        onOpenTab={onOpenTab}
-        onOpenDrawingAt={onOpenDrawingAt}
+        row={row}
       />
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>

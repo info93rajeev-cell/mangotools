@@ -49,6 +49,7 @@ function openWork(stage: SiteStageRecord, { stages, lang, role }: Site): StageSt
     skipped: open.map((s) => s.id),
     names: open.map((s) => stageFullName(s, lang, role)),
     needsCube: false,
+    first: open,
   };
 }
 
@@ -60,6 +61,7 @@ function openLeakTests(stage: SiteStageRecord, { model, lang }: Site): StageStop
     skipped: pipes.map((part) => part.id),
     names: pipes.map((part) => partTitle(part, model?.rooms ?? [], lang)),
     needsCube: false,
+    first: [],
   };
 }
 
@@ -68,7 +70,13 @@ export function finishStop(stage: SiteStageRecord, site: Site): StageStop | null
   const reading = stage.testRecord?.insulation;
   if (reading !== undefined && Number(reading) < MIN_INSULATION)
     // Nobody can sign for wiring that leaks current. It is repaired and tested again.
-    return { text: tt.insulationLow[site.lang], skipped: [], names: [], needsCube: false };
+    return {
+      text: tt.insulationLow[site.lang],
+      skipped: [],
+      names: [],
+      needsCube: false,
+      first: [],
+    };
   const stop = openWork(stage, site) ?? openLeakTests(stage, site);
   return stop && answered(stage, stop.skipped) ? null : stop;
 }

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useBackLayer } from './useBackLayer.ts';
 
 const FOCUSABLE =
   'button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],textarea:not(:disabled)';
@@ -30,6 +31,7 @@ export function usePlannerDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  useBackLayer(open, onClose);
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
     const dialog = ref.current;

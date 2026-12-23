@@ -1,11 +1,13 @@
 import type { HomePlanInput } from '@mangotools/runtime';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { DrawingEntry } from '../drawingBatch.ts';
 import { emptyDrawingRow, selectedDrawingRows } from '../drawingUploadRows.ts';
-import { type AreaUnit, toSqFtString } from './areaConverter.ts';
-import { plainNumber } from './moneyInput.ts';
+import { spokenAmount } from './amountWords.ts';
+import { type AreaUnit, convertArea, toSqFtString } from './areaConverter.ts';
 import { localTodayIso, parseCalendarDate } from './siteFormat.ts';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { oddNumberQuestion } from './wizardChecks.ts';
+import { wizardStrings as wz } from './wizardStrings.ts';
 
 export interface OwnerWizardResult {
   projectName: string;
@@ -63,8 +65,8 @@ function validateStep(
     return pickText(s.step2Error, lang);
   if (step === 4 && !parseCalendarDate(state.startDate)) return pickText(s.step4Error, lang);
   if (step === 5 && state.budget.trim()) {
-    const val = plainNumber(state.budget);
-    if (!MONEY_RE.test(val) || Number(val) <= 0) return pickText(s.step5Error, lang);
+    const val = spokenAmount(state.budget);
+    if (!MONEY_RE.test(val) || Number(val) <= 0) return wz.budgetError[lang];
   }
   return '';
 }
@@ -77,7 +79,7 @@ function buildPlan(state: {
   budget?: string;
 }): HomePlanInput {
   const sqFt = toSqFtString(state.areaInput, state.areaUnit) ?? '1000';
-  const budget = plainNumber(state.budget ?? '');
+  const budget = spokenAmount(state.budget ?? '');
   return {
     builtUpAreaSqFtPerFloor: sqFt,
     storeys: state.storeys,
@@ -101,21 +103,57 @@ async function toDrawingEntries(files: File[]): Promise<DrawingEntry[]> {
     }));
 }
 
+/** Changing the unit there and back gives the typed number again, so nothing is lost to rounding. */
+function useAreaInput(first: string) {
+  const [areaInput, setText] = useState(first);
+  const [areaUnit, setUnit] = useState<AreaUnit>('sqft');
+  const typed = useRef<{ value: string; unit: AreaUnit }>({ value: first, unit: 'sqft' });
+  return {
+    areaInput,
+    areaUnit,
+    setAreaInput: (value: string) => {
+      typed.current = { value, unit: areaUnit };
+      setText(value);
+    },
+    changeUnit: (unit: AreaUnit) => {
+      setText(convertArea(typed.current.value, typed.current.unit, unit));
+      setUnit(unit);
+    },
+  };
+}
+
+function useWizardDrawings(setError: (text: string) => void) {
+  const [drawings, setDrawings] = useState<DrawingEntry[]>([]);
+  const selectFiles = async (files: File[]) => {
+    setError('');
+    if (!files.length) return setDrawings([]);
+    try {
+      setDrawings(await toDrawingEntries(files));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+  return { drawings, selectFiles };
+}
+
 export function useOwnerWizardState(
   lang: SiteLanguage,
   initialName: string,
   onComplete: (result: OwnerWizardResult) => Promise<void>,
   initialPlan?: HomePlanInput,
+  initialStoreys = 2,
 ) {
   const [step, setStep] = useState(1);
   const [projectName, setProjectName] = useState(initialName);
-  const [areaInput, setAreaInput] = useState(initialPlan?.builtUpAreaSqFtPerFloor ?? '1000');
-  const [areaUnit, setAreaUnit] = useState<AreaUnit>('sqft');
-  const [storeys, setStoreys] = useState(initialPlan?.storeys ?? 2);
+  const { areaInput, setAreaInput, areaUnit, changeUnit } = useAreaInput(
+    initialPlan?.builtUpAreaSqFtPerFloor ?? '1000',
+  );
+  const [storeys, setStoreys] = useState(initialPlan?.storeys ?? initialStoreys);
+  const [question, setQuestion] = useState('');
   const [startDate, setStartDate] = useState(() => initialPlan?.startDate ?? localTodayIso());
   const [budget, setBudget] = useState(initialPlan?.totalBudget ?? '');
-  const [drawings, setDrawings] = useState<DrawingEntry[]>([]);
   const [error, setError] = useState('');
+  const { drawings, selectFiles } = useWizardDrawings(setError);
 
   const submitPlan = async (withBudget: boolean, withDrawings: boolean) => {
     const plan = buildPlan({
@@ -141,18 +179,11 @@ export function useOwnerWizardState(
     const issue = validateStep(step, { projectName, areaInput, areaUnit, startDate, budget }, lang);
     if (issue) return setError(issue);
     setError('');
+    const odd = oddNumberQuestion(step, { areaInput, areaUnit, budget }, lang);
+    if (odd && odd !== question) return setQuestion(odd);
+    setQuestion('');
     if (step < TOTAL_WIZARD_STEPS) setStep(step + 1);
     else void submitPlan(true, true);
-  };
-
-  const selectFiles = async (files: File[]) => {
-    setError('');
-    if (!files.length) return setDrawings([]);
-    try {
-      setDrawings(await toDrawingEntries(files));
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : pickText(s.step2Error, lang));
-    }
   };
 
   return {
@@ -163,7 +194,9 @@ export function useOwnerWizardState(
     areaInput,
     setAreaInput,
     areaUnit,
-    setAreaUnit,
+    changeUnit,
+    question,
+    setQuestion,
     storeys,
     setStoreys,
     startDate,

@@ -29,7 +29,7 @@ export function StageProgressBlock({
   onFinish: () => void;
 }) {
   // The dates of a finished pour change only through the signed correction.
-  const locked = stage.status === 'done' && isPour(stage);
+  const locked = isPour(stage) && Boolean(stage.actualFinish);
   return (
     <div class={css.stageSectionBlock}>
       <span class={css.stageMetaLabel}>{st.progressLabel[lang]}</span>

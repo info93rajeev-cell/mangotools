@@ -58,7 +58,7 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('2500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 const cementLeft = (page: Page) =>

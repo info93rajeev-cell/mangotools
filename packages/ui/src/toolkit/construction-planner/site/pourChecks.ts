@@ -44,7 +44,8 @@ function cubeDue(stage: SiteStage, age: number): 'day7' | 'day28' | null {
 export function pourFollowUp(stages: readonly SiteStage[], todayIso: string): PourFollowUp {
   const out: PourFollowUp = { curing: [], cubes: [] };
   for (const stage of stages) {
-    const cast = stage.status === 'done' && stage.actualFinish;
+    // A pour that was opened again to change its records keeps its date, so it still needs water.
+    const cast = stage.actualFinish;
     if (!cast || cast > todayIso || !POUR_STAGES.includes(stage.templateId)) continue;
     const age = calendarDaysBetween(cast, todayIso);
     if (age < CURING_DAYS.blended) out.curing.push({ stage, day: age + 1 });

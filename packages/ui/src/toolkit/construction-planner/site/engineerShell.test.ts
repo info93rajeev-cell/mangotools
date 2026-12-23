@@ -125,8 +125,8 @@ describe('EV-1 Engineer Shell & Full Sample Project', () => {
     if (!result.available) return;
     expect(result.uncalculatedMemberIds).toEqual([]);
     expect(result.output.overall.count).toBe(124);
-    expect(result.output.overall.done).toBe(38);
-    expect(result.output.overall.remaining).toBe(86);
+    expect(result.output.overall.done).toBe(26);
+    expect(result.output.overall.remaining).toBe(98);
     const footing = result.output.members.find((m) => m.memberId === 'f1-footing-set');
     expect(footing?.done).toBe(12);
     expect(footing?.remaining).toBe(0);

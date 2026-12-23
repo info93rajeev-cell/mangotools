@@ -24,6 +24,8 @@ interface ExportImportModalProps {
   onExportProject: (includeDrawings: boolean) => Promise<string>;
   onExported?: (projectId: string) => void;
   existingProjectIds: string[];
+  /** Reads a saved project, so a backup is always compared with what it would replace. */
+  onReadStored: (projectId: string) => Promise<ConstructionProject | null>;
   lang?: SiteLanguage;
 }
 
@@ -65,7 +67,7 @@ function ConflictView({
   onCancel,
 }: {
   conflict: ImportConflict;
-  /** The open project, when it is the one the file would replace. */
+  /** The saved project that the file would replace, open or not. */
   here: ConstructionProject | null;
   file: ConstructionProject | null;
   lang: SiteLanguage;
@@ -167,8 +169,10 @@ function useExportImportState(
   onProjectImported: (result: ImportProjectResult) => Promise<void>,
   onClose: () => void,
   onExportProject: (includeDrawings: boolean) => Promise<string>,
-  onExported?: (projectId: string) => void,
+  onExported: ((projectId: string) => void) | undefined,
+  onReadStored: ExportImportModalProps['onReadStored'],
 ) {
+  const [here, setHere] = useState<ConstructionProject | null>(null);
   const [includeDrawings, setIncludeDrawings] = useState(true);
   const [conflict, setConflict] = useState<ImportConflict | null>(null);
   const [fileProject, setFileProject] = useState<ConstructionProject | null>(null);
@@ -201,6 +205,7 @@ function useExportImportState(
       if (res.status === 'conflict') {
         const inFile = importProject(text, { existingProjectIds: [] });
         setFileProject(inFile.status === 'success' ? inFile.project : null);
+        setHere(await onReadStored(res.existingProjectId));
         setConflict(res);
       } else {
         await onProjectImported(res);
@@ -236,6 +241,7 @@ function useExportImportState(
     includeDrawings,
     setIncludeDrawings,
     conflict,
+    here,
     fileProject,
     setConflict,
     errorMsg,
@@ -253,6 +259,7 @@ export function ExportImportModal({
   existingProjectIds,
   onExportProject,
   onExported,
+  onReadStored,
   lang = 'hi',
 }: ExportImportModalProps) {
   const state = useExportImportState(
@@ -263,6 +270,7 @@ export function ExportImportModal({
     onClose,
     onExportProject,
     onExported,
+    onReadStored,
   );
   const sizeLabel = useBackupSize(isOpen, state.includeDrawings, project, onExportProject, lang);
   const dialogRef = usePlannerDialog(isOpen, onClose);
@@ -306,7 +314,7 @@ export function ExportImportModal({
         {state.conflict ? (
           <ConflictView
             conflict={state.conflict}
-            here={project?.id === state.conflict.existingProjectId ? project : null}
+            here={state.here}
             file={state.fileProject}
             lang={lang}
             onResolve={state.handleResolve}
