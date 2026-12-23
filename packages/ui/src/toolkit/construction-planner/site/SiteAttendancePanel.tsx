@@ -15,6 +15,7 @@ import {
   updateWorkerOvertime,
   workersVisibleOnDate,
 } from './labourActions.ts';
+import page from './ownerPage.module.css';
 import type { SiteLedgerUnpricedOvertime } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
@@ -97,56 +98,51 @@ function WorkerAttendanceRow({
   ];
 
   return (
-    <article class={css.workerRowCard} data-worker-row={worker.id}>
-      <div class={css.workerRowTop}>
-        <div>
-          <span class={css.stageName}>{worker.name}</span>{' '}
-          {!worker.active && <span class={css.stageFloorPill}>{lb.inactiveTag[lang]}</span>}
-          <p class={css.stageDateLine}>
-            {worker.trade} · {formatInr(shownWage)}/{lang === 'hi' ? 'दिन' : 'day'}
-            {mark?.overtimeHours ? ` · OT ${mark.overtimeHours}h` : ''}
-          </p>
-        </div>
-        <button
-          type="button"
-          class={css.smallLinkBtn}
-          aria-expanded={otOpen}
-          onClick={() => setOtOpen((prev) => !prev)}
-        >
-          {lb.overtimeToggleLink[lang]}
-        </button>
+    <article class={page.worker} data-worker-row={worker.id}>
+      <div>
+        <strong>{worker.name}</strong>{' '}
+        {!worker.active && <span class={css.stageFloorPill}>{lb.inactiveTag[lang]}</span>}
+        <small>
+          {worker.trade} · {formatInr(shownWage)}/{lang === 'hi' ? 'दिन' : 'day'}
+          {mark?.overtimeHours ? ` · OT ${mark.overtimeHours}h` : ''}
+          {' · '}
+          <button
+            type="button"
+            class={page.link}
+            aria-expanded={otOpen}
+            onClick={() => setOtOpen((prev) => !prev)}
+          >
+            {lb.overtimeToggleLink[lang]}
+          </button>
+        </small>
       </div>
-      <fieldset class={css.fieldsetReset}>
+      <fieldset class={page.mark}>
         <legend class="visually-hidden">{worker.name}</legend>
-        <div class={css.statusBtnGroup}>
-          {statuses.map((st) => {
-            const selected = mark?.status === st.id;
-            return (
-              <button
-                key={st.id}
-                type="button"
-                class={css.statusChoiceBtn}
-                aria-pressed={selected}
-                disabled={busy}
-                onClick={() => onSelectStatus(st.id)}
-              >
-                {selected ? `✓ ${st.label}` : st.label}
-              </button>
-            );
-          })}
-        </div>
+        {statuses.map((st) => (
+          <button
+            key={st.id}
+            type="button"
+            aria-pressed={mark?.status === st.id}
+            disabled={busy}
+            onClick={() => onSelectStatus(st.id)}
+          >
+            {st.label}
+          </button>
+        ))}
       </fieldset>
       {otOpen && (
-        <OvertimeInlineEditor
-          worker={worker}
-          mark={mark}
-          lang={lang}
-          busy={busy}
-          onSaveOvertime={(hrs, r) => {
-            onSaveOvertime(hrs, r);
-            setOtOpen(false);
-          }}
-        />
+        <div class={page.wide}>
+          <OvertimeInlineEditor
+            worker={worker}
+            mark={mark}
+            lang={lang}
+            busy={busy}
+            onSaveOvertime={(hrs, r) => {
+              onSaveOvertime(hrs, r);
+              setOtOpen(false);
+            }}
+          />
+        </div>
       )}
     </article>
   );
@@ -164,32 +160,33 @@ function AttendanceDateBar({
   onChangeDate: (next: string) => void;
 }) {
   return (
-    <section class={css.datePickerBar} aria-label={lb.attendanceDateLabel[lang]}>
-      <div class={css.modeCluster}>
-        <Button variant="secondary" onClick={() => onChangeDate(addCalendarDays(selectedDate, -1))}>
-          {lb.prevDayBtn[lang]}
+    <section class={page.dateBar} aria-label={lb.attendanceDateLabel[lang]}>
+      <Button
+        size="sm"
+        icon="chevron-left"
+        aria-label={lb.prevDayBtn[lang]}
+        onClick={() => onChangeDate(addCalendarDays(selectedDate, -1))}
+      />
+      <input
+        aria-label={lb.attendanceDateLabel[lang]}
+        type="date"
+        value={selectedDate}
+        onInput={(e) => {
+          if (e.currentTarget.value) onChangeDate(e.currentTarget.value);
+        }}
+      />
+      <Button
+        size="sm"
+        icon="chevron-right"
+        aria-label={lb.nextDayBtn[lang]}
+        onClick={() => onChangeDate(addCalendarDays(selectedDate, 1))}
+      />
+      {selectedDate !== todayIso && (
+        <Button size="sm" variant="ghost" onClick={() => onChangeDate(todayIso)}>
+          {lb.todayJumpBtn[lang]}
         </Button>
-        <input
-          aria-label={lb.attendanceDateLabel[lang]}
-          type="date"
-          class={css.dateInputCompact}
-          value={selectedDate}
-          onInput={(e) => {
-            if (e.currentTarget.value) onChangeDate(e.currentTarget.value);
-          }}
-        />
-        <Button variant="secondary" onClick={() => onChangeDate(addCalendarDays(selectedDate, 1))}>
-          {lb.nextDayBtn[lang]}
-        </Button>
-        {selectedDate !== todayIso && (
-          <Button variant="ghost" onClick={() => onChangeDate(todayIso)}>
-            {lb.todayJumpBtn[lang]}
-          </Button>
-        )}
-      </div>
-      <p class={css.dateReadableBadge}>
-        <strong>{formatSiteDate(selectedDate, lang)}</strong>
-      </p>
+      )}
+      <strong class={page.push}>{formatSiteDate(selectedDate, lang)}</strong>
     </section>
   );
 }
@@ -218,7 +215,7 @@ export function SiteAttendancePanel({
   const todayIso = localTodayIso();
 
   return (
-    <div class={css.siteShell}>
+    <div class={page.stack}>
       <AttendanceDateBar
         selectedDate={selectedDate}
         todayIso={todayIso}
@@ -234,28 +231,30 @@ export function SiteAttendancePanel({
         </InlineAlert>
       )}
       {workers.length === 0 ? (
-        <section class={css.heroStage}>
+        <section class={page.card}>
           <p class={css.leadText}>{lb.noWorkersEmpty[lang]}</p>
-          <Button variant="primary" class={css.primaryCta} onClick={onOpenAddWorker}>
-            {lb.addWorkerBtn[lang]}
-          </Button>
+          <div>
+            <Button variant="primary" icon="plus" onClick={onOpenAddWorker}>
+              {lb.addWorkerBtn[lang]}
+            </Button>
+          </div>
         </section>
       ) : (
-        <>
-          <div class={css.attendanceActionRow}>
+        <div class={page.card}>
+          <div class={page.actions}>
             <Button
               variant="primary"
-              class={css.primaryCta}
+              icon="check"
               disabled={busy}
               onClick={() => void onUpdateSite((p) => markAllUnmarkedPresent(p, selectedDate))}
             >
               {lb.markAllPresentBtn[lang]}
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={onOpenAddWorker}>
+            <Button icon="plus" disabled={busy} onClick={onOpenAddWorker}>
               {lb.addWorkerBtn[lang]}
             </Button>
           </div>
-          <div class={css.workerList}>
+          <div>
             {workers.map((w) => (
               <WorkerAttendanceRow
                 key={`${w.id}-${selectedDate}`}
@@ -272,7 +271,7 @@ export function SiteAttendancePanel({
               />
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

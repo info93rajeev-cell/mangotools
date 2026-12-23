@@ -1,8 +1,7 @@
 import type { SiteChoice, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
-import { InlineAlert } from '../../../primitives/feedback.tsx';
-import { addChoice, deadline, lateChoices, removeChoice, setChosen } from './choices.ts';
+import { addChoice, deadline, removeChoice, setChosen } from './choices.ts';
 import { selectText as t } from './selectionStrings.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import type { SiteScheduleOutput } from './siteEngineSchemas.ts';
@@ -18,7 +17,7 @@ interface Props {
   onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 const kinds = ['tiles', 'taps', 'paint', 'doors'] as const;
-function name(c: SiteChoice, lang: SiteLanguage) {
+export function choiceName(c: SiteChoice, lang: SiteLanguage) {
   return [t(c.kind, lang), c.detail].filter(Boolean).join(' · ');
 }
 function ChoiceForm({ site, busy, lang, onUpdateSite }: Props) {
@@ -124,13 +123,13 @@ export function ChoicesPanel(props: Props) {
     }
   }
   return (
-    <details class={css.summaryPanel}>
-      <summary class={css.summaryPanelTitle}>{t('title', lang)}</summary>
+    <section class={css.summaryPanel}>
+      <h3 class={css.summaryPanelTitle}>{t('title', lang)}</h3>
       {site.choices?.map((c) => {
         const due = deadline(c, site, schedule);
         return (
           <section key={c.id} class={css.summaryPanel}>
-            <strong>{name(c, lang)}</strong>
+            <strong>{choiceName(c, lang)}</strong>
             <span>
               {t('date', lang)} · {due ? formatSiteDate(due, lang) : t('missing', lang)}
             </span>
@@ -156,32 +155,6 @@ export function ChoicesPanel(props: Props) {
       })}
       {error && <p role="alert">{error}</p>}
       <ChoiceForm {...props} />
-    </details>
-  );
-}
-export function LateChoices({
-  site,
-  schedule,
-  lang,
-  open,
-}: {
-  site?: SiteManagement;
-  schedule: SiteScheduleOutput | null;
-  lang: SiteLanguage;
-  open: () => void;
-}) {
-  const late = site ? lateChoices(site, schedule, localTodayIso()) : [];
-  if (!late.length) return null;
-  return (
-    <InlineAlert tone="warning" title={t('late', lang)}>
-      {late.map(({ c, date }) => (
-        <p key={c.id}>
-          {name(c, lang)} · {formatSiteDate(date, lang)}
-        </p>
-      ))}
-      <Button variant="secondary" onClick={open}>
-        {t('title', lang)}
-      </Button>
-    </InlineAlert>
+    </section>
   );
 }

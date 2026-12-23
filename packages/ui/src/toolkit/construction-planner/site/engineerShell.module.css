@@ -449,3 +449,20 @@
 :global(body:has([data-site-mode="engineer"]) .page .tool-header .summary) {
   margin-bottom: 0;
 }
+
+/* Role, language and menu stay on one line on the smallest phones too. */
+@media (max-width: 385px) {
+  .controlsCluster {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .controlsCluster button {
+    min-width: 0 !important;
+    padding-inline: 5px !important;
+  }
+
+  .controlsCluster .compactBtn svg {
+    display: none;
+  }
+}

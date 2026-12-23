@@ -12,9 +12,10 @@ import { type MemberProgressResult, runMemberProgress } from '../memberProgressA
 import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { adjustedPlan } from './extraWork.ts';
-import { OpenFaultsTodayCard } from './OpenFaultsTodayCard.tsx';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
-import { TodayAlerts, TodaySnapshotPanel, TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
+import page from './ownerPage.module.css';
+import { PageHead } from './SitePage.tsx';
+import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import {
   activeSiteStage,
   type EngineResponse,
@@ -26,11 +27,13 @@ import type {
   SiteLedgerStockItem,
   SiteScheduleOutput,
 } from './siteEngineSchemas.ts';
-import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
 import { floorLabel, stagePhaseById, stageTemplateById } from './stageStrings.ts';
+import { TodayAttention } from './TodayAttention.tsx';
+import { TodayStepsCard, todaySteps } from './TodaySteps.tsx';
 import { WeeklyReportModal } from './WeeklyReportModal.tsx';
 import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
@@ -93,18 +96,26 @@ export function stageOwnDays(item: { forecastStart: number; forecastFinish: numb
 
 function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
   return (
-    <section class={css.summaryPanel} aria-labelledby="site-glossary-heading">
-      <h3 id="site-glossary-heading" class={css.summaryPanelTitle}>
-        {pickText(s.glossaryTitle, lang)}
-      </h3>
+    <details class={page.more}>
+      <summary>{pickText(s.glossaryTitle, lang)}</summary>
       <ul class={css.glossaryList}>
         <li>{pickText(s.glossaryBbs, lang)}</li>
         <li>{pickText(s.glossaryShuttering, lang)}</li>
         <li>{pickText(s.glossaryWait, lang)}</li>
         <li>{pickText(s.glossaryRevision, lang)}</li>
       </ul>
-    </section>
+    </details>
   );
+}
+
+function budgetSummary(
+  planBudget: string | undefined,
+  ledger: SiteLedgerOutput | null,
+  lang: SiteLanguage,
+): string {
+  const spent = ledger ? formatInr(ledger.totalCost) : '—';
+  if (planBudget) return `${spent} / ${formatInr(planBudget)}`;
+  return `${spent} ${pickText(s.spentWord, lang)} · ${pickText(s.noBudgetNote, lang)}`;
 }
 
 function WeeklyReportAction({
@@ -121,11 +132,9 @@ function WeeklyReportAction({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div>
-        <Button variant="secondary" icon="file-text" onClick={() => setOpen(true)}>
-          {wr.openBtn[lang]}
-        </Button>
-      </div>
+      <Button icon="file-text" onClick={() => setOpen(true)}>
+        {wr.openBtn[lang]}
+      </Button>
       {open && (
         <WeeklyReportModal
           project={project}
@@ -166,27 +175,25 @@ export function SiteTodayHome({
 
   const memberCount = currentRevision(project)?.members.length ?? 0;
 
+  const attention = (schedule: SiteScheduleOutput | null, lowStock: SiteLedgerStockItem[]) => (
+    <TodayAttention {...{ project, lang, schedule, lowStock, onOpenTab, onOpenBackup }} />
+  );
+
   if (!site?.plan) {
     return (
-      <div class={`${css.todayWrap} no-print`}>
-        <TodayAlerts
-          project={project}
-          lang={lang}
-          schedule={null}
-          lowStock={[]}
-          onOpenTab={onOpenTab}
-          onOpenBackup={onOpenBackup}
-        />
-        <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
+      <div class={`${page.page} no-print`}>
         <section class={css.heroStage} aria-labelledby="today-empty-plan">
           <h2 id="today-empty-plan" class={css.heroHeading}>
             {pickText(s.noPlanYetTitle, lang)}
           </h2>
           <p class={css.leadText}>{pickText(s.noPlanYetBody, lang)}</p>
-          <Button variant="primary" class={css.primaryCta} onClick={onStartPlan}>
-            {pickText(s.setupPlanBtn, lang)}
-          </Button>
+          <div>
+            <Button variant="primary" class={css.primaryCta} onClick={onStartPlan}>
+              {pickText(s.setupPlanBtn, lang)}
+            </Button>
+          </div>
         </section>
+        {attention(null, [])}
         <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
       </div>
     );
@@ -194,43 +201,49 @@ export function SiteTodayHome({
 
   const schedule = scheduleRes?.ok ? scheduleRes.output : null;
   const ledger = ledgerRes?.ok ? ledgerRes.output : null;
-  const lowStock = lowStockItems(ledger);
+  const steps = todaySteps({
+    site,
+    stage: activeSiteStage(site.stages),
+    today: todayIso,
+    moneyNote: budgetSummary(adjustedPlan(site)?.totalBudget, ledger, lang),
+    lang,
+  });
   return (
-    <div class={`${css.todayWrap} no-print`}>
-      <TodayAlerts
-        project={project}
-        lang={lang}
-        schedule={schedule}
-        lowStock={lowStock}
-        onOpenTab={onOpenTab}
-        onOpenBackup={onOpenBackup}
-      />
-      <OpenFaultsTodayCard project={project} lang={lang} onOpenTab={onOpenTab} />
-      <CurrentStageHero
-        role={site.role}
-        plan={site.plan}
-        stages={site.stages}
-        scheduleRes={scheduleRes}
-        lang={lang}
-        onOpenTab={onOpenTab}
-        onOpenBackup={onOpenBackup}
-      />
-      <TodaySnapshotPanel
-        site={site}
-        planBudget={adjustedPlan(site)?.totalBudget}
-        ledgerRes={ledgerRes}
-        lowStockCount={lowStock.length}
-        todayIso={todayIso}
-        lang={lang}
-        onOpenTab={onOpenTab}
-      />
-      <WeeklyReportAction project={project} schedule={schedule} ledger={ledger} lang={lang} />
-      <OwnerMemberProgressCard
-        memberCount={memberCount}
-        progressResult={memberProgress}
-        lang={lang}
-      />
-      <SiteGlossaryCard lang={lang} />
+    <div class={`${page.page} no-print`}>
+      <PageHead
+        id="today-heading"
+        title={`${pickText(s.tabToday, lang)} · ${formatSiteDate(todayIso, lang)}`}
+      >
+        <WeeklyReportAction project={project} schedule={schedule} ledger={ledger} lang={lang} />
+      </PageHead>
+      {ledgerRes && !ledgerRes.ok && (
+        <InlineAlert tone="danger" role="alert">
+          <p>{ledgerRes.errorMessage}</p>
+        </InlineAlert>
+      )}
+      <div class={page.split}>
+        <div class={page.stack}>
+          <CurrentStageHero
+            role={site.role}
+            plan={site.plan}
+            stages={site.stages}
+            scheduleRes={scheduleRes}
+            lang={lang}
+            onOpenTab={onOpenTab}
+            onOpenBackup={onOpenBackup}
+          />
+          <TodayStepsCard steps={steps} lang={lang} onOpenTab={onOpenTab} />
+        </div>
+        <div class={page.stack}>
+          {attention(schedule, lowStockItems(ledger))}
+          <OwnerMemberProgressCard
+            memberCount={memberCount}
+            progressResult={memberProgress}
+            lang={lang}
+          />
+          <SiteGlossaryCard lang={lang} />
+        </div>
+      </div>
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>
   );
@@ -277,24 +290,25 @@ function CurrentStageHero({
   const floorText =
     currentStage.floor !== undefined ? ` · ${floorLabel(currentStage.floor, lang)}` : '';
   return (
-    <section class={css.heroStage} aria-labelledby="today-stage-heading">
-      <div class={css.stageMetaRow}>
-        <span class={css.phasePill}>
-          <Icon name="route" />
-          <span>
+    <section class={page.card} aria-labelledby="today-stage-heading">
+      <div class={page.stageLine}>
+        <div>
+          <p class={page.eyebrow}>
             {pickText(s.currentStageTitle, lang)}
             {phase ? ` · ${phase[lang]}` : ''}
             {floorText}
-          </span>
-        </span>
+          </p>
+          <h2 id="today-stage-heading">{stageTitle(currentStage, lang, role)}</h2>
+        </div>
+        <Button variant="primary" class={css.primaryCta} onClick={() => onOpenTab('work')}>
+          {pickText(s.openStageAction, lang)}
+        </Button>
       </div>
-      <h2 id="today-stage-heading" class={css.heroHeading}>
-        {stageTitle(currentStage, lang, role)}
-      </h2>
       {meta?.hold && (
-        <InlineAlert tone="warning" role="note">
-          <p>{pickText(s.holdStageWarning, lang)}</p>
-        </InlineAlert>
+        <p class={page.hold} role="note">
+          <Icon name="triangle-alert" />
+          <span>{pickText(s.holdStageWarning, lang)}</span>
+        </p>
       )}
       {scheduleRes && !scheduleRes.ok && (
         <InlineAlert tone="danger" role="alert">
@@ -302,7 +316,7 @@ function CurrentStageHero({
         </InlineAlert>
       )}
       {item && schedule && (
-        <p class={css.heroDates}>
+        <p class={page.muted}>
           {pickText(s.plannedWindowLabel, lang)}:{' '}
           {formatSiteDate(addCalendarDays(plan.startDate, item.forecastStart), lang)} –{' '}
           {formatSiteDate(addCalendarDays(plan.startDate, item.forecastFinish), lang)} ·{' '}
@@ -311,12 +325,6 @@ function CurrentStageHero({
           {pickText(s.daysWord, lang)} ({pickText(s.fastestEstimateLabel, lang)})
         </p>
       )}
-      <div>
-        <Button variant="primary" class={css.primaryCta} onClick={() => onOpenTab('work')}>
-          <Icon name="circle-check" />
-          <span>{pickText(s.openStageAction, lang)}</span>
-        </Button>
-      </div>
     </section>
   );
 }

@@ -61,27 +61,33 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
 }
 
+const cementLeft = (page: Page) =>
+  page.locator('[data-stock-table] tbody tr').filter({ hasText: 'सीमेंट' }).locator('td').last();
+
 async function recordMaterialsScenario(page: Page) {
   await page.getByRole('button', { name: 'सामान', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'सामान और स्टॉक' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'सामान आया', exact: true }).click();
   await page.getByRole('button', { name: 'सीमेंट', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('50');
   await page.locator('#cp-mat-amount').fill('20400.50');
   await page.locator('#cp-mat-paid').fill('10000');
+  await page.getByText('और जानकारी (वैकल्पिक)').click();
   await page.locator('#cp-mat-supplier').fill('Gupta Traders');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
-  await expect(page.getByText('हाथ में बचा: 50 बोरी')).toBeVisible();
+  await expect(cementLeft(page)).toHaveText('50');
 
-  await page.getByRole('button', { name: /लगा \(उपयोग\)/ }).click();
+  await page.getByRole('button', { name: 'सामान लगा', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('18');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
-  await expect(page.getByText('हाथ में बचा: 32 बोरी')).toBeVisible();
+  await expect(cementLeft(page)).toHaveText('32');
 
+  await page.getByRole('button', { name: 'सामान लगा', exact: true }).click();
   await page.getByRole('button', { name: 'बर्बाद', exact: true }).click();
   await page.locator('#cp-mat-qty').fill('35');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
-  await expect(page.getByText('हाथ में बचा: -3 बोरी')).toBeVisible();
+  await expect(cementLeft(page)).toHaveText('⚠ -3');
   await expect(page.locator('strong', { hasText: 'सीमेंट' }).first()).toBeVisible();
   await captureJpeg(page, 'cp8-materials-360-light-hi.jpg');
 }
@@ -92,6 +98,7 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await expect(page.getByText(/कमाए गए वेतन का भुगतान है/)).toBeVisible();
   await expect(page.getByText('₹20,400.50').first()).toBeVisible();
 
+  await page.getByRole('button', { name: 'खर्च लिखें', exact: true }).click();
   await page.locator('#cp-exp-cat').selectOption('equipment');
   await page.locator('#cp-exp-desc').fill('Mixer hire');
   await page.locator('#cp-exp-amount').fill('3500');
@@ -113,8 +120,8 @@ async function verifyMoneyAndHomePlan(page: Page) {
     expect(readFileSync(path ?? '', 'utf8')).toContain(expectedText);
   }
 
-  // First budget tab ("पहला बजट अनुमान") powered by estimate.home.plan@1
-  await page.getByRole('tab', { name: 'पहला बजट अनुमान' }).click();
+  // First budget tab ("पहला बजट") powered by estimate.home.plan@1
+  await page.getByRole('tab', { name: 'पहला बजट' }).click();
   await expect(page.getByText(/ऑर्डर करने की मात्रा नहीं है/)).toBeVisible();
   await expect(page.getByText('2000 sq ft')).toBeVisible();
   await expect(page.locator('[data-plan-material="cement"]')).toContainText('700 – 1000');

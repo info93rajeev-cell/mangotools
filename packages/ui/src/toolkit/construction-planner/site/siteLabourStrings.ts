@@ -1,8 +1,8 @@
 export const siteLabourStrings = {
   labourTitle: { hi: 'मज़दूर, हाज़िरी और वेतन', en: 'Workers, attendance and wages' },
   tabAttendance: { hi: 'हाज़िरी', en: 'Attendance' },
-  tabBalances: { hi: 'भुगतान और हिसाब', en: 'Payments & balances' },
-  tabWeeklySheet: { hi: 'साप्ताहिक शीट', en: 'Weekly wage sheet' },
+  tabBalances: { hi: 'भुगतान और हिसाब', en: 'Payments' },
+  tabWeeklySheet: { hi: 'साप्ताहिक शीट', en: 'Weekly sheet' },
   addWorkerBtn: { hi: 'मज़दूर जोड़ें', en: 'Add worker' },
   editWorkerBtn: { hi: 'बदलें', en: 'Edit' },
   workerNameLabel: { hi: 'मज़दूर का नाम', en: 'Worker name' },

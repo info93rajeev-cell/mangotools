@@ -200,12 +200,12 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
 export function ContractPanel(props: ContractProps) {
   const { lang, site } = props;
   return (
-    <details class={css.summaryPanel}>
-      <summary class={css.summaryPanelTitle}>{contractText('title', lang)}</summary>
+    <section class={css.summaryPanel}>
+      <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}
       {site.stages.length ? <TermsForm {...props} /> : <p>{contractText('empty', lang)}</p>}
-    </details>
+    </section>
   );
 }

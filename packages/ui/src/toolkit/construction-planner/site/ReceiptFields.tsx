@@ -80,8 +80,7 @@ export function ReceiptFields({
     );
   }
   return (
-    <details>
-      <summary>{t('receipt', lang)}</summary>
+    <div>
       <div class={css.stageInputsGrid}>
         {field('brand')}
         {field('grade')}
@@ -96,7 +95,7 @@ export function ReceiptFields({
         </>
       )}
       <PhotoPicker draft={form.draft} lang={lang} busy={busy} title={t('photos', lang)} />
-    </details>
+    </div>
   );
 }
 export function ReceiptHistory({

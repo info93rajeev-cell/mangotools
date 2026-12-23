@@ -126,12 +126,14 @@ test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reloa
   await expect(approvalsCard.getByLabel('साइट इंजीनियर का नाम')).toBeFocused();
 
   await approvalsCard.getByLabel('साइट इंजीनियर का नाम').fill('आर. के. गुप्ता');
+  await approvalsCard.getByText('और जानकारी').click();
   await approvalsCard.getByLabel('नोट / टिप्पणी').fill('नगर निगम स्वीकृति मिली');
   await approvalsCard.getByRole('button', { name: 'काम पूरा करें' }).click();
   await expect(approvalsCard.getByText('पूरा हुआ')).toBeVisible();
   await expect(approvalsCard.getByRole('button', { name: /अगला काम खोलें/ })).toBeVisible();
 
   // Prop removal waitDays safety gate (< 14 requires engineer name; >= 14 saves cleanly)
+  await page.locator('[data-phase="structure"]').click();
   const propCard = page.locator('[data-stage-id="prop-removal@0"]');
   await propCard.getByRole('button', { name: /छत की बल्ली और शटरिंग खोलना/ }).click();
   await expect(propCard.getByLabel('असली समाप्ति तारीख़')).toHaveCount(0);
@@ -149,9 +151,11 @@ test('CP-6 stages workflow: hold gate, waitDays rule, predecessor warning, reloa
   await page.reload();
   await page.getByRole('button', { name: 'काम', exact: true }).click();
   await expect(page.locator('[data-stage-id="approvals"]').getByText('पूरा हुआ')).toBeVisible();
+  await page.locator('[data-phase="structure"]').click();
   await expect(
     page.locator('[data-stage-id="prop-removal@0"]').getByText(/प्रतीक्षा: 21 दिन/),
   ).toBeVisible();
+  await page.locator('[data-phase="prepare"]').click();
 
   // Ensure current active stage is expanded cleanly for viewport/theme/lang screenshots
   await expect(page.locator('[data-stage-id="design"] button').first()).toHaveAttribute(

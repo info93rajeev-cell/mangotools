@@ -106,3 +106,10 @@ export function localTodayIso(now = new Date()): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+/** For tables: the year is left out while it is the current one. */
+export function formatTableDate(isoDate: string, lang: SiteLanguage): string {
+  const full = formatSiteDate(isoDate, lang);
+  const year = localTodayIso().slice(0, 4);
+  return isoDate.startsWith(year) ? full.replace(new RegExp(`,? ${year}$`), '') : full;
+}

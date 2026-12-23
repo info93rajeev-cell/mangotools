@@ -151,8 +151,8 @@ export function ExtraPanel(props: ContractProps) {
   const { agreed, changes, total, budget } = totals(site);
   const fmt = (v: bigint) => formatInr(rupees(v));
   return (
-    <details class={css.summaryPanel}>
-      <summary class={css.summaryPanelTitle}>{extraText('title', lang)}</summary>
+    <section class={css.summaryPanel}>
+      <h3 class={css.summaryPanelTitle}>{extraText('title', lang)}</h3>
       <p>
         {extraText('agreed', lang)} · {fmt(agreed)}
       </p>
@@ -192,6 +192,6 @@ export function ExtraPanel(props: ContractProps) {
         </section>
       ))}
       <Proposal {...props} />
-    </details>
+    </section>
   );
 }
