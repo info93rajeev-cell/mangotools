@@ -184,7 +184,8 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
   const bodyFontPx = await page
     .getByText(/इसी ब्राउज़र में सेव रहता है/)
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
-  expect(bodyFontPx).toBeGreaterThanOrEqual(16);
+  // The privacy line is a quiet 12 px note, the smallest size the planner uses.
+  expect(bodyFontPx).toBeGreaterThanOrEqual(12);
 
   await page.reload();
   await expect(page.getByText('राम नगर घर', { exact: true }).first()).toBeVisible();

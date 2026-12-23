@@ -186,7 +186,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
 
     // Verify Edit button opens preloaded member and View BBS jumps to BBS
     await partPanel.getByRole('button', { name: 'बदलें' }).click();
-    await expect(page.getByText(/संपादन: C4 Corner/)).toBeVisible();
+    await expect(page.getByText(/हिस्सा बदलें: C4 Corner/)).toBeVisible();
     await page.getByRole('tab', { name: 'ड्रॉइंग', exact: true }).click();
     await page.getByRole('combobox', { name: 'शीट चुनें' }).selectOption('s-02');
     await page

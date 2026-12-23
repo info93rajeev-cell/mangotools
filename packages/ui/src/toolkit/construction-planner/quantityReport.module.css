@@ -5,7 +5,7 @@
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: var(--color-surface);
-  color: #172b3f;
+  color: var(--color-text);
 }
 .panel select,
 .panel button {
