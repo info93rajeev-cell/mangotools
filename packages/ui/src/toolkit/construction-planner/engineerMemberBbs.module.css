@@ -59,11 +59,6 @@
   flex: none;
 }
 
-:global([data-theme="dark"]) .blueIconBox {
-  background: #2563eb;
-  color: #ffffff;
-}
-
 .panelHeading {
   margin: 0;
   font-size: 1rem;
@@ -296,17 +291,11 @@
 .badgeSuccess {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-tint-green);
+  color: var(--color-success);
   border: 1px solid #86efac;
   font-size: 0.75rem;
   font-weight: 700;
-}
-
-:global([data-theme="dark"]) .badgeSuccess {
-  background: #14532d;
-  color: #dcfce7;
-  border-color: #22c55e;
 }
 
 @media (max-width: 1023px) {

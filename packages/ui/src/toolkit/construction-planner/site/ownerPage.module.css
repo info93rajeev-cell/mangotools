@@ -606,7 +606,7 @@
 .foot p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--small);
+  font-size: 0.75rem;
 }
 
 @media (min-width: 768px) {

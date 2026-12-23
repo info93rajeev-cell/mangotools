@@ -45,26 +45,26 @@
 }
 
 .done {
-  color: var(--color-success, #15803d);
+  color: var(--color-success);
   background: var(--color-tint-green, rgb(22 163 74 / 0.1));
 }
 
 .done .badge {
-  background: var(--color-success, #15803d);
-  border-color: var(--color-success, #15803d);
+  background: var(--color-success);
+  border-color: var(--color-success);
   color: #ffffff;
 }
 
 .next {
   color: var(--color-text);
   background: var(--color-tint-blue, rgb(22 101 245 / 0.12));
-  border-color: var(--color-primary, #1665f5);
+  border-color: var(--color-primary);
   font-weight: 700;
 }
 
 .next .badge {
-  background: var(--color-primary, #1665f5);
-  border-color: var(--color-primary, #1665f5);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #ffffff;
 }
 

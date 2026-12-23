@@ -1,6 +1,6 @@
 .editor {
   padding: 1.25rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--color-surface));
   border: 1px solid #8797a7;
   border-radius: 0.75rem;
   color: var(--text, #172b3f);
@@ -63,10 +63,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-}
-:global([data-theme="dark"]) .editor {
-  background: #152436;
-  color: #edf3fa;
 }
 
 .inputs [aria-invalid="true"] {

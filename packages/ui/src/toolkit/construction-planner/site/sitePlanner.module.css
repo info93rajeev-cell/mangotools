@@ -10,8 +10,9 @@
 }
 
 @media (max-width: 767px) {
+  /* The site footer already leaves room for the bottom bar, so only a small gap here. */
   .hasMobileNav {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 8px;
   }
   .modeBar {
     padding: 8px 12px;
@@ -320,6 +321,11 @@
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border-input);
+}
+
+/* The plain card keeps a light icon on its dark background. */
+:global([data-theme="dark"]) .choiceIconAlt {
+  color: var(--color-text);
 }
 
 .choiceDesc {
@@ -795,8 +801,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2, 8px);
-  font-size: 1rem;
-  color: var(--color-text);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 .safetyNote {

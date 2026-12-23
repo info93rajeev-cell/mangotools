@@ -44,11 +44,6 @@
   flex: none;
 }
 
-:global([data-theme="dark"]) .blueIconBox {
-  background: #2563eb;
-  color: #ffffff;
-}
-
 .panelHeading {
   margin: 0;
   font-size: 0.9375rem;
@@ -253,11 +248,6 @@
   color: #ffffff;
 }
 
-:global([data-theme="dark"]) .markToggleBtn[aria-pressed="true"] {
-  background: #2563eb;
-  color: #ffffff;
-}
-
 .manualNote {
   margin: 0;
   font-size: 0.75rem;
@@ -273,10 +263,6 @@
   border-radius: 10px;
   background: #eef3f9;
   cursor: grab;
-}
-
-:global([data-theme="dark"]) .canvasViewport {
-  background: #1a2433;
 }
 
 .canvasViewportMarking {
@@ -343,7 +329,7 @@
   gap: 3px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid #0b1736;
   color: #0b1736;
   font-size: 0.75rem;
