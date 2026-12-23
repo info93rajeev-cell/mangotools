@@ -84,3 +84,15 @@
 .badge[data-ready="stopped"] {
   color: var(--color-danger);
 }
+
+.chipSet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chipSet legend {
+  padding: 0 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

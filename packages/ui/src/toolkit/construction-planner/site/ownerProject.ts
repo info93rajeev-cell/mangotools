@@ -25,7 +25,10 @@ function stageHasRecords(stage: SiteStage, site: SiteManagement): boolean {
     stage.durationDays !== undefined ||
     stage.waitDays !== undefined ||
     stage.holdPointConfirmedBy ||
-    stage.note
+    stage.note ||
+    stage.photos?.length ||
+    stage.overrides?.length ||
+    stage.cubeResults
   ) {
     return true;
   }

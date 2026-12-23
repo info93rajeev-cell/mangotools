@@ -24,6 +24,7 @@ import {
 } from './SiteStageLinkedPanel.tsx';
 import { StageMembersProgressBlock } from './StageMembersProgressBlock.tsx';
 import { StagePartsLine } from './StagePartsLine.tsx';
+import { StageProof } from './StageProof.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -50,6 +51,8 @@ interface SiteStageDetailProps {
   onUpdateProject?: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawingAt?: (drawingId: string, memberId?: string) => void;
   onOpenStage: (stageId: string) => void;
+  /** Planned first and last day of this stage, for the slip. */
+  dates?: { start: string; finish: string } | null;
 }
 
 function showsWait(stage: SiteStageRecord): boolean {
@@ -233,6 +236,7 @@ export function SiteStageDetail({
   onUpdateProject,
   onOpenDrawingAt,
   onOpenStage,
+  dates = null,
 }: SiteStageDetailProps) {
   const role = project?.site?.role;
   const own = { stage, lang, onPatchStage };
@@ -250,15 +254,8 @@ export function SiteStageDetail({
     role,
     wallsCarrySlab,
   );
-  const progress = (
-    <StageProgressBlock
-      stage={stage}
-      lang={lang}
-      busy={busy}
-      onPatchStage={onPatchStage}
-      onFinish={c.handleFinishClick}
-    />
-  );
+  const flow = { stages: allStages, todayIso, wallsCarrySlab };
+  const progress = <StageProgressBlock {...own} busy={busy} onFinish={c.handleFinishClick} />;
   return (
     <div class={css.stageDetailBody}>
       <StageIntro
@@ -282,17 +279,17 @@ export function SiteStageDetail({
           <StagePartsLine {...{ stage, project, lang, onOpenTab }} rows={stageMembers} />
           <PourRecords {...own} draftKey={draftKey} />
           <StageEngineerField {...own} c={c} />
-          <StageActionControls
-            {...own}
-            c={c}
-            busy={busy}
-            flow={{ stages: allStages, todayIso, wallsCarrySlab }}
-            draftKey={draftKey}
-            onOpenStage={onOpenStage}
-            role={role}
-          />
+          <StageActionControls {...own} {...{ c, busy, flow, draftKey, onOpenStage, role }} />
         </div>
         <div class={page.stack}>
+          {project?.site && (
+            <StageProof
+              {...own}
+              {...{ busy, flow, dates }}
+              projectName={project.name}
+              site={project.site}
+            />
+          )}
           {(stage.status === 'in-progress' || stage.status === 'blocked') && progress}
           <StageMembersProgressBlock
             project={project}

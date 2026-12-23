@@ -132,6 +132,14 @@ interface PlanLineProps {
   lang: SiteLanguage;
 }
 
+function plannedDates(sched: SiteScheduleItem | undefined, startDate: string) {
+  if (!sched) return null;
+  return {
+    start: addCalendarDays(startDate, sched.forecastStart),
+    finish: addCalendarDays(startDate, sched.forecastFinish),
+  };
+}
+
 function LateLine({ sched, startDate, lang }: PlanLineProps) {
   const late = sched ? sched.forecastFinish - sched.baselineFinish : 0;
   if (!sched || late <= 0) return null;
@@ -145,8 +153,9 @@ function LateLine({ sched, startDate, lang }: PlanLineProps) {
 }
 
 function DateLine({ sched, startDate, lang, percent }: PlanLineProps & { percent: number | null }) {
-  const day = (days: number) => formatSiteDate(addCalendarDays(startDate, days), lang);
-  const dates = sched && `${day(sched.forecastStart)} – ${day(sched.forecastFinish)}`;
+  const plan = plannedDates(sched, startDate);
+  const dates =
+    plan && `${formatSiteDate(plan.start, lang)} – ${formatSiteDate(plan.finish, lang)}`;
   const text = [dates, percent === null ? '' : `${percent}%`].filter(Boolean).join(' · ');
   return text ? <p class={page.muted}>{text}</p> : null;
 }
@@ -255,6 +264,7 @@ export function StageRowCard({
           onOpenTab={onOpenTab}
           onOpenDrawingAt={onOpenDrawingAt}
           onOpenStage={onOpenStage}
+          dates={plannedDates(sched, startDate)}
         />
       )}
     </article>

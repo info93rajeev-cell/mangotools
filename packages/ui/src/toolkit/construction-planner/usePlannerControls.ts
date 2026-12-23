@@ -3,6 +3,7 @@ import type { NewMemberSeed } from './AssignMarkModal.tsx';
 import type { MemberInput } from './memberDraft.ts';
 import { readSiteLanguage, type SiteLanguage, writeSiteLanguage } from './site/siteStrings.ts';
 import type { MemberType, WorkspaceTab } from './types.ts';
+import { useTabHistory } from './useBackLayer.ts';
 
 export interface FocusedDrawingTarget {
   drawingId: string;
@@ -68,7 +69,8 @@ function createControlHandlers(state: {
 }
 
 export function usePlannerControls() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('setup');
+  const tabs = useTabHistory('setup');
+  const { setActiveTab } = tabs;
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [uploadTarget, setUploadTarget] = useState<string | null>(null);
@@ -90,8 +92,7 @@ export function usePlannerControls() {
     setPrintTarget,
     isProjectChanging,
     setIsProjectChanging,
-    activeTab,
-    setActiveTab,
+    ...tabs,
     isExportModalOpen,
     setIsExportModalOpen,
     isUploadModalOpen,

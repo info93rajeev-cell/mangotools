@@ -20,21 +20,28 @@ import { useDrawingAvailability } from './useDrawingAvailability.ts';
 import { type PrintTarget, usePlannerControls } from './usePlannerControls.ts';
 import { usePlannerStorage } from './usePlannerStorage.ts';
 
+type Controls = ReturnType<typeof usePlannerControls>;
+
+/** A project opens on its first tab. Only a reload of the page keeps the tab that was open. */
 function useSyncProjectTab(
   project: ReturnType<typeof usePlannerStorage>['project'],
-  setWizardOpen: (open: boolean) => void,
-  setActiveTab: (tab: WorkspaceTab) => void,
+  { setWizardOpen, resetTab, restoreTab }: Controls,
 ) {
   const lastProjectId = useRef<string | null>(null);
   useEffect(() => {
     const id = project?.id ?? null;
     if (id === lastProjectId.current) return;
+    const firstLoad = lastProjectId.current === null;
     lastProjectId.current = id;
-    if (!project) return;
+    if (!project || !id) return;
     setWizardOpen(false);
-    setActiveTab(project.site?.role === 'owner' ? 'today' : 'setup');
-  }, [project, setActiveTab, setWizardOpen]);
+    if (firstLoad && restoreTab(id)) return;
+    resetTab(firstTab(project.site?.role), id);
+  }, [project]);
 }
+
+const firstTab = (role: SiteRole | undefined): WorkspaceTab =>
+  role === 'owner' ? 'today' : 'setup';
 
 function createSitePlannerHandlers(
   storage: ReturnType<typeof usePlannerStorage>,
@@ -61,7 +68,7 @@ function createSitePlannerHandlers(
           await installOwnerSiteProject(storage.session, result, storage.refresh);
         }
         controls.setWizardOpen(false);
-        controls.setActiveTab('today');
+        controls.resetTab('today');
       } finally {
         controls.setIsProjectChanging(false);
       }
@@ -73,7 +80,7 @@ function createSitePlannerHandlers(
           ...p,
           site: p.site ? { ...p.site, role: nextRole } : createEmptySite(nextRole),
         }));
-        controls.setActiveTab(nextRole === 'owner' ? 'today' : 'setup');
+        controls.resetTab(firstTab(nextRole));
       });
     },
     updateSite: async (updater: (site: SiteManagement) => SiteManagement) => {
@@ -93,7 +100,7 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
   const storage = usePlannerStorage();
   const attached = useDrawingAvailability(storage.project, storage.store);
   const sheets = projectSheets(storage.project, attached);
-  useSyncProjectTab(storage.project, controls.setWizardOpen, controls.setActiveTab);
+  useSyncProjectTab(storage.project, controls);
 
   const runAction = async (action: () => Promise<unknown>) => {
     try {

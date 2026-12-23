@@ -246,7 +246,11 @@ export function SiteTodayHome({
         </div>
         <div class={page.stack}>
           {attention(schedule, lowStockItems(ledger))}
-          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
+          <SiteIssuesPanel
+            {...{ site, lang, busy, onUpdateSite }}
+            projectId={project.id}
+            projectName={project.name}
+          />
           <OwnerMemberProgressCard
             memberCount={memberCount}
             progressResult={memberProgress}
