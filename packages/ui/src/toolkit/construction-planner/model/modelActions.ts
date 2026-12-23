@@ -8,6 +8,7 @@ import {
   type PartTestResult,
   type SiteRole,
 } from '@mangotools/runtime';
+import { formatTableDate } from '../site/siteFormat.ts';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import {
   MODEL_TRADE_LABELS,
@@ -29,7 +30,9 @@ export const TRADE_ORDER: readonly BuildTrade[] = [
   'plumbing',
 ];
 
-export function formatIsoDate(dateStr: string): string {
+/** With a language: "23 दिस."; without: the numeric form of copied text. */
+export function formatIsoDate(dateStr: string, lang?: SiteLanguage): string {
+  if (lang) return formatTableDate(dateStr, lang);
   const [y, m, d] = dateStr.split('-');
   if (!y || !m || !d) return dateStr;
   return `${d}-${m}-${y}`;

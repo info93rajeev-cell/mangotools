@@ -78,12 +78,12 @@ export const ev4Strings = {
     en: 'Marked parts & site work progress',
   },
   printMarksTitle: {
-    hi: 'Marked Parts & Site Progress Register',
+    hi: 'निशान वाले हिस्से और साइट की प्रगति',
     en: 'Marked Parts & Site Progress Register',
   },
-  printMarksColMember: { hi: 'Member', en: 'Member' },
-  printMarksColSheets: { hi: 'Sheets', en: 'Sheets' },
-  printMarksColStage: { hi: 'Stage', en: 'Stage' },
-  printMarksColDone: { hi: 'Progress', en: 'Progress' },
-  printMarksColRem: { hi: 'Remaining (Concrete / Steel)', en: 'Remaining (Concrete / Steel)' },
+  printMarksColMember: { hi: 'हिस्सा', en: 'Member' },
+  printMarksColSheets: { hi: 'शीट', en: 'Sheets' },
+  printMarksColStage: { hi: 'चरण', en: 'Stage' },
+  printMarksColDone: { hi: 'प्रगति', en: 'Progress' },
+  printMarksColRem: { hi: 'बाक़ी (कंक्रीट / सरिया)', en: 'Remaining (Concrete / Steel)' },
 } as const;

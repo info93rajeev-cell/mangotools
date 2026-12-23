@@ -1,5 +1,5 @@
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
-import { formatQuantity } from '../quantityFormat.ts';
+import { formatQuantity, screenNumber } from '../quantityFormat.ts';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
 import page from './ownerPage.module.css';
 import css from './sitePlanner.module.css';
@@ -26,15 +26,17 @@ export function OwnerMemberProgressCard({
   }
 
   const o = progressResult.output.overall;
-  const concDone = formatQuantity(o.concreteDoneM3, 3);
-  const concRem = formatQuantity(o.concreteRemainingM3, 3);
-  const steelDone = formatQuantity(o.steelDoneKg, 3);
-  const steelRem = formatQuantity(o.steelRemainingKg, 3);
+  // The owner reads whole percent and whole kg.
+  const concDone = screenNumber(o.concreteDoneM3);
+  const concRem = screenNumber(o.concreteRemainingM3);
+  const steelDone = screenNumber(o.steelDoneKg, 0);
+  const steelRem = screenNumber(o.steelRemainingKg, 0);
+  const percent = formatQuantity(o.percent, 0);
 
   return (
     <section class={page.card} aria-labelledby="owner-member-progress-title">
       <h3 id="owner-member-progress-title">{ev4.ownerProgressTitle[lang]}</h3>
-      <p>{ev4.ownerProgressLine(o.done, o.count, o.remaining, o.percent, lang)}</p>
+      <p>{ev4.ownerProgressLine(o.done, o.count, o.remaining, percent, lang)}</p>
       <div class={css.progressTrack} aria-hidden="true">
         <div
           class={css.progressFill}

@@ -39,6 +39,9 @@ test('revision comparison uses the member form label and a single unit', async (
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await openMenuAction(page, 'Sample Project');
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true }).click();
   await page.getByLabel('Identical member count', { exact: true }).fill('13');
   await page.getByRole('checkbox', { name: /I checked all member inputs/ }).check();
@@ -98,6 +101,9 @@ test('slab direction, drawing question and duplicate warning survive the editor 
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   const confirm = page.getByRole('checkbox', { name: /I checked all member inputs/ });
   const save = page.getByRole('button', { name: 'Calculate and save new revision' });
+  await page
+    .getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true })
+    .click();
   await page.getByRole('button', { name: /^Copy member F1/ }).click();
   const label = page.locator('#member-label');
   await expect(label).toBeFocused();
@@ -110,6 +116,7 @@ test('slab direction, drawing question and duplicate warning survive the editor 
   });
   await save.click();
   expect(message).toContain('counts both quantities');
+  await page.getByRole('button', { name: /^Actions for S2 - Slab Zone/ }).click();
   await page.getByRole('button', { name: /^Edit S2 - Slab Zone/ }).click();
   const axis = page.getByLabel('Main bars run along');
   await expect(axis).toHaveValue('width');

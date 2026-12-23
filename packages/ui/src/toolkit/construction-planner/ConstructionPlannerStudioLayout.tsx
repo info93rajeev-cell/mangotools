@@ -18,6 +18,7 @@ import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
 import { buildProjectMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
@@ -195,6 +196,7 @@ function PlannerOverlays({
 function EngineerSetupView({ planner: p }: { planner: Planner }) {
   return (
     <div class={`${styles.tabContentGrid} no-print`}>
+      <h2 class={styles.tabTitle}>{engineerText(es.mobileProject, p.siteLang)}</h2>
       <div class={styles.topCardsRow}>
         {p.project && (
           <fieldset

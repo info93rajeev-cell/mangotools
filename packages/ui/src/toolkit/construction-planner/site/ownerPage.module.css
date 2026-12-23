@@ -606,7 +606,7 @@
 .foot p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--small);
+  font-size: 0.75rem;
 }
 
 @media (min-width: 768px) {
@@ -799,5 +799,47 @@
 
   .cards td[data-title] {
     order: -2;
+  }
+}
+
+/* First budget tables */
+.budget td,
+.budget th {
+  height: 36px;
+  padding-block: 4px;
+  vertical-align: middle;
+}
+
+.budget tbody th {
+  border-top: 1px solid var(--color-border-subtle);
+  background: none;
+  color: var(--color-text);
+  font-size: inherit;
+}
+
+.budget .range {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget .rateCell {
+  width: 76px;
+}
+
+.budget .rateCell > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.budget .rateCell input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding-inline: 6px;
+}
+
+@media (max-width: 767px) {
+  .budget .rateCell input {
+    min-height: 44px;
   }
 }

@@ -66,7 +66,7 @@ function FaultNotice({ project, lang, onOpenTab }: AttentionProps) {
     >
       {part ? `${partTitle(part, project.buildModel?.rooms ?? [], lang)} · ` : ''}
       {oldest.description}
-      {oldestDate ? ` (${formatIsoDate(oldestDate)})` : ''}
+      {oldestDate ? ` (${formatIsoDate(oldestDate, lang)})` : ''}
     </Notice>
   );
 }

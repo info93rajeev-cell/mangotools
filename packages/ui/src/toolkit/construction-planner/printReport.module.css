@@ -3,6 +3,14 @@
   display: none;
 }
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  /* Only the bar schedule needs the wide paper. */
+  .bbsPage {
+    page: bbs;
+  }
   :global(
     body:has([data-planner-root])
       :not([data-planner-root]):not([data-planner-root] *):not(:has([data-planner-root]))
@@ -18,6 +26,10 @@
   }
   :global([data-planner-root] > :not([data-construction-report])) {
     display: none !important;
+  }
+  :global([data-planner-root]) {
+    display: block !important;
+    overflow: visible !important;
   }
   .paper {
     display: block;
@@ -118,5 +130,24 @@
   .signatureLine {
     border-bottom: 0.5pt solid #000;
     height: 12mm;
+  }
+  /* Paper is white with black words, in dark mode too. */
+  :global(html:has([data-planner-root])),
+  :global(body:has([data-planner-root])) {
+    background: #fff !important;
+    color-scheme: light !important;
+    display: block !important;
+  }
+  .paper :where(h1, h2, h3, h4, div, dl, dt, dd, p, span, caption, strong, figcaption, li) {
+    color: #000 !important;
+  }
+  .paper :where(section, div, dl, header, footer) {
+    background-color: transparent !important;
+  }
+  .paper svg text {
+    fill: #000;
+  }
+  .paper h2 {
+    margin-top: 6mm;
   }
 }

@@ -118,7 +118,7 @@ export function useConstructionPlanner(notify?: (message: string) => void) {
     overview: { ...projectOverview(storage.project), projectName: storage.project?.name ?? '' },
     sheets,
     metrics: {
-      ...projectMetrics(storage.project),
+      ...projectMetrics(storage.project, controls.siteLang),
       pendingDrawings: sheets.filter((sheet) => sheet.status !== 'Uploaded').length,
     },
     recentWork: projectRecentWork(storage.project),

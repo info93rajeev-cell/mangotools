@@ -4,6 +4,7 @@ import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { barText } from './barStrings.ts';
 import { downloadBbs } from './bbsReport.ts';
+import plannerCss from './constructionPlanner.module.css';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
@@ -35,7 +36,7 @@ export function BbsPanel({
               <Icon name="layers" />
             </span>
             <div>
-              <h2 style={{ margin: 0 }}>{reportStr('bbs', lang)}</h2>
+              <h2 class={plannerCss.tabTitle}>{reportStr('bbs', lang)}</h2>
               <p class={evCss.mutedNote}>{reportStr('snapshot', lang)}</p>
             </div>
           </div>
@@ -69,7 +70,7 @@ export function BbsPanel({
               >
                 {project?.revisions.map((r) => (
                   <option key={r.revisionNumber} value={r.revisionNumber}>
-                    {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
+                    {r.revisionNumber} · {formatPlannerDate(r.createdAt, true, lang)}
                   </option>
                 ))}
               </select>

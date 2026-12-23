@@ -16,6 +16,8 @@ export const dwgStrings = {
     hi: '“हिस्से ढूँढें” से नाप अपने आप नहीं पढ़ी जाती। यह नाम और जगह सुझाता है। मंज़िलें चुनें और हर माप छपी तालिका से मिलाएँ। ज़ूम पैमाना नहीं है।',
     en: '“Find parts” suggests names and places. Choose the floors and check sizes against the printed schedule. Zoom is not a measurement scale.',
   },
+  tabTitle: { hi: 'ड्रॉइंग', en: 'Drawings' },
+  filterBtn: { hi: 'फ़िल्टर', en: 'Filter' },
   filterFloor: { hi: 'मंज़िल', en: 'Floor' },
   filterType: { hi: 'प्रकार', en: 'Type' },
   filterState: { hi: 'स्थिति', en: 'State' },

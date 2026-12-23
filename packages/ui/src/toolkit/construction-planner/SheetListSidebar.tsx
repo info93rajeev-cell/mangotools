@@ -1,4 +1,5 @@
 import type { ConstructionProject, DrawingReference } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { markCountForSheet } from './drawingLinkHelpers.ts';
@@ -74,6 +75,9 @@ export function SheetListSidebar({
   onAttach,
 }: SheetListSidebarProps) {
   const drawings = project?.drawings ?? [];
+  // A phone has the sheet list in the select above the drawing, so the groups start closed.
+  const [wide] = useState(() => globalThis.matchMedia?.('(min-width: 768px)').matches ?? true);
+  if (!drawings.length) return null;
 
   return (
     <aside
@@ -82,9 +86,6 @@ export function SheetListSidebar({
     >
       <div class={wsCss.cardHeaderRow}>
         <div class={wsCss.cardHeaderLead}>
-          <span class={wsCss.blueIconBox}>
-            <Icon name="file-text" />
-          </span>
           <h3 class={wsCss.panelHeading}>{dwgText(ds.sheetsHeading, lang)}</h3>
         </div>
         <span class={wsCss.countPill}>{drawings.length}</span>
@@ -94,8 +95,10 @@ export function SheetListSidebar({
         const items = drawings.filter((d) => (d.category ?? 'structural') === cat.id);
         if (!items.length) return null;
         return (
-          <div key={cat.id}>
-            <h4 class={wsCss.sheetGroupTitle}>{engineerText(es[cat.labelKey], lang)}</h4>
+          <details key={cat.id} open={wide}>
+            <summary class={wsCss.sheetGroupTitle}>
+              {engineerText(es[cat.labelKey], lang)} ({items.length})
+            </summary>
             <div class={wsCss.sheetListStack}>
               {items.map((sheet) => (
                 <SheetRowItem
@@ -109,7 +112,7 @@ export function SheetListSidebar({
                 />
               ))}
             </div>
-          </div>
+          </details>
         );
       })}
 

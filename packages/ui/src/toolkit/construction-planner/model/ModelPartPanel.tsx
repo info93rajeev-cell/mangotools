@@ -77,7 +77,7 @@ function PartHistoryList({
       ) : (
         [...part.log].reverse().map((entry) => (
           <li key={entry.id}>
-            <b>{formatIsoDate(entry.date)}</b>{' '}
+            <b>{formatIsoDate(entry.date, lang)}</b>{' '}
             {modelStepLabel(steps[entry.step] ?? '', role, lang, part.kind)}
             {entry.by && ` · ${entry.by}`}
             {entry.test && <div>{testText(entry.test, lang)}</div>}
@@ -146,7 +146,7 @@ function PartStepsList({
           <li key={stepKey} class={`${css.stepItem} ${cls}`}>
             <span>{idx < doneCount ? '✓' : idx === doneCount ? '●' : '○'}</span>
             <span>{modelStepLabel(stepKey, role, lang, part.kind)}</span>
-            <span class={css.soft}>{hist ? formatIsoDate(hist.date) : ''}</span>
+            <span class={css.soft}>{hist ? formatIsoDate(hist.date, lang) : ''}</span>
           </li>
         );
       })}

@@ -10,8 +10,9 @@
 }
 
 @media (max-width: 767px) {
+  /* The site footer already leaves room for the bottom bar, so only a small gap here. */
   .hasMobileNav {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 8px;
   }
   .modeBar {
     padding: 8px 12px;
@@ -207,10 +208,9 @@
 }
 
 .langBtn[aria-pressed="true"] {
-  background: var(--color-surface);
+  background: var(--color-tint-blue);
   color: var(--color-text);
-  border-color: var(--color-focus);
-  box-shadow: inset 0 -3px 0 var(--color-focus);
+  border-color: var(--color-primary);
 }
 
 .roleCard {
@@ -322,6 +322,11 @@
   border: 1px solid var(--color-border-input);
 }
 
+/* The plain card keeps a light icon on its dark background. */
+:global([data-theme="dark"]) .choiceIconAlt {
+  color: var(--color-text);
+}
+
 .choiceDesc {
   font-size: 1rem;
   line-height: 1.5;
@@ -431,8 +436,8 @@
 
 .unitBtn[aria-pressed="true"],
 .storeyBtn[aria-pressed="true"] {
-  border-color: var(--color-focus);
-  background: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface));
+  border-color: var(--color-primary);
+  background: var(--color-tint-blue);
   color: var(--color-text);
 }
 
@@ -795,8 +800,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2, 8px);
-  font-size: 1rem;
-  color: var(--color-text);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 .safetyNote {
@@ -1352,4 +1357,36 @@
 /* An editor or a question under a row takes the whole width. */
 .fullRow {
   flex-basis: 100%;
+}
+
+/* The wage sheet fits a phone and an upright page. */
+.printableSheet .datePickerBar {
+  padding: 0;
+  border: 0;
+}
+
+@media screen and (max-width: 767px) {
+  .wageTable {
+    font-size: 0.8125rem;
+  }
+
+  .wageTable th,
+  .wageTable td {
+    padding: 6px 4px;
+  }
+
+  .wageTable .signCell {
+    min-width: 44px;
+  }
+}
+
+@media print {
+  .wageTable {
+    font-size: 9.5pt;
+  }
+
+  .wageTable th,
+  .wageTable td {
+    padding: 2mm 1.5mm;
+  }
 }

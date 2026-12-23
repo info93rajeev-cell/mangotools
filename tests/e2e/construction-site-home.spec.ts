@@ -87,6 +87,9 @@ async function createLegacyV2BackupJson(
   await setupPage.getByRole('button', { name: 'Sample Project', exact: true }).click();
   await setupPage.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await setupPage
+    .getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true })
+    .click();
+  await setupPage
     .getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true })
     .click();
   await setupPage.getByLabel('Identical member count', { exact: true }).fill('13');
@@ -181,7 +184,8 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
   const bodyFontPx = await page
     .getByText(/इसी ब्राउज़र में सेव रहता है/)
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
-  expect(bodyFontPx).toBeGreaterThanOrEqual(16);
+  // The privacy line is a quiet 12 px note, the smallest size the planner uses.
+  expect(bodyFontPx).toBeGreaterThanOrEqual(12);
 
   await page.reload();
   await expect(page.getByText('राम नगर घर', { exact: true }).first()).toBeVisible();
@@ -363,7 +367,7 @@ test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 
   );
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true }),
+    page.getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true }),
   ).toBeVisible();
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'F1 - Footing Set (F1-F6)' }).first()).toBeVisible();

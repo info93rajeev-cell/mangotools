@@ -7,10 +7,10 @@ import {
   removeDoneFromProjectLinks,
 } from '../drawingLinkHelpers.ts';
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
-import { formatQuantity } from '../quantityFormat.ts';
+import { screenNumber } from '../quantityFormat.ts';
 import type { StageLinkedMemberRow } from '../stageProgressHelpers.ts';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
-import { localTodayIso } from './siteFormat.ts';
+import { formatTableDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 
@@ -193,8 +193,8 @@ function StageMemberRowCard({
         {!row.calculated || isUncalc
           ? ev4.notCalculated[lang]
           : ev4.stageRemainFmt(
-              formatQuantity(row.concreteRemainingM3 ?? '0', 3),
-              formatQuantity(row.steelRemainingKg ?? '0', 3),
+              screenNumber(row.concreteRemainingM3 ?? '0'),
+              screenNumber(row.steelRemainingKg ?? '0', 0),
               lang,
             )}
       </p>
@@ -220,7 +220,7 @@ function StageMemberRowCard({
               disabled={busy}
               onClick={() => void onUndoDone(entry.id)}
             >
-              {entry.date} · +{entry.count} · {ev4.undoBtn[lang]}
+              {formatTableDate(entry.date, lang)} · +{entry.count} · {ev4.undoBtn[lang]}
             </Button>
           ))}
         </div>

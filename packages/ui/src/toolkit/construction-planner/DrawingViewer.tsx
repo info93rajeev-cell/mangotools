@@ -113,6 +113,7 @@ export function DrawingViewer(props: Props) {
   }
   return (
     <section class={`${wsCss.workspaceGrid} no-print`} aria-label={dwgText(ds.title, lang)}>
+      <h2 class={wsCss.tabTitle}>{dwgText(ds.tabTitle, lang)}</h2>
       <SheetListSidebar
         project={project}
         selectedId={c.drawing?.id ?? ''}

@@ -39,7 +39,7 @@ function PartFormButtons(props: {
       </button>
       <button
         type="button"
-        class={css.pillBtn}
+        class={`${css.pillBtn} ${css.toggleBtn}`}
         aria-pressed={Boolean(part.plannedFor)}
         disabled={busy || !part.confirmed || doneCount >= steps.length}
         onClick={() => void onToggleTomorrow(part.id)}

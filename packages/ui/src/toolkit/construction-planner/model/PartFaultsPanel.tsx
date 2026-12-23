@@ -127,7 +127,7 @@ function FaultCard({
         {fault.dueDate && (
           <span class={css.meta}>
             {fs.duePrefix[lang]}
-            {formatIsoDate(fault.dueDate)}
+            {formatIsoDate(fault.dueDate, lang)}
           </span>
         )}
       </div>
@@ -173,7 +173,7 @@ function FaultCard({
         <ul class={css.history}>
           {fault.history.map((evt) => (
             <li key={evt.id}>
-              <b>{formatIsoDate(evt.date)}</b> · {faultActionText(evt.action, lang)}
+              <b>{formatIsoDate(evt.date, lang)}</b> · {faultActionText(evt.action, lang)}
               {evt.by ? ` · ${evt.by}` : ''}
               {evt.note ? ` — ${evt.note}` : ''}
             </li>

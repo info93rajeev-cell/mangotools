@@ -101,3 +101,22 @@
   margin-block: 4px 12px;
   font-size: 0.875rem;
 }
+
+/* A closed fold is one slim row. */
+details.panel {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+details.panel > summary {
+  min-height: 44px;
+  padding-block: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+details.panel[open] {
+  padding-bottom: 12px;
+}
