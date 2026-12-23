@@ -1,4 +1,5 @@
 import type { SiteStage } from '@mangotools/runtime';
+import { lowCubesUnder, lowCubeText } from './cubeResult.ts';
 import { addCalendarDays, calendarDaysBetween, formatSiteDate } from './siteFormat.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -9,13 +10,11 @@ import {
   type SiteStageRecord,
   stageFullName,
 } from './stageDependencies.ts';
+import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 /** IS 456 cl. 11.3.1: no slab prop comes out before 7 days, whoever signs for it. */
 export const MIN_PROP_DAYS = 7;
-
-/** 70% of M20, the lowest grade for reinforced concrete. Below this no early removal is recorded. */
-export const MIN_PROP_CUBE = 14;
 
 export interface StageStop {
   text: string;
@@ -23,6 +22,10 @@ export interface StageStop {
   skipped: string[];
   names: string[];
   needsCube: boolean;
+  /** Work to finish or answer first, so the person can be taken there. */
+  first: SiteStage[];
+  /** The slab whose grade decides how strong the cubes must be. */
+  slab?: SiteStage | undefined;
 }
 
 interface Site {
@@ -33,12 +36,28 @@ interface Site {
   role?: SiteRole | undefined;
 }
 
-const blocked = (text: string): StageStop => ({ text, skipped: [], names: [], needsCube: false });
+const blocked = (text: string, first: SiteStage[] = []): StageStop => ({
+  text,
+  skipped: [],
+  names: [],
+  needsCube: false,
+  first,
+});
+
+/** A low cube result under this work. The way on is the engineer's answer in that pour. */
+function cubeStop(stage: SiteStageRecord, site: Site): StageStop | null {
+  const low = lowCubesUnder(stage, site.stages, site.storeys);
+  if (!low.length) return null;
+  return {
+    ...blocked(fl.cubeLowTitle[site.lang], low),
+    names: low.map((pour) => lowCubeText(pour, site.lang, site.role)),
+  };
+}
 
 function propStop(stage: SiteStageRecord, site: Site): StageStop | null {
   const { stages, storeys, todayIso, lang, role } = site;
   const slab = stages.find((s) => s.id === `slab-concrete@${stage.floor ?? 0}`);
-  if (slab && slab.status !== 'done') return blocked(st.propSlabNotCastError[lang]);
+  if (slab && slab.status !== 'done') return blocked(st.propSlabNotCastError[lang], [slab]);
   const cast = slab?.actualFinish;
   if (cast && calendarDaysBetween(cast, todayIso) < MIN_PROP_DAYS) {
     const first = formatSiteDate(addCalendarDays(cast, MIN_PROP_DAYS), lang);
@@ -50,7 +69,8 @@ function propStop(stage: SiteStageRecord, site: Site): StageStop | null {
   ];
   if (!names.length) return null;
   const skipped = expandPredecessorEdges(stage, storeys).map((edge) => edge.id);
-  return { text: st.propEarlyStartError[lang], skipped, names, needsCube: true };
+  const first = stages.filter((s) => skipped.includes(s.id) && s.status !== 'done');
+  return { text: st.propEarlyStartError[lang], skipped, names, needsCube: true, first, slab };
 }
 
 /** An engineer's check that is still open before this stage covers it up. */
@@ -65,11 +85,14 @@ function inspectionStop(stage: SiteStageRecord, site: Site): StageStop | null {
     skipped: open.map((s) => s.id),
     names: open.map((s) => stageFullName(s, site.lang, site.role)),
     needsCube: false,
+    first: open,
   };
 }
 
 /** What stops this stage from starting or finishing, unless an engineer already answered for it. */
 export function stageStop(stage: SiteStageRecord, site: Site): StageStop | null {
+  const low = cubeStop(stage, site);
+  if (low) return low;
   const stop =
     stage.templateId === 'prop-removal' ? propStop(stage, site) : inspectionStop(stage, site);
   if (!stop?.skipped.length) return stop;

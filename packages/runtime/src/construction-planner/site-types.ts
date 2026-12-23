@@ -33,6 +33,9 @@ export interface CubeResults {
   day28?: string;
 }
 
+/** Photos kept with one stage. The oldest are never dropped by the app itself. */
+export const MAX_STAGE_PHOTOS = 6;
+
 export interface SiteStage {
   /** Template stage id plus floor where repeated, e.g. "slab-concrete@1". */
   id: string;
@@ -54,6 +57,10 @@ export interface SiteStage {
   note?: string;
   overrides?: StageOverride[];
   cubeResults?: CubeResults;
+  /** Grade on the drawing, such as M25. M20 is meant when it is missing. */
+  concreteGrade?: string;
+  /** Proof of the work, for houses without a 3D model. */
+  photos?: string[];
 }
 
 export interface SiteWorker {
@@ -111,6 +118,8 @@ export interface SiteIssue {
   description: string;
   stageId?: string;
   photos?: string[];
+  /** Who has to repair it, such as "plumber". */
+  trade?: string;
   closedOn?: string;
   closedBy?: string;
 }
@@ -193,6 +202,8 @@ export interface SiteManagement {
   expenses: SiteExpense[];
   contractStages?: ContractStage[];
   issues?: SiteIssue[];
+  /** Days on which nobody worked, so attendance is not asked for. */
+  noWorkDays?: string[];
 }
 
 export function createEmptySite(role: SiteRole): SiteManagement {

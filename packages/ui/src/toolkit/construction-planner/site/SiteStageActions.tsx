@@ -1,16 +1,17 @@
-import type { SiteStage } from '@mangotools/runtime';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
+import { StageReadyPanel, StageUndoStart } from './StageReadyPanel.tsx';
 import { StageOverrideNotes, StageStopBox } from './StageStopBox.tsx';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
-import { nextOpenStage } from './stageActions.ts';
+import { reopenStage } from './stageActions.ts';
 import type { SiteRole } from './stageCatalogEngineer.ts';
 import { type SiteStageRecord, stageFullName } from './stageDependencies.ts';
+import { type FlowSite, nextOpenStage, stageReadiness } from './stageOrder.ts';
 import type { useStageDetailController } from './useStageDetail.ts';
 
 export type DetailCtrl = ReturnType<typeof useStageDetailController>;
@@ -64,7 +65,8 @@ export function StageActionControls({
   busy,
   lang,
   onPatchStage,
-  allStages,
+  flow,
+  draftKey,
   onOpenStage,
   role,
 }: {
@@ -73,13 +75,20 @@ export function StageActionControls({
   busy: boolean;
   lang: SiteLanguage;
   onPatchStage: (updater: (prev: SiteStageRecord) => SiteStageRecord) => void;
-  allStages: SiteStage[];
+  flow: FlowSite;
+  /** Names the project and the stage, so an unfinished answer is kept. */
+  draftKey: string;
   onOpenStage: (stageId: string) => void;
   role?: SiteRole;
 }) {
-  const next = nextOpenStage(allStages, stage.id);
+  const next = nextOpenStage(flow.stages, stage.id, flow);
+  const ready = stage.status === 'not-started' ? stageReadiness(stage, flow) : null;
+  const asked = c.stop !== null || c.pendingStartNames.length > 0;
   return (
     <>
+      {ready && !asked && (
+        <StageReadyPanel ready={ready} lang={lang} role={role} onOpenStage={onOpenStage} />
+      )}
       {c.pendingStartNames.length > 0 && (
         <InlineAlert tone="warning" title={st.predecessorWarningTitle[lang]} role="alert">
           <p>{c.pendingStartNames.join(', ')}</p>
@@ -106,7 +115,7 @@ export function StageActionControls({
           </div>
         </InlineAlert>
       )}
-      <StageStopBox c={c} busy={busy} lang={lang} />
+      <StageStopBox {...{ c, busy, lang, draftKey, role, onOpenStage }} />
       <StageOverrideNotes stage={stage} lang={lang} />
       {c.actionError && (
         <InlineAlert tone="danger" role="alert">
@@ -116,7 +125,7 @@ export function StageActionControls({
       <div class={css.stageActionsRow}>
         {(stage.status === 'not-started' || stage.status === 'blocked') && (
           <Button
-            variant="primary"
+            variant={ready && ready.state !== 'ready' ? 'secondary' : 'primary'}
             class={css.primaryCta}
             disabled={busy}
             onClick={c.handleStartClick}
@@ -149,21 +158,12 @@ export function StageActionControls({
           </Button>
         )}
         {stage.status === 'done' && (
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() =>
-              onPatchStage((p) => {
-                const next = { ...p, status: 'in-progress' as const };
-                delete next.actualFinish;
-                return next;
-              })
-            }
-          >
+          <Button variant="secondary" disabled={busy} onClick={() => onPatchStage(reopenStage)}>
             {st.reopenStageBtn[lang]}
           </Button>
         )}
       </div>
+      <StageUndoStart {...{ stage, busy, lang, role, onPatchStage }} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { cementAge } from './cement-age.ts';
+import { MAX_STAGE_PHOTOS } from './site-types.ts';
 import { isWorkPhoto } from './work-photo.ts';
 /** Validation for site-management records in saved projects and imported backups. */
 
@@ -52,6 +53,11 @@ const stageSchema = z.strictObject({
     )
     .optional(),
   cubeResults: z.strictObject({ day7: quantity.optional(), day28: quantity.optional() }).optional(),
+  concreteGrade: z
+    .string()
+    .regex(/^M[1-9]\d{1,2}$/)
+    .optional(),
+  photos: z.array(z.string().refine(isWorkPhoto)).max(MAX_STAGE_PHOTOS).optional(),
 });
 
 const workerSchema = z.strictObject({
@@ -182,6 +188,7 @@ const issueSchema = z
     description: text.trim().min(1),
     stageId: id.optional(),
     photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+    trade: z.string().trim().min(1).max(60).optional(),
     closedOn: date.optional(),
     closedBy: text.trim().min(1).optional(),
   })
@@ -199,4 +206,5 @@ export const siteManagementSchema = z.strictObject({
   expenses: z.array(expenseSchema),
   contractStages: z.array(contractStage).optional(),
   issues: z.array(issueSchema).max(500).optional(),
+  noWorkDays: z.array(date).max(5000).optional(),
 });
