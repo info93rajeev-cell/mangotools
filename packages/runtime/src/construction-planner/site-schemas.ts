@@ -93,6 +93,12 @@ const partPayments = z
   .min(1)
   .optional();
 
+/** Money a shop took off a bill for returned goods. The id is that of the return entry. */
+const billCuts = z
+  .array(z.strictObject({ id, date, amount: money }))
+  .min(1)
+  .optional();
+
 const paymentSchema = z.strictObject({
   id,
   workerId: id,
@@ -106,7 +112,7 @@ const paymentSchema = z.strictObject({
 const choice = z
   .strictObject({
     id,
-    kind: z.enum(['tiles', 'taps', 'paint', 'doors']),
+    kind: z.enum(['tiles', 'taps', 'paint', 'doors', 'switches', 'fans', 'ac']),
     detail: text.optional(),
     chosen: z.boolean(),
     decideBy: date.optional(),
@@ -134,13 +140,15 @@ const materialSchema = z
     amount: money.optional(),
     paidAmount: money.optional(),
     payments: partPayments,
+    cuts: billCuts,
     supplier: text.optional(),
     stageId: id.optional(),
     note: text.optional(),
   })
   .refine((m) => {
     const dated = m.manufactureWeek !== undefined || m.manufactureYear !== undefined;
-    if (m.kind !== 'received') return !dated && !m.brand && !m.grade && !m.photos && !m.payments;
+    if (m.kind !== 'received')
+      return !dated && !m.brand && !m.grade && !m.photos && !m.payments && !m.cuts;
     if (!dated) return true;
     return (
       /^(cement|सीमेंट)$/i.test(m.material) &&
@@ -160,6 +168,7 @@ const expenseSchema = z.strictObject({
   payments: partPayments,
   contractStageId: id.optional(),
   earlyReason: text.trim().min(1).optional(),
+  contractorAdvance: z.literal(true).optional(),
   id,
   date,
   category: z.enum(['contractor', 'professional', 'approval', 'equipment', 'transport', 'other']),

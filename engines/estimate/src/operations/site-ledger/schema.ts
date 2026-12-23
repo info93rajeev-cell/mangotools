@@ -47,6 +47,8 @@ const materialSchema = z.strictObject({
   amount: money.optional(),
   paidAmount: money.optional(),
   laterPayments,
+  /** Money the shop took off this bill later, for goods sent back. */
+  laterCredits: laterPayments,
   supplier: text.optional(),
   stageId: id.optional(),
   note: text.optional(),
@@ -72,6 +74,8 @@ export const ledgerInput = z.strictObject({
   totalBudget: money.optional(),
   from: date.optional(),
   to: date.optional(),
+  /** New callers set it, so that an absent day pays no overtime. Old inputs are unchanged. */
+  ignoreAbsentOvertime: z.boolean().optional(),
 });
 export type LedgerInput = z.infer<typeof ledgerInput>;
 

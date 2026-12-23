@@ -45,13 +45,19 @@ function toPaise(amount: string) {
   return BigInt(rupees + part.padEnd(2, '0'));
 }
 
+/** The money given on one bill plus what the shop took off it. */
+function settled(bill: SiteManagement['materials'][number] | SiteManagement['expenses'][number]) {
+  const parts = [...(bill.payments ?? []), ...(('cuts' in bill && bill.cuts) || [])];
+  return parts.reduce((sum, p) => sum + toPaise(p.amount), toPaise(bill.paidAmount ?? '0'));
+}
+
 /** Part payments never add up to more than the bill they belong to. */
 function validPartPayments(site: SiteManagement) {
   return [...site.materials, ...site.expenses].every((bill) => {
-    if (!bill.payments) return true;
-    if (!hasUniqueIds(bill.payments)) return false;
-    const paid = bill.payments.reduce((sum, p) => sum + toPaise(p.amount), 0n);
-    return paid + toPaise(bill.paidAmount ?? '0') <= toPaise(bill.amount ?? '0');
+    const cuts = 'cuts' in bill ? (bill.cuts ?? []) : [];
+    if (!bill.payments && !cuts.length) return true;
+    if (!hasUniqueIds(bill.payments ?? []) || !hasUniqueIds(cuts)) return false;
+    return settled(bill) <= toPaise(bill.amount ?? '0');
   });
 }
 
@@ -71,9 +77,21 @@ function validExtraPayments(site: SiteManagement) {
   return true;
 }
 
+/** A contractor advance is money already given in full, and belongs to no stage or extra. */
+function validAdvances(site: SiteManagement) {
+  return site.expenses.every(
+    (e) =>
+      !e.contractorAdvance ||
+      (e.category === 'contractor' &&
+        !e.contractStageId &&
+        !e.extraWorkId &&
+        settled(e) === toPaise(e.amount)),
+  );
+}
+
 export function isSiteConsistent(site: SiteManagement): boolean {
   if (!hasUniqueIds(site.extraWork ?? []) || !validContracts(site)) return false;
-  if (!validPartPayments(site) || !validExtraPayments(site)) return false;
+  if (!validPartPayments(site) || !validExtraPayments(site) || !validAdvances(site)) return false;
   const lists = [site.stages, site.workers, site.workerPayments, site.materials, site.expenses];
   if (!lists.every(hasUniqueIds)) return false;
   if (!hasUniqueIds(site.choices ?? []) || !hasUniqueIds(site.issues ?? [])) return false;

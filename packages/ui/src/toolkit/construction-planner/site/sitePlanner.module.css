@@ -1348,3 +1348,8 @@
     flex-basis: 100%;
   }
 }
+
+/* An editor or a question under a row takes the whole width. */
+.fullRow {
+  flex-basis: 100%;
+}

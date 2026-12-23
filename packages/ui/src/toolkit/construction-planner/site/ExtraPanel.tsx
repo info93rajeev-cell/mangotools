@@ -16,6 +16,8 @@ import {
 } from './extraWork.ts';
 import { PaymentForm } from './PaymentForm.tsx';
 import { paymentStrings as ps } from './paymentStrings.ts';
+import { useSay } from './SavedNotice.tsx';
+import { savedLine } from './savedLine.ts';
 import { formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -51,6 +53,7 @@ function input(name: Name, lang: SiteLanguage) {
 }
 function Proposal({ busy, lang, onUpdateSite }: ContractProps) {
   const [error, say] = useState('');
+  const sayLine = useSay();
   async function save(form: HTMLFormElement) {
     const data = new FormData(form),
       get = (k: Name) => value(data, k);
@@ -82,6 +85,7 @@ function Proposal({ busy, lang, onUpdateSite }: ContractProps) {
     };
     try {
       await onUpdateSite((prev) => propose(prev, item));
+      sayLine(savedLine(lang, change));
       form.reset();
       say('');
     } catch {
@@ -119,6 +123,7 @@ function DecisionForm({
   busy,
 }: ContractProps & { item: ExtraWork }) {
   const [error, say] = useState('');
+  const sayLine = useSay();
   async function save(form: HTMLFormElement, status: 'approved' | 'refused') {
     const data = new FormData(form);
     const decidedBy = value(data, 'decidedBy'),
@@ -128,6 +133,7 @@ function DecisionForm({
     if (decide(site, d) === site) return say(extraText('range', lang));
     try {
       await onUpdateSite((prev) => decide(prev, d));
+      sayLine(savedLine(lang, `${item.change}, ${extraText(status, lang)}`));
     } catch {
       say(extraText('error', lang));
     }
@@ -179,6 +185,7 @@ function PayExtra({ item, site, lang, busy, onUpdateSite }: ContractProps & { it
           lang={lang}
           busy={busy}
           remaining={remaining}
+          what={item.change}
           notBefore={item.decidedOn}
           onClose={() => setOpen(false)}
           onPay={(payment) => onUpdateSite((prev) => payExtra(prev, item.id, payment))}

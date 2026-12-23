@@ -113,8 +113,13 @@ export function setWorkerAttendanceStatus(
 ): SiteManagement {
   const dayBook = { ...(site.attendance[dateIso] ?? {}) };
   const prev = dayBook[worker.id];
+  // An absent day earns nothing, so its overtime goes too.
+  const { overtimeHours, overtimeRatePerHour, ...plain } = prev ?? {};
+  const overtime = status === 'absent' ? {} : { overtimeHours, overtimeRatePerHour };
   const nextMark: AttendanceMark = {
-    ...(prev ?? {}),
+    ...plain,
+    ...(overtime.overtimeHours && { overtimeHours: overtime.overtimeHours }),
+    ...(overtime.overtimeRatePerHour && { overtimeRatePerHour: overtime.overtimeRatePerHour }),
     status,
     // Copy current dailyWage into the mark on save; keep existing mark wage if already edited or active.
     dailyWage: prev?.dailyWage ?? worker.dailyWage,

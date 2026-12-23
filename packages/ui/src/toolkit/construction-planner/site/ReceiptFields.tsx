@@ -29,9 +29,22 @@ function receipt(entry: MaterialMovement, fields: typeof empty, photos: string[]
     ...(dated && { manufactureWeek: Number(week), manufactureYear: Number(year) }),
   };
 }
-export function useReceipt(lang: SiteLanguage, onSave: (entry: MaterialMovement) => Promise<void>) {
-  const draft = usePhotoDraft();
-  const [fields, set] = useState(empty),
+function fieldsOf(entry: MaterialMovement | undefined): typeof empty {
+  return {
+    brand: entry?.brand ?? '',
+    grade: entry?.grade ?? '',
+    week: String(entry?.manufactureWeek ?? ''),
+    year: String(entry?.manufactureYear ?? ''),
+  };
+}
+
+export function useReceipt(
+  lang: SiteLanguage,
+  onSave: (entry: MaterialMovement) => Promise<void>,
+  initial?: MaterialMovement,
+) {
+  const draft = usePhotoDraft(initial?.photos);
+  const [fields, set] = useState(() => fieldsOf(initial)),
     [saving, save] = useState(false);
   async function submit(entry: MaterialMovement) {
     const next = receipt(entry, fields, draft.photos);

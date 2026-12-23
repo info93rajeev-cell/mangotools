@@ -5,12 +5,14 @@ import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { addOrUpdateWorker } from './labourActions.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { SavedNotice, useSay } from './SavedNotice.tsx';
 import { SiteAttendancePanel } from './SiteAttendancePanel.tsx';
 import { PageHead, PageTabs } from './SitePage.tsx';
 import { SitePaymentsPanel } from './SitePaymentsPanel.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { SiteWeeklyWageSheet } from './SiteWeeklyWageSheet.tsx';
 import { SiteWorkerForm } from './SiteWorkerForm.tsx';
+import { savedLine } from './savedLine.ts';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
 import { localTodayIso } from './siteFormat.ts';
@@ -48,6 +50,7 @@ function LabourTabContent({
   onOpenBackup: () => void;
 }) {
   const ledger = ledgerRes?.ok ? ledgerRes.output : null;
+  const say = useSay();
   return (
     <>
       {ledgerRes && !ledgerRes.ok && (
@@ -66,9 +69,12 @@ function LabourTabContent({
             lang={lang}
             busy={busy}
             onCancel={() => setEditingWorker(null)}
-            onSave={(draft) => {
-              setEditingWorker(null);
-              void onUpdateSite((prev) => addOrUpdateWorker(prev, draft));
+            workers={site.workers}
+            onSave={(draft, another) => {
+              if (!another) setEditingWorker(null);
+              void onUpdateSite((prev) => addOrUpdateWorker(prev, draft)).then(() =>
+                say(savedLine(lang, draft.name.trim())),
+              );
             }}
           />
         </div>
@@ -100,7 +106,12 @@ function LabourTabContent({
         </div>
       )}
       {!editingWorker && subTab === 'weekly' && (
-        <SiteWeeklyWageSheet projectName={projectName} site={site} lang={lang} />
+        <SiteWeeklyWageSheet
+          projectName={projectName}
+          site={site}
+          lang={lang}
+          today={ledger?.workers ?? []}
+        />
       )}
       <div class="no-print">
         <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
@@ -157,20 +168,22 @@ export function SiteLabourView({
           setSubTab(id);
         }}
       />
-      <LabourTabContent
-        subTab={subTab}
-        editingWorker={editingWorker}
-        projectName={project.name}
-        site={site}
-        selectedDate={selectedDate}
-        ledgerRes={ledgerRes}
-        lang={lang}
-        busy={busy}
-        setEditingWorker={setEditingWorker}
-        setSelectedDate={setSelectedDate}
-        onUpdateSite={onUpdateSite}
-        onOpenBackup={onOpenBackup}
-      />
+      <SavedNotice lang={lang}>
+        <LabourTabContent
+          subTab={subTab}
+          editingWorker={editingWorker}
+          projectName={project.name}
+          site={site}
+          selectedDate={selectedDate}
+          ledgerRes={ledgerRes}
+          lang={lang}
+          busy={busy}
+          setEditingWorker={setEditingWorker}
+          setSelectedDate={setSelectedDate}
+          onUpdateSite={onUpdateSite}
+          onOpenBackup={onOpenBackup}
+        />
+      </SavedNotice>
       <span class="visually-hidden">{s.langToggleLabel[lang]}</span>
     </div>
   );

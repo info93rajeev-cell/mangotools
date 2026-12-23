@@ -1,0 +1,120 @@
+import type { BiText } from './siteStrings.ts';
+
+/** Words for the money door, editing, deleting and the saved line. */
+export const moneyText = {
+  who: { hi: 'पैसा किसको दिया?', en: 'Who did you pay?' },
+  whoWorker: { hi: 'मज़दूर', en: 'Worker' },
+  whoShop: { hi: 'दुकानदार', en: 'Shop' },
+  whoContractor: { hi: 'ठेकेदार', en: 'Contractor' },
+  whoOther: { hi: 'और', en: 'Other' },
+  noWorkers: {
+    hi: 'अभी कोई मज़दूर नहीं है। पहले “मज़दूर” में जोड़ें।',
+    en: 'No workers yet. Add them under Workers first.',
+  },
+  noShopDues: { hi: 'किसी दुकान का पैसा बाकी नहीं है।', en: 'Nothing is owed to any shop.' },
+  noShopName: { hi: 'दुकान का नाम नहीं लिखा', en: 'Shop name not written' },
+  otherBills: { hi: 'दूसरे बिल', en: 'Other bills' },
+  advanceNoStage: { hi: 'बिना चरण का एडवांस', en: 'Advance, no stage' },
+  whichStage: { hi: 'किस तय चरण का पैसा?', en: 'Which agreed stage is this for?' },
+  chooseStage: { hi: 'एक चुनें', en: 'Choose one' },
+  stageError: { hi: 'तय चरण या एडवांस चुनें।', en: 'Choose the agreed stage or advance.' },
+  givenNow: { hi: 'यह दिया हुआ पैसा माना जाएगा।', en: 'This counts as money already given.' },
+  chooseType: { hi: 'प्रकार चुनें', en: 'Choose type' },
+  typeError: { hi: 'खर्च का प्रकार चुनें।', en: 'Choose the type of expense.' },
+  amountError: {
+    hi: '0 से बड़ी सही रकम लिखें, जैसे 3500।',
+    en: 'Enter an amount above 0, such as 3500.',
+  },
+  paidAsk: { hi: 'पैसा दिया या उधार? एक चुनें।', en: 'Paid or on credit? Choose one.' },
+  partError: { hi: 'अभी कितना दिया, वह लिखें।', en: 'Write how much was paid now.' },
+  nameError: { hi: 'सामान का नाम लिखें।', en: 'Enter the material name.' },
+  unitError: {
+    hi: 'इकाई लिखें, जैसे मीटर या नग।',
+    en: 'Enter the unit, such as metre or nos.',
+  },
+  belowSettled: {
+    hi: 'इस बिल पर पहले ही इतना दिया या घटाया जा चुका है:',
+    en: 'This much is already paid or taken off this bill:',
+  },
+  dateAfterPayment: {
+    hi: 'तारीख़ इस बिल के भुगतान के बाद की नहीं हो सकती।',
+    en: 'The date cannot be after a payment on this bill.',
+  },
+  wageAsk: {
+    hi: 'यह मज़दूर का पैसा है? इसे मज़दूर के हिसाब में लिखें, नहीं तो खर्च दो बार जुड़ेगा।',
+    en: 'Is this a worker’s wage? Record it in his account, or it will be counted twice.',
+  },
+  wageGo: { hi: 'मज़दूर के हिसाब में लिखें', en: 'Record it for the worker' },
+  wageKeep: { hi: 'नहीं, खर्च ही है', en: 'No, it is an expense' },
+  chooseWorker: { hi: 'मज़दूर चुनें।', en: 'Choose the worker.' },
+  due: { hi: 'देना', en: 'due' },
+  advance: { hi: 'एडवांस', en: 'advance' },
+  overDue: {
+    hi: 'देना {due} है, आप {amount} लिख रहे हैं। बाकी {rest} एडवांस माना जाएगा।',
+    en: '{due} is due, you typed {amount}. The other {rest} becomes an advance.',
+  },
+  fixAmount: { hi: 'रकम ठीक करें', en: 'Correct amount' },
+  yesAdvance: { hi: 'हाँ, एडवांस है', en: 'Yes, it is an advance' },
+  edit: { hi: 'बदलें', en: 'Edit' },
+  saveEdit: { hi: 'बदलाव सहेजें', en: 'Save changes' },
+  billMissing: { hi: 'बिल बाकी · रकम लिखें', en: 'Bill missing · add amount' },
+  deleteAsk: { hi: 'हटाएँ?', en: 'Delete?' },
+  deleted: { hi: 'हटा दिया', en: 'Deleted' },
+  undo: { hi: 'वापस लाएँ', en: 'Undo' },
+  saved: { hi: 'सेव हो गया', en: 'Saved' },
+  stillDue: { hi: 'अब देना', en: 'still to pay' },
+  nowAdvance: { hi: 'एडवांस बाकी', en: 'advance pending' },
+  allPaid: { hi: 'हिसाब बराबर', en: 'settled' },
+  otEnded: {
+    hi: 'छुट्टी लगाई, इसलिए इस दिन का ओवरटाइम हटा दिया।',
+    en: 'Marked absent, so this day’s overtime was removed.',
+  },
+  whoIsOwed: { hi: 'किसको कितना देना है', en: 'Who is owed' },
+  nothingOwed: { hi: 'अभी किसी को कुछ देना बाकी नहीं है।', en: 'Nothing is owed now.' },
+  give: { hi: 'दें', en: 'Pay' },
+  extraWork: { hi: 'अतिरिक्त काम', en: 'Extra work' },
+  openFaults: { hi: 'खुली कमियाँ', en: 'Open faults' },
+  contractorOther: { hi: 'ठेकेदार को अन्य भुगतान', en: 'Other payments to contractor' },
+  contractorOtherNote: {
+    hi: 'यह पैसा तय रकम में से नहीं घटाया गया है।',
+    en: 'This money is not taken off the agreed amount.',
+  },
+  countAdvance: { hi: 'एडवांस में गिनें', en: 'Count as advance' },
+  payRestFirst: { hi: 'पहले इसका बाकी पैसा चुकाएँ।', en: 'Pay the rest of this first.' },
+  advanceGiven: { hi: 'बिना चरण का एडवांस', en: 'Advance without a stage' },
+  settledByCut: {
+    hi: 'मंज़ूर कटौती के बाद अब कुछ देना बाकी नहीं।',
+    en: 'Nothing more to pay after the approved price cut.',
+  },
+  settledByAdvance: {
+    hi: 'दिए हुए एडवांस के बाद अब कुछ देना बाकी नहीं।',
+    en: 'Nothing more to pay after the advance already given.',
+  },
+  cutBill: { hi: 'किस बिल से घटाएँ?', en: 'Which bill to take it off?' },
+  cutAmount: {
+    hi: 'दुकान ने बिल में से कितने रुपये घटाए? (वैकल्पिक)',
+    en: 'Amount taken off the bill (optional)',
+  },
+  cutNone: { hi: 'बिल से कुछ न घटाएँ', en: 'Take nothing off a bill' },
+  cutError: {
+    hi: 'बिल चुनें और बाकी रकम से कम या बराबर रकम लिखें।',
+    en: 'Choose the bill and enter no more than what is left on it.',
+  },
+  cutShown: { hi: 'घटा', en: 'Taken off' },
+  groupElectrical: { hi: 'बिजली', en: 'Electrical' },
+  groupPlumbing: { hi: 'पानी-निकासी', en: 'Water and drains' },
+  eg: { hi: 'जैसे', en: 'e.g.' },
+  sameName: {
+    hi: 'इस नाम का मज़दूर पहले से है। उपनाम भी लिखें। दूसरा ही आदमी है तो दोबारा सहेजें।',
+    en: 'A worker with this name exists. Add a last name. If it is another person, save again.',
+  },
+  nameNeeded: { hi: 'मज़दूर का नाम लिखें।', en: 'Enter the worker’s name.' },
+  wageNeeded: { hi: 'रोज़ की मज़दूरी लिखें।', en: 'Enter the daily wage.' },
+  saveNext: { hi: 'सहेजें और अगला जोड़ें', en: 'Save and add next' },
+  balanceAsOn: { hi: '{date} तक बाकी', en: 'Balance as on {date}' },
+  balanceToday: { hi: 'आज की बाकी', en: 'Balance today' },
+} as const satisfies Record<string, BiText>;
+
+/** Puts amounts and dates into the {marks} of a sentence. */
+export const fill = (text: string, values: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');

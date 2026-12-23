@@ -2,11 +2,15 @@ import type { ConstructionProject, ContractStage, SiteManagement } from '@mangot
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { proofText } from './BillPayments.tsx';
+import { ContractorOther } from './ContractorOther.tsx';
 import { ContractStatementButton } from './ContractStatement.tsx';
 import { addTerm, openFaults, paise, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { payable, payStage, promises, reductions } from './extraWork.ts';
+import { advances, payable, payStage, promises, reductions } from './extraWork.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import { PaymentForm } from './PaymentForm.tsx';
+import { useSay } from './SavedNotice.tsx';
+import { savedLine } from './savedLine.ts';
 import { formatInr, formatSiteDate } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -29,6 +33,7 @@ function TermsForm({
 }: ContractProps & { onDone: () => void }) {
   const t = (k: string) => contractText(k, lang);
   const [error, say] = useState('');
+  const sayLine = useSay();
   async function save(form: HTMLFormElement) {
     const data = new FormData(form),
       amount = paise(String(data.get('amount'))),
@@ -46,6 +51,7 @@ function TermsForm({
     };
     try {
       await onUpdateSite((prev) => addTerm(prev, term));
+      sayLine(savedLine(lang, name, rupees(amount)));
       onDone();
     } catch {
       say(t('saveError'));
@@ -130,7 +136,10 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
           .map((s) => stageFullName(s, lang, site.role))
           .join(' · ')}
       </p>
-      {!due && remaining > 0n && <p>{t('pending')}</p>}
+      {!due && remaining > 0n && payable(site, remaining) > 0n && <p>{t('pending')}</p>}
+      {remaining > 0n && payable(site, remaining) === 0n && (
+        <p role="note">{(advances(site) > 0n ? mt.settledByAdvance : mt.settledByCut)[lang]}</p>
+      )}
       {unmatched > 0 && (
         <p role="note">
           ⚠ {unmatched} {t('partsOpen')}
@@ -158,6 +167,7 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
           lang={lang}
           busy={props.busy}
           remaining={payable(site, remaining)}
+          what={term.name}
           needsReason={!due}
           onClose={() => setPaying(false)}
           onPay={(payment) => props.onUpdateSite((prev) => payStage(prev, term.id, payment))}
@@ -179,9 +189,10 @@ export function ContractPanel(props: ContractProps) {
     <section class={css.summaryPanel}>
       <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
       <ContractStatementButton {...props} />
-      {reductions(site) > 0n && (
+      {reductions(site) + advances(site) > 0n && (
         <p role="note">
-          {contractText('cut', lang)} {formatInr(rupees(reductions(site)))} ·{' '}
+          {reductions(site) > 0n &&
+            `${contractText('cut', lang)} ${formatInr(rupees(reductions(site)))} · `}
           <strong>
             {contractText('leftInAll', lang)} {formatInr(rupees(promises(site).total))}
           </strong>
@@ -195,6 +206,7 @@ export function ContractPanel(props: ContractProps) {
       {site.contractStages?.map((term) => (
         <StageCard key={term.id} {...props} term={term} />
       ))}
+      <ContractorOther {...props} />
       {!site.stages.length && <p>{contractText('empty', lang)}</p>}
       {site.stages.length > 0 && adding && <TermsForm {...props} onDone={() => setAdding(false)} />}
       {site.stages.length > 0 && !adding && (

@@ -9,6 +9,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField } from '../../../primitives/inputs.tsx';
+import { sameName } from './entryEdit.ts';
 import {
   clearWorkerMark,
   markAllUnmarkedPresent,
@@ -18,7 +19,10 @@ import {
   updateWorkerOvertime,
   workersVisibleOnDate,
 } from './labourActions.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
+import { useSay } from './SavedNotice.tsx';
+import { savedLine } from './savedLine.ts';
 import type { SiteLedgerUnpricedOvertime } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteLabourStrings as lb } from './siteLabourStrings.ts';
@@ -83,6 +87,7 @@ function OvertimeInlineEditor({
 }
 
 function WorkerAttendanceRow({
+  phone,
   worker,
   mark,
   lang,
@@ -91,6 +96,8 @@ function WorkerAttendanceRow({
   onSaveOvertime,
 }: {
   worker: SiteWorker;
+  /** Shown only when another worker has the same name. */
+  phone?: string | undefined;
   mark: AttendanceMark | undefined;
   lang: SiteLanguage;
   busy: boolean;
@@ -108,15 +115,17 @@ function WorkerAttendanceRow({
   return (
     <article class={page.worker} data-worker-row={worker.id}>
       <div>
-        <strong>{worker.name}</strong>{' '}
+        <strong>{worker.name}</strong>
+        {phone ? ` · ${phone}` : ''}{' '}
         {!worker.active && <span class={css.stageFloorPill}>{lb.inactiveTag[lang]}</span>}
         <small>
           {worker.trade} · {formatInr(shownWage)}/{lang === 'hi' ? 'दिन' : 'day'}
-          {mark?.overtimeHours ? ` · OT ${mark.overtimeHours}h` : ''}
+          {mark?.overtimeHours && mark.status !== 'absent' ? ` · OT ${mark.overtimeHours}h` : ''}
           {' · '}
           <button
             type="button"
             class={page.link}
+            aria-label={`${lb.overtimeToggleLink[lang]}: ${worker.name}`}
             aria-expanded={otOpen}
             onClick={() => setOtOpen((prev) => !prev)}
           >
@@ -224,6 +233,7 @@ export function SiteAttendancePanel({
   const dayBook = site.attendance[selectedDate] ?? {};
   const workers = workersVisibleOnDate(site.workers, dayBook);
   const todayIso = localTodayIso();
+  const say = useSay();
 
   return (
     <div class={page.stack}>
@@ -271,6 +281,7 @@ export function SiteAttendancePanel({
               <WorkerAttendanceRow
                 key={`${w.id}-${selectedDate}`}
                 worker={w}
+                phone={sameName(site.workers, w.name, w.id) ? w.phone : undefined}
                 mark={dayBook[w.id]}
                 lang={lang}
                 busy={busy}
@@ -279,14 +290,20 @@ export function SiteAttendancePanel({
                   const clears = mark?.status === st;
                   if (clears && mark?.overtimeHours && !window.confirm(lb.clearWithOvertime[lang]))
                     return;
+                  const ended = !clears && st === 'absent' && Boolean(mark?.overtimeHours);
                   void onUpdateSite((p) =>
                     clears
                       ? clearWorkerMark(p, selectedDate, w.id)
                       : setWorkerAttendanceStatus(p, selectedDate, w, st),
-                  );
+                  ).then(() => {
+                    // A plain mark shows on its own button; only a removed overtime needs words.
+                    if (ended) say(`${w.name}: ${mt.otEnded[lang]}`);
+                  });
                 }}
                 onSaveOvertime={(hrs, r) =>
-                  void onUpdateSite((p) => updateWorkerOvertime(p, selectedDate, w, hrs, r))
+                  void onUpdateSite((p) => updateWorkerOvertime(p, selectedDate, w, hrs, r)).then(
+                    () => say(savedLine(lang, `${w.name}, ${lb.overtimeHoursLabel[lang]}`)),
+                  )
                 }
               />
             ))}

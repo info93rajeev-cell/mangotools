@@ -1,4 +1,5 @@
 import {
+  type BillCut,
   getWorkerHost,
   type PartPayment,
   type SiteManagement,
@@ -79,8 +80,11 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
   };
 }
 
+const dated = (rows: PartPayment[] | BillCut[]) =>
+  rows.map(({ date, amount }) => ({ date, amount }));
+
 function laterPayments(payments: PartPayment[] | undefined) {
-  return payments ? { laterPayments: payments.map(({ date, amount }) => ({ date, amount })) } : {};
+  return payments ? { laterPayments: dated(payments) } : {};
 }
 
 /** Adds what the contractor is owed, which the ledger engine does not know about. */
@@ -104,9 +108,19 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     attendance,
     workerPayments: site.workerPayments.map(({ paidVia, ...entry }) => entry),
     materials: site.materials.map(
-      ({ brand, grade, manufactureYear, manufactureWeek, photos, payments, ...movement }) => ({
+      ({
+        brand,
+        grade,
+        manufactureYear,
+        manufactureWeek,
+        photos,
+        payments,
+        cuts,
+        ...movement
+      }) => ({
         ...movement,
         ...laterPayments(payments),
+        ...(cuts && { laterCredits: dated(cuts) }),
       }),
     ),
     // Agreements are not costs. Each actual payment is already one ordinary expense.
@@ -118,6 +132,7 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
         paidVia,
         receivedBy,
         reference,
+        contractorAdvance,
         payments,
         ...entry
       }) => ({ ...entry, ...laterPayments(payments) }),
@@ -125,6 +140,7 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     ...(budget ? { totalBudget: budget } : {}),
     ...(range?.from ? { from: range.from } : {}),
     ...(range?.to ? { to: range.to } : {}),
+    ignoreAbsentOvertime: true,
   };
 }
 

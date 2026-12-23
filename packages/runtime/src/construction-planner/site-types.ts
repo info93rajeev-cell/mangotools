@@ -120,6 +120,12 @@ export interface PartPayment extends PaymentProof {
   amount: string;
 }
 
+export interface BillCut {
+  id: string;
+  date: string;
+  amount: string;
+}
+
 /** A fault the owner sees on site. It needs no 3D part, only words and if possible a photo. */
 export interface SiteIssue {
   id: string;
@@ -133,7 +139,7 @@ export interface SiteIssue {
 
 export interface SiteChoice {
   id: string;
-  kind: 'tiles' | 'taps' | 'paint' | 'doors';
+  kind: 'tiles' | 'taps' | 'paint' | 'doors' | 'switches' | 'fans' | 'ac';
   detail?: string;
   decideBy?: string;
   stageId?: string;
@@ -157,6 +163,8 @@ export interface MaterialMovement {
   amount?: string;
   paidAmount?: string;
   payments?: PartPayment[];
+  /** Taken off the bill for returned goods; each id is that of the return entry. */
+  cuts?: BillCut[];
   supplier?: string;
   stageId?: string;
   note?: string;
@@ -174,6 +182,8 @@ export interface SiteExpense extends PaymentProof {
   /** Set when the money pays for approved extra work. */
   extraWorkId?: string;
   earlyReason?: string;
+  /** Money given to the contractor that belongs to no agreed stage. */
+  contractorAdvance?: true;
   id: string;
   date: string;
   category: 'contractor' | 'professional' | 'approval' | 'equipment' | 'transport' | 'other';

@@ -153,3 +153,33 @@ it('never lets one worker advance reduce what is owed to suppliers or other work
     value: { dueToPay: '0.00', workerAdvance: '0.00' },
   });
 });
+
+it('pays no overtime on an absent day only when asked', async () => {
+  const attendance = [
+    { ...mark, status: 'absent', overtimeHours: '2', overtimeRatePerHour: '150' },
+  ];
+  expect(await run({ attendance })).toMatchObject({ value: { labour: '300.00' } });
+  expect(await run({ attendance, ignoreAbsentOvertime: true })).toMatchObject({
+    value: { labour: '0.00', workers: [{ overtimeHours: '0', earned: '0.00' }] },
+  });
+});
+
+it('takes returned goods off the cost and the due, on the day of the return', async () => {
+  const credit = { date: '2026-01-09', amount: '1900.50' };
+  const materials = [{ ...bag, amount: '38000', paidAmount: '100', laterCredits: [credit] }];
+  expect(await run({ materials })).toMatchObject({
+    value: { material: '36099.50', dueToPay: '35999.50', cashPaid: '100.00' },
+  });
+  expect(await run({ materials, from: credit.date, to: credit.date })).toMatchObject({
+    value: { material: '-1900.50' },
+  });
+  expect(await run({ materials, to: date })).toMatchObject({
+    value: { material: '38000.00', dueToPay: '37900.00' },
+  });
+});
+
+it('refuses a cut and payments above the bill', async () => {
+  const laterCredits = [{ date, amount: '60' }];
+  const materials = [{ ...bag, amount: '100', paidAmount: '50', laterCredits }];
+  expect(await run({ materials })).toMatchObject({ ok: false });
+});
