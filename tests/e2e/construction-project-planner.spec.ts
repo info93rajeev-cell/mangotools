@@ -174,7 +174,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await page.reload();
       await named(page, 'tab', 'Concrete & Rebar').click();
-      await expect(button(page, 'Edit F-acceptance')).toBeVisible();
+      await expect(button(page, 'Actions for F-acceptance')).toBeVisible();
       await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await checkSavedReport(page);
     });
@@ -193,6 +193,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(csv).toContain('F-acceptance');
       expect(csv).toContain('Cutting length (mm)');
       await named(page, 'tab', 'Concrete & Rebar').click();
+      await button(page, 'Actions for F-acceptance').click();
       await button(page, 'Edit F-acceptance').click();
       await page.getByLabel('Identical member count', { exact: true }).fill('2');
       await confirmMember(page);

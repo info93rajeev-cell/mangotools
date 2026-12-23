@@ -23,12 +23,12 @@ test.describe('EV-3 Members (Concrete & Rebar) and BBS & Quantities', () => {
 
     // Open Concrete & Rebar in Hindi
     await page.getByRole('tab', { name: 'कंक्रीट और सरिया', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'चुना गया हिस्सा विवरण' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'नया हिस्सा' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'लाइव सेक्शन चित्र' })).toBeVisible();
 
     // Quick switch to B7 Beam Design and verify linked S-02 chip + live SVG update
     await page.getByRole('button', { name: 'B7 - Beam Design (3.6 m)', exact: true }).click();
-    await expect(page.getByText(/संपादन: B7 - Beam Design/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /हिस्सा बदलें: B7 - Beam Design/ })).toBeVisible();
     await page.getByLabel('चौड़ाई (mm)', { exact: true }).fill('320');
     await expect(page.locator('section[aria-label="लाइव सेक्शन चित्र"]')).toContainText('320 × 450');
 

@@ -190,8 +190,16 @@ export function reportStr(
 }
 
 export const ev3Ui = {
-  selectedMemberHeading: { hi: 'चुना गया हिस्सा विवरण', en: 'Selected Member Design' },
-  quickSwitchLabel: { hi: 'त्वरित बदलें:', en: 'Quick switch:' },
+  newPartHeading: { hi: 'नया हिस्सा', en: 'New part' },
+  editPartHeading: { hi: 'हिस्सा बदलें', en: 'Edit part' },
+  newPartHint: {
+    hi: 'बदलने के लिए सहेजा हुआ हिस्सा चुनें।',
+    en: 'To edit, pick a saved part.',
+  },
+  quickSwitchLabel: { hi: 'सहेजे हुए हिस्से:', en: 'Saved parts:' },
+  partCol: { hi: 'हिस्सा', en: 'Part' },
+  sizeCol: { hi: 'नाप', en: 'Size' },
+  partActions: { hi: 'काम चुनें:', en: 'Actions for' },
   linkedSheetsLabel: { hi: 'ड्रॉइंग लिंक:', en: 'Linked Drawings:' },
   viewOnDrawingBtn: { hi: 'नक्शे पर देखें', en: 'View on drawing' },
   notMarkedYet: { hi: 'ड्रॉइंग पर अभी चिह्नित नहीं', en: 'Not marked on drawing yet' },
