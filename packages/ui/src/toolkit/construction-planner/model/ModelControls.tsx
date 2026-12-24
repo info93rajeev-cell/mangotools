@@ -1,4 +1,5 @@
 import type { BuildModel, BuildRoom, BuildTrade } from '@mangotools/runtime';
+import { CardIcon } from '../CardIcon.tsx';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { TRADE_ORDER } from './modelActions.ts';
 import css from './modelProgress.module.css';
@@ -118,7 +119,10 @@ export function ModelHeaderBar(props: {
   const { lang, showList, webglFailed, onListMode, onOpenSlip } = props;
   return (
     <div class={css.headerRow}>
-      <h2 class={css.heading}>{modelText(ms.heading, lang)}</h2>
+      <h2 class={css.heading}>
+        <CardIcon name="box" />
+        {modelText(ms.heading, lang)}
+      </h2>
       <div class={css.row}>
         <button
           type="button"

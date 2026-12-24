@@ -1,3 +1,4 @@
+import { CardIcon } from '../CardIcon.tsx';
 import type { MemberProgressResult } from '../memberProgressAdapter.ts';
 import { formatQuantity, screenNumber } from '../quantityFormat.ts';
 import { ev4Strings as ev4 } from './engineerStageStrings.ts';
@@ -19,7 +20,10 @@ export function OwnerMemberProgressCard({
   if (!progressResult.available) {
     return (
       <section class={page.card} aria-labelledby="owner-member-progress-title">
-        <h3 id="owner-member-progress-title">{ev4.ownerProgressTitle[lang]}</h3>
+        <h3 id="owner-member-progress-title">
+          <CardIcon name="chart-column" />
+          {ev4.ownerProgressTitle[lang]}
+        </h3>
         <p class={page.muted}>{ev4.ownerUncalcNote[lang]}</p>
       </section>
     );
@@ -35,7 +39,10 @@ export function OwnerMemberProgressCard({
 
   return (
     <section class={page.card} aria-labelledby="owner-member-progress-title">
-      <h3 id="owner-member-progress-title">{ev4.ownerProgressTitle[lang]}</h3>
+      <h3 id="owner-member-progress-title">
+        <CardIcon name="chart-column" />
+        {ev4.ownerProgressTitle[lang]}
+      </h3>
       <p>{ev4.ownerProgressLine(o.done, o.count, o.remaining, percent, lang)}</p>
       <div class={css.progressTrack} aria-hidden="true">
         <div

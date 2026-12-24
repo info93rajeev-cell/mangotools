@@ -5,6 +5,8 @@ export interface ImageMobileActionBarProps {
   hasFile: boolean;
   phase: 'idle' | 'running' | 'result' | 'error';
   primaryLabel?: string;
+  /** How far the running work is, for example "40%". */
+  busyLabel?: string;
   onPrimaryClick?: () => void;
   outputFileSize?: number | null;
   onDownload?: () => void;
@@ -17,6 +19,7 @@ export function ImageMobileActionBar({
   hasFile,
   phase,
   primaryLabel = 'Process Image',
+  busyLabel = '',
   onPrimaryClick,
   outputFileSize,
   onDownload,
@@ -64,7 +67,7 @@ export function ImageMobileActionBar({
               disabled={!hasFile || isRunning}
               aria-label={isRunning ? 'Processing image…' : primaryLabel}
             >
-              <span>{isRunning ? '⏳ Processing…' : `⚡ ${primaryLabel}`}</span>
+              <span>{isRunning ? `⏳ Processing… ${busyLabel}` : `⚡ ${primaryLabel}`}</span>
             </button>
             {onReset && hasFile && (
               <button

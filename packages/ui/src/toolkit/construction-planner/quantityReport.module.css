@@ -1,11 +1,12 @@
 .panel {
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: 1.25rem;
+  padding: 12px;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg, 8px);
   background: var(--color-surface);
   color: var(--color-text);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
 }
 .panel select,
 .panel button {
@@ -33,7 +34,9 @@
 }
 .report th {
   font-size: 0.75rem;
+  font-weight: 600;
   color: var(--color-text-muted);
+  background: var(--color-surface-subtle);
 }
 .scroll th:not(:first-child),
 .scroll td:not(:first-child),

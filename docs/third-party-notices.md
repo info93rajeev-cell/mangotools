@@ -39,32 +39,7 @@ SOFTWARE.
 
 ---
 
-## 2. @bg0/browser
-
-Client-side browser background removal pipeline with WebGPU and WebAssembly support.
-
-* **Repository:** [https://github.com/leoisadev/bg0](https://github.com/leoisadev/bg0)  
-* **License:** Apache License, Version 2.0  
-
-```text
-Copyright 2026 Leo
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
-
----
-
-## 3. Transformers.js (@huggingface/transformers)
+## 2. Transformers.js (@huggingface/transformers)
 
 State-of-the-art machine learning runtime for the web browser.
 
@@ -83,7 +58,7 @@ You may obtain a copy of the License at
 
 ---
 
-## 4. ONNX Runtime Web (onnxruntime-web)
+## 3. ONNX Runtime Web (onnxruntime-web)
 
 Cross-platform scoring engine for ONNX models in web browsers.
 
@@ -97,7 +72,7 @@ Licensed under the MIT License.
 
 ---
 
-## 5. MediaPipe Tasks Vision (@mediapipe/tasks-vision)
+## 4. MediaPipe Tasks Vision (@mediapipe/tasks-vision)
 
 Lightweight cross-platform on-device machine learning solutions for computer vision.
 

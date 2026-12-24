@@ -1,6 +1,7 @@
 import type { ConstructionProject, ContractStage, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { proofText } from './BillPayments.tsx';
 import { ContractorOther } from './ContractorOther.tsx';
 import { ContractStatementButton } from './ContractStatement.tsx';
@@ -228,7 +229,10 @@ export function ContractPanel(props: ContractProps) {
     <section class={page.card}>
       <div class={page.head}>
         <div class={page.headText}>
-          <h3>{contractText('title', lang)}</h3>
+          <h3>
+            <CardIcon name="briefcase" />
+            {contractText('title', lang)}
+          </h3>
           <p>{summaryLine}</p>
         </div>
         <div class={page.actions}>

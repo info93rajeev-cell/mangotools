@@ -61,7 +61,7 @@ export function TransparencyRow({
 }) {
   return (
     <div class={styles.sliderGroup}>
-      <span class={styles.dimLabel}>Matte Mode:</span>
+      <span class={styles.dimLabel}>Glass or see-through parts:</span>
       <div class={styles.bgOptionsRow}>
         <button
           type="button"
@@ -79,9 +79,19 @@ export function TransparencyRow({
           data-active={String(bgRemover.transparencyMode === 'glass')}
           onClick={() => bgRemover.setTransparencyMode('glass')}
           disabled={!hasFile || isExecuting}
-          title="Enhanced glass, transparent bottles, veils & reflections"
+          title="Glass parts become see-through, so a new background shows through them; other parts stay solid"
         >
-          <span>💎 Glass</span>
+          <span>💎 Glass + solid</span>
+        </button>
+        <button
+          type="button"
+          class={styles.bgOptBtn}
+          data-active={String(bgRemover.transparencyMode === 'tinted')}
+          onClick={() => bgRemover.setTransparencyMode('tinted')}
+          disabled={!hasFile || isExecuting}
+          title="The whole product is glass or clear plastic, coloured too: every part lets the new background through"
+        >
+          <span>🍷 All glass</span>
         </button>
         <button
           type="button"
@@ -280,7 +290,7 @@ export function PrecisionSection({
         <div class={styles.sliderGroup}>
           <div class={styles.sliderHeader}>
             <label for={`${idPrefix}-tolerance`} class={styles.dimLabel}>
-              Tolerance:
+              Tolerance (Chroma):
             </label>
             <span class={styles.sliderValText}>{bgRemover.tolerance}%</span>
           </div>
@@ -296,7 +306,7 @@ export function PrecisionSection({
               bgRemover.setTolerance(Number((e.currentTarget as HTMLInputElement).value));
             }}
             class={styles.rangeSlider}
-            disabled={!hasFile || isExecuting}
+            disabled={!hasFile || isExecuting || bgRemover.removalMode !== 'solid'}
           />
         </div>
 
@@ -324,21 +334,15 @@ export function PrecisionSection({
         </div>
       </div>
 
-      <details class={styles.fineTuneDetails}>
-        <summary class={styles.fineTuneSummary}>
-          <span>⚙️ Advanced Matte & Shadow</span>
-          <span style={{ fontSize: fs(10) }}>▾</span>
-        </summary>
-        <div class={styles.fineTuneBody}>
-          <TransparencyRow bgRemover={bgRemover} hasFile={hasFile} isExecuting={isExecuting} />
-          <ProductShadowRow
-            idPrefix={idPrefix}
-            bgRemover={bgRemover}
-            hasFile={hasFile}
-            isExecuting={isExecuting}
-          />
-        </div>
-      </details>
+      {/* As on 27 Oct: Matte Mode and Product Shadow are always visible (since 28 Oct they were
+          folded into a collapsed section and looked removed). */}
+      <TransparencyRow bgRemover={bgRemover} hasFile={hasFile} isExecuting={isExecuting} />
+      <ProductShadowRow
+        idPrefix={idPrefix}
+        bgRemover={bgRemover}
+        hasFile={hasFile}
+        isExecuting={isExecuting}
+      />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { paise, rupees } from './contract.ts';
 import page from './ownerPage.module.css';
 import { paymentStrings as ps } from './paymentStrings.ts';
@@ -81,15 +82,24 @@ export function LedgerSummaryCards({
       {out && <MissingBills out={out} lang={lang} />}
       <div class={page.kpis}>
         <div>
-          <span>{my.totalCostLabel[lang]}</span>
+          <span class={page.tileHead}>
+            <CardIcon name="coins" tone="blue" />
+            {my.totalCostLabel[lang]}
+          </span>
           <strong>{show(out?.totalCost)}</strong>
         </div>
         <div>
-          <span>{my.cashPaidLabel[lang]}</span>
+          <span class={page.tileHead}>
+            <CardIcon name="circle-check" tone="green" />
+            {my.cashPaidLabel[lang]}
+          </span>
           <strong>{show(out?.cashPaid)}</strong>
         </div>
         <div>
-          <span>{my.payableLabel[lang]}</span>
+          <span class={page.tileHead}>
+            <CardIcon name="triangle-alert" tone="red" />
+            {my.payableLabel[lang]}
+          </span>
           <strong data-due="">{show(out?.dueToPay)}</strong>
           {out && out.contractorDue !== '0.00' && (
             <span>
@@ -100,7 +110,10 @@ export function LedgerSummaryCards({
         {out && <AdvanceBox out={out} lang={lang} />}
         {hasBudget && (
           <div>
-            <span>{my.budgetLeftLabel[lang]}</span>
+            <span class={page.tileHead}>
+              <CardIcon name="chart-pie" tone="amber" />
+              {my.budgetLeftLabel[lang]}
+            </span>
             <strong>{show(out?.budgetRemaining)}</strong>
           </div>
         )}

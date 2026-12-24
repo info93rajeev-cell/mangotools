@@ -109,6 +109,9 @@ export function useSchedule(p: Props) {
     try {
       if (save) {
         if (!preview || preview.project !== p.project) throw Error();
+        // A project update may render before the save resolves. Retire the preview first
+        // so the new revision cannot be reviewed as a second import of the same page.
+        change({ confirm: '' });
         await p.update(preview.apply);
         setSaved(preview.summary);
         setFields({});

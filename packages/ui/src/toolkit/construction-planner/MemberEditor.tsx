@@ -1,6 +1,7 @@
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarInputs } from './BarInputs.tsx';
+import { CardIcon } from './CardIcon.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { MemberInputs } from './MemberInputs.tsx';
 import { MemberRightColumn } from './MemberRightColumn.tsx';
@@ -103,7 +104,10 @@ function EditorTitle({ draft, lang }: { draft: MemberDraft; lang: SiteLanguage }
     );
   return (
     <div>
-      <h2 class={styles.title}>{studioText(ev3Ui.newPartHeading, lang)}</h2>
+      <h2 class={styles.title}>
+        <CardIcon name="hard-hat" />
+        {studioText(ev3Ui.newPartHeading, lang)}
+      </h2>
       <p class={evCss.mutedNote}>{studioText(ev3Ui.newPartHint, lang)}</p>
     </div>
   );
@@ -137,6 +141,113 @@ function MemberStatusLine({
   );
 }
 
+function NoProjectCard({ lang }: { lang: SiteLanguage }) {
+  return (
+    <div class={evCss.cardPanel}>
+      <h2>{memberStr('title', lang)}</h2>
+      <p>{memberStr('noProject', lang)}</p>
+    </div>
+  );
+}
+
+function ConfirmInputs({
+  confirmed,
+  busy,
+  lang,
+  onChange,
+}: {
+  confirmed: boolean;
+  busy: boolean;
+  lang: SiteLanguage;
+  onChange: (confirmed: boolean) => void;
+}) {
+  return (
+    <label class={styles.confirm}>
+      <input
+        type="checkbox"
+        checked={confirmed}
+        disabled={busy}
+        onChange={(e) => onChange(e.currentTarget.checked)}
+      />
+      {memberStr('confirm', lang)}
+    </label>
+  );
+}
+
+function EditorActions({
+  busy,
+  confirmed,
+  lang,
+  onNew,
+}: {
+  busy: boolean;
+  confirmed: boolean;
+  lang: SiteLanguage;
+  onNew: () => void;
+}) {
+  return (
+    <div class={styles.actions}>
+      <Button variant="primary" type="submit" icon="chart-column" disabled={busy || !confirmed}>
+        {memberStr(busy ? 'calculating' : 'calculate', lang)}
+      </Button>
+      <Button type="button" icon="plus" disabled={busy} onClick={onNew}>
+        {memberStr('newMember', lang)}
+      </Button>
+    </div>
+  );
+}
+
+function EditorForm({
+  form,
+  members,
+  lang,
+}: {
+  form: ReturnType<typeof useMemberForm>;
+  members: NonNullable<ReturnType<typeof currentRevision>>['members'];
+  lang: SiteLanguage;
+}) {
+  const { draft, busy, errors, warnings, resetDraft, updateDraft, run, setDraft } = form;
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run();
+      }}
+    >
+      <MemberInputs
+        draft={draft}
+        setDraft={updateDraft}
+        disabled={busy}
+        errors={errors}
+        warnings={warnings}
+        lang={lang}
+      />
+      <BarInputs
+        draft={draft}
+        change={updateDraft}
+        members={members}
+        lang={lang}
+        busy={busy}
+        error={errors.find((e) => e.key === 'bar-review')?.message}
+      />
+      <ConfirmInputs
+        confirmed={draft.confirmed}
+        busy={busy}
+        lang={lang}
+        onChange={(confirmed) => setDraft({ ...draft, confirmed })}
+      />
+      <MemberWarningsBox warnings={warnings} lang={lang} />
+      <EditorActions
+        busy={busy}
+        confirmed={draft.confirmed}
+        lang={lang}
+        onNew={() => updateDraft(resetDraft())}
+      />
+    </form>
+  );
+}
+
 export function MemberEditor({
   planner: p,
   initialType = 'footing',
@@ -147,73 +258,29 @@ export function MemberEditor({
   lang?: SiteLanguage;
 }) {
   const f = useMemberForm(p, initialType);
-  const { draft, busy, message, errors, warnings, resetDraft, updateDraft, run, setDraft } = f;
+  const { draft, busy, message, updateDraft, run } = f;
   const revision = currentRevision(p.project);
+  const openPart = (next: typeof draft) => {
+    updateDraft(next);
+    focusEditor();
+  };
 
   return (
     <section class={`${evCss.studioSection} no-print`} aria-label={memberStr('title', lang)}>
       {!p.project ? (
-        <div class={evCss.cardPanel}>
-          <h2>{memberStr('title', lang)}</h2>
-          <p>{memberStr('noProject', lang)}</p>
-        </div>
+        <NoProjectCard lang={lang} />
       ) : (
         <div class={evCss.twoColGrid}>
           <div class={evCss.cardPanel}>
             <EditorTitle draft={draft} lang={lang} />
-
             <MemberQuickSwitchStrip
               planner={p}
               draft={draft}
               lang={lang}
-              onSelectDraft={(next) => {
-                updateDraft(next);
-                focusEditor();
-              }}
+              onSelectDraft={openPart}
             />
 
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                void run();
-              }}
-            >
-              <MemberInputs
-                draft={draft}
-                setDraft={updateDraft}
-                disabled={busy}
-                errors={errors}
-                warnings={warnings}
-                lang={lang}
-              />
-              <BarInputs
-                draft={draft}
-                change={updateDraft}
-                members={revision?.members ?? []}
-                lang={lang}
-                busy={busy}
-                error={errors.find((e) => e.key === 'bar-review')?.message}
-              />
-              <label class={styles.confirm}>
-                <input
-                  type="checkbox"
-                  checked={draft.confirmed}
-                  disabled={busy}
-                  onChange={(e) => setDraft({ ...draft, confirmed: e.currentTarget.checked })}
-                />
-                {memberStr('confirm', lang)}
-              </label>
-              <MemberWarningsBox warnings={warnings} lang={lang} />
-              <div class={styles.actions}>
-                <Button variant="primary" type="submit" disabled={busy || !draft.confirmed}>
-                  {busy ? memberStr('calculating', lang) : memberStr('calculate', lang)}
-                </Button>
-                <Button type="button" disabled={busy} onClick={() => updateDraft(resetDraft())}>
-                  {memberStr('newMember', lang)}
-                </Button>
-              </div>
-            </form>
+            <EditorForm form={f} members={revision?.members ?? []} lang={lang} />
             <MemberStatusLine
               message={message}
               canUndo={f.canUndoRemove}
@@ -221,9 +288,11 @@ export function MemberEditor({
               lang={lang}
               onUndo={() => void f.undoRemove()}
             />
-            <p class={evCss.mutedNote}>{memberStr('draftNotice', lang)}</p>
-            <p class={evCss.mutedNote}>{memberStr('notice', lang)}</p>
-            <p class={evCss.mutedNote}>{memberStr('unsupported', lang)}</p>
+            {(['draftNotice', 'notice', 'unsupported'] as const).map((key) => (
+              <p key={key} class={evCss.mutedNote}>
+                {memberStr(key, lang)}
+              </p>
+            ))}
           </div>
 
           <MemberRightColumn revision={revision} draft={draft} lang={lang} />
@@ -235,10 +304,7 @@ export function MemberEditor({
           revision={revision}
           busy={busy}
           lang={lang}
-          onSelectMember={(next) => {
-            updateDraft(next);
-            focusEditor();
-          }}
+          onSelectMember={openPart}
           onRemoveMember={(id) => void run(id)}
           onOpenDrawing={p.openDrawingAt}
         />

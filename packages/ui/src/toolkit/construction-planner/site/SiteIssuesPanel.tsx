@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { Select, TextInput } from '../../../primitives/inputs.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { photoError } from '../model/photoStrings.ts';
 import { PhotoList, PhotoPicker, usePhotoDraft } from '../model/StepPhotos.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
@@ -192,7 +193,10 @@ export function SiteIssuesPanel(props: Props) {
   return (
     <section class={page.card} aria-labelledby="site-issues-heading">
       <div class={page.stageLine}>
-        <h3 id="site-issues-heading">{pg.issues[lang]}</h3>
+        <h3 id="site-issues-heading">
+          <CardIcon name="wrench" />
+          {pg.issues[lang]}
+        </h3>
         {!open && (
           <Button size="sm" icon="triangle-alert" onClick={() => setOpen(true)}>
             {pg.issueAdd[lang]}

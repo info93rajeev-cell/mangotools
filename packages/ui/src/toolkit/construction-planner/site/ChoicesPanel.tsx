@@ -1,6 +1,7 @@
 import type { SiteChoice, SiteManagement } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { addChoice, deadline, removeChoice, setChosen } from './choices.ts';
 import { useSay } from './SavedNotice.tsx';
 import { savedLine } from './savedLine.ts';
@@ -128,7 +129,10 @@ export function ChoicesPanel(props: Props) {
   }
   return (
     <section class={css.summaryPanel}>
-      <h3 class={css.summaryPanelTitle}>{t('title', lang)}</h3>
+      <h3 class={css.summaryPanelTitle}>
+        <CardIcon name="list" />
+        {t('title', lang)}
+      </h3>
       {site.choices?.map((c) => {
         const due = deadline(c, site, schedule);
         return (

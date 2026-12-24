@@ -104,7 +104,7 @@ export function CutConfirmation(props: Row) {
   if (!editable || !revision || !project?.stockLengthMm || review.blocked) return null;
   if (review.state === 'confirmed')
     return (
-      <>
+      <div class={css.review}>
         <Button
           type="button"
           disabled={busy}
@@ -113,7 +113,7 @@ export function CutConfirmation(props: Row) {
           {t('undo')}
         </Button>
         {error}
-      </>
+      </div>
     );
   return (
     <form

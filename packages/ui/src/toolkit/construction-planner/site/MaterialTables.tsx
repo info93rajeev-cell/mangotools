@@ -1,6 +1,7 @@
 import type { MaterialMovement, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { BillPayments } from './BillPayments.tsx';
 import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
@@ -33,7 +34,10 @@ export function StockTable({
   const stock = ledgerRes?.ok ? ledgerRes.output.stock : [];
   return (
     <section class={css.card} aria-labelledby="mat-stock-heading">
-      <h3 id="mat-stock-heading">{ms.stockHeading[lang]}</h3>
+      <h3 id="mat-stock-heading">
+        <CardIcon name="package" />
+        {ms.stockHeading[lang]}
+      </h3>
       {ledgerRes && !ledgerRes.ok && (
         <InlineAlert tone="danger" role="alert">
           <p>{ledgerRes.errorMessage}</p>
@@ -253,7 +257,10 @@ export function EntriesTable(props: EntriesProps) {
   if (site.materials.length === 0) return null;
   return (
     <section class={css.card} aria-labelledby="mat-history-heading">
-      <h3 id="mat-history-heading">{ms.historyHeading[lang]}</h3>
+      <h3 id="mat-history-heading">
+        <CardIcon name="list" />
+        {ms.historyHeading[lang]}
+      </h3>
       <div class={css.tableWrap}>
         <table class={css.table}>
           <thead>

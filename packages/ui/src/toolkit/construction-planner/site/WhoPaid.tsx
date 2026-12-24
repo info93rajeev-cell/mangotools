@@ -1,6 +1,7 @@
 import type { SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { BillPayments } from './BillPayments.tsx';
 import { ContractorDoor } from './ContractorDoor.tsx';
 import { draftKey } from './entryDrafts.ts';
@@ -158,7 +159,10 @@ export function WhoPaid({
   return (
     <div class={page.stack} data-who-paid="">
       <section class={page.card} aria-labelledby="who-paid-heading">
-        <h3 id="who-paid-heading">{mt.who[lang]}</h3>
+        <h3 id="who-paid-heading">
+          <CardIcon name="coins" />
+          {mt.who[lang]}
+        </h3>
         <div class={page.chips}>
           {PAYEES.map(([who, label]) => (
             <button
