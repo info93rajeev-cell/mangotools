@@ -6,7 +6,7 @@ status: beta
 tier: T3
 version: 0.6.0
 changelog:
-  - { version: 0.6.0, date: 2026-12-24, type: fixed, summary: "Clean edges: no old background left around the subject, no holes in it, soft hair and thin parts kept, and a closer second look at small subjects." }
+  - { version: 0.6.0, date: 2026-12-24, type: fixed, summary: "Clean edges: no leftover background or holes, soft hair and thin parts kept, and a second, closer look at small subjects." }
   - { version: 0.5.0, date: 2026-11-08, type: added, summary: "Advanced Pen: Glass Brush (G) makes marked parts see-through without AI. Quick Auto opens empty per permanent rules." }
   - { version: 0.4.0, date: 2026-11-07, type: fixed, summary: "Opens in Quick Auto; Replace Image card. Pen: close path, curve handles, hand tool. Glass keeps coloured parts solid." }
   - { version: 0.3.2, date: 2026-11-07, type: fixed, summary: "Quick Auto Removal now loads its AI model from this website itself (split into parts), so it works on the live site with no other server." }
