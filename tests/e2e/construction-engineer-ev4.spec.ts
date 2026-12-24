@@ -77,7 +77,9 @@ test.describe('EV-4 Site Work Progress, Owner Summary & Revisions/Reports', () =
     await expectAccessible(page, 1366);
 
     // 3. Switch back to Engineer, edit B7 beam to save Rev 2, then open Revisions & Reports
+    // The engineer comes back to the site page he left.
     await page.getByRole('button', { name: /इंजीनियर व्यू/ }).click();
+    await page.getByRole('button', { name: 'इंजीनियरिंग', exact: true }).click();
     await page.getByRole('tab', { name: 'कंक्रीट और सरिया', exact: true }).click();
     await page.getByRole('button', { name: 'B7 - Beam Design (3.6 m)', exact: true }).click();
     await page.getByLabel('चौड़ाई (mm)', { exact: true }).fill('320');
