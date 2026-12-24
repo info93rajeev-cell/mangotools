@@ -157,7 +157,7 @@ export function createSampleSite(today = localTodayIso()): SiteManagement {
     plan: {
       builtUpAreaSqFtPerFloor: '1450',
       storeys: 4,
-      startDate: day(-75),
+      startDate: day(-81),
       totalBudget: '4500000',
     },
     stages: createSampleStages(today),

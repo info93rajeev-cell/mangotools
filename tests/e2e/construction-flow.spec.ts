@@ -45,7 +45,7 @@ test('a low cube result is red in the stage and on Today until the engineer answ
   await page.getByRole('tab', { name: 'आज', exact: true }).click();
   await expect(page.locator('[data-cube-alert]')).toContainText('9 N/mm²');
   await page.getByRole('tab', { name: 'काम', exact: true }).click();
-  const columns = page.locator('[data-stage-id="columns@0"]');
+  const columns = page.locator('[data-stage-id="columns@1"]');
   for (const check of await columns.getByRole('checkbox').all()) await check.check();
   await columns.getByLabel('साइट इंजीनियर का नाम').fill('अ. वर्मा');
   await columns.getByRole('button', { name: 'काम पूरा करें' }).click();

@@ -15,7 +15,7 @@ async function newHouse(page: Page) {
   await next.click();
   await page.locator('#cp-wizard-budget').fill('10,00,000');
   await next.click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 test('a house without a drawing: rooms typed in, a leak saved as a fault, and a plumber’s slip', async ({
