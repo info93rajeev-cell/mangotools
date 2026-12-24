@@ -21,6 +21,10 @@ const labels = {
   ],
   drawing: ['Drawing', 'ड्रॉइंग'],
   stockMm: ['Stock length (mm)', 'सरिये की लंबाई (mm)'],
+  evidence: [
+    'Support entries record a check only. The calculated length is unchanged.',
+    'सहारे की लंबाइयाँ जाँच का रिकॉर्ड हैं। गणना की लंबाई नहीं बदली है।',
+  ],
   stockSaved: ['Saved stock length', 'सहेजी गई लंबाई'],
   stock: ['Stock length (m)', 'बाज़ार के सरिये की लंबाई (m)'],
   advice: [

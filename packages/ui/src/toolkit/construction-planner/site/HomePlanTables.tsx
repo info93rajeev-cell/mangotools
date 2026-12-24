@@ -1,4 +1,5 @@
 import { NumberField } from '../../../primitives/inputs.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { screenNumber } from '../quantityFormat.ts';
 import { CIVIL_PRESETS, type CivilPreset } from './materialPresets.ts';
 import css from './ownerPage.module.css';
@@ -97,7 +98,10 @@ export function HomePlanStages({
 }) {
   return (
     <section class={css.card} aria-labelledby="home-plan-phases-heading">
-      <h3 id="home-plan-phases-heading">{my.phaseBudgetHeading[lang]}</h3>
+      <h3 id="home-plan-phases-heading">
+        <CardIcon name="chart-pie" />
+        {my.phaseBudgetHeading[lang]}
+      </h3>
       {budgetByPhase ? (
         <table class={`${css.table} ${css.budget}`}>
           <thead>

@@ -2,6 +2,7 @@ import type { SiteManagement, SiteWorker, WorkerPayment } from '@mangotools/runt
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import { draftKey, editDraft } from './entryDrafts.ts';
 import { hasWorkerRecords, removeOrDeactivateWorker, setWorkerActive } from './labourActions.ts';
@@ -190,7 +191,10 @@ function PaymentLog(props: LogProps) {
   if (!site.workerPayments.length) return null;
   return (
     <section class={css.summaryPanel} aria-label={lb.recentPaymentsTitle[lang]}>
-      <h3 class={css.summaryPanelTitle}>{lb.recentPaymentsTitle[lang]}</h3>
+      <h3 class={css.summaryPanelTitle}>
+        <CardIcon name="coins" />
+        {lb.recentPaymentsTitle[lang]}
+      </h3>
       {newestFirst(site.workerPayments).map((pay) => (
         <PaymentLogRow key={pay.id} pay={pay} action={action} setAction={setAction} {...props} />
       ))}

@@ -1,6 +1,7 @@
 import type { ConstructionProject, RevisionDiff } from '@mangotools/runtime';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { CardIcon } from './CardIcon.tsx';
 import { markCountForSheet, stageTitleForId } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
@@ -61,16 +62,34 @@ export function RevisionTotalsStrip({
   const vol = rev?.calculationOutput?.totalConcreteVolumeM3;
   const steel = rev?.calculationOutput?.totalRebarWeightKg;
   const tiles = [
-    [reportStr('volume', lang), vol !== undefined ? `${formatQuantity(vol, 3)} m³` : '—'],
-    [reportStr('weight', lang), steel !== undefined ? `${formatQuantity(steel, 3)} kg` : '—'],
-    [reportStr('totalMembers', lang), formatMemberTotals(rev, lang)],
-    [ev4Strings.revStagesDoneLabel[lang], `${doneStages} / ${stages.length}`],
-  ];
+    [
+      'box',
+      'green',
+      reportStr('volume', lang),
+      vol !== undefined ? `${formatQuantity(vol, 3)} m³` : '—',
+    ],
+    [
+      'weight',
+      'blue',
+      reportStr('weight', lang),
+      steel !== undefined ? `${formatQuantity(steel, 3)} kg` : '—',
+    ],
+    ['layers', 'amber', reportStr('totalMembers', lang), formatMemberTotals(rev, lang)],
+    [
+      'circle-check',
+      'red',
+      ev4Strings.revStagesDoneLabel[lang],
+      `${doneStages} / ${stages.length}`,
+    ],
+  ] as const;
   return (
     <dl class={evCss.kpiGrid} aria-label={ev4Strings.revTotalsHeading[lang]}>
-      {tiles.map(([label, value]) => (
+      {tiles.map(([icon, tone, label, value]) => (
         <div key={label} class={evCss.kpiTile}>
-          <dt>{label}</dt>
+          <dt>
+            <CardIcon name={icon} tone={tone} />
+            {label}
+          </dt>
           <dd>{value}</dd>
         </div>
       ))}

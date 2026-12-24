@@ -2,6 +2,7 @@ import type { ConstructionProject, DrawingReference } from '@mangotools/runtime'
 import { useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
+import { CardIcon } from './CardIcon.tsx';
 import { markCountForSheet } from './drawingLinkHelpers.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
@@ -86,7 +87,10 @@ export function SheetListSidebar({
     >
       <div class={wsCss.cardHeaderRow}>
         <div class={wsCss.cardHeaderLead}>
-          <h3 class={wsCss.panelHeading}>{dwgText(ds.sheetsHeading, lang)}</h3>
+          <h3 class={wsCss.panelHeading}>
+            <CardIcon name="files" />
+            {dwgText(ds.sheetsHeading, lang)}
+          </h3>
         </div>
         <span class={wsCss.countPill}>{drawings.length}</span>
       </div>

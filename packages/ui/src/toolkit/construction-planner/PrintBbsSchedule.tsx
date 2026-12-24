@@ -100,7 +100,9 @@ function PrintBar({
       <tr>
         <td colSpan={MAIN_COLUMNS.length}>
           <strong>
-            {review.label} {review.detail}
+            {review.label}
+            {review.detail && ' · '}
+            {review.detail}
           </strong>
           <PrintBarDetails item={item} lang={lang} />
         </td>

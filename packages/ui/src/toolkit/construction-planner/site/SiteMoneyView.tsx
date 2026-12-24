@@ -2,6 +2,7 @@ import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
 import { ExpenseTable } from './ExpenseTable.tsx';
 import { ExtraPanel } from './ExtraPanel.tsx';
@@ -43,7 +44,10 @@ function MoneyExportsCard({
 }) {
   return (
     <section class={page.card} aria-labelledby="csv-export-heading">
-      <h3 id="csv-export-heading">{my.exportsHeading[lang]}</h3>
+      <h3 id="csv-export-heading">
+        <CardIcon name="download" />
+        {my.exportsHeading[lang]}
+      </h3>
       <div class={page.actions}>
         <Button
           size="sm"

@@ -1,0 +1,66 @@
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.box :global(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.box[data-tone="blue"] {
+  background: color-mix(in srgb, #2563eb 14%, transparent);
+  color: #2563eb;
+}
+
+.box[data-tone="green"] {
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #15803d;
+}
+
+.box[data-tone="amber"] {
+  background: color-mix(in srgb, #f59e0b 20%, transparent);
+  color: #b45309;
+}
+
+.box[data-tone="red"] {
+  background: color-mix(in srgb, #e11d48 13%, transparent);
+  color: #be123c;
+}
+
+:global([data-theme="dark"]) .box[data-tone="blue"] {
+  color: #93c5fd;
+}
+
+:global([data-theme="dark"]) .box[data-tone="green"] {
+  color: #86efac;
+}
+
+:global([data-theme="dark"]) .box[data-tone="amber"] {
+  color: #fcd34d;
+}
+
+:global([data-theme="dark"]) .box[data-tone="red"] {
+  color: #fda4af;
+}
+
+:global(h2):has(> .box),
+:global(h3):has(> .box),
+:global(dt):has(> .box) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media print {
+  .box {
+    display: none;
+  }
+}

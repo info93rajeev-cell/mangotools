@@ -1,5 +1,6 @@
 import type { SiteExpense, SiteManagement } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
+import { CardIcon } from '../CardIcon.tsx';
 import { BillPayments, proofText } from './BillPayments.tsx';
 import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
@@ -116,7 +117,10 @@ export function ExpenseTable(props: Props) {
   );
   return (
     <section class={css.card} aria-labelledby="expense-list-heading">
-      <h3 id="expense-list-heading">{my.expenseHistoryHeading[lang]}</h3>
+      <h3 id="expense-list-heading">
+        <CardIcon name="list" />
+        {my.expenseHistoryHeading[lang]}
+      </h3>
       <div class={css.tableWrap}>
         <table class={css.table}>
           <thead>
