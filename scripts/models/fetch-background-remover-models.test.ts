@@ -210,12 +210,12 @@ describe('Universal Background Remover Model Delivery', () => {
     expect(src).toContain('installChunkedModelFetch([MODEL_PATH_PREFIX])');
     expect(src).not.toContain('models.beyandtheai.com');
 
-    const bg0Src = readFileSync(
-      join(ROOT, 'packages/ui/node_modules/@bg0/browser/dist/index.js'),
+    const engineSrc = readFileSync(
+      join(ROOT, 'packages/ui/src/toolkit/backgroundModelEngine.ts'),
       'utf8',
     );
-    expect(bg0Src).toContain('device: provider,');
-    expect(bg0Src).toContain("dtype: provider === 'webgpu' ? 'fp16' : 'fp32'");
+    expect(engineSrc).toContain('device: provider,');
+    expect(engineSrc).toContain("dtype: provider === 'webgpu' ? 'fp16' : 'fp32'");
   });
 
   it('8. Person Fast does not fetch BiRefNet', () => {
@@ -244,7 +244,7 @@ describe('Universal Background Remover Model Delivery', () => {
     expect(workerSrc).not.toContain('transformers');
     expect(workerSrc).not.toContain('onnx');
     expect(workerSrc).not.toContain('selfie_segmenter');
-    expect(workerSrc).not.toContain('@bg0');
+    expect(workerSrc).not.toContain('backgroundModelEngine');
   });
 
   it('10. no third-party runtime model URL remains in production code', () => {

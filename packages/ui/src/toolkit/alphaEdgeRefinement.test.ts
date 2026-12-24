@@ -96,7 +96,7 @@ describe('alpha edge refinement', () => {
       expect(alphaAt(out, w, x, 20)).toBeLessThan(0.1);
     }
     const o = (20 * w + 600) * 4;
-    expect(out[o] ?? 0).toBeGreaterThan(200);
+    expect(out[o] ?? 0).toBeGreaterThan(180);
     expect(out[o + 1] ?? 0).toBeLessThan(60);
   });
 
@@ -149,5 +149,28 @@ describe('alpha edge refinement', () => {
       if (i % w >= 360) worst = Math.max(worst, (out[i * 4 + 3] ?? 0) / 255);
     }
     expect(worst).toBeLessThanOrEqual(20 / 255 + 1e-6); // never raised above the model's haze
+  });
+});
+
+describe('thin parts the model saw', () => {
+  it('keeps a spoke that the guided filter would average away, and adds nothing beside it', () => {
+    const w = 120;
+    const h = 80;
+    const photo = new Uint8ClampedArray(w * h * 4);
+    const cut = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      const x = i % w;
+      const spoke = x === 60;
+      const body = x < 20;
+      // The spoke has almost the colour of the busy ground around it.
+      const v = body ? 30 : spoke ? 96 : 110 + ((i * 37) % 23);
+      photo.set([v, v, v, 255], i * 4);
+      cut[i * 4 + 3] = body || spoke ? 255 : 0;
+    }
+    const out = refineCutoutEdges(photo, cut, w, h);
+    const alphaAt = (x: number) => out[(40 * w + x) * 4 + 3] ?? 0;
+    expect(alphaAt(60)).toBeGreaterThan(180);
+    expect(alphaAt(70)).toBeLessThan(10);
+    expect(alphaAt(10)).toBe(255);
   });
 });

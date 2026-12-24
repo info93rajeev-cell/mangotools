@@ -94,6 +94,17 @@ export function localRange(src: Plane, r: number): Plane {
   return { w: src.w, h: src.h, data: max.map((v, i) => v - (min[i] ?? 0)) };
 }
 
+/**
+ * What a morphological opening takes away: spokes, whiskers, straps, stems. High only on parts
+ * narrower than the window, zero inside the body and along its edge.
+ */
+export function thinParts(src: Plane, r: number): Plane {
+  const { w, h } = src;
+  const eroded: Plane = { w, h, data: extremeFilter(src, r, Math.min) };
+  const opened = extremeFilter(eroded, r, Math.max);
+  return { w, h, data: src.data.map((v, i) => v - (opened[i] ?? 0)) };
+}
+
 const mul = (a: Plane, b: Plane): Plane => ({
   w: a.w,
   h: a.h,
@@ -286,8 +297,9 @@ function analyse(rgba: Uint8ClampedArray, alpha: Uint8ClampedArray, w: number, h
   const band = localRange(a, r);
   // Where the model is sure (nearby mask all 0 or all 1) the refinement may not add or remove.
   const support = boxMean(a, Math.max(2, Math.round(r / 2)));
+  const thin = thinParts(a, Math.max(2, Math.ceil((3 * Math.max(1, w / 512)) / k)));
   const { fg, bg } = colourEstimates(I, a, r * 2);
-  return { k, coef, band, support, fg, bg };
+  return { k, coef, band, support, thin, fg, bg };
 }
 
 interface Analysis {
@@ -295,6 +307,7 @@ interface Analysis {
   coef: Plane[];
   band: Plane;
   support: Plane;
+  thin: Plane;
   fg: Plane[];
   bg: Plane[];
 }
@@ -316,7 +329,10 @@ function refinePixel(
   );
   if (raw <= 0.004 || raw >= 0.996) return a;
   const lift = smooth(0.1, 0.9, colourLift(rgba, o, local)) * smooth(0, 0.08, sup);
-  return Math.max(a, lift);
+  // The guided filter averages thin parts into the background around them. The model saw them, so
+  // its own value is the least they keep.
+  const kept = raw * smooth(0.05, 0.2, sampleAt(an.thin, x, y, k));
+  return Math.max(a, lift, kept);
 }
 
 /**

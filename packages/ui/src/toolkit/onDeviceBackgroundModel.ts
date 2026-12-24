@@ -1,5 +1,5 @@
 /**
- * The on-device background-removal model (BiRefNet-lite via @bg0/browser), shared by Quick Auto
+ * The on-device background-removal model (BiRefNet-lite), shared by Quick Auto
  * Removal and the Advanced Pen studio's Auto Select.
  *
  * The model is served by this site itself, under /models/ (staged by
@@ -7,7 +7,10 @@
  * and are joined in the browser, so nothing is fetched from another host and the photo never
  * leaves the device.
  */
+
+import { type AlphaMask, subjectMask } from './backgroundModelEngine.ts';
 import { installChunkedModelFetch } from './chunkedModelFetch.ts';
+import { closerCutout } from './closerCutout.ts';
 
 const MODEL_PATH_PREFIX = '/models/birefnet-lite-512/';
 
@@ -57,17 +60,61 @@ export async function configureOnDeviceModel(): Promise<void> {
   await configureOrtWasm(isolated);
 }
 
+function maskedPhoto(photo: ImageBitmap, mask: AlphaMask): Promise<Blob> {
+  const small = document.createElement('canvas');
+  small.width = mask.w;
+  small.height = mask.h;
+  const smallCtx = small.getContext('2d');
+  const full = document.createElement('canvas');
+  full.width = photo.width;
+  full.height = photo.height;
+  const ctx = full.getContext('2d');
+  if (!smallCtx || !ctx) throw new Error('canvas unavailable');
+  const pixels = smallCtx.createImageData(mask.w, mask.h);
+  for (let i = 0; i < mask.data.length; i++) {
+    pixels.data[i * 4 + 3] = Math.round((mask.data[i] ?? 0) * 255);
+  }
+  smallCtx.putImageData(pixels, 0, 0);
+  ctx.drawImage(photo, 0, 0);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(small, 0, 0, full.width, full.height);
+  return new Promise((done, fail) =>
+    full.toBlob((b) => (b ? done(b) : fail(new Error('encode failed'))), 'image/png'),
+  );
+}
+
+async function cutOnce(photo: Blob, onShare?: (share: number) => void): Promise<Blob> {
+  const mask = await subjectMask(photo, onShare);
+  const bitmap = await createImageBitmap(photo, { imageOrientation: 'from-image' });
+  try {
+    return await maskedPhoto(bitmap, mask);
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** Run the model on `input` and return a PNG whose alpha channel is the subject mask. */
 export async function cutoutOnDevice(
   input: Blob,
   options: OnDeviceCutoutOptions = {},
 ): Promise<Blob> {
+  const report = (stage: string, progress: number, message: string) => {
+    options.signal?.throwIfAborted();
+    options.onProgress?.({ stage, progress, message });
+  };
+  report('preparing', 0.03, 'Preparing image…');
   await configureOnDeviceModel();
-  const { removeBackground } = await import('@bg0/browser');
-  const outcome = await removeBackground(input, {
-    quality: 'quality',
-    ...(options.onProgress ? { onProgress: options.onProgress } : {}),
-    ...(options.signal ? { signal: options.signal } : {}),
-  });
-  return outcome.blob;
+  const first = await cutOnce(input, (share) =>
+    options.onProgress?.({
+      stage: 'downloading',
+      progress: 0.08 + share * 0.6,
+      message: 'Loading the model…',
+    }),
+  );
+  report('processing', 0.82, 'Checking edges…');
+  // A second look, closer in, is an improvement and never a reason to fail.
+  const closer = await closerCutout(input, first, (part) => cutOnce(part)).catch(() => null);
+  report('finishing', 0.94, 'Finishing edges…');
+  return closer ?? first;
 }

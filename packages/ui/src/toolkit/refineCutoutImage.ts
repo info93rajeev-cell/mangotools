@@ -5,7 +5,6 @@
 import { refineCutoutEdges } from './alphaEdgeRefinement.ts';
 import {
   applySubpixelSmoothing,
-  detectBackgroundFromPerimeter,
   refineMatte,
   type TransparencyMode,
 } from './edgeMatteRefinement.ts';
@@ -71,9 +70,9 @@ export function refineCutoutCanvas(
 }
 
 /**
- * Plain, uniform backgrounds (studio product shots) keep the perimeter-colour matte, which also
- * handles glass. Busy backgrounds get the guided edge refinement with local colour estimation,
- * because a single border colour would tint and erode fine edges such as feathers.
+ * Every photo gets the guided edge refinement with local colour estimation. The older matte, which
+ * takes one colour from the border of the photo, cut holes into subjects of a similar colour (a
+ * white tiger on a dark ground lost its stripes), so only Tinted Glass still uses it.
  */
 export function refineForBackground(
   ctxOrig: CanvasRenderingContext2D,
@@ -91,8 +90,7 @@ export function refineForBackground(
     out.data.set(glassMatte(orig, ctxCut.getImageData(0, 0, w, h).data, w, h));
     return out;
   }
-  const bg = detectBackgroundFromPerimeter(orig, w, h);
-  if (mode === 'tinted' || bg.isUniform || w * h > MAX_REFINE_PIXELS) {
+  if (mode === 'tinted' || w * h > MAX_REFINE_PIXELS) {
     return refineMatte(ctxOrig, ctxCut, w, h, feather, mode, input.tolerance);
   }
   const cut = ctxCut.getImageData(0, 0, w, h);
