@@ -15,17 +15,20 @@ export interface ImageBackgroundRemoverResultProps {
 function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverReturn }) {
   if (!bgRemover.result) return null;
   const res = bgRemover.result;
-  const noSubject = res.warnings.some((w) => w.code === 'NO_CLEAR_FOREGROUND');
+  const unclear = res.warnings.find((w) => w.code === 'NO_CLEAR_FOREGROUND');
+  const nothingLeft = unclear?.details?.empty === true;
 
   return (
     <div class={styles.previewCockpitCard} data-bg-result="">
       <div data-primary-result="" class="visually-hidden">
         <output>{`${bgRemover.file?.name.replace(/\.[^.]+$/, '') ?? 'sample'}-no-bg.${res.outputFormat}`}</output>
       </div>
-      {noSubject ? (
+      {unclear ? (
         <InlineAlert tone="warning" role="alert">
-          No clear subject was found, so there is nothing to download. Try another photo, or mark
-          the subject yourself in Advanced Pen Selection.
+          {nothingLeft
+            ? 'No clear subject was found, so there is nothing to download.'
+            : 'Almost the whole photo was kept, because no clear background was found.'}{' '}
+          Try another photo, or mark the subject yourself in Advanced Pen Selection.
         </InlineAlert>
       ) : (
         <div class={styles.statusBanner} role="status">
@@ -75,7 +78,7 @@ function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverRetu
         </tbody>
       </table>
 
-      <div class={styles.downloadButtonGroup} hidden={noSubject}>
+      <div class={styles.downloadButtonGroup} hidden={nothingLeft}>
         <button
           type="button"
           class={styles.downloadCtaBtn}

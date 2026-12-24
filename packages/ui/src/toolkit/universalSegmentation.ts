@@ -237,6 +237,7 @@ async function assembleCutoutResult(
     warnings.push(
       warning('NO_CLEAR_FOREGROUND', {
         details: {
+          empty: coverage.foregroundRatio < 0.015,
           info: 'No distinct foreground subject detected. Universal Background Remover works best on people, products, pets, vehicles, and objects.',
         },
       }),
