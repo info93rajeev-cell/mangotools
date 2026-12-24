@@ -543,3 +543,29 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Ordinary laptops: the title clears the view buttons, and a figure stays on one line with its unit. */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .visual summary {
+    padding-right: 308px;
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+  }
+  .kpi {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 6px;
+    padding-inline: 8px;
+  }
+  .kpiIcon {
+    width: 24px;
+    height: 24px;
+  }
+  .kpiIcon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .kpiValue {
+    font-size: 17.5px;
+    letter-spacing: -0.02em;
+  }
+}
