@@ -8,11 +8,12 @@ import { type MemberProgressResult, runMemberProgress } from '../memberProgressA
 import type { WorkspaceTab } from '../types.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { gradedStages } from './pourGrade.ts';
 import { PageHead } from './SitePage.tsx';
 import { StageRowCard } from './SiteStageRowCard.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
 import { type EngineResponse, runSiteSchedule } from './siteEngineAdapter.ts';
-import type { SiteScheduleItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
+import type { SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { localTodayIso } from './siteFormat.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
@@ -190,7 +191,7 @@ function useSiteStagesState(project: ConstructionProject, todayIso: string, lang
     available: false,
     uncalculatedMemberIds: [],
   });
-  const activeStage = activeSiteStage(site?.stages ?? [], {
+  const activeStage = activeSiteStage(gradedStages(project), {
     todayIso,
     wallsCarrySlab: project.buildModel?.wallsCarrySlab,
   });
@@ -267,7 +268,7 @@ export function SiteStagesView({
 
   const schedule = state.scheduleRes?.ok ? state.scheduleRes.output : null;
   const schedById = new Map((schedule?.items ?? []).map((item) => [item.id, item]));
-  const stages = site.stages as SiteStageRecord[];
+  const stages = gradedStages(project) as SiteStageRecord[];
 
   const phaseId = state.phase ?? phaseOf(stages.find((stage) => stage.id === state.expandedId));
   const phase = STAGE_PHASES.find((item) => item.id === phaseId) ?? STAGE_PHASES[0];

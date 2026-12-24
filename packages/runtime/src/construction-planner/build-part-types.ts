@@ -162,6 +162,8 @@ export interface BuildModel {
   parts: BuildPart[];
   /** True for a house without columns, where the walls are built before the slab. */
   wallsCarrySlab?: boolean;
+  /** Where the pipes come down in the picture: front left, front right, back left, back right. */
+  pipeCorner?: 0 | 1 | 2 | 3;
   /** Optional so older projects and backups without faults continue to open. */
   faults?: PartFault[];
 }

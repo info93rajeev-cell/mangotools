@@ -39,8 +39,30 @@ export const drawingAttachmentSchema = drawingReferenceSchema.extend({
   base64Data: z.string().optional(),
 });
 
+const barCheck = z.strictObject({
+  revisionNumber: z.int().positive(),
+  memberId: z.string(),
+  barMark: z.string(),
+  name: z.string().trim().min(1).max(100),
+  date: z.iso.date(),
+  checked: z.literal(true),
+  startMm: z.int().positive().optional(),
+  endMm: z.int().positive().optional(),
+});
+const scheduleSource = z.strictObject({
+  memberId: z.string(),
+  drawingId: z.string(),
+  page: z.int().positive(),
+  sheetNumber: z.string(),
+  revision: z.string().optional(),
+  count: z.int().positive(),
+  mark: z.string(),
+});
+export type BarCheck = z.infer<typeof barCheck>;
+export type ScheduleSource = z.infer<typeof scheduleSource>;
 export const projectRevisionSchema = z.object({
   plannerVersion: z.literal(2).optional(),
+  scheduleSources: z.array(scheduleSource).optional(),
   memberQueries: z.record(z.string(), z.string().max(500)).optional(),
   revisionNumber: z.number().int().positive(),
   createdAt: z.string(),
@@ -68,6 +90,8 @@ export const sheetHeightsSchema = z
 export type SheetHeights = z.infer<typeof sheetHeightsSchema>;
 
 export const constructionProjectSchema = z.object({
+  barChecks: z.array(barCheck).optional(),
+  stockLengthMm: sizeMm.optional(),
   sheetHeights: sheetHeightsSchema.optional(),
   site: siteManagementSchema.optional(),
   memberLinks: memberLinksSchema.optional(),

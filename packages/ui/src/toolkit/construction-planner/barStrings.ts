@@ -42,10 +42,9 @@ const labels = {
   bottomMeshY: ['Mesh Y', 'जाली Y'],
   dowels: ['Dowels', 'जोड़ के सरिये'],
   excluded: ['Lap/anchorage not included', 'जोड़ या एंकर की लंबाई शामिल नहीं है'],
-  notForCutting: ['NOT A CUTTING LENGTH', 'इस लंबाई पर सरिया न काटें'],
   notForCuttingBanner: [
-    'bars in this list are not ready to cut. Their joint, lap and anchorage lengths are missing, so they are shorter than needed on site. Ask the engineer for these lengths and enter them first. The steel weight is also lower than the real need.',
-    'तरह के सरिये अभी काटने लायक नहीं हैं। इनमें जोड़ और सहारे के अंदर जाने की लंबाई नहीं जुड़ी, इसलिए ये साइट की ज़रूरत से छोटे हैं। पहले इंजीनियर से ये लंबाइयाँ लेकर भरें। सरिये का कुल वज़न भी असली ज़रूरत से कम है।',
+    'bar rows are blocked. Check each warning before cutting.',
+    'पंक्तियों में कटाई रोकी गई है। काटने से पहले हर चेतावनी जाँचें।',
   ],
   overlapRule: [
     'Concrete is counted with full beam depth and full slab area, so the small part where they meet is counted twice. Beam and column joints are not added.',
@@ -86,6 +85,18 @@ const labels = {
 export type BarKey = keyof typeof labels;
 export const barText = (key: BarKey, lang: SiteLanguage = 'en') =>
   labels[key][lang === 'hi' ? 1 : 0];
+export const descriptionGroups: Record<string, string> = {
+  'Bottom mesh X direction': 'bottomMeshX',
+  'Bottom mesh Y direction': 'bottomMeshY',
+  'Longitudinal main bars': 'main',
+  'Lateral ties': 'ties',
+  'Shear stirrups': 'stirrups',
+  'Top hanger bars': 'top',
+  'Bottom tension bars': 'bottom',
+  'Main slab reinforcement': 'main',
+  'Distribution reinforcement': 'distribution',
+  'Column dowels': 'dowels',
+};
 export const groupsHindi: Record<string, string> = {
   bottomMeshX: 'निचली जाली X',
   bottomMeshY: 'निचली जाली Y',

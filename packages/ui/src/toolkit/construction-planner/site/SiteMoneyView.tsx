@@ -5,6 +5,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
 import { ExpenseTable } from './ExpenseTable.tsx';
 import { ExtraPanel } from './ExtraPanel.tsx';
+import { moneyDoor } from './entryDrafts.ts';
 import { OwedList } from './OwedList.tsx';
 import { type Owed, whoIsOwed } from './owed.ts';
 import page from './ownerPage.module.css';
@@ -107,7 +108,7 @@ export function SiteMoneyView({
 }) {
   const site = project.site ?? createEmptySite('owner');
   const wide = useWideScreen();
-  const [door, setDoor] = useState<Door>({ who: null });
+  const [door, setDoor] = useState<Door>(() => moneyDoor(project.id, site));
   const [subTab, setSubTab] = useState<MoneySubTab>('spending');
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
@@ -149,11 +150,17 @@ export function SiteMoneyView({
         {subTab === 'contract' && <ContractPanel {...shared} />}
         {subTab === 'extra' && <ExtraPanel {...shared} />}
         {subTab === 'first-budget' && (
-          <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
+          <SiteHomePlanPanel
+            project={project}
+            plan={site.plan}
+            lang={lang}
+            onStartPlan={onStartPlan}
+          />
         )}
         {subTab === 'spending' && (
           <div class={page.split} data-form={wide || undefined}>
             <WhoPaid
+              projectId={project.id}
               {...{ site, lang, busy, onUpdateSite, door }}
               onDoor={setDoor}
               summaries={workers}
@@ -171,7 +178,13 @@ export function SiteMoneyView({
                   )}
                 </>
               )}
-              <ExpenseTable site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
+              <ExpenseTable
+                projectId={project.id}
+                site={site}
+                lang={lang}
+                busy={busy}
+                onUpdateSite={onUpdateSite}
+              />
               <MoneyExportsCard project={project} lang={lang} onPrint={onPrint} />
             </div>
           </div>

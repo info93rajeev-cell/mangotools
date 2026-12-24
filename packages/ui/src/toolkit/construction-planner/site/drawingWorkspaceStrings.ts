@@ -99,6 +99,9 @@ export const dwgStrings = {
   fitWidth: { hi: 'चौड़ाई फ़िट', en: 'Fit width' },
   fitPage: { hi: 'पूरा पेज फ़िट', en: 'Fit page' },
   drawingPage: { hi: 'पेज', en: 'Page' },
+  prevPage: { hi: 'पिछला पन्ना', en: 'Previous page' },
+  nextPage: { hi: 'अगला पन्ना', en: 'Next page' },
+  moreTools: { hi: 'और विकल्प', en: 'More drawing tools' },
   drawingViewport: { hi: 'ड्रॉइंग दृश्य क्षेत्र', en: 'Drawing viewport — scroll to pan' },
   gesturesHint: {
     hi: 'ज़ूम के लिए Ctrl + स्क्रॉल या ऊपर बटन चुनें; खींचकर खिसकाएँ।',

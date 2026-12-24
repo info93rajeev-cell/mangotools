@@ -21,11 +21,6 @@ export const ev4Strings = {
   piecesLabel: { hi: 'आज पूरे हुए नग', en: 'Pieces completed' },
   dateLabel: { hi: 'तारीख़', en: 'Date' },
   undoBtn: { hi: 'हटाएँ (Undo)', en: 'Undo' },
-  unfinishedWarnTitle: {
-    hi: 'इस चरण के कुछ हिस्से अभी पूरे नहीं हुए हैं — फिर भी पूरा मानें?',
-    en: 'Some linked parts in this stage still have remaining work — mark done anyway?',
-  },
-  finishAnywayBtn: { hi: 'फिर भी चरण पूरा करें', en: 'Finish stage anyway' },
   cancelBtn: { hi: 'रद्द करें', en: 'Cancel' },
 
   ownerProgressTitle: { hi: 'साइट हिस्सों की प्रगति', en: 'Site work progress by building parts' },

@@ -6,8 +6,10 @@ import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 export function PlannerPrintReports({
   planner: p,
+  printRevision,
 }: {
   planner: ReturnType<typeof useConstructionPlanner>;
+  printRevision?: number;
 }) {
   if (!p.project) return null;
   const all = p.printTarget === 'all';
@@ -25,7 +27,11 @@ export function PlannerPrintReports({
         />
       )}
       {(all ? sections.quantities : p.printTarget === 'bbs') && (
-        <PrintQuantityReport project={p.project} lang={p.siteLang} />
+        <PrintQuantityReport
+          project={p.project}
+          revisionNumber={p.printTarget === 'bbs' ? printRevision : undefined}
+          lang={p.siteLang}
+        />
       )}
       {all && sections.progress && (
         <PrintMemberProgressSection project={p.project} lang={p.siteLang} />

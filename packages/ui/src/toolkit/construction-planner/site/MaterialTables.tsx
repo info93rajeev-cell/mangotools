@@ -5,8 +5,10 @@ import { BillPayments } from './BillPayments.tsx';
 import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
+import { draftKey, editDraft } from './entryDrafts.ts';
 import { materialName, unitName } from './materialNames.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
+import { shopBills } from './owed.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { ReceiptHistory } from './ReceiptFields.tsx';
@@ -104,6 +106,8 @@ export function StockTable({
 
 type Pay = Pick<ContractProps, 'busy' | 'onUpdateSite'>;
 interface EntriesProps extends Pay {
+  projectId: string;
+  shopDues?: ReadonlyMap<string, bigint>;
   site: SiteManagement;
   lang: SiteLanguage;
   stock: SiteLedgerOutput['stock'];
@@ -196,6 +200,7 @@ function EntryRow(
               />
             ) : (
               <SiteMaterialForm
+                draftId={draftKey(props.projectId, 'material', entry.id)}
                 id="cp-mat-edit"
                 site={site}
                 initial={entry}
@@ -217,6 +222,7 @@ function EntryRow(
             {entry.amount ? (
               <BillPayments
                 list="materials"
+                shopDue={props.shopDues?.get(entry.supplier?.trim() ?? '')}
                 bill={entry}
                 lang={lang}
                 busy={busy}
@@ -240,7 +246,10 @@ function EntryRow(
 
 export function EntriesTable(props: EntriesProps) {
   const { site, lang } = props;
-  const [action, setAction] = useState<RowAction>(null);
+  const shopDues = new Map(shopBills(site).map((s) => [s.name, s.due]));
+  const [action, setAction] = useState<RowAction>(() =>
+    editDraft(props.projectId, 'material', props.site.materials),
+  );
   if (site.materials.length === 0) return null;
   return (
     <section class={css.card} aria-labelledby="mat-history-heading">
@@ -267,6 +276,7 @@ export function EntriesTable(props: EntriesProps) {
               <EntryRow
                 key={entry.id}
                 {...props}
+                shopDues={shopDues}
                 entry={entry}
                 action={action}
                 setAction={setAction}

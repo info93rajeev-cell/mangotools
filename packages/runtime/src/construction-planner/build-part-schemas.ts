@@ -115,6 +115,7 @@ export const buildModelSchema = z
     rooms: z.array(roomSchema).max(500),
     parts: z.array(partSchema).max(5000),
     wallsCarrySlab: z.boolean().optional(),
+    pipeCorner: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
     faults: z.array(faultSchema).max(500).optional(),
   })
   .refine(isConsistent);

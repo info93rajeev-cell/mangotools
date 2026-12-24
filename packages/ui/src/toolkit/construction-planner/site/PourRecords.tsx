@@ -4,19 +4,13 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
-import {
-  CONCRETE_GRADES,
-  concreteGrade,
-  cubeAnswered,
-  lowCube,
-  lowCubeText,
-} from './cubeResult.ts';
+import { CONCRETE_GRADES, cubeAnswered, lowCube, lowCubeText } from './cubeResult.ts';
 import { DraftNote } from './DraftNote.tsx';
 import { isValidQuantity } from './labourActions.ts';
 import { plainNumber } from './moneyInput.ts';
 import page from './ownerPage.module.css';
 import { CUBE_STAGES, isPour } from './pourChecks.ts';
-import { formatSiteDate, localTodayIso } from './siteFormat.ts';
+import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import css from './sitePlanner.module.css';
 import { siteStageStrings as st } from './siteStageStrings.ts';
@@ -102,25 +96,63 @@ function LowCubeNotice(props: PourRecordsProps) {
   );
 }
 
+type CubeDay = 'day7' | 'day28';
+/** No house concrete comes near this. A larger number is a slip of the finger. */
+const MAX_CUBE = 100;
+
+/** Why this result cannot be right, or an empty text. */
+export function cubeMistake(
+  stage: Pick<SiteStage, 'actualFinish'>,
+  day: CubeDay,
+  typed: string,
+  lang: SiteLanguage,
+): string {
+  if (!isValidQuantity(typed)) return '';
+  if (Number(plainNumber(typed)) > MAX_CUBE) return fl.cubeTooHigh[lang];
+  const days = day === 'day7' ? 7 : 28;
+  const ready = stage.actualFinish && addCalendarDays(stage.actualFinish, days);
+  if (!ready || ready <= localTodayIso()) return '';
+  return fl.cubeTooEarlyFmt(days, formatSiteDate(ready, lang), lang);
+}
+
+function CubeField(props: PourRecordsProps & { day: CubeDay; label: string }) {
+  const { stage, lang, day, label, onPatchStage } = props;
+  const [typed, setTyped] = useState(stage.cubeResults?.[day] ?? '');
+  const mistake = cubeMistake(stage, day, typed, lang);
+  const id = `cube-${day}-${stage.id}`;
+  const change = (text: string) => {
+    setTyped(text);
+    const good = isValidQuantity(text) && !cubeMistake(stage, day, text, lang);
+    onPatchStage((prev) => {
+      const { [day]: _, ...rest } = prev.cubeResults ?? {};
+      return {
+        ...prev,
+        // The grade the result was judged by is kept with it.
+        ...(stage.concreteGrade
+          ? { concreteGrade: prev.concreteGrade ?? stage.concreteGrade }
+          : {}),
+        cubeResults: { ...rest, ...(good ? { [day]: plainNumber(text) } : {}) },
+      };
+    });
+  };
+  return (
+    <Field id={id} label={label} error={mistake || undefined}>
+      <NumberField
+        id={id}
+        value={typed}
+        invalid={Boolean(mistake)}
+        disabled={!stage.concreteGrade}
+        onValue={change}
+      />
+    </Field>
+  );
+}
+
 /** 7 and 28 day strengths, asked for once the pour is finished. */
 function CubeResultFields(props: PourRecordsProps) {
   const { stage, lang, onPatchStage } = props;
   if (stage.status !== 'done' || !CUBE_STAGES.includes(stage.templateId)) return null;
-  const field = (key: 'day7' | 'day28', label: string) => (
-    <Field id={`cube-${key}-${stage.id}`} label={label}>
-      <NumberField
-        id={`cube-${key}-${stage.id}`}
-        value={stage.cubeResults?.[key] ?? ''}
-        onValue={(typed) =>
-          onPatchStage((prev) => {
-            const { [key]: _, ...rest } = prev.cubeResults ?? {};
-            const value = isValidQuantity(typed) ? { [key]: plainNumber(typed) } : {};
-            return { ...prev, cubeResults: { ...rest, ...value } };
-          })
-        }
-      />
-    </Field>
-  );
+  const known = Boolean(stage.concreteGrade);
   return (
     <section class={page.stack} data-cube-results="">
       <strong>{st.cubeHeading[lang]}</strong>
@@ -128,14 +160,17 @@ function CubeResultFields(props: PourRecordsProps) {
         <Field id={`grade-${stage.id}`} label={fl.gradeLabel[lang]} help={fl.gradeHelp[lang]}>
           <Select
             id={`grade-${stage.id}`}
-            value={concreteGrade(stage)}
-            options={gradeOptions(stage)}
-            onValue={(grade) => onPatchStage((prev) => ({ ...prev, concreteGrade: grade }))}
+            value={stage.concreteGrade ?? ''}
+            options={gradeOptions(stage, lang)}
+            onValue={(grade) =>
+              grade && onPatchStage((prev) => ({ ...prev, concreteGrade: grade }))
+            }
           />
         </Field>
-        {field('day7', st.cubeDay7[lang])}
-        {field('day28', st.cubeDay28[lang])}
+        <CubeField {...props} day="day7" label={st.cubeDay7[lang]} />
+        <CubeField {...props} day="day28" label={st.cubeDay28[lang]} />
       </div>
+      {!known && <p role="alert">{fl.gradeFirst[lang]}</p>}
       <LowCubeNotice key={lowCube(stage)?.value} {...props} />
       <p class={page.muted}>{st.cubeHelp[lang]}</p>
     </section>
@@ -143,13 +178,12 @@ function CubeResultFields(props: PourRecordsProps) {
 }
 
 /** A grade from another version of the app stays in the list, so it is never lost. */
-function gradeOptions(stage: SiteStage) {
+function gradeOptions(stage: SiteStage, lang: SiteLanguage) {
   const grades: string[] = [...CONCRETE_GRADES];
-  const own = concreteGrade(stage);
-  return (grades.includes(own) ? grades : [own, ...grades]).map((value) => ({
-    value,
-    label: value,
-  }));
+  const own = stage.concreteGrade;
+  const all = own && !grades.includes(own) ? [own, ...grades] : grades;
+  const options = all.map((value) => ({ value, label: value }));
+  return own ? options : [{ value: '', label: fl.gradePick[lang] }, ...options];
 }
 
 /** The pour date decides when props come out, so it changes only with a name and a reason. */

@@ -144,12 +144,22 @@ function unfinishedParts(
 }
 
 /** A finished stage says who checked it. An open one says that somebody must. */
-function HoldLine({ stage, lang }: { stage: SiteStageRecord; lang: SiteLanguage }) {
+function HoldLine({
+  stage,
+  lang,
+  role,
+}: {
+  stage: SiteStageRecord;
+  lang: SiteLanguage;
+  role?: SiteRole;
+}) {
   if (stage.status !== 'done')
     return (
       <p class={page.hold} role="note">
         <Icon name="triangle-alert" />
-        <span>{s.holdStageWarning[lang]}</span>
+        <span>
+          {role === 'engineer' ? s.holdStageWarningEngineer[lang] : s.holdStageWarning[lang]}
+        </span>
       </p>
     );
   if (!stage.holdPointConfirmedBy) return null;
@@ -176,7 +186,7 @@ function StageIntro({
   const refs = stageReferences(stage.templateId, role);
   return (
     <>
-      {hold && <HoldLine stage={stage} lang={lang} />}
+      {hold && <HoldLine stage={stage} lang={lang} role={role} />}
       {refs && (
         <p class={css.leadText}>
           <strong>{st.codeRefsLabel[lang]}:</strong> {refs}. {st.codeRefsNote[lang]}

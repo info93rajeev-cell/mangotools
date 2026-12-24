@@ -12,27 +12,49 @@ import type { SiteLanguage } from './site/siteStrings.ts';
 
 export function PrintQuantityReport({
   project,
+  revisionNumber,
   lang = 'en',
 }: {
   project: ConstructionProject | null;
+  revisionNumber?: number;
   lang?: SiteLanguage;
 }) {
-  const revision = currentRevision(project);
+  const revision =
+    (revisionNumber !== undefined
+      ? project?.revisions.find((r) => r.revisionNumber === revisionNumber)
+      : undefined) ?? currentRevision(project);
   if (!project || !revision) return null;
+  const isOld = revision.revisionNumber !== project.currentRevisionNumber;
+  const oldLine = isOld
+    ? lang === 'hi'
+      ? `पुराना संस्करण ${revision.revisionNumber}। मौजूदा संस्करण ${project.currentRevisionNumber} है।`
+      : `OLD REVISION ${revision.revisionNumber}. Current is ${project.currentRevisionNumber}.`
+    : '';
   if (!revision.calculationOutput)
     return (
       <section class={css.paper} data-construction-report="" aria-hidden="true">
         <h2>
           {project.name} · {reportStr('revision', lang)} {revision.revisionNumber}
         </h2>
+        {oldLine && (
+          <p>
+            <strong>{oldLine}</strong>
+          </p>
+        )}
         <p>{reportStr('noCalculationInRevision', lang)}</p>
       </section>
     );
   return (
     <section class={`${css.paper} ${css.bbsPage}`} data-construction-report="" aria-hidden="true">
-      <PrintRevisionHeader project={project} lang={lang} />
+      <PrintRevisionHeader project={project} revisionNumber={revision.revisionNumber} lang={lang} />
+      {oldLine && (
+        <p>
+          <strong>{oldLine}</strong>
+        </p>
+      )}
       <p>{reportStr('review', lang)}</p>
       <QuantityReport
+        project={project}
         output={revision.calculationOutput}
         lang={lang}
         includeSchedule={false}
@@ -43,7 +65,12 @@ export function PrintQuantityReport({
           <strong>{m.label}</strong> · {memberNotes(project, revision, m.id, lang)}
         </p>
       ))}
-      <PrintBbsSchedule output={revision.calculationOutput} lang={lang} />
+      <PrintBbsSchedule
+        project={project}
+        revision={revision}
+        output={revision.calculationOutput}
+        lang={lang}
+      />
       <footer class={css.signatures}>
         {(['prepared', 'checked', 'approved'] as const).map((key) => (
           <div key={key}>
@@ -59,12 +86,17 @@ export function PrintQuantityReport({
 
 function PrintRevisionHeader({
   project,
+  revisionNumber,
   lang,
 }: {
   project: ConstructionProject;
+  revisionNumber?: number;
   lang: SiteLanguage;
 }) {
-  const revision = currentRevision(project);
+  const revision =
+    (revisionNumber !== undefined
+      ? project.revisions.find((r) => r.revisionNumber === revisionNumber)
+      : undefined) ?? currentRevision(project);
   if (!revision?.calculationOutput) return null;
   const methods = [
     ...new Set(

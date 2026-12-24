@@ -1,10 +1,13 @@
 import type { ConstructionProject } from '@mangotools/runtime';
-import { displayedShape, memberNotes, notForCutting, rowNotes } from './barReview.ts';
+import { displayedShape, memberNotes, rowNotes } from './barReview.ts';
 import { barText } from './barStrings.ts';
+import { cutReview } from './cutReview.ts';
+import { cutText } from './cutStrings.ts';
 import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { localFileDate, projectFileSlug } from './projectFileName.ts';
 import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
 import { reportStrings as t } from './reportStrings.ts';
+import { sourceNotes } from './sheetSources.ts';
 export type SavedOutput = NonNullable<
   ConstructionProject['revisions'][number]['calculationOutput']
 >;
@@ -41,24 +44,33 @@ export function bbsCsv(project: ConstructionProject, revisionNumber: number): st
     t.revision,
     ...BBS_COLUMNS.map(([, label]) => label),
     t.readyToCut,
+    cutText('drawing'),
+    cutText('stockMm'),
     barText('details'),
     t.shape,
     t.dimensions,
     ...PROVENANCE_COLUMNS,
   ];
-  const rows = revision.calculationOutput.bbsItems.map((item) => [
-    project.id,
-    project.name,
-    String(revisionNumber),
-    ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
-    notForCutting(item) ? barText('notForCutting') : 'yes',
-    [memberNotes(project, revision, item.memberId), rowNotes(item)].filter(Boolean).join(' · '),
-    displayedShape(item.shapeDetails),
-    Object.entries(item.shapeDetails.dimensionsMm)
-      .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
-      .join('; '),
-    ...versions,
-  ]);
+  const rows = revision.calculationOutput.bbsItems.map((item) => {
+    const review = cutReview(item, project, revision);
+    return [
+      project.id,
+      project.name,
+      String(revisionNumber),
+      ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
+      review.label,
+      sourceNotes(project, revision, item.memberId, 'en'),
+      String(project.stockLengthMm ?? ''),
+      [review.detail, memberNotes(project, revision, item.memberId), rowNotes(item)]
+        .filter(Boolean)
+        .join(' · '),
+      displayedShape(item.shapeDetails),
+      Object.entries(item.shapeDetails.dimensionsMm)
+        .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
+        .join('; '),
+      ...versions,
+    ];
+  });
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
 export function bbsFileName(name: string, revisionNumber: number, date = new Date()): string {

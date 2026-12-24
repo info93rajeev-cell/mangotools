@@ -2,17 +2,9 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
-import {
-  dimLabel,
-  displayedShape,
-  fieldValue,
-  header,
-  notForCutting,
-  rowNotes,
-} from './barReview.ts';
-
-import { barText } from './barStrings.ts';
+import { dimLabel, displayedShape, fieldValue, header, rowNotes } from './barReview.ts';
 import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
+import { CutConfirmation, CutStatus, StockLength } from './CutConfirmation.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { drawingLinksForMember } from './memberPreviewHelper.ts';
 import { screenNumber } from './quantityFormat.ts';
@@ -36,6 +28,7 @@ const REPEATED_ON_PHONE = ['barMark', 'memberType', 'singleBarCuttingLengthM', '
 const main = SCREEN_BBS_COLUMNS.filter(([k]) => primary.includes(k));
 
 interface Options {
+  revision?: ConstructionProject['revisions'][number];
   project?: ConstructionProject | null;
   lang?: SiteLanguage;
   onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
@@ -48,9 +41,10 @@ interface Row extends Options {
 export function BbsSchedule({ output, ...options }: Options & { output: SavedOutput }) {
   const lang = options.lang ?? 'en';
   const title = reportStr('bbs', lang);
-  const key = (item: BbsItem) => item.memberId + '-' + item.barMark;
+  const key = (item: BbsItem) => `${item.memberId}-${item.barMark}`;
   return (
     <>
+      <StockLength {...options} lang={lang} />
       <section class={styles.schedule}>
         <table>
           <caption>{title}</caption>
@@ -102,24 +96,17 @@ function TableBar({ item, ...options }: Row) {
           </td>
         ))}
       </tr>
-      <CutWarning item={item} lang={lang} />
+      <tr>
+        <td colSpan={main.length}>
+          <CutStatus {...options} item={item} lang={lang} />
+        </td>
+      </tr>
       <tr hidden={!open}>
         <td colSpan={main.length}>
           <Details item={item} {...options} />
         </td>
       </tr>
     </tbody>
-  );
-}
-
-function CutWarning({ item, lang }: { item: BbsItem; lang: SiteLanguage }) {
-  if (!notForCutting(item)) return null;
-  return (
-    <tr>
-      <td colSpan={main.length} class={styles.cutWarning}>
-        {barText('notForCutting', lang)}
-      </td>
-    </tr>
   );
 }
 
@@ -145,7 +132,7 @@ function CardBar({ item, ...options }: Row) {
         </summary>
         <Details mobile item={item} {...options} />
       </details>
-      {notForCutting(item) && <p class={styles.cutWarning}>{barText('notForCutting', lang)}</p>}
+      <CutStatus {...options} item={item} lang={lang} />
     </article>
   );
 }
@@ -156,13 +143,13 @@ function screenValue(item: BbsItem, key: keyof BbsItem, lang: SiteLanguage) {
   return fieldValue(item, key, lang);
 }
 
-function Details({ item, project, lang = 'en', mobile, onOpenDrawingMark }: Row) {
+function Details({ item, project, revision, lang = 'en', mobile, onOpenDrawingMark }: Row) {
   const shape = displayedShape(item.shapeDetails);
   const dims = item.shapeDetails.dimensionsMm;
   const columns = SCREEN_BBS_COLUMNS.filter(([key]) =>
     mobile ? !REPEATED_ON_PHONE.includes(key) : !primary.includes(key),
   );
-  const links = drawingLinksForMember(project ?? null, item.memberId);
+  const links = drawingLinksForMember(project ?? null, item.memberId, revision);
   return (
     <div class={styles.barDetails}>
       <div>
@@ -191,6 +178,13 @@ function Details({ item, project, lang = 'en', mobile, onOpenDrawingMark }: Row)
           ))}
         </dl>
         <strong>{rowNotes(item, lang)}</strong>
+        <CutConfirmation
+          key={project?.stockLengthMm}
+          item={item}
+          project={project}
+          revision={revision}
+          lang={lang}
+        />
         {links.length > 0 && (
           <div>
             {studioText(ev3Ui.openDrawingCol, lang)}{' '}

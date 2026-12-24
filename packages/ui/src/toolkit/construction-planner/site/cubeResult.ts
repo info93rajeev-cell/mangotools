@@ -5,7 +5,10 @@ import { hasTradePlan } from './stageChecks.ts';
 import { expandPredecessorEdges, stageFullName } from './stageDependencies.ts';
 import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 
-/** Grades for reinforced concrete. The first one is used until somebody picks another. */
+/**
+ * Grades for reinforced concrete. Until a grade is known the lowest one gives the limits, so that
+ * a very weak result is still caught. The page asks for the real grade before it takes a result.
+ */
 export const CONCRETE_GRADES = ['M20', 'M25', 'M30', 'M35', 'M40', 'M45', 'M50'] as const;
 
 export const concreteGrade = (stage: Pick<SiteStage, 'concreteGrade'>): string =>

@@ -2,6 +2,7 @@ import type { ConstructionProject, SiteStage } from '@mangotools/runtime';
 import { lowCubeText, openLowCubes } from './cubeResult.ts';
 import { materialName, unitName } from './materialNames.ts';
 import { type PictureSheet, sheetText } from './pictureShare.ts';
+import { gradedStages } from './pourGrade.ts';
 import type { SiteLedgerOutput, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import {
   addCalendarDays,
@@ -238,7 +239,7 @@ export function buildWeeklyReportData(opts: {
     workRunning,
     lateItems,
     houseDelayDays: Math.max(0, schedule?.delayDays ?? 0),
-    lowCubes: openLowCubes(site?.stages ?? []).map((stage) => lowCubeText(stage, lang, role)),
+    lowCubes: openLowCubes(gradedStages(project)).map((stage) => lowCubeText(stage, lang, role)),
     workerDaysText: computeWorkerDays(project, weekStart, weekEnd, lang),
     materials,
     moneyPaidText,

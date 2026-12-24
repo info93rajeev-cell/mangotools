@@ -8,7 +8,7 @@ Shared UI primitives, discovery/layout components and tool archetypes. UI reache
 through runtime; UI code and tests do not import engines directly.
 
 ## Construction Planner change #505
-Read a structural schedule in Drawings. Check printed cells, enter the missing site notes and select slab directions. For repeated floors enter the total number of copies for the chosen marks. An existing mark needs an explicit replacement, which creates a revision and keeps the prior revision. Replacement uses the reviewed inputs, including any floor multiplier, without carrying forward extra bends or laps. Only values taken directly from the PDF are tagged as PDF suggestions.
+Read a structural schedule in Drawings. Check printed cells, enter the missing site notes and select slab directions. For repeated floors enter the total number of copies for the chosen marks. For a matching “this floor” row, add the floor to the existing count. Changed details default to a separate part. Replacing the count is explicit. Check the short direction, source revision and before/after concrete and steel totals before saving. Replacement uses the reviewed inputs, including any floor multiplier, without carrying forward extra bends or laps. Only values taken directly from the PDF are tagged as PDF suggestions.
 
 ## Construction Planner change #498
 
@@ -468,3 +468,15 @@ Materials supports typed decision dates and lead days before a planned stage. To
 ## Construction Planner, site pages
 
 Today, Work, Labour, Material and Money share `site/ownerPage.module.css` (one type scale) and `site/SitePage.tsx` (page title with one line of guidance, tabs, wide-screen check). Today lists the day's work in order (`TodaySteps.tsx`) and puts every warning in one list (`TodayAttention.tsx`). Work shows one phase at a time. Material and Money use tables; the entry form is beside them on a wide screen and opens from a button on a phone.
+
+## Construction Planner #538 · Unfinished entries and shop payments
+
+Expense, worker, material and wage forms remember typed fields while switching tabs. Drafts belong to one project and edit record. They stay in memory, exclude photos and disappear on reload, save, Clear or cancellation. Back closes the form first.
+
+Money → Shop previews how a payment covers outstanding bills by date and then by entry order. Each share is a normal dated payment on that bill. A single bill receipt shows its own balance and the supplier total. Today counts payments on their payment date, including later payments.
+
+## Construction Planner #542, cutting review
+
+Set supplier stock length in BBS & Quantities. The 12 m suggestion is editable. Expand a bar to record the checker, date and drawing check for that revision. The two beam support measurements record evidence only. They never change the calculated length or weight. Confirm only when that exact length already includes the required detailing. Long single cuts remain blocked until individual cuts fit stock. A new calculation requires fresh checks. Changing the stock length clears checks.
+
+Screen, print and CSV share the same review decision. The advisories in the part form do not certify a design. Stirrup spacing assumes vertical links and a single bottom layer. Ask the engineer for footing mesh spacing. Schedule sources include the page, revision and contribution of each sheet.

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
-import { Button } from '../../../primitives/Button.tsx';
 import { paymentState } from './contract.ts';
+import { draftKey, unfinished } from './entryDrafts.ts';
 import { extraState, hasAgreement, payable, payExtra, payStage } from './extraWork.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
@@ -39,7 +39,9 @@ function openItems({ site, onUpdateSite }: DoorProps) {
 /** The agreed stages first; money outside them is written as an advance. */
 export function ContractorDoor(props: DoorProps & { onWorker: () => void; onClose: () => void }) {
   const { site, lang, busy } = props;
-  const [chosen, setChosen] = useState('');
+  const [chosen, setChosen] = useState(() =>
+    unfinished(props.projectId, 'contractor') ? 'advance' : '',
+  );
   const agreed = hasAgreement(site);
   const items = openItems(props);
   const item = items.find((i) => i.id === chosen);
@@ -82,6 +84,7 @@ export function ContractorDoor(props: DoorProps & { onWorker: () => void; onClos
       )}
       {(!agreed || chosen === 'advance') && (
         <SiteExpenseForm
+          draftId={draftKey(props.projectId, 'contractor')}
           {...props}
           todayIso={localTodayIso()}
           preset={{ category: 'contractor', ...(agreed && { target: 'advance' }) }}

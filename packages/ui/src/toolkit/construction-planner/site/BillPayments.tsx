@@ -22,12 +22,13 @@ export function proofText(proof: PaymentProof, lang: SiteLanguage): string {
 }
 
 interface Props extends Pick<ContractProps, 'lang' | 'busy' | 'onUpdateSite'> {
+  shopDue?: bigint | undefined;
   list: BillList;
   bill: MaterialMovement | SiteExpense;
 }
 
 /** What is left on a bill, each later payment, and the way to pay the rest. */
-export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
+export function BillPayments({ shopDue, list, bill, lang, busy, onUpdateSite }: Props) {
   const [open, setOpen] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
   const say = useSay();
@@ -36,7 +37,11 @@ export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
   const parts = bill.payments ?? [];
   const going = parts.find((part) => part.id === asked);
   const name =
-    'material' in bill ? (bill.supplier ?? materialName(bill.material, lang)) : bill.description;
+    'material' in bill
+      ? [bill.supplier, materialName(bill.material, lang), formatSiteDate(bill.date, lang)]
+          .filter(Boolean)
+          .join(' · ')
+      : bill.description;
   if (remaining <= 0n && !parts.length) return null;
   return (
     <div class={page.billPay}>
@@ -86,6 +91,7 @@ export function BillPayments({ list, bill, lang, busy, onUpdateSite }: Props) {
           busy={busy}
           remaining={remaining}
           what={name}
+          shopDue={shopDue}
           notBefore={bill.date}
           onClose={() => setOpen(false)}
           onPay={({ reason: _, ...part }) =>

@@ -8,6 +8,8 @@ import { rupees } from './contract.ts';
 import { unitName } from './materialNames.ts';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { PrintDues } from './PrintDues.tsx';
+import { PrintPours } from './PrintPours.tsx';
+import { gradedStages } from './pourGrade.ts';
 import { testRecordText } from './StageTestRecord.tsx';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
@@ -148,6 +150,7 @@ export function SitePrintSummary({
           </ul>
         </section>
       )}
+      <PrintPours site={site} stages={gradedStages(project)} lang={lang} />
       <PrintedTests project={project} lang={lang} />
       {out && out.stock.length > 0 && (
         <section>

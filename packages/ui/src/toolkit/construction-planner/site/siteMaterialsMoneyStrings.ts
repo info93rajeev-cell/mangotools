@@ -146,6 +146,14 @@ export const siteMoneyStrings = {
   csvMaterialsBtn: { hi: 'सामान CSV', en: 'Materials CSV' },
   csvExpensesBtn: { hi: 'खर्च CSV', en: 'Expenses CSV' },
   printSummaryBtn: { hi: 'प्रोजेक्ट सारांश प्रिंट / PDF', en: 'Print project summary' },
+  savedPartsTotal: { hi: 'सहेजे गए हिस्सों से:', en: 'From the saved parts:' },
+  concrete: { hi: 'कंक्रीट', en: 'concrete' },
+  steel: { hi: 'सरिया', en: 'steel' },
+  savedPartsOnly: {
+    hi: 'जो हिस्से अभी नहीं जोड़े गए, वे इसमें नहीं हैं।',
+    en: 'Parts not added yet are not in it.',
+  },
+  areaRule: { hi: 'क्षेत्रफल से मोटा अनुमान', en: 'Rough estimate from the area' },
   homePlanWarning: {
     hi: 'चेतावनी: यह केवल पहली बजट बातचीत के लिए मोटा अनुमान है — दुकान से सामान ऑर्डर करने की मात्रा नहीं है।',
     en: 'First budget talk only; not an order quantity.',
