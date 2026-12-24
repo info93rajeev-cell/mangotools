@@ -1,3 +1,6 @@
+import { formatIndianNumber, formatSiteDate, localTodayIso } from './site/siteFormat.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
+
 /** Presentation only: preserve the source decimal string in stored calculation results. */
 export function formatQuantity(raw: string, decimals = 3): string {
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(raw);
@@ -10,14 +13,22 @@ export function formatQuantity(raw: string, decimals = 3): string {
   return `${match[1] && rounded !== 0n ? '-' : ''}${number}`;
 }
 
-export function formatPlannerDate(raw: string, includeTime = true): string {
+/** "23 दिसंबर 2026" or "23 Dec 2026"; the time only where the order of saves matters. */
+export function formatPlannerDate(
+  raw: string,
+  includeTime = true,
+  lang: SiteLanguage = 'en',
+): string {
   const date = new Date(raw);
   if (!Number.isFinite(date.getTime())) return '';
-  const day = new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  const day =
+    lang === 'hi'
+      ? formatSiteDate(localTodayIso(date), lang)
+      : new Intl.DateTimeFormat('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }).format(date);
   if (!includeTime) return day;
   const time = new Intl.DateTimeFormat('en-IN', {
     hour: 'numeric',
@@ -27,6 +38,11 @@ export function formatPlannerDate(raw: string, includeTime = true): string {
     .format(date)
     .toLowerCase();
   return `${day}, ${time}`;
+}
+
+/** A weight or volume for the screen: fewer decimals, Indian commas. */
+export function screenNumber(raw: string, decimals = 1): string {
+  return formatIndianNumber(formatQuantity(raw, decimals));
 }
 
 export function bbsDecimals(key: string): number | undefined {

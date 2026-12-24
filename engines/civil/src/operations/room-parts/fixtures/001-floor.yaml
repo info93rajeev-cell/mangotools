@@ -1,0 +1,28 @@
+id: 001-floor
+operation: civil.building.room-parts@1
+source:
+  type: hand-verified
+  citation: "Issue #511. A-01 living room in docs/construction-planner/test-house, 230 mm wall and 3000 mm storey as in the room test. Schematic floor only, no construction measurements."
+input:
+  rooms:
+    - id: living
+      name: LIVING
+      confirmed: true
+      level: 0
+      box: { x: 3615, y: 115, z: 0, dx: 3770, dy: 3770, dz: 3000 }
+      storeyHeightMm: "3000"
+      walls: []
+      choices: [{ kind: floor }]
+match: subset
+expected:
+  parts:
+    - id: "work:living:floor"
+      kind: floor
+      mark: "Floor · LIVING · 0"
+      roomIds: [living]
+      level: 0
+      confirmed: true
+      schematic: true
+      boxes: [{ x: 3615, y: 115, z: 0, dx: 3770, dy: 3770, dz: 18 }]
+      log: []
+expectedWarnings: [CIVIL_ESTIMATION_AID_ONLY, CIVIL_LOCAL_PRACTICE_VARIES, CIVIL_NOT_PROFESSIONAL_REPLACEMENT, CIVIL_VERIFY_BEFORE_CONSTRUCTION]

@@ -1,109 +1,212 @@
+import type { ConstructionProject } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
+import { Icon } from '../../primitives/Icon.tsx';
+import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
+import {
+  dimLabel,
+  displayedShape,
+  fieldValue,
+  header,
+  notForCutting,
+  rowNotes,
+} from './barReview.ts';
+
+import { barText } from './barStrings.ts';
 import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
-import { QuantityValue } from './QuantityValue.tsx';
-import { formatBbsValue } from './quantityFormat.ts';
+import evCss from './engineerMemberBbs.module.css';
+import { drawingLinksForMember } from './memberPreviewHelper.ts';
+import { screenNumber } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
-import { shapeDimensionLabel } from './reportLabels.ts';
-import { reportStrings as t } from './reportStrings.ts';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
+import { ev3Ui, reportStr, studioText } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 
 export const SCREEN_BBS_COLUMNS = BBS_COLUMNS.filter(([key]) => key !== 'memberId');
-const CARD_COLUMNS = SCREEN_BBS_COLUMNS.filter(([key]) =>
-  [
-    'memberLabel',
-    'diameterMm',
-    'singleBarCuttingLengthMm',
-    'totalBarCount',
-    'totalLengthM',
-    'totalWeightKg',
-  ].includes(key),
-);
+const primary = [
+  'barMark',
+  'memberLabel',
+  'diameterMm',
+  'singleBarCuttingLengthMm',
+  'totalBarCount',
+  'totalLengthM',
+  'totalWeightKg',
+];
+/** Already in the closed line, or the same number in another unit. */
+const REPEATED_ON_PHONE = ['barMark', 'memberType', 'singleBarCuttingLengthM', 'totalWeightTonnes'];
+const main = SCREEN_BBS_COLUMNS.filter(([k]) => primary.includes(k));
 
-export function BbsSchedule({ output }: { output: SavedOutput }) {
+interface Options {
+  project?: ConstructionProject | null;
+  lang?: SiteLanguage;
+  onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
+}
+interface Row extends Options {
+  item: BbsItem;
+  mobile?: boolean;
+}
+
+export function BbsSchedule({ output, ...options }: Options & { output: SavedOutput }) {
+  const lang = options.lang ?? 'en';
+  const title = reportStr('bbs', lang);
+  const key = (item: BbsItem) => item.memberId + '-' + item.barMark;
   return (
     <>
-      <DesktopSchedule output={output} />
-      <BbsCards output={output} />
+      <section class={styles.schedule}>
+        <table>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              {main.map(([k, label]) => (
+                <th key={k} scope="col">
+                  {header(label, lang)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {output.bbsItems.map((item) => (
+            <TableBar key={key(item)} item={item} {...options} />
+          ))}
+        </table>
+      </section>
+      <section class={styles.cards} aria-label={title}>
+        {output.bbsItems.map((item) => (
+          <CardBar key={key(item)} item={item} {...options} />
+        ))}
+      </section>
     </>
   );
 }
-function DesktopSchedule({ output }: { output: SavedOutput }) {
+
+/** One line for each bar; its drawing and working open from the bar mark. */
+function TableBar({ item, ...options }: Row) {
+  const [open, setOpen] = useState(false);
+  const lang = options.lang ?? 'en';
   return (
-    <section
-      aria-label={t.bbs}
-      class={`${styles.scroll} ${styles.schedule}`}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to horizontal schedule.
-      tabIndex={0}
-    >
-      <table>
-        <caption>{t.bbs}</caption>
-        <thead>
-          <tr>
-            {SCREEN_BBS_COLUMNS.map(([key, label]) => (
-              <th key={key} scope="col">
-                {label}
-              </th>
-            ))}
-            <th scope="col">{t.shape}</th>
-            <th scope="col">{t.dimensions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {output.bbsItems.map((item) => (
-            <BbsRow key={`${item.memberId}-${item.barMark}`} item={item} />
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <tbody>
+      <tr>
+        {main.map(([key]) => (
+          <td key={key} data-value={item[key]} title={item[key]}>
+            {key === 'barMark' ? (
+              <button
+                type="button"
+                class={styles.rowToggle}
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+              >
+                <Icon name={open ? 'chevron-down' : 'chevron-right'} />
+                {item.barMark}
+              </button>
+            ) : (
+              screenValue(item, key, lang)
+            )}
+          </td>
+        ))}
+      </tr>
+      <CutWarning item={item} lang={lang} />
+      <tr hidden={!open}>
+        <td colSpan={main.length}>
+          <Details item={item} {...options} />
+        </td>
+      </tr>
+    </tbody>
   );
 }
-function BbsCards({ output }: { output: SavedOutput }) {
-  return (
-    <section class={styles.cards} aria-label={t.bbs}>
-      {output.bbsItems.map((item) => (
-        <article key={`${item.memberId}-${item.barMark}`}>
-          <h3>{item.barMark}</h3>
-          <dl>
-            {CARD_COLUMNS.map(([key, label]) => (
-              <div key={key}>
-                <dt>{label}</dt>
-                <dd data-value={item[key]} title={item[key]}>
-                  {formatBbsValue(key, item[key])}
-                </dd>
-              </div>
-            ))}
-            <div>
-              <dt>{t.shape}</dt>
-              <dd>{item.shapeDetails.shapeType}</dd>
-            </div>
-          </dl>
-          <ShapeDimensions item={item} />
-        </article>
-      ))}
-    </section>
-  );
-}
-function BbsRow({ item }: { item: BbsItem }) {
+
+function CutWarning({ item, lang }: { item: BbsItem; lang: SiteLanguage }) {
+  if (!notForCutting(item)) return null;
   return (
     <tr>
-      {SCREEN_BBS_COLUMNS.map(([key]) => (
-        <td key={key} data-value={item[key]} title={item[key]}>
-          {formatBbsValue(key, item[key])}
-        </td>
-      ))}
-      <td>{item.shapeDetails.shapeType}</td>
-      <td>
-        <ShapeDimensions item={item} />
+      <td colSpan={main.length} class={styles.cutWarning}>
+        {barText('notForCutting', lang)}
       </td>
     </tr>
   );
 }
-function ShapeDimensions({ item }: { item: BbsItem }) {
+
+function CardBar({ item, ...options }: Row) {
+  const lang = options.lang ?? 'en';
+  const nos = engineerText(es.nosUnit, lang);
   return (
-    <div>
-      {Object.entries(item.shapeDetails.dimensionsMm).map(([key, value]) => (
-        <div key={key}>
-          {shapeDimensionLabel(key)}: <QuantityValue value={value} decimals={0} />
-        </div>
-      ))}
+    <article>
+      <details>
+        <summary>
+          <span class={styles.cardShape}>
+            <BarShapeSvg
+              bare
+              endCondition={item.endCondition}
+              shapeType={displayedShape(item.shapeDetails)}
+            />
+          </span>
+          <h3>{item.barMark}</h3>
+          <span class={styles.cardLine}>
+            Ø{item.diameterMm} · {fieldValue(item, 'singleBarCuttingLengthMm', lang)} mm ·{' '}
+            {item.totalBarCount} {nos} · {screenValue(item, 'totalWeightKg', lang)} kg
+          </span>
+        </summary>
+        <Details mobile item={item} {...options} />
+      </details>
+      {notForCutting(item) && <p class={styles.cutWarning}>{barText('notForCutting', lang)}</p>}
+    </article>
+  );
+}
+
+/** Weights read to one decimal on screen; the file and the print keep three. */
+function screenValue(item: BbsItem, key: keyof BbsItem, lang: SiteLanguage) {
+  if (key === 'totalWeightKg') return screenNumber(String(item[key]));
+  return fieldValue(item, key, lang);
+}
+
+function Details({ item, project, lang = 'en', mobile, onOpenDrawingMark }: Row) {
+  const shape = displayedShape(item.shapeDetails);
+  const dims = item.shapeDetails.dimensionsMm;
+  const columns = SCREEN_BBS_COLUMNS.filter(([key]) =>
+    mobile ? !REPEATED_ON_PHONE.includes(key) : !primary.includes(key),
+  );
+  const links = drawingLinksForMember(project ?? null, item.memberId);
+  return (
+    <div class={styles.barDetails}>
+      <div>
+        <BarShapeSvg
+          endCondition={item.endCondition}
+          shapeType={shape}
+          dimensionsMm={dims}
+          lang={lang}
+        />
+        <strong>{shapeLabel(shape, lang)}</strong>
+        {Object.entries(dims).map(([key, value]) => (
+          <div key={key}>
+            {dimLabel(key, lang)}: {value}
+          </div>
+        ))}
+      </div>
+      <div>
+        <dl>
+          {columns.map(([key, label]) => (
+            <div key={key}>
+              <dt>{header(label, lang)}</dt>
+              <dd data-value={item[key]} title={item[key]}>
+                {fieldValue(item, key, lang)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <strong>{rowNotes(item, lang)}</strong>
+        {links.length > 0 && (
+          <div>
+            {studioText(ev3Ui.openDrawingCol, lang)}{' '}
+            {links.map((s) => (
+              <button
+                key={s.drawingId}
+                type="button"
+                class={evCss.chipBtn}
+                onClick={() => onOpenDrawingMark?.(s.drawingId, item.memberId)}
+              >
+                {s.sheetNumber}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

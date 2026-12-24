@@ -20,13 +20,20 @@ export function DrawingMemberWorkspace({
     >
       <div class={css.toggle}>
         <Button aria-pressed={split} onClick={() => setSplit(!split)}>
-          {split ? t.hideDrawingSplit : t.showDrawingSplit}
+          {p.siteLang === 'hi'
+            ? split
+              ? 'ड्रॉइंग छुपाएँ'
+              : 'ड्रॉइंग साथ दिखाएँ'
+            : split
+              ? t.hideDrawingSplit
+              : t.showDrawingSplit}
         </Button>
       </div>
       <div class={css.columns}>
         {split && (
           <div class={css.drawing}>
             <DrawingViewer
+              mode="embedded"
               project={p.project}
               store={p.store}
               onAttach={p.openDrawingUpload}
@@ -38,6 +45,7 @@ export function DrawingMemberWorkspace({
           key={`${p.project?.id}-${p.selectedMemberType}`}
           planner={p}
           initialType={p.selectedMemberType}
+          lang={p.siteLang}
         />
       </div>
     </section>

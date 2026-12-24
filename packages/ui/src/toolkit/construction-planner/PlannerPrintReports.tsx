@@ -1,5 +1,7 @@
+import { PrintMemberProgressSection } from './PrintMemberProgressSection.tsx';
 import { PrintQuantityReport } from './PrintQuantityReport.tsx';
 import { PrintSummaryView } from './PrintSummaryView.tsx';
+import { SitePrintSummary } from './site/SitePrintSummary.tsx';
 import type { useConstructionPlanner } from './useConstructionPlanner.ts';
 
 export function PlannerPrintReports({
@@ -8,15 +10,31 @@ export function PlannerPrintReports({
   planner: ReturnType<typeof useConstructionPlanner>;
 }) {
   if (!p.project) return null;
+  const all = p.printTarget === 'all';
+  const sections = p.reportSections;
   return (
     <>
-      <PrintSummaryView
-        overview={p.overview}
-        metrics={p.metrics}
-        sheets={p.sheets}
-        recentWork={p.recentWork}
+      {all && sections.overview && (
+        <PrintSummaryView
+          project={p.project}
+          overview={p.overview}
+          metrics={p.metrics}
+          sheets={p.sheets}
+          recentWork={p.recentWork}
+          lang={p.siteLang}
+        />
+      )}
+      {(all ? sections.quantities : p.printTarget === 'bbs') && (
+        <PrintQuantityReport project={p.project} lang={p.siteLang} />
+      )}
+      {all && sections.progress && (
+        <PrintMemberProgressSection project={p.project} lang={p.siteLang} />
+      )}
+      <SitePrintSummary
+        project={p.project}
+        lang={p.siteLang}
+        hidden={all ? !sections.progress : p.printTarget !== 'site'}
       />
-      <PrintQuantityReport project={p.project} />
     </>
   );
 }

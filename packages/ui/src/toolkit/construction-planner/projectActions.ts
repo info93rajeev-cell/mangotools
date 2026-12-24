@@ -1,18 +1,29 @@
-import { type ImportProjectResult, restoreImportedProject } from '@mangotools/runtime';
+import {
+  type ImportProjectResult,
+  restoreImportedProject,
+  type SiteRole,
+} from '@mangotools/runtime';
 import { attachDrawingBatch, type DrawingEntry } from './drawingBatch.ts';
 import { saveMemberRevision } from './memberCalculation.ts';
 import type { PlannerSession } from './plannerSession.ts';
 import { createEmptyProject } from './projectModel.ts';
-import { createSampleProject, SAMPLE_PROJECT_OVERVIEW } from './sampleData.ts';
+import { createSampleProject } from './sampleData.ts';
+import { createSampleDrawingBytes } from './sampleDrawingAssets.ts';
 import type { SheetMetadata } from './types.ts';
 
-function freshSample() {
+function freshSampleBundle() {
   const sample = createSampleProject();
+  const drawings = createSampleDrawingBytes();
   sample.id = `sample-${crypto.randomUUID()}`;
-  const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
-  sample.overview = overview;
-  sample.drawings = sample.drawings.map((d) => ({ ...d, status: 'Pending' }));
-  return sample;
+  sample.drawings = sample.drawings.map((d) => {
+    const bytes = drawings.get(d.id);
+    return {
+      ...d,
+      fileSizeBytes: bytes?.byteLength ?? 0,
+      status: bytes ? ('Uploaded' as const) : ('Pending' as const),
+    };
+  });
+  return { sample, drawings };
 }
 
 export function projectActions(session: PlannerSession, refresh: () => Promise<void>) {
@@ -21,10 +32,37 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
     await session.install(createEmptyProject(crypto.randomUUID(), new Date().toISOString()));
     await refresh();
   };
-  const loadSample = async () => {
-    const sample = freshSample();
-    await session.install(sample);
+  const isSample = (item: { id: string }) => item.id.startsWith('sample-');
+  const installSample = async (role: SiteRole | undefined) => {
+    const old = (await store.listProjects()).filter(isSample);
+    const { sample, drawings } = freshSampleBundle();
+    if (role && sample.site) sample.site = { ...sample.site, role };
+    await session.install(sample, drawings);
     await saveMemberRevision(session, sample.revisions[0].members);
+    for (const item of old) await store.deleteProject(item.id);
+    await refresh();
+  };
+  /** Opens the sample that is there already, with what the person tried in it. */
+  const loadSample = async (asRole?: SiteRole) => {
+    // From the menu it opens in the view the person is already in.
+    const role = asRole ?? session.project?.site?.role;
+    const [found] = (await store.listProjects()).filter(isSample);
+    if (!found) return installSample(role);
+    await session.flush();
+    await session.open(found.id);
+    if (role && session.project?.site && session.project.site.role !== role)
+      await session.update((p) => (p.site ? { ...p, site: { ...p.site, role } } : p));
+    await refresh();
+  };
+  const resetSample = () => installSample(session.project?.site?.role);
+  /** Removes the project with its drawings, then opens the one used last. */
+  const deleteProject = async (id: string) => {
+    // A change that could not be saved must not keep the project from being removed.
+    await session.flush().catch(() => {});
+    await store.deleteProject(id);
+    const [next] = await store.listProjects();
+    if (next) await session.open(next.id);
+    else session.close();
     await refresh();
   };
   const restore = async (result: ImportProjectResult) => {
@@ -51,6 +89,8 @@ export function projectActions(session: PlannerSession, refresh: () => Promise<v
   return {
     newProject,
     loadSample,
+    resetSample,
+    deleteProject,
     restore,
     refresh,
     openProject: async (id: string) => {

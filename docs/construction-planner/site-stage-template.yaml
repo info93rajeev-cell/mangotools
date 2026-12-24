@@ -1,0 +1,367 @@
+# House construction stages: ground floor to handover. Source data for estimate.site.schedule@1.
+# days  = editable planning default for a small framed house (about 1,000 sq ft per floor).
+#         A planner's assumption, not a code value. It does not account for crew shortages or rain.
+# each  = once | floor. A floor stage repeats for floor 0..storeys-1.
+# after = predecessors. at: once | same (this floor) | below (floor-1, skipped on floor 0) | all | top.
+#         wait = calendar days after that predecessor finishes.
+# hold  = work must not go on until the site engineer confirms. The app never confirms it.
+#         trade-plan = the schedule engine counts the hold only in a plan with the wiring stage.
+# tradePlan = only in plans made with the wiring stage. Older plans keep their stages and dates.
+# added = a check that came later. A stage finished before it stays finished.
+# group = heading the check stands under: electric, water or cover (before the walls are closed).
+# Checks are reminders. Approved drawings and the site engineer always win.
+phases:
+  - { id: prepare,    hi: तैयारी,            en: Preparation,        budgetSharePercent: 0 }
+  - { id: foundation, hi: नींव,             en: Foundation,         budgetSharePercent: 15 }
+  - { id: structure,  hi: ढाँचा और छत,      en: Structure and roof, budgetSharePercent: 25 }
+  - { id: walls,      hi: दीवार और प्लास्टर, en: Walls and plaster,  budgetSharePercent: 20 }
+  - { id: finishing,  hi: फिनिशिंग,         en: Finishing,          budgetSharePercent: 40 }
+  - { id: handover,   hi: गृह प्रवेश,        en: Handover,           budgetSharePercent: 0 }
+stages:
+  - id: design
+    phase: prepare
+    each: once
+    days: 21
+    after: []
+    hi: नक्शा, मिट्टी जाँच और स्ट्रक्चर ड्रॉइंग
+    en: House plan, soil test and structural drawings
+    checks:
+      - { id: soil-report, hi: मिट्टी जाँच की रिपोर्ट स्ट्रक्चर इंजीनियर को दे दी, en: Soil report given to the structural engineer }
+      - { id: signed-drawings, hi: स्ट्रक्चर ड्रॉइंग पर इंजीनियर के हस्ताक्षर हैं, en: Structural drawings are signed by the engineer }
+      - { id: drawings-uploaded, hi: सभी ड्रॉइंग इस प्रोजेक्ट में अपलोड कर दीं, en: All drawings are uploaded to this project }
+  - id: approvals
+    phase: prepare
+    each: once
+    days: 30
+    after: [{ stage: design, at: once, wait: 0 }]
+    hold: true
+    hi: नक्शा पास और ज़मीन के कागज़
+    en: Building permission and land papers
+    checks:
+      - { id: title, hi: ज़मीन के कागज़ और सीमा की नाप सही है, en: Land papers and plot boundary are verified }
+      - { id: permit, hi: स्थानीय निकाय से नक्शा पास है, en: Local authority has approved the plan }
+      - { id: contract, hi: ठेकेदार से लिखित समझौता है और भुगतान काम के चरण से जुड़ा है, en: Written contract links payments to finished stages }
+  - id: site-setup
+    phase: prepare
+    each: once
+    days: 5
+    after: [{ stage: approvals, at: once, wait: 0 }]
+    hi: साइट की तैयारी
+    en: Site preparation
+    checks:
+      - { id: water-power, hi: पानी और अस्थायी बिजली चालू है, en: Water and temporary power are working }
+      - { id: cement-store, hi: सीमेंट रखने की सूखी जगह तैयार है, en: A dry, raised cement store is ready }
+      - { id: safety-kit, hi: मज़दूरों के लिए हेलमेट, जूते और प्राथमिक उपचार है, en: Helmets, shoes and first aid are on site }
+      - { id: temp-power, added: true, hi: अस्थायी बिजली बोर्ड में RCCB और अर्थिंग है, टेस्ट बटन दबाने पर बिजली कटी, तार पानी से दूर हैं, en: The temporary power board has an RCCB and earthing, its test button cuts the power, and cables are clear of water }
+  - id: layout
+    phase: foundation
+    each: once
+    days: 2
+    after: [{ stage: site-setup, at: once, wait: 0 }]
+    hold: true
+    hi: ले-आउट (ज़मीन पर नक्शे की मार्किंग)
+    en: Setting out the building on the ground
+    checks:
+      - { id: setbacks, hi: चारों तरफ़ छोड़ी जगह पास नक्शे के अनुसार है, en: Setbacks match the approved plan }
+      - { id: diagonals, hi: दोनों विकर्ण बराबर हैं, en: Both diagonals are equal }
+      - { id: column-centres, hi: कॉलम के सेंटर ड्रॉइंग से मिलाए, en: Column centres match the drawing }
+  - id: excavation
+    phase: foundation
+    each: once
+    days: 5
+    after: [{ stage: layout, at: once, wait: 0 }]
+    hold: true
+    hi: नींव की खुदाई
+    en: Foundation excavation
+    checks:
+      - { id: depth, hi: गहराई और चौड़ाई ड्रॉइंग के अनुसार है, en: Depth and width match the drawing }
+      - { id: soil-seen, hi: इंजीनियर ने गड्ढे की मिट्टी देखी, en: The engineer has inspected the soil at the bottom }
+      - { id: pit-safety, hi: गहरे गड्ढे की दीवारें सुरक्षित हैं और घेरा लगा है, en: Deep pits are supported or sloped, and fenced }
+      - { id: dry-pit, hi: गड्ढे में पानी या ढीली मिट्टी नहीं है, en: No water or loose soil in the pits }
+  - id: pcc
+    phase: foundation
+    each: once
+    days: 2
+    after: [{ stage: excavation, at: once, wait: 0 }]
+    hi: दीमक उपचार और PCC
+    en: Anti-termite treatment and PCC
+    checks:
+      - { id: termite, hi: दीमक की दवा हुई और उसका रिकॉर्ड लिया, en: Anti-termite treatment is done and recorded }
+      - { id: pcc-level, hi: PCC की मोटाई और लेवल जाँचा, en: PCC thickness and level are checked }
+  - id: footing
+    phase: foundation
+    each: once
+    days: 6
+    after: [{ stage: pcc, at: once, wait: 1 }]
+    hold: true
+    hi: फुटिंग का सरिया और कंक्रीट
+    en: Footing steel and concrete
+    checks:
+      - { id: footing-steel, hi: ढलाई से पहले सरिये का साइज़ और दूरी ड्रॉइंग से मिलाई, en: Bar size and spacing match the drawing before concreting }
+      - { id: footing-cover, hi: कवर ब्लॉक लगे हैं, en: Cover blocks are in place }
+      - { id: starter-bars, hi: कॉलम का सरिया सही जगह बँधा है, en: Column starter bars are in position }
+      - { id: footing-cubes, hi: कंक्रीट के क्यूब सैंपल लिए, en: Concrete cube samples are taken }
+  - id: plinth
+    phase: foundation
+    each: once
+    days: 8
+    after: [{ stage: footing, at: once, wait: 2 }]
+    hold: true
+    hi: प्लिंथ तक कॉलम और प्लिंथ बीम
+    en: Columns to plinth and plinth beam
+    checks:
+      - { id: plinth-steel, hi: ढलाई से पहले बीम का सरिया जाँचा, en: Beam steel is checked before concreting }
+      - { id: plinth-level, hi: प्लिंथ सड़क और बारिश के पानी से ऊपर है, en: Plinth is above road and flood level }
+      - { id: pipe-sleeves, hi: पानी, सीवर और बिजली केबल की पाइप की जगह छोड़ी और मुँह बंद किए, en: Sleeves are left for water, drain and electric cable pipes, and their ends are closed }
+  - id: backfill
+    phase: foundation
+    each: once
+    days: 5
+    after: [{ stage: plinth, at: once, wait: 3 }]
+    hold: trade-plan
+    hi: मिट्टी भराई और कुटाई
+    en: Backfilling and compaction
+    checks:
+      - { id: layers, hi: मिट्टी परतों में डालकर पानी और मशीन से कुटाई की, en: Soil is filled in layers, watered and compacted }
+      - { id: backfill-termite, hi: भराई और फ़र्श के नीचे दीमक की दवा हुई, en: Backfill and floor base are treated for termites }
+      - { id: dpc, hi: दीवार के नीचे सीलन रोकने की परत (DPC) पूरी लगी है, en: The damp-proof course (DPC) under the walls is complete }
+      - { id: earth-pit, added: true, hi: अर्थिंग के गड्ढे की जगह नींव से दूर तय की और अर्थ तार की पाइप मुख्य बोर्ड तक डाली, en: The earth pit place is fixed away from the foundation and a pipe for the earth wire runs to the main board }
+      - { id: under-floor-drain, added: true, hi: फ़र्श के नीचे निकासी पाइप हो तो उसकी ढाल देखी, पानी भरकर जाँची, फिर मिट्टी डाली, en: Any drain pipe under the floor was checked for slope and filled with water to test, then covered }
+  - id: columns
+    phase: structure
+    each: floor
+    days: 5
+    after:
+      - { stage: backfill, at: once, wait: 0 }
+      - { stage: slab-concrete, at: below, wait: 3 }
+    hold: true
+    hi: कॉलम
+    en: Columns
+    checks:
+      - { id: column-steel, hi: सरिया, रिंग और जोड़ की लंबाई ड्रॉइंग से मिलाई, en: Bars, ties and laps match the drawing }
+      - { id: column-plumb, hi: कॉलम साहुल में सीधा है, en: Column shuttering is plumb }
+      - { id: column-curing, hi: कॉलम पर गीली बोरी लपेटकर तराई चालू है, en: Columns are wrapped and being cured }
+  - id: slab-steel
+    phase: structure
+    each: floor
+    days: 10
+    after: [{ stage: columns, at: same, wait: 1 }]
+    hold: true
+    hi: बीम और छत की शटरिंग व सरिया
+    en: Beam and slab shuttering and steel
+    checks:
+      - { id: props, hi: बल्लियाँ मज़बूत ज़मीन पर, सीधी और बँधी हुई हैं, en: Props are plumb, braced and on firm support }
+      - { id: slab-bars, hi: इंजीनियर ने बीम और छत का सरिया जाँचा, en: The engineer has checked beam and slab steel }
+      - { id: slab-cover, hi: कवर ब्लॉक और ऊपर के सरिये की कुर्सी लगी है, en: Cover blocks and top-steel chairs are in place }
+      - { id: slab-electric, added: true, hi: पंखे के हुक वाले बॉक्स और लाइट के बॉक्स नक्शे से गिने, पाइप सरिये से बँधी है और मुँह बंद हैं, en: Fan hook boxes and light boxes are counted against the plan, pipes are tied to the steel and their ends are closed }
+      - { id: slab-plumbing, added: true, hi: बाथरूम की नीची छत और पाइप के छेद ढलाई से पहले सही जगह हैं, en: The lowered bathroom slab and the pipe openings are in the right place before the pour }
+      - { id: stair-steel, hi: सीढ़ी और छज्जे का सरिया ऊपर-नीचे सही जगह है, इंजीनियर ने देखा, en: The engineer has seen that stair and cantilever steel is in the right place, top and bottom }
+  - id: slab-concrete
+    phase: structure
+    each: floor
+    days: 1
+    after: [{ stage: slab-steel, at: same, wait: 0 }]
+    hold: true
+    hi: छत की ढलाई
+    en: Slab concreting
+    checks:
+      - { id: weather, hi: बारिश से बचाव और अतिरिक्त वाइब्रेटर तैयार है, en: Rain cover and a standby vibrator are ready }
+      - { id: no-extra-water, hi: कंक्रीट में मनमर्ज़ी से पानी नहीं मिलाया, en: No extra water was added to the concrete }
+      - { id: slab-cubes, hi: क्यूब सैंपल लिए और तारीख लिखी, en: Cube samples are taken and dated }
+      - { id: curing-start, hi: तराई शुरू की और इंजीनियर के बताए दिनों तक चलेगी, en: Curing has started and will run for the engineer's period }
+  - id: prop-removal
+    phase: structure
+    each: floor
+    days: 1
+    after: [{ stage: slab-concrete, at: same, wait: 14 }]
+    hold: true
+    hi: छत की बल्ली और शटरिंग खोलना
+    en: Removing slab props and shuttering
+    checks:
+      - { id: prop-permission, hi: इंजीनियर ने बल्ली खोलने की लिखित अनुमति दी, en: The engineer has given written permission to remove props }
+      - { id: prop-span, hi: 6 मीटर से लंबी बीम के नीचे 21 दिन रुके, छज्जे और PPC सीमेंट के लिए इंजीनियर से दिन पूछे, en: 21 days are given to beams over 6 m, and the engineer has set the days for cantilevers and PPC cement }
+      - { id: upper-load, hi: ऊपर की छत की शटरिंग का वज़न इस छत पर नहीं है या इंजीनियर ने देखा है, en: Load from shuttering of the floor above has been considered }
+  - id: brickwork
+    phase: walls
+    each: floor
+    days: 12
+    after: [{ stage: prop-removal, at: same, wait: 0 }]
+    hi: ईंट / ब्लॉक की चिनाई
+    en: Brick or block masonry
+    checks:
+      - { id: bricks-soaked, hi: ईंटें लगाने से पहले भिगोईं (AAC ब्लॉक में निर्माता का नियम), en: Bricks were soaked (for AAC follow the maker's instructions) }
+      - { id: wall-plumb, hi: दीवार सीधी और लेवल में है, en: Walls are plumb and level }
+      - { id: openings, hi: दरवाज़े-खिड़की का साइज़ और लिंटल ड्रॉइंग से मिलाया, en: Openings and lintels match the drawing }
+      - { id: lintel-sunshade, hi: लिंटल दोनों तरफ़ दीवार पर टिका है और छज्जे का सरिया ऊपर की तरफ़ है, en: Lintels bear on the wall at both sides and sunshade steel is at the top }
+  - id: services
+    phase: walls
+    each: floor
+    days: 7
+    after: [{ stage: brickwork, at: same, wait: 3 }]
+    hold: true
+    hi: बिजली और पानी की पाइपलाइन
+    en: Electrical and plumbing pipes
+    checks:
+      - { id: points-marked, hi: मालिक ने हर बिजली पॉइंट और नल की जगह दीवार पर देखी, en: The owner has approved every point and tap on the wall }
+      - { id: conduit-straight, group: electric, added: true, hi: बिजली की पाइप सीधी खड़ी या आड़ी है और सब बॉक्स लगे हैं, en: Electric pipes run straight up or across and all boxes are fixed }
+      - { id: apart-water, group: electric, added: true, hi: बिजली की पाइप पानी की पाइप से अलग है और उसके नीचे नहीं है, en: Electric pipes are apart from water pipes and not under them }
+      - { id: pull-wire, group: electric, added: true, hi: हर पाइप में तार चलाकर देखा, कोई पाइप बंद नहीं है, en: A wire was passed through every pipe and none is blocked }
+      - { id: pressure-test, group: water, hi: प्लास्टर से पहले नल की पाइप का प्रेशर टेस्ट किया, en: Water supply pipes are pressure tested before plaster }
+      - { id: drain-slope, group: water, added: true, hi: निकासी पाइप में ढाल है, हर जगह ट्रैप है और हवा का पाइप छत के ऊपर तक जाता है, en: Drain pipes slope, every outlet has a trap and the air pipe goes above the roof }
+      - { id: drain-test, group: water, added: true, hi: निकासी पाइप में पानी भरकर देखा, हर जोड़ सूखा है, en: Drain pipes were filled with water and every joint is dry }
+      - { id: photos, group: cover, hi: दीवार बंद होने से पहले पाइप की फोटो रखी, en: Photos of pipes are kept before walls are closed }
+  - id: inside-plaster
+    phase: walls
+    each: floor
+    days: 10
+    after: [{ stage: services, at: same, wait: 0 }]
+    hi: अंदर का प्लास्टर
+    en: Internal plaster
+    checks:
+      - { id: mesh, hi: कंक्रीट और ईंट के जोड़ पर जाली लगी है, en: Mesh covers joints between concrete and masonry }
+      - { id: plaster-curing, hi: प्लास्टर की तराई चालू है, en: Plaster is being cured }
+  - id: outside-plaster
+    phase: walls
+    each: once
+    days: 10
+    after: [{ stage: brickwork, at: all, wait: 7 }]
+    hi: बाहर का प्लास्टर
+    en: External plaster
+    checks:
+      - { id: scaffold, hi: पाड़ मज़बूत है और रेलिंग लगी है, en: Scaffold is firm and has guard rails }
+      - { id: drip, hi: छज्जे और खिड़की के नीचे पानी टपकने की पट्टी बनी, en: Drip moulds are made under sills and projections }
+  - id: roof-waterproofing
+    phase: finishing
+    each: once
+    days: 5
+    after:
+      - { stage: prop-removal, at: top, wait: 0 }
+      - { stage: brickwork, at: top, wait: 0, tradePlan: true }
+    hold: true
+    hi: छत की वॉटरप्रूफिंग
+    en: Roof waterproofing
+    checks:
+      - { id: roof-slope, hi: पानी की ढाल पाइप की तरफ़ है, en: The roof slopes towards the outlets }
+      - { id: roof-pond, hi: छत पर पानी भरकर लीकेज जाँचा, en: The roof has passed a ponding test }
+      - { id: roof-first, added: true, hi: मुंडेर, टंकी का चबूतरा, बारिश के निकास और छत से जाने वाले सब पाइप पहले लग गए, en: The parapet, tank base, rain outlets and every pipe through the roof were fixed first }
+      - { id: outlet-gratings, added: true, hi: हर बारिश निकास पर जाली है और डाला हुआ पानी पूरा निकलता है, en: Every rain outlet has a grating and water poured in runs out fully }
+  - id: wet-waterproofing
+    phase: finishing
+    each: floor
+    days: 4
+    after: [{ stage: inside-plaster, at: same, wait: 3 }]
+    hold: true
+    hi: बाथरूम और बालकनी की वॉटरप्रूफिंग
+    en: Bathroom and balcony waterproofing
+    checks:
+      - { id: wet-pond, hi: टाइल से पहले पानी भरकर लीकेज जाँचा, en: A ponding test passed before tiling }
+      - { id: pipe-corners, hi: पाइप और कोनों को सील किया, en: Pipe joints and corners are sealed }
+  - id: wiring
+    phase: finishing
+    each: floor
+    days: 5
+    after: [{ stage: inside-plaster, at: same, wait: 7 }]
+    hold: true
+    tradePlan: true
+    hi: तार खींचना और बिजली बोर्ड (DB)
+    en: Wiring and distribution board (DB)
+    checks:
+      - { id: wire-isi, hi: तार पर ISI निशान और साइज़ देखा, बिल रखा, en: The ISI mark and size on the wire were checked and the bill is kept }
+      - { id: wire-separate, hi: लाइट, पावर, AC और गीज़र के तार अलग हैं, हर प्लग तक हरा अर्थ तार है, en: Light, power, AC and geyser wires are separate and a green earth wire reaches every socket }
+      - { id: board-named, hi: बोर्ड में मेन स्विच, 30 mA RCCB और हर सर्किट का MCB है, सब पर नाम लिखा है, en: The board has a main switch, a 30 mA RCCB and an MCB for each circuit, all named }
+      - { id: wire-test, hi: पेंट से पहले इलेक्ट्रीशियन ने हर सर्किट का तार टेस्ट किया और रीडिंग लिखी, en: Before paint the electrician tested the wires of every circuit and wrote the readings down }
+  - id: flooring
+    phase: finishing
+    each: floor
+    days: 10
+    after: [{ stage: wet-waterproofing, at: same, wait: 3 }]
+    hi: फ़र्श और टाइल
+    en: Flooring and tiles
+    checks:
+      - { id: tile-lot, hi: सभी टाइल एक लॉट की हैं और कुछ अतिरिक्त रखी हैं, en: Tiles are from one lot and spares are kept }
+      - { id: hollow, hi: ठोककर खोखली टाइल जाँची, en: Tiles are tapped to find hollow spots }
+      - { id: floor-slope, hi: बाथरूम की ढाल जाली की तरफ़ है, en: Bathroom floors slope to the drain }
+  - id: doors-windows
+    phase: finishing
+    each: floor
+    days: 5
+    after: [{ stage: flooring, at: same, wait: 2 }]
+    hi: दरवाज़े और खिड़कियाँ
+    en: Doors and windows
+    checks:
+      - { id: open-close, hi: सब आराम से खुलते और बंद होते हैं, en: All open and close freely }
+      - { id: window-seal, hi: खिड़की के किनारे बाहर से सील हैं, en: Window edges are sealed outside }
+  - id: inside-paint
+    phase: finishing
+    each: floor
+    days: 10
+    after:
+      - { stage: doors-windows, at: same, wait: 0 }
+      - { stage: inside-plaster, at: same, wait: 21 }
+      - { stage: wiring, at: same, wait: 0, tradePlan: true }
+    hi: अंदर की पुट्टी और पेंट
+    en: Internal putty and paint
+    checks:
+      - { id: dry-wall, hi: पेंट से पहले दीवार पूरी तरह सूखी है, en: Walls are fully dry before painting }
+  - id: outside-paint
+    phase: finishing
+    each: once
+    days: 7
+    after: [{ stage: outside-plaster, at: once, wait: 21 }]
+    hi: बाहर का पेंट
+    en: External paint
+    checks:
+      - { id: cracks-filled, hi: दरारें भरकर बाहरी प्राइमर लगाया, en: Cracks are filled and exterior primer is applied }
+  - id: fittings
+    phase: finishing
+    each: floor
+    days: 4
+    after:
+      - { stage: inside-paint, at: same, wait: 0 }
+      - { stage: outside-works, at: once, wait: 0, tradePlan: true }
+    hold: true
+    hi: बिजली, नल और सैनिटरी फिटिंग
+    en: Electrical, tap and sanitary fittings
+    checks:
+      - { id: earthing, hi: लाइसेंसधारी इलेक्ट्रीशियन ने अर्थिंग और RCCB जाँचा, en: A licensed electrician has tested earthing and the RCCB }
+      - { id: insulation, hi: वायरिंग का इंसुलेशन और सही फेज़-न्यूट्रल टेस्ट हुआ, रिपोर्ट ली, en: Wiring insulation and polarity are tested and the report is kept }
+      - { id: leaks, hi: हर नल और निकासी चलाकर देखी, en: Every tap and drain has been run }
+      - { id: rccb-button, added: true, hi: 30 mA RCCB का टेस्ट बटन दबाने पर बिजली तुरंत कटी, en: The 30 mA RCCB cut the power at once when its test button was pressed }
+      - { id: traps-hold, added: true, hi: हर ट्रैप में पानी रुकता है और बदबू नहीं आती, en: Every trap holds water and there is no bad smell }
+  - id: outside-works
+    phase: finishing
+    each: once
+    days: 10
+    after: [{ stage: outside-plaster, at: once, wait: 0 }]
+    hold: trade-plan
+    hi: सेप्टिक / सीवर, टंकी, नाली, गेट
+    en: Septic or sewer, tanks, drains and gate
+    checks:
+      - { id: sewer-slope, hi: सीवर लाइन की ढाल और चैंबर जाँचे, en: Sewer slope and chambers are checked }
+      - { id: rain-harvest, hi: बारिश के पानी का इंतज़ाम स्थानीय नियम के अनुसार है, en: Rainwater arrangement meets local rules }
+      - { id: tank-leak, hi: ऊपर और नीचे की पानी की टंकी भरकर लीकेज जाँचा, en: Overhead and underground tanks are filled and checked for leaks }
+      - { id: sewer-test, added: true, hi: मिट्टी डालने से पहले सीवर लाइन और चैंबर में पानी भरकर जाँचा, en: The sewer line and chambers were filled with water and tested before covering }
+      - { id: water-apart, added: true, hi: पीने के पानी की पाइप सीवर से दूर और ऊपर है, किसी नाली या चैंबर के अंदर से नहीं जाती, en: The drinking water pipe is away from and above the sewer and never runs through a drain or chamber }
+      - { id: rain-separate, added: true, hi: बारिश का पानी सीवर या सेप्टिक में नहीं जोड़ा, en: Rainwater is not joined to the sewer or septic tank }
+      - { id: tank-parts, added: true, hi: टंकियों में फ्लोट वाल्व, ओवरफ़्लो और बंद ढक्कन है, en: The tanks have a float valve, an overflow and a closed lid }
+  - id: final-handover
+    phase: handover
+    each: once
+    days: 5
+    after:
+      - { stage: fittings, at: all, wait: 0 }
+      - { stage: roof-waterproofing, at: once, wait: 0 }
+      - { stage: outside-paint, at: once, wait: 0 }
+      - { stage: outside-works, at: once, wait: 0 }
+    hold: true
+    hi: अंतिम जाँच और चाबी
+    en: Final inspection and handover
+    checks:
+      - { id: snag-list, hi: बची कमियों की सूची बनाई और ठीक कराईं, en: Snags are listed and fixed }
+      - { id: railings, hi: सीढ़ी, बालकनी और छत के किनारे रेलिंग या मुंडेर मज़बूत लगी है, en: Stairs, balconies and the roof edge have firm railings or parapets }
+      - { id: completion, hi: पूर्णता / रहने का प्रमाणपत्र लिया, en: Completion or occupancy certificate is obtained }
+      - { id: warranties, hi: बिल, वारंटी और असली बने नक्शे संभालकर रखे, en: Bills, warranties and as-built drawings are kept }
+      - { id: final-payment, hi: आख़िरी भुगतान कमियाँ ठीक होने के बाद किया, en: Final payment is made after snags are fixed }
+      - { id: electric-papers, added: true, hi: बिजली की टेस्ट रिपोर्ट, बोर्ड का चार्ट और दीवार में दबी पाइप की फोटो मिली, en: The electrical test report, board chart and photos of pipes inside the walls are received }
+      - { id: plumbing-papers, added: true, hi: पानी के पाइप के टेस्ट के नतीजे, पाइप की फोटो और वाल्व की जगह लिखकर ली, en: Pipe test results, pipe photos and valve positions are received in writing }
+      - { id: tanks-flushed, added: true, hi: टंकी और पाइप धोकर साफ़ किए, en: The tanks and pipes were flushed clean }

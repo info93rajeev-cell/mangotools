@@ -1,0 +1,338 @@
+{
+  "rooms": [
+    { "id": "porch", "name": "PORCH / PARKING" },
+    { "id": "living", "name": "LIVING ROOM" },
+    { "id": "dining", "name": "DINING / HALL" },
+    { "id": "kitchen", "name": "KITCHEN" },
+    { "id": "master", "name": "MASTER BEDROOM" },
+    { "id": "com", "name": "COM. TOILET" },
+    { "id": "att", "name": "ATT. TOILET" },
+    { "id": "bed2", "name": "BEDROOM 2" }
+  ],
+  "parts": [
+    {
+      "id": "o-W1",
+      "mark": "W1",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["living"],
+      "boxes": [{ "x": 5486, "y": 0, "z": 914, "dx": 1829, "dy": 229, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-front",
+      "mark": "Wall 1",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["porch", "living"],
+      "boxes": [
+        { "x": 0, "y": 0, "z": 0, "dx": 5486, "dy": 229, "dz": 3048 },
+        { "x": 5486, "y": 0, "z": 0, "dx": 1829, "dy": 229, "dz": 914 },
+        { "x": 5486, "y": 0, "z": 2134, "dx": 1829, "dy": 229, "dz": 914 },
+        { "x": 7315, "y": 0, "z": 0, "dx": 3353, "dy": 229, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W5",
+      "mark": "W5",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["master"],
+      "boxes": [{ "x": 1524, "y": 11659, "z": 914, "dx": 1524, "dy": 228, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-V1",
+      "mark": "V1",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["att"],
+      "boxes": [{ "x": 5182, "y": 11659, "z": 1524, "dx": 609, "dy": 228, "dz": 610 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W7",
+      "mark": "W7",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["bed2"],
+      "boxes": [{ "x": 7925, "y": 11659, "z": 914, "dx": 1524, "dy": 228, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-back",
+      "mark": "Wall 2",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["master", "att", "bed2"],
+      "boxes": [
+        { "x": 0, "y": 11659, "z": 0, "dx": 1524, "dy": 228, "dz": 3048 },
+        { "x": 1524, "y": 11659, "z": 0, "dx": 1524, "dy": 228, "dz": 914 },
+        { "x": 1524, "y": 11659, "z": 2134, "dx": 1524, "dy": 228, "dz": 914 },
+        { "x": 3048, "y": 11659, "z": 0, "dx": 2134, "dy": 228, "dz": 3048 },
+        { "x": 5182, "y": 11659, "z": 0, "dx": 609, "dy": 228, "dz": 1524 },
+        { "x": 5182, "y": 11659, "z": 2134, "dx": 609, "dy": 228, "dz": 914 },
+        { "x": 5791, "y": 11659, "z": 0, "dx": 2134, "dy": 228, "dz": 3048 },
+        { "x": 7925, "y": 11659, "z": 0, "dx": 1524, "dy": 228, "dz": 914 },
+        { "x": 7925, "y": 11659, "z": 2134, "dx": 1524, "dy": 228, "dz": 914 },
+        { "x": 9449, "y": 11659, "z": 0, "dx": 1219, "dy": 228, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W4",
+      "mark": "W4",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["dining"],
+      "boxes": [{ "x": 0, "y": 5182, "z": 914, "dx": 229, "dy": 1219, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W6",
+      "mark": "W6",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["master"],
+      "boxes": [{ "x": 0, "y": 9144, "z": 914, "dx": 229, "dy": 1219, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-left",
+      "mark": "Wall 3",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["porch", "dining", "master"],
+      "boxes": [
+        { "x": 0, "y": 229, "z": 0, "dx": 229, "dy": 4953, "dz": 3048 },
+        { "x": 0, "y": 5182, "z": 0, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 0, "y": 5182, "z": 2134, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 0, "y": 6401, "z": 0, "dx": 229, "dy": 2743, "dz": 3048 },
+        { "x": 0, "y": 9144, "z": 0, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 0, "y": 9144, "z": 2134, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 0, "y": 10363, "z": 0, "dx": 229, "dy": 1296, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W2",
+      "mark": "W2",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["living"],
+      "boxes": [{ "x": 10439, "y": 1524, "z": 914, "dx": 229, "dy": 1524, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W3",
+      "mark": "W3",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["kitchen"],
+      "boxes": [{ "x": 10439, "y": 5334, "z": 914, "dx": 229, "dy": 1219, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-W8",
+      "mark": "W8",
+      "kind": "window",
+      "level": 0,
+      "roomIds": ["bed2"],
+      "boxes": [{ "x": 10439, "y": 9144, "z": 914, "dx": 229, "dy": 1219, "dz": 1220 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-right",
+      "mark": "Wall 4",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["living", "kitchen", "bed2"],
+      "boxes": [
+        { "x": 10439, "y": 229, "z": 0, "dx": 229, "dy": 1295, "dz": 3048 },
+        { "x": 10439, "y": 1524, "z": 0, "dx": 229, "dy": 1524, "dz": 914 },
+        { "x": 10439, "y": 1524, "z": 2134, "dx": 229, "dy": 1524, "dz": 914 },
+        { "x": 10439, "y": 3048, "z": 0, "dx": 229, "dy": 2286, "dz": 3048 },
+        { "x": 10439, "y": 5334, "z": 0, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 10439, "y": 5334, "z": 2134, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 10439, "y": 6553, "z": 0, "dx": 229, "dy": 2591, "dz": 3048 },
+        { "x": 10439, "y": 9144, "z": 0, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 10439, "y": 9144, "z": 2134, "dx": 229, "dy": 1219, "dz": 914 },
+        { "x": 10439, "y": 10363, "z": 0, "dx": 229, "dy": 1296, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D2",
+      "mark": "D2",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["living", "kitchen"],
+      "boxes": [{ "x": 7315, "y": 4210, "z": 0, "dx": 915, "dy": 114, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-living-back",
+      "mark": "Wall 5",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["porch", "living", "dining", "kitchen"],
+      "boxes": [
+        { "x": 3658, "y": 4210, "z": 0, "dx": 3657, "dy": 114, "dz": 3048 },
+        { "x": 7315, "y": 4210, "z": 2134, "dx": 915, "dy": 114, "dz": 914 },
+        { "x": 8230, "y": 4210, "z": 0, "dx": 2209, "dy": 114, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D1",
+      "mark": "D1",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["porch", "living"],
+      "boxes": [{ "x": 3600, "y": 3200, "z": 0, "dx": 115, "dy": 1067, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-porch-living",
+      "mark": "Wall 6",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["porch", "living", "dining"],
+      "boxes": [
+        { "x": 3600, "y": 229, "z": 0, "dx": 115, "dy": 2971, "dz": 3048 },
+        { "x": 3600, "y": 3200, "z": 2134, "dx": 115, "dy": 1067, "dz": 914 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-dining-kitchen",
+      "mark": "Wall 7",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["living", "dining", "kitchen", "bed2"],
+      "boxes": [{ "x": 6953, "y": 4324, "z": 0, "dx": 115, "dy": 3239, "dz": 3048 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D3",
+      "mark": "D3",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["dining", "master"],
+      "boxes": [{ "x": 3353, "y": 7563, "z": 0, "dx": 990, "dy": 114, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D5",
+      "mark": "D5",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["dining", "com"],
+      "boxes": [{ "x": 5029, "y": 7563, "z": 0, "dx": 762, "dy": 114, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D4",
+      "mark": "D4",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["dining", "kitchen"],
+      "boxes": [{ "x": 6706, "y": 7563, "z": 0, "dx": 990, "dy": 114, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-bed-line",
+      "mark": "Wall 8",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["dining", "kitchen", "master", "com", "bed2"],
+      "boxes": [
+        { "x": 229, "y": 7563, "z": 0, "dx": 3124, "dy": 114, "dz": 3048 },
+        { "x": 3353, "y": 7563, "z": 2134, "dx": 990, "dy": 114, "dz": 914 },
+        { "x": 4343, "y": 7563, "z": 0, "dx": 686, "dy": 114, "dz": 3048 },
+        { "x": 5029, "y": 7563, "z": 2134, "dx": 762, "dy": 114, "dz": 914 },
+        { "x": 5791, "y": 7563, "z": 0, "dx": 915, "dy": 114, "dz": 3048 },
+        { "x": 6706, "y": 7563, "z": 2134, "dx": 990, "dy": 114, "dz": 914 },
+        { "x": 7696, "y": 7563, "z": 0, "dx": 2743, "dy": 114, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "o-D6",
+      "mark": "D6",
+      "kind": "door",
+      "level": 0,
+      "roomIds": ["master", "att"],
+      "boxes": [{ "x": 4515, "y": 10058, "z": 0, "dx": 114, "dy": 762, "dz": 2134 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-master-toilet",
+      "mark": "Wall 9",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["dining", "master", "com", "att"],
+      "boxes": [
+        { "x": 4515, "y": 7677, "z": 0, "dx": 114, "dy": 2381, "dz": 3048 },
+        { "x": 4515, "y": 10058, "z": 2134, "dx": 114, "dy": 762, "dz": 914 },
+        { "x": 4515, "y": 10820, "z": 0, "dx": 114, "dy": 839, "dz": 3048 }
+      ],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-toilet-bed2",
+      "mark": "Wall 10",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["dining", "com", "att", "bed2"],
+      "boxes": [{ "x": 6344, "y": 7677, "z": 0, "dx": 114, "dy": 3982, "dz": 3048 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "w-toilets",
+      "mark": "Wall 11",
+      "kind": "wall",
+      "level": 0,
+      "roomIds": ["master", "com", "att", "bed2"],
+      "boxes": [{ "x": 4629, "y": 9696, "z": 0, "dx": 1715, "dy": 115, "dz": 3048 }],
+      "confirmed": true,
+      "log": []
+    },
+    {
+      "id": "slab",
+      "mark": "RS1",
+      "kind": "slab",
+      "level": 0,
+      "roomIds": ["porch", "living", "dining", "kitchen", "master", "com", "att", "bed2"],
+      "boxes": [{ "x": -457, "y": -457, "z": 3048, "dx": 11582, "dy": 12801, "dz": 152 }],
+      "confirmed": true,
+      "log": []
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+/* The project menu lies over the page, so opening it never pushes the work down. */
+/* Above the page below it, whose cards make layers of their own. */
+.anchor {
+  position: relative;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-popover);
+  width: min(420px, 100%);
+  max-height: 75vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+}
+
+.skipRow {
+  display: flex;
+  justify-content: center;
+}
+
+.fileBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fileInput:focus-visible + .fileBtn {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sampleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-focus);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dialogText {
+  margin: 0;
+}

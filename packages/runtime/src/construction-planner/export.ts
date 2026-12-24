@@ -3,6 +3,7 @@
  * 25 MB size limit enforcement, Zod schema validation, and conflict-safe import.
  */
 
+import { migrateConstructionProject } from './project-migration.ts';
 import { CURRENT_SCHEMA_VERSION, projectExportBundleSchema } from './schemas.ts';
 import type {
   ConstructionProject,
@@ -64,13 +65,41 @@ export function exportProject(
     return { ...ref, base64Data: b64 };
   });
 
+  const model = project.buildModel;
+  const withoutPhotos =
+    !includeDrawings && model
+      ? {
+          buildModel: {
+            ...model,
+            parts: model.parts.map((part) => ({
+              ...part,
+              log: part.log.map(({ photos: _omitted, ...entry }) => entry),
+            })),
+            ...(model.faults
+              ? { faults: model.faults.map(({ photos: _omitted, ...fault }) => fault) }
+              : {}),
+          },
+        }
+      : {};
   const bundle: ProjectExportBundle = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     project: {
-      ...project,
-      schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
+      ...migrateConstructionProject(project),
       version: project.version ?? 1,
+      ...withoutPhotos,
+      ...(!includeDrawings && project.site
+        ? {
+            site: {
+              ...project.site,
+              stages: project.site.stages.map(({ photos, ...stage }) => stage),
+              materials: project.site.materials.map(({ photos, ...movement }) => movement),
+              ...(project.site.issues
+                ? { issues: project.site.issues.map(({ photos, ...issue }) => issue) }
+                : {}),
+            },
+          }
+        : {}),
       drawings: exportDrawings,
     },
   };
@@ -125,7 +154,11 @@ export function importProject(
   }
 
   const bundle = parseResult.data;
-  const project = bundle.project as unknown as ConstructionProject;
+  if (bundle.project.schemaVersion > CURRENT_SCHEMA_VERSION)
+    throw new Error(
+      `Unsupported project schema version ${bundle.project.schemaVersion}. Please update MangoTools to open this project.`,
+    );
+  const project = migrateConstructionProject(bundle.project as unknown as ConstructionProject);
   validateImportedProject(project);
   const existingSet = new Set(options?.existingProjectIds ?? []);
   const isExisting = existingSet.has(project.id);

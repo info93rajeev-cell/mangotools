@@ -5,6 +5,9 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_NEGATIVE_AMOUNT: 'The amount cannot be negative.',
   ESTIMATE_NEGATIVE_VALUE: 'This value cannot be negative.',
   ESTIMATE_GST_RATE_OUT_OF_RANGE: 'The GST rate must be between 0% and 100%.',
+  ESTIMATE_UNKNOWN_STAGE: 'Choose an item in this schedule.',
+  ESTIMATE_STAGE_DATES: 'Finish must be on or after start.',
+  ESTIMATE_DAY_OVERFLOW: 'Use smaller day offsets or durations.',
   ESTIMATE_MISSING_INPUT: 'Enter a value here.',
   ESTIMATE_PRICE_ZERO: 'The selling price must be greater than zero.',
   ESTIMATE_MARGIN_OUT_OF_RANGE: 'The margin must be less than 100%.',
@@ -13,9 +16,25 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_INVALID_QUANTITY: 'Enter a whole number of units from 1 to 10,000.',
   ESTIMATE_PERCENT_OUT_OF_RANGE: 'The percentage must be between 0% and 100%.',
   ESTIMATE_DISCOUNT_EXCEEDS_VALUE: 'Discounts and coupons cannot be more than the selling value.',
+  ESTIMATE_PART_STEP_RANGE: 'The number of completed steps exceeds the steps for this part.',
   ESTIMATE_DUPLICATE_ID: 'Each row needs a different id.',
   ESTIMATE_TOO_MANY_ITEMS: 'Use at most 20 rows here.',
   ESTIMATE_MISSING_FEE_VALUE: 'This fee needs a value for this setting.',
+  ESTIMATE_UNKNOWN_MEMBER: 'Choose a member in this project.',
+  ESTIMATE_PROGRESS_COUNT_LIMIT:
+    'The total number of pieces exceeds the supported whole-number range.',
+  ESTIMATE_EXCESS_PROGRESS:
+    'Recorded work exceeds the member count. Only planned pieces are included.',
+  ESTIMATE_UNKNOWN_WORKER: 'Choose a worker on this project.',
+  ESTIMATE_DUPLICATE_MARK: 'A worker can have only one mark per day.',
+  ESTIMATE_DATE_RANGE: 'End date must be on or after start date.',
+  ESTIMATE_RECEIPT_ONLY: 'Enter bills and payments on received materials only.',
+  ESTIMATE_OVERPAID: 'Payment cannot exceed the bill.',
+  ESTIMATE_MISSING_OVERTIME_RATE:
+    'Overtime excluded for {worker} on {date}. Enter the hourly rate.',
+  ESTIMATE_MISSING_BILL: 'Received material counted at zero until a bill is entered.',
+  ESTIMATE_NEGATIVE_STOCK: 'More material went out than was received.',
+  ESTIMATE_OVER_BUDGET: 'Cost exceeds the entered budget.',
   ESTIMATE_MALFORMED_SLAB:
     'Each slab needs a lower or upper limit, and the lower limit must be below the upper.',
   ESTIMATE_OVERLAPPING_SLABS: 'Slabs in one fee must not overlap.',
@@ -26,6 +45,9 @@ export const messages: Readonly<Record<string, string>> = {
   ESTIMATE_BREAK_EVEN_NOT_DETERMINABLE:
     'A break-even price cannot be calculated for these settings.',
   ESTIMATE_MARGIN_UNDEFINED: 'Margin cannot be calculated when recognised revenue is zero.',
+  ESTIMATE_AREA_ZERO: 'Enter a positive area per floor.',
+  ESTIMATE_UNKNOWN_MATERIAL: 'Enter a rate for a listed material.',
+  ESTIMATE_BUDGET_TALK_ONLY: 'first budget talk only; not an order quantity',
   ESTIMATE_ROI_UNDEFINED: 'ROI cannot be calculated when total investment is zero.',
   ESTIMATE_EFFECTIVE_FEE_UNDEFINED: 'The effective fee cannot be calculated when revenue is zero.',
 };

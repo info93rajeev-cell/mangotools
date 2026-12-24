@@ -1,24 +1,45 @@
-import type { ProjectOverview } from '@mangotools/runtime';
+import type { ConstructionProject, ProjectOverview } from '@mangotools/runtime';
 import { reportStrings as t } from './reportStrings.ts';
+import { reportStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 
-export function printOverview(overview: ProjectOverview): string[][] {
+export function printOverview(overview: ProjectOverview, lang: SiteLanguage = 'en'): string[][] {
   return [
-    [t.location, overview.location],
-    [t.projectType, overview.projectType],
-    [t.floors, overview.floors],
-    [t.standards, [overview.concreteStandard, overview.rebarStandard].filter(Boolean).join(', ')],
+    [reportStr('location', lang), overview.location],
+    [reportStr('projectType', lang), overview.projectType],
+    [reportStr('floors', lang), overview.floors],
+    [
+      reportStr('standards', lang),
+      [overview.concreteStandard, overview.rebarStandard].filter(Boolean).join(', '),
+    ],
   ].filter(([, value]) => value.trim());
 }
-export function printPageRules(): string {
-  return `@page { size: A4 landscape; margin: 12mm 10mm 16mm;
-    @bottom-right { content: ${JSON.stringify(`${t.page} `)} counter(page) ${JSON.stringify(` ${t.of} `)} counter(pages); font: 9pt sans-serif; color: #000; }
+export function printPageRules(lang: SiteLanguage = 'en'): string {
+  // Hindi says "पेज 2 / 3", English "Page 2 of 3".
+  const of = lang === 'hi' ? ' / ' : ` ${t.of} `;
+  return `@page { margin: 12mm 10mm 16mm;
+    @bottom-right { content: ${JSON.stringify(`${reportStr('page', lang)} `)} counter(page) ${JSON.stringify(of)} counter(pages); font: 9pt sans-serif; color: #000; }
   }`;
 }
 
-export function printProvenance() {
-  // Issue #384 tracks capturing version data when saving a revision.
+export const PROVENANCE_COLUMNS = [t.engineVersion, t.referenceDataVersion] as const;
+
+export function revisionProvenanceValues(revision: ConstructionProject['revisions'][number]) {
+  const provenance = revision.provenance;
   return [
-    [t.engineVersion, t.versionNotRecorded],
-    [t.referenceDataVersion, t.versionNotRecorded],
+    provenance?.engineVersion ?? t.versionNotRecorded,
+    provenance?.referenceDataVersion ?? t.versionNotRecorded,
+  ] as const;
+}
+
+export function printProvenance(
+  revision: ConstructionProject['revisions'][number],
+  lang: SiteLanguage = 'en',
+) {
+  const provenance = revision.provenance;
+  const missing = reportStr('versionNotRecorded', lang);
+  return [
+    [reportStr('engineVersion', lang), provenance?.engineVersion ?? missing],
+    [reportStr('referenceDataVersion', lang), provenance?.referenceDataVersion ?? missing],
   ] as const;
 }

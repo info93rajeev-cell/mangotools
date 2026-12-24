@@ -1,0 +1,38 @@
+id: 001-ram-sita
+operation: estimate.site.ledger@1
+source: { type: hand-verified, citation: "tasks/TASK-CP-ENGINES.md CP-3. Ram 900 + 450 + 1200, Sita 600. 50 bags less 18 used and 1 wasted. Equipment 3500. Wage payments count only as cash." }
+input:
+  workers:
+    - { id: ram, name: Ram, trade: mason, dailyWage: "900", active: true }
+    - { id: sita, name: Sita, trade: helper, dailyWage: "600", active: true }
+  attendance:
+    - { workerId: ram, date: "2026-01-01", status: present, dailyWage: "900" }
+    - { workerId: ram, date: "2026-01-02", status: half, dailyWage: "900" }
+    - { workerId: ram, date: "2026-01-03", status: present, dailyWage: "900", overtimeHours: "2", overtimeRatePerHour: "150" }
+    - { workerId: sita, date: "2026-01-01", status: present, dailyWage: "600" }
+    - { workerId: sita, date: "2026-01-02", status: absent, dailyWage: "600" }
+  workerPayments:
+    - { id: w, workerId: ram, date: "2026-01-01", amount: "1000", kind: wage }
+    - { id: a, workerId: ram, date: "2026-01-03", amount: "2000", kind: advance }
+  materials:
+    - { id: m1, date: "2026-01-01", material: cement, unit: bag, kind: received, quantity: "50", amount: "20400.50", paidAmount: "10000" }
+    - { id: m2, date: "2026-01-02", material: cement, unit: bag, kind: used, quantity: "18" }
+    - { id: m3, date: "2026-01-03", material: cement, unit: bag, kind: wasted, quantity: "1" }
+  expenses:
+    - { id: e, date: "2026-01-03", category: equipment, description: Equipment, amount: "3500", paidAmount: "3500" }
+  totalBudget: "100000"
+match: subset
+expected:
+  workers:
+    - { workerId: ram, present: 2, half: 1, absent: 0, overtimeHours: "2", earned: "2550.00", paid: "3000.00", balanceToDate: "-450.00", balance: "-450.00" }
+    - { workerId: sita, present: 1, half: 0, absent: 1, overtimeHours: "0", earned: "600.00", paid: "0.00", balanceToDate: "600.00", balance: "600.00" }
+  stock:
+    - { material: cement, unit: bag, received: "50", used: "18", returned: "0", wasted: "1", inHand: "31" }
+  labour: "3150.00"
+  material: "20400.50"
+  expense: "3500.00"
+  totalCost: "27050.50"
+  cashPaid: "16500.00"
+  payable: "10550.50"
+  budgetRemaining: "72949.50"
+  budgetUsedPercent: "27.05"

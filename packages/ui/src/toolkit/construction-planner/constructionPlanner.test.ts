@@ -1,3 +1,4 @@
+import { CURRENT_SCHEMA_VERSION } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
 import { constructionPlannerStrings } from './constructionPlannerStrings.ts';
 import { createSampleProject, SAMPLE_PROJECT_ID, SAMPLE_SHEETS } from './sampleData.ts';
@@ -6,7 +7,7 @@ describe('Construction Project Planner - Tab 1 (Project Setup)', () => {
   it('creates sample project with valid schema and expected 124 member count', () => {
     const sample = createSampleProject();
     expect(sample.id).toBe(SAMPLE_PROJECT_ID);
-    expect(sample.schemaVersion).toBe(1);
+    expect(sample.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(sample.name).toBe('P01 · Residence + Office (G+3)');
     expect(sample.revisions).toHaveLength(1);
 

@@ -1,6 +1,11 @@
-import type { ConstructionProject, ProjectOverview } from '@mangotools/runtime';
+import {
+  type ConstructionProject,
+  CURRENT_SCHEMA_VERSION,
+  type ProjectOverview,
+} from '@mangotools/runtime';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { formatPlannerDate } from './quantityFormat.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
 import type { ProjectSummaryMetrics, RecentWorkItem, SheetMetadata } from './types.ts';
 
 export function projectOverview(project: ConstructionProject | null): ProjectOverview {
@@ -20,7 +25,7 @@ export function createEmptyProject(id: string, now: string): ConstructionProject
   return {
     id,
     name: t.newProjectName,
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     version: 1,
     createdAt: now,
     updatedAt: now,
@@ -35,7 +40,10 @@ export function currentRevision(project: ConstructionProject | null) {
     (revision) => revision.revisionNumber === project.currentRevisionNumber,
   );
 }
-export function projectMetrics(project: ConstructionProject | null): ProjectSummaryMetrics {
+export function projectMetrics(
+  project: ConstructionProject | null,
+  lang: SiteLanguage = 'en',
+): ProjectSummaryMetrics {
   const rev = currentRevision(project);
   const counts = { footing: 0, column: 0, beam: 0, slab: 0 };
   for (const member of rev?.members ?? []) {
@@ -48,7 +56,7 @@ export function projectMetrics(project: ConstructionProject | null): ProjectSumm
     pendingDrawings:
       project?.drawings.filter((drawing) => drawing.status !== 'Uploaded').length ?? 0,
     lastRevision: rev
-      ? `${rev.revisionNumber} · ${formatPlannerDate(rev.createdAt)}`
+      ? `${rev.revisionNumber} · ${formatPlannerDate(rev.createdAt, false, lang)}`
       : t.noRevision,
     status: rev?.calculationOutput ? 'In Progress' : 'Draft',
     footingsCount: counts.footing,

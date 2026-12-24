@@ -1,6 +1,14 @@
+## Construction Planner #513, DXF review
+
+Optional nameHi and dxfDrawingId preserve the original drawing name and associate accepted parts with one sheet. The original DXF follows the existing drawing backup choice.
+
 # @mangotools/runtime
 
 Runs tools in the browser. The only package through which `packages/ui` and `apps/web` reach engines.
+
+## Construction Planner change #475
+
+The optional plannerVersion flag selects the v2 input and output checks on restore. Existing unmarked revisions keep the v1 checks. The worker saves provenance separately. A revision can carry engineer questions keyed by its own member IDs.
 
 | Module | Purpose |
 |---|---|
@@ -85,3 +93,30 @@ Changelog: construction backup metadata/byte fidelity and atomic restore added; 
 Construction persistence integrity (#371): imports now validate member inputs and saved result shapes through the existing engine contracts, require unique revision/member/drawing IDs and an existing active revision. Invalid V1 payloads previously accepted as arbitrary records are rejected; valid V1 and metadata-only files remain supported. IndexedDB normal saves perform read/version/immutability/write in one transaction and resolve on commit, preventing simultaneous stale overwrites. No new dependencies or engine changes.
 
 Atomic normal drawing saves (#377): ProjectStore.saveProject accepts an optional Map of drawing IDs to ArrayBuffers, validates matching references and commits project metadata plus bytes together. Existing one-argument calls remain valid. Both stores preserve prior metadata and bytes on stale-version rejection; normal attachment writes no longer need a destructive rollback protocol. UI callers must use this optional argument to gain the guarantee. No engine/dependency changes.
+
+Construction provenance (#432): IndexedDB and backup schema v2 preserve optional, immutable engine and reference-data versions on saved revisions. The v1 migration changes the project format without assigning versions to historical calculations, altering their results or rewriting drawing binaries. JSON imports still accept v1 backups and retain version metadata on copy and replace.
+
+Construction site management: IndexedDB and backup schema v3 add one optional `site` record per project (role, plan inputs, stages, workers, attendance, worker payments, materials, expenses). v1 and v2 projects migrate without a site record and without changes to saved calculations. Amounts are decimal strings, attendance keeps the wage of that day, and totals are never stored. Imports reject unknown keys, impossible dates, unsafe amounts, duplicate ids and attendance for unknown workers. No new dependencies or engine changes.
+
+## Construction Planner #505, shared sheet heights
+
+Optional sheetHeights stores whole millimetres and explicit overrides by floor. Existing projects need no migration.
+
+## Construction Planner #511
+
+Optional schematic flag on a part identifies display-only positions. Existing models without the flag are unchanged.
+
+## Construction Planner #511, work photos
+
+A log entry can contain up to three resized JPEGs as base64 in the project IndexedDB record. Step and images are saved and undone atomically. includeDrawings controls both attachments in a backup. The existing 25 MB serialized limit applies.
+## Construction Planner #524 · extra work
+
+Signed changes affect the contract and any entered budget once, on approval. They never record cash spending. Preserve the original agreement, dates and decision. Correct an approved entry by proposing another change.
+
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
+
+## Construction Planner #524 · choices and receipts
+
+Materials supports typed decision dates and lead days before a planned stage. Today shows late unchosen items. Receipts allow brand, grade and up to three locally resized JPEGs. Receipt photos follow the drawing backup switch. Cement age at receipt spans the possible days of the ISO manufacturing week. It carries no quality judgement.

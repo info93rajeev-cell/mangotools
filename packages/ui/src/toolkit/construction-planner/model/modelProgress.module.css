@@ -1,0 +1,444 @@
+.root {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heading {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  margin: 0;
+  font-weight: 700;
+}
+
+.filterBar {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.pillBtn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Selected is pale blue everywhere; solid amber is only the one main action. */
+.pillBtn[aria-pressed="true"] {
+  background: var(--color-tint-blue);
+  border-color: var(--color-primary);
+}
+
+.toggleBtn[aria-pressed="true"]::before {
+  content: "✓ " / "";
+}
+
+.slipBtn {
+  margin-left: 12px;
+}
+
+.roomSelect {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+
+.stage {
+  position: relative;
+  height: min(68vh, 640px);
+  background: var(--color-surface-subtle);
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.floatingLabel {
+  position: absolute;
+  transform: translate(-50%, -130%);
+  background: #1665f5;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.zoomControls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.zoomBtn {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lookBtn {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  right: 120px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-shadow: 0 1px 2px var(--color-surface);
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-right: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.panelTitle {
+  font-size: 19px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.soft {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.specBox {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--color-surface-subtle);
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+}
+
+.badgeWarn {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  color: var(--color-accent-text);
+  border: 1px dashed #d97706;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.stepItem {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 6px;
+  padding: 4px 0;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.stepDone {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.stepNext {
+  font-weight: 700;
+}
+
+.guardAlert {
+  color: var(--color-danger);
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 10px;
+}
+
+.fieldLabel {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.twoCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.answer {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answer legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+
+.goBtn {
+  background: #ffb400;
+  color: #0b1736;
+  border-color: #ffb400;
+}
+
+.overrideBox {
+  border: 1px dashed var(--color-danger);
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.checkboxRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.historyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.historyList li {
+  padding: 6px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.fallbackList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.listItemBtn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.listItemBtn[aria-pressed="true"] {
+  border-color: #1665f5;
+  box-shadow: 0 0 0 2px rgba(22, 101, 245, 0.25);
+}
+
+.listItemUnconfirmed {
+  border-style: dashed;
+  border-color: #d97706;
+}
+
+.reportSection {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.reportCols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.reportCols h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.reportList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.reportList li {
+  padding: 6px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.progressRow {
+  display: grid;
+  grid-template-columns: 115px 1fr 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.progressTrack {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.emptyCard {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+@media (max-width: 767px) {
+  .pillBtn,
+  .roomSelect,
+  .input,
+  .zoomBtn {
+    min-height: 44px;
+  }
+
+  .slipBtn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 880px) {
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage {
+    height: 52vh;
+  }
+  .reportCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .legend {
+    font-size: 12px;
+    right: 96px;
+  }
+}

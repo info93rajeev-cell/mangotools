@@ -12,8 +12,8 @@ export function emptyDrawingRow(existing?: SheetMetadata): DrawingUploadRow {
       id: crypto.randomUUID(),
       name: '',
       sheetNumber: '',
-      category: 'structural',
-      revision: 'R1',
+      category: 'unsorted',
+      revision: '',
       uploadedAt: '',
       status: 'Draft',
     },
@@ -27,7 +27,7 @@ export async function selectedDrawingRows(
   return checked.map((file, index) => {
     const previous = index === 0 ? first.sheet : emptyDrawingRow().sheet;
     const title = file.name.replace(/\.[^.]+$/, '');
-    const number = /^([AS]-[\w.]+)/i.exec(title)?.[1] ?? '';
+    const number = /^([AS]-[\w.]+)/i.exec(title)?.[1] ?? title.slice(0, 24);
     return {
       file,
       sheet: {

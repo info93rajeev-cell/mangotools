@@ -1,156 +1,138 @@
-import {
-  type ConstructionProject,
-  diffProjectRevisions,
-  type RevisionDiff,
-} from '@mangotools/runtime';
+import { type ConstructionProject, diffProjectRevisions } from '@mangotools/runtime';
 import { useMemo, useState } from 'preact/hooks';
-import controls from './plannerControls.module.css';
-import { QuantityValue } from './QuantityValue.tsx';
-import { formatPlannerDate } from './quantityFormat.ts';
-import styles from './quantityReport.module.css';
-import { memberInputLabel } from './reportLabels.ts';
-import { reportStrings as t } from './reportStrings.ts';
+import { Button } from '../../primitives/Button.tsx';
+import { Icon } from '../../primitives/Icon.tsx';
+import plannerCss from './constructionPlanner.module.css';
+import evCss from './engineerMemberBbs.module.css';
+import {
+  RevisionChangesPanel,
+  RevisionHistoryTable,
+  RevisionHoldPointsCard,
+  RevisionReportBuilderCard,
+  RevisionTotalsStrip,
+} from './RevisionReportSubpanels.tsx';
+import { reportStr } from './site/engineerStudioStrings.ts';
+import type { SiteLanguage } from './site/siteStrings.ts';
+import type { ReportSectionFlags } from './usePlannerControls.ts';
 
-export function RevisionPanel({ project }: { project: ConstructionProject | null }) {
+const DEFAULT_SECTIONS: ReportSectionFlags = {
+  overview: true,
+  quantities: true,
+  progress: true,
+};
+
+interface RevisionPanelProps {
+  project: ConstructionProject | null;
+  lang?: SiteLanguage;
+  reportSections?: ReportSectionFlags;
+  onToggleReportSection?: (key: keyof ReportSectionFlags) => void;
+  onPrint?: () => void;
+}
+
+export function RevisionPanel({
+  project,
+  lang = 'en',
+  reportSections = DEFAULT_SECTIONS,
+  onToggleReportSection,
+  onPrint,
+}: RevisionPanelProps) {
   const revisions = project?.revisions ?? [];
   const [from, setFrom] = useState(revisions.at(-2)?.revisionNumber ?? 1);
   const [to, setTo] = useState(project?.currentRevisionNumber ?? 1);
+  const oldRev = revisions.find((r) => r.revisionNumber === from);
+  const newRev = revisions.find((r) => r.revisionNumber === to);
   const comparison = useMemo(() => {
-    const old = revisions.find((r) => r.revisionNumber === from);
-    const next = revisions.find((r) => r.revisionNumber === to);
-    if (!old || !next) return null;
+    if (!oldRev || !newRev) return null;
     try {
-      return diffProjectRevisions(old.members, next.members, {
-        oldOutput: old.calculationOutput,
-        newOutput: next.calculationOutput,
+      return diffProjectRevisions(oldRev.members, newRev.members, {
+        oldOutput: oldRev.calculationOutput,
+        newOutput: newRev.calculationOutput,
       });
     } catch {
       return null;
     }
-  }, [revisions, from, to]);
+  }, [oldRev, newRev]);
+
   return (
-    <section class={`${styles.panel} ${controls.panel} no-print`} aria-label={t.revisions}>
-      <h2>{t.revisions}</h2>
-      <p>{t.snapshot}</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{t.revision}</th>
-            <th scope="col">{t.created}</th>
-            <th scope="col">{t.comment}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {revisions.map((r) => (
-            <tr key={r.revisionNumber}>
-              <td>{r.revisionNumber}</td>
-              <td title={r.createdAt}>{formatPlannerDate(r.createdAt)}</td>
-              <td>{r.comment}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {revisions.length < 2 ? (
-        <p>{t.needTwo}</p>
-      ) : (
-        <>
-          <label>
-            {t.from}
-            <select value={from} onChange={(e) => setFrom(Number(e.currentTarget.value))}>
-              {revisions.map((r) => (
-                <option key={r.revisionNumber} value={r.revisionNumber}>
-                  {r.revisionNumber}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t.to}
-            <select value={to} onChange={(e) => setTo(Number(e.currentTarget.value))}>
-              {revisions.map((r) => (
-                <option key={r.revisionNumber} value={r.revisionNumber}>
-                  {r.revisionNumber}
-                </option>
-              ))}
-            </select>
-          </label>
-          {comparison ? <RevisionChanges diff={comparison} /> : <p role="alert">{t.invalid}</p>}
-        </>
-      )}
+    <section class={`${evCss.studioSection} no-print`} aria-label={reportStr('revisions', lang)}>
+      <div class={evCss.cardPanel}>
+        <div class={evCss.cardHeaderRow}>
+          <div class={evCss.cardHeaderLead}>
+            <span class={evCss.blueIconBox} aria-hidden="true">
+              <Icon name="history" />
+            </span>
+            <h2 class={plannerCss.tabTitle}>{reportStr('revisions', lang)}</h2>
+          </div>
+          {onPrint && (
+            <Button variant="secondary" icon="printer" onClick={onPrint}>
+              {reportStr('print', lang)}
+            </Button>
+          )}
+        </div>
+        <p class={evCss.mutedNote}>{reportStr('snapshot', lang)}</p>
+        <RevisionTotalsStrip project={project} lang={lang} />
+        <RevisionHistoryTable revisions={revisions} lang={lang} />
+      </div>
+
+      <div class={evCss.twoColGrid}>
+        <div class={evCss.cardPanel}>
+          {revisions.length < 2 ? (
+            <p class={evCss.mutedNote}>{reportStr('needTwo', lang)}</p>
+          ) : (
+            <>
+              <div class={evCss.controlGroup}>
+                <label class={evCss.fieldLabel}>
+                  <span>{reportStr('from', lang)}</span>
+                  <select
+                    class={evCss.selectBox}
+                    value={from}
+                    onChange={(e) => setFrom(Number(e.currentTarget.value))}
+                  >
+                    {revisions.map((r) => (
+                      <option key={r.revisionNumber} value={r.revisionNumber}>
+                        {r.revisionNumber}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label class={evCss.fieldLabel}>
+                  <span>{reportStr('to', lang)}</span>
+                  <select
+                    class={evCss.selectBox}
+                    value={to}
+                    onChange={(e) => setTo(Number(e.currentTarget.value))}
+                  >
+                    {revisions.map((r) => (
+                      <option key={r.revisionNumber} value={r.revisionNumber}>
+                        {r.revisionNumber}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {comparison ? (
+                <RevisionChangesPanel
+                  diff={comparison}
+                  oldRev={oldRev}
+                  newRev={newRev}
+                  lang={lang}
+                />
+              ) : (
+                <p role="alert">{reportStr('invalid', lang)}</p>
+              )}
+            </>
+          )}
+        </div>
+        <div class={evCss.studioSection}>
+          <RevisionHoldPointsCard project={project} lang={lang} />
+          <RevisionReportBuilderCard
+            reportSections={reportSections}
+            onToggleReportSection={onToggleReportSection}
+            onPrint={onPrint}
+            lang={lang}
+          />
+        </div>
+      </div>
     </section>
-  );
-}
-function RevisionChanges({ diff }: { diff: RevisionDiff }) {
-  const quantities = [
-    diff.quantities.project.concreteVolume,
-    diff.quantities.project.totalRebarWeight,
-  ];
-  return (
-    <div class={styles.report}>
-      <h3>
-        {t.added} ({diff.added.length})
-      </h3>
-      <p>{diff.added.map((m) => m.label).join(', ') || t.none}</p>
-      <h3>
-        {t.removed} ({diff.removed.length})
-      </h3>
-      <p>{diff.removed.map((m) => m.label).join(', ') || t.none}</p>
-      <h3>
-        {t.changed} ({diff.changed.length})
-      </h3>
-      {diff.changed.map((member) => (
-        <section key={member.memberId}>
-          <h4>{member.label}</h4>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{t.property}</th>
-                <th scope="col">{t.before}</th>
-                <th scope="col">{t.after}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {member.changes.map((c) => (
-                <tr key={c.property}>
-                  <td>{memberInputLabel(c.property)}</td>
-                  <td>{String(c.oldValue ?? '')}</td>
-                  <td>{String(c.newValue ?? '')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ))}
-      <p>
-        {t.unchanged}: {diff.unchanged.length}
-      </p>
-      <table>
-        <caption>{t.delta}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t.quantity}</th>
-            <th scope="col">{t.before}</th>
-            <th scope="col">{t.after}</th>
-            <th scope="col">{t.delta}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {quantities.map((q, i) => (
-            <tr key={q.unit}>
-              <td>{i === 0 ? t.volume : t.weight}</td>
-              <td>
-                <QuantityValue value={q.oldValue} />
-              </td>
-              <td>
-                <QuantityValue value={q.newValue} />
-              </td>
-              <td>
-                <QuantityValue value={q.delta} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }

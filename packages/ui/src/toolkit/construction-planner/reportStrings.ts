@@ -9,6 +9,7 @@ export const reportStrings = {
   overview: 'Project and member summary',
   drawings: 'Drawing sheets',
   sheet: 'Sheet',
+  marks: 'Marks',
   title: 'Title',
   category: 'Category',
   totalMembers: 'Total members',
@@ -19,6 +20,7 @@ export const reportStrings = {
   engineVersion: 'Engine version',
   referenceDataVersion: 'Reference data version',
   versionNotRecorded: 'Not recorded for this revision',
+  noCalculationInRevision: 'No calculation in this revision',
   page: 'Page',
   of: 'of',
   quantity: 'Quantity',
@@ -53,6 +55,7 @@ export const reportStrings = {
   tonnes: 'Weight (t)',
   method: 'Cutting method',
   shape: 'Shape',
+  readyToCut: 'Ready to cut',
   dimensions: 'Shape dimensions (mm)',
   shapeDimensionUnit: '{dimension} (mm)',
   shapeDimensionLabels: {

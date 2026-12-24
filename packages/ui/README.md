@@ -1,7 +1,22 @@
+## Construction Planner #513, DXF review
+
+Upload one ASCII DXF per floor. Select the plan area, confirm scale and vertical sizes, check the room and opening review and save to 3D. Window overrides are available after the first review. A different floor layout cannot overwrite recorded work. Sample rooms have separate Hindi labels. Older combined labels are recognised only for exact sample IDs and names.
+
 # @mangotools/ui
 
 Shared UI primitives, discovery/layout components and tool archetypes. UI reaches operations
 through runtime; UI code and tests do not import engines directly.
+
+## Construction Planner change #505
+Read a structural schedule in Drawings. Check printed cells, enter the missing site notes and select slab directions. For repeated floors enter the total number of copies for the chosen marks. An existing mark needs an explicit replacement, which creates a revision and keeps the prior revision. Replacement uses the reviewed inputs, including any floor multiplier, without carrying forward extra bends or laps. Only values taken directly from the PDF are tagged as PDF suggestions.
+
+## Construction Planner change #498
+
+Accept the structural marks on the PDF and save members with matching marks. Select the sheet level, open Place in 3D and read the written grid. Enter missing distances and heights in whole millimetres relative to plinth. Place footings and columns on their respective levels before reviewing beam and slab sheets with the same grid origin. Review clear span differences before saving. Only the confirmed positions are replaced. Unplaced parts, history and schedules are unchanged.
+
+## Construction Planner change #475
+
+New calculations use planner v2. Pick the slab direction and beam end condition from the drawing. Stored v1 results remain visible until a new revision is saved. Copying a member requires a new mark or explicit duplicate confirmation. Laps are entered per bar group. Method A records the drawing angle separately from the fixed rectangular link allowance. A question mark on a sketch means the engineer must supply that dimension before bending. Print and CSV include member details, linked sheet revisions and saved questions.
 
 ## Manual-profitability fee adapter core
 
@@ -40,6 +55,10 @@ The 20-row fee table uses responsive two-column rows with native table headers. 
 browser integration remains PR 6C evidence. No production preset, tool or page is added here.
 
 ## Changelog
+
+- Construction Planner shows saved engine and reference data versions in the print report and
+  revision history and appends both versions to each BBS CSV data row. Legacy calculations keep
+  their unrecorded status, and empty revisions show that no calculation has been saved.
 
 - Logistics studios (CBM, Volumetric Weight, Pallet Loading, Container Loading): in single-column
   layouts (phone and tablet) the visualization / reference-image panel now comes first, above the
@@ -415,3 +434,37 @@ Construction project/backup presentation (#398): explicit create/open-backup sta
 Construction drawing workflow (#400): 500% visual zoom with bounded raster memory, fit controls, Ctrl-wheel and pointer panning. Wide screens can show drawings beside the existing mounted member draft. Multiple files retain individual sheet fields and commit atomically; the existing 15MB/file and 25MB serialized-bundle limits are checked before saving.
 
 Construction responsiveness (#402): regression covers Backup / Restore → Escape → Sample Project five times with an existing sample and five times in a fresh profile. On the deployed correction-7 preview all ten responded within three seconds; the reported freeze was not reproduced, so no speculative UI fix was applied. Timing attachments distinguish responsiveness from background calculation completion.
+
+## Construction Planner #505, repeated floors
+
+Choose floors when accepting marks and again when placing the sheet. Footings are accepted once. Enter plinth above ground, storey height and foundation depth below ground. Model elevations remain relative to plinth. Saving positions remembers the defaults and individual overrides. Changing defaults does not move earlier placements until reconfirmed.
+
+## Construction Planner #505, rooms
+In Drawings open Rooms, walls and openings on the architectural PDF. Confirm the same origin as the structural plan, floor and heights. Heights use saved defaults and overrides or consistent placed columns. If they disagree, check the values before entering them. Enter wall thickness from a written source. Check one box per room. Review grid coordinates, assign openings to walls by offset from the lower coordinate and sill above floor, and leave unknown locations blank. Confirmed wall segments are shared. Existing positions on that floor are linked to the intersected bays. Unplaced work can be assigned explicitly. Use Choose room in 3D progress to see related work and the existing order checks. The importer supports a single rectangular room per bay and uniform walls. A-01 does not specify opening positions or thickness.
+
+## Construction Planner #511, room work
+
+After confirming rooms, open Add the other work of this room in Drawings. Select work and optionally type details. Repeat on explicitly selected rooms on other floors. Review removals before saving. The schematic markers have no measured routes or quantities. Recorded steps stay attached to retained parts. Order checks still come from estimate.site.part-guards@1.
+
+## Construction Planner #511, step photos
+
+Camera and gallery files are decoded in this browser and redrawn as JPEG, long side at most 1600 px. Original file names and metadata are discarded. Expand a history thumbnail to see the picture. Removing a photographed step asks for confirmation. Choose a backup with attachments to keep the pictures.
+
+## Construction Planner, animated guide
+
+`tour/` holds a six-scene guide for each role. It opens once after a role is chosen (`construction-tour-v1:<role>` in localStorage) and again from the menu. It loads only when opened. The clock lives in `tourState.ts`; hold and continue pause every drawing in the stage. With reduced motion it waits for the person. When a screen in the planner changes, change its scene and caption too.
+## Construction Planner #524 · extra work
+
+Signed changes affect the contract and any entered budget once, on approval. They never record cash spending. Preserve the original agreement, dates and decision. Correct an approved entry by proposing another change.
+
+## Construction Planner #524 · contractor stages
+
+Agreements hold integer paise as strings. A recorded payment is a single contractor expense using the existing decimal rupee fields, with an agreement link and any early reason. The first linked stage categorises it. No duplicate expense is created for other linked stages. Open faults advise waiting without changing the due state.
+
+## Construction Planner #524 · choices and receipts
+
+Materials supports typed decision dates and lead days before a planned stage. Today shows late unchosen items. Receipts allow brand, grade and up to three locally resized JPEGs. Receipt photos follow the drawing backup switch. Cement age at receipt spans the possible days of the ISO manufacturing week. It carries no quality judgement.
+
+## Construction Planner, site pages
+
+Today, Work, Labour, Material and Money share `site/ownerPage.module.css` (one type scale) and `site/SitePage.tsx` (page title with one line of guidance, tabs, wide-screen check). Today lists the day's work in order (`TodaySteps.tsx`) and puts every warning in one list (`TodayAttention.tsx`). Work shows one phase at a time. Material and Money use tables; the entry form is beside them on a wide screen and opens from a button on a phone.

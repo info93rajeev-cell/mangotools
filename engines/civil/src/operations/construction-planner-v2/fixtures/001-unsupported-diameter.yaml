@@ -1,0 +1,25 @@
+id: 001-unsupported-diameter
+operation: civil.construction.planner@2
+source: { type: hand-verified, citation: "CP-9 #386. The existing project nominal diameter table excludes 13 mm. All other fields follow the slab example in #387." }
+input:
+  projectId: p
+  projectName: Sample
+  members:
+    - id: s
+      label: S
+      memberType: slab
+      mainBarsRunAlong: width
+      count: { value: 1, origin: typed, confirmedByUser: true }
+      concreteGrade: { value: M25, origin: typed, confirmedByUser: true }
+      steelGrade: { value: Fe500, origin: typed, confirmedByUser: true }
+      clearCoverMm: { value: 20, origin: typed, confirmedByUser: true }
+      cuttingMethod: { value: is2502-method-a, origin: typed, confirmedByUser: true }
+      is2502KFactor: { value: 3, origin: typed, confirmedByUser: true }
+      lengthMm: { value: 5000, origin: typed, confirmedByUser: true }
+      widthMm: { value: 3000, origin: typed, confirmedByUser: true }
+      thicknessMm: { value: 150, origin: typed, confirmedByUser: true }
+      mainBarDiameterMm: { value: 13, origin: typed, confirmedByUser: true }
+      distBarDiameterMm: { value: 8, origin: typed, confirmedByUser: true }
+      mainBarSpacingMm: { value: 150, origin: typed, confirmedByUser: true }
+      distBarSpacingMm: { value: 200, origin: typed, confirmedByUser: true }
+expectedError: { code: CIVIL_BAR_DIAMETER, path: members.0.mainBarDiameterMm.value }

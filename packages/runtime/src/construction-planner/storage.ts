@@ -7,13 +7,13 @@
 
 import { drawingWrites } from './drawing-writes.ts';
 import { createIndexedDbProjectStore } from './idb-storage.ts';
-import { CURRENT_SCHEMA_VERSION } from './schemas.ts';
+import { migrateConstructionProject } from './project-migration.ts';
 import type { ConstructionProject, ConstructionProjectSummary, ProjectStore } from './types.ts';
 
 export const DB_NAME = 'mangotools_construction_planner';
 export const STORE_PROJECTS = 'projects';
 export const STORE_DRAWINGS = 'drawing_binaries';
-export const DB_VERSION = 1;
+export const DB_VERSION = 3;
 
 export class StorageUnavailableError extends Error {
   readonly code = 'STORAGE_UNAVAILABLE';
@@ -50,6 +50,11 @@ export function assertRevisionsImmutable(
   existing: ConstructionProject,
   candidate: ConstructionProject,
 ): void {
+  const next = new Map(candidate.site?.extraWork?.map((e) => [e.id, e]));
+  for (const entry of existing.site?.extraWork ?? []) {
+    if (entry.status === 'approved' && JSON.stringify(entry) !== JSON.stringify(next.get(entry.id)))
+      throw new Error('APPROVED_CHANGE_LOCKED');
+  }
   for (const oldRev of existing.revisions) {
     const candidateRev = candidate.revisions.find(
       (r) => r.revisionNumber === oldRev.revisionNumber,
@@ -67,7 +72,11 @@ export function assertRevisionsImmutable(
       comment: candidateRev.comment,
       members: candidateRev.members,
     });
-    if (oldStr !== newStr) {
+    if (
+      oldStr !== newStr ||
+      oldRev.provenance?.engineVersion !== candidateRev.provenance?.engineVersion ||
+      oldRev.provenance?.referenceDataVersion !== candidateRev.provenance?.referenceDataVersion
+    ) {
       throw new Error('Cannot modify existing revision: revisions are immutable snapshots');
     }
   }
@@ -110,8 +119,7 @@ export function createMemoryProjectStore(): ProjectStore {
       }
 
       const toSave: ConstructionProject = {
-        ...cloneVal(project),
-        schemaVersion: project.schemaVersion ?? CURRENT_SCHEMA_VERSION,
+        ...cloneVal(migrateConstructionProject(project)),
         version: existing ? existing.version + 1 : (project.version ?? 1),
       };
       projectMap.set(toSave.id, toSave);
@@ -143,7 +151,7 @@ export function createMemoryProjectStore(): ProjectStore {
     async restoreProject(project, drawings, replace) {
       if (projectMap.has(project.id) && !replace)
         throw new Error('Project already exists; choose copy or replace.');
-      const prepared = cloneVal(project);
+      const prepared = cloneVal(migrateConstructionProject(project));
       const bytes = new Map([...drawings].map(([id, data]) => [id, data.slice(0)]));
       for (const key of drawingMap.keys()) {
         if (key.startsWith(`${project.id}::`)) drawingMap.delete(key);

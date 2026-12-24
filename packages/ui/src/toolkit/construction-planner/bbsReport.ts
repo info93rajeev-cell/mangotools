@@ -1,4 +1,7 @@
 import type { ConstructionProject } from '@mangotools/runtime';
+import { displayedShape, memberNotes, notForCutting, rowNotes } from './barReview.ts';
+import { barText } from './barStrings.ts';
+import { PROVENANCE_COLUMNS, revisionProvenanceValues } from './printReport.ts';
 import { localFileDate, projectFileSlug } from './projectFileName.ts';
 import { formatBbsValue, formatQuantity } from './quantityFormat.ts';
 import { reportStrings as t } from './reportStrings.ts';
@@ -7,49 +10,54 @@ export type SavedOutput = NonNullable<
 >;
 export type BbsItem = SavedOutput['bbsItems'][number];
 export const BBS_COLUMNS = [
-  ['barMark', t.mark],
-  ['memberId', t.memberId],
-  ['memberLabel', t.member],
-  ['memberType', t.type],
-  ['description', t.description],
-  ['diameterMm', t.diameter],
-  ['calculatedCuttingLengthMm', t.calculated],
-  ['singleBarCuttingLengthMm', t.cut],
-  ['singleBarCuttingLengthM', t.cutM],
-  ['barsPerMember', t.perMember],
-  ['totalBarCount', t.count],
-  ['totalLengthM', t.length],
-  ['unitWeightKgPerM', t.unitWeight],
-  ['totalWeightKg', t.weight],
-  ['totalWeightTonnes', t.tonnes],
-  ['cuttingMethodLabel', t.method],
-] as const satisfies readonly (readonly [keyof BbsItem, string])[];
+  ['barMark', t.mark, 'mark'],
+  ['memberId', t.memberId, 'memberId'],
+  ['memberLabel', t.member, 'member'],
+  ['memberType', t.type, 'type'],
+  ['description', t.description, 'description'],
+  ['diameterMm', t.diameter, 'diameter'],
+  ['calculatedCuttingLengthMm', t.calculated, 'calculated'],
+  ['singleBarCuttingLengthMm', t.cut, 'cut'],
+  ['singleBarCuttingLengthM', t.cutM, 'cutM'],
+  ['barsPerMember', t.perMember, 'perMember'],
+  ['totalBarCount', t.count, 'count'],
+  ['totalLengthM', t.length, 'length'],
+  ['unitWeightKgPerM', t.unitWeight, 'unitWeight'],
+  ['totalWeightKg', t.weight, 'weight'],
+  ['totalWeightTonnes', t.tonnes, 'tonnes'],
+  ['cuttingMethodLabel', t.method, 'method'],
+] as const satisfies readonly (readonly [keyof BbsItem, string, string])[];
 export function csvCell(value: string): string {
   const safe = /^[\s]*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 export function bbsCsv(project: ConstructionProject, revisionNumber: number): string {
-  const output = project.revisions.find(
-    (r) => r.revisionNumber === revisionNumber,
-  )?.calculationOutput;
-  if (!output) throw new Error(t.noOutput);
+  const revision = project.revisions.find((r) => r.revisionNumber === revisionNumber);
+  if (!revision?.calculationOutput) throw new Error(t.noOutput);
+  const versions = revisionProvenanceValues(revision);
   const headers = [
     t.projectId,
     t.projectName,
     t.revision,
     ...BBS_COLUMNS.map(([, label]) => label),
+    t.readyToCut,
+    barText('details'),
     t.shape,
     t.dimensions,
+    ...PROVENANCE_COLUMNS,
   ];
-  const rows = output.bbsItems.map((item) => [
+  const rows = revision.calculationOutput.bbsItems.map((item) => [
     project.id,
     project.name,
     String(revisionNumber),
     ...BBS_COLUMNS.map(([key]) => formatBbsValue(key, item[key])),
-    item.shapeDetails.shapeType,
+    notForCutting(item) ? barText('notForCutting') : 'yes',
+    [memberNotes(project, revision, item.memberId), rowNotes(item)].filter(Boolean).join(' · '),
+    displayedShape(item.shapeDetails),
     Object.entries(item.shapeDetails.dimensionsMm)
       .map(([key, value]) => `${key}: ${formatQuantity(value, 0)}`)
       .join('; '),
+    ...versions,
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }

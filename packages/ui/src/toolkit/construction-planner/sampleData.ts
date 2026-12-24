@@ -1,5 +1,8 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import { type ConstructionProject, CURRENT_SCHEMA_VERSION } from '@mangotools/runtime';
+import { createSampleBuildModel } from './model/sampleBuildModel.ts';
+import { createSampleMemberLinks } from './sampleDrawingAssets.ts';
 import { sampleBeam, sampleColumn, sampleFooting, sampleSlab } from './sampleMembers.ts';
+import { createSampleSite } from './site/sampleSite.ts';
 import type { ProjectOverviewState, RecentWorkItem, SheetMetadata } from './types.ts';
 
 export const SAMPLE_PROJECT_ID = 'sample-p01-residence';
@@ -200,20 +203,31 @@ export const SAMPLE_SHEETS: SheetMetadata[] = [
 ];
 
 export function createSampleProject(): ConstructionProject {
-  const members = [sampleFooting(), sampleColumn(), sampleBeam(), sampleSlab()];
+  const members = [
+    sampleFooting(),
+    sampleColumn(),
+    { ...sampleBeam(), hangerEnds: 'straight' as const },
+    { ...sampleSlab(), mainBarsRunAlong: 'width' as const },
+  ];
+  const { projectName: _name, ...overview } = SAMPLE_PROJECT_OVERVIEW;
   return {
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     id: SAMPLE_PROJECT_ID,
     name: 'P01 · Residence + Office (G+3)',
     version: 1,
     currentRevisionNumber: 1,
     createdAt: '2026-11-15T08:00:00.000Z',
     updatedAt: '2026-11-15T10:24:00.000Z',
+    overview,
+    site: createSampleSite(),
+    memberLinks: createSampleMemberLinks(),
+    buildModel: createSampleBuildModel(),
     revisions: [
       {
         revisionNumber: 1,
         createdAt: '2026-11-15T08:00:00.000Z',
         comment: 'Initial structural design intake',
+        plannerVersion: 2,
         members,
       },
     ],

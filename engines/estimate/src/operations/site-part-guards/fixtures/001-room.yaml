@@ -1,0 +1,22 @@
+id: 001-room
+operation: estimate.site.part-guards@1
+source:
+  type: hand-verified
+  citation: "CP-17 #489, tasks/TASK-CP-LIVING-MODEL.md order guards and LM-1 step order. The light conduit is in place. Water pipe testing and prop removal remain open."
+input:
+  parts:
+    - { id: wall, kind: wall, level: 0, roomIds: [hall], stepsDone: 1 }
+    - { id: floor, kind: floor, level: 0, roomIds: [hall], stepsDone: 1 }
+    - { id: light, kind: light-circuit, level: 0, roomIds: [hall], stepsDone: 1 }
+    - { id: pipe, kind: cold-water, level: 0, roomIds: [hall], stepsDone: 1 }
+    - { id: roof, kind: slab, level: 0, roomIds: [hall], stepsDone: 3 }
+    - { id: partition, kind: wall, level: 0, roomIds: [hall], stepsDone: 0 }
+match: subset
+expected:
+  parts:
+    - { id: wall, nextStep: plaster, openGuards: [{ code: pressure-test, canOverride: true }] }
+    - { id: floor, nextStep: tile, openGuards: [{ code: pressure-test, canOverride: true }] }
+    - { id: light, nextStep: wire, openGuards: [] }
+    - { id: pipe, nextStep: pressure-test, openGuards: [] }
+    - { id: roof, nextStep: deshuttered, openGuards: [{ code: prop-removal, canOverride: false }] }
+    - { id: partition, nextStep: masonry, openGuards: [{ code: slab-deshuttered, canOverride: true }] }

@@ -1,11 +1,12 @@
 import type { JSX } from 'preact';
 import { type Dispatch, type StateUpdater, useEffect, useRef } from 'preact/hooks';
-import { clampDrawingZoom, fitDrawingZoom } from './drawingViewGeometry.ts';
+import { clampDrawingZoom, DRAWING_BASE_WIDTH, fitDrawingZoom } from './drawingViewGeometry.ts';
 
 export function useDrawingViewport(
   zoom: number,
   setZoom: Dispatch<StateUpdater<number>>,
   drawingId?: string,
+  disabledPan = false,
 ) {
   const ref = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -40,11 +41,19 @@ export function useDrawingViewport(
       ),
     );
   };
+  // A phone opens the sheet at full width. The width at zoom 1 is known before the PDF loads,
+  // so this never moves a zoom that the person has already chosen.
+  useEffect(() => {
+    const viewport = ref.current;
+    if (!drawingId || !viewport?.clientWidth || !window.matchMedia('(max-width: 639px)').matches)
+      return;
+    setZoom(clampDrawingZoom(viewport.clientWidth / DRAWING_BASE_WIDTH));
+  }, [drawingId, setZoom]);
   return {
     ref,
     fit,
     onPointerDown: (event: JSX.TargetedPointerEvent<HTMLElement>) => {
-      if (event.button !== 0 || event.pointerType !== 'mouse') return;
+      if (disabledPan || event.button !== 0 || event.pointerType !== 'mouse') return;
       const target = event.currentTarget;
       target.setPointerCapture(event.pointerId);
       drag.current = {
