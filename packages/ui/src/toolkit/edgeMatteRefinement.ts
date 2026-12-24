@@ -8,7 +8,11 @@ export interface DetectedBg {
   tolerance: number;
 }
 
-export type TransparencyMode = 'auto' | 'glass' | 'solid';
+/**
+ * glass: glass parts see-through, other parts solid (glassMatte.ts).
+ * tinted: every part of a glass-only product is see-through, coloured glass too.
+ */
+export type TransparencyMode = 'auto' | 'glass' | 'tinted' | 'solid';
 
 export function detectBackgroundFromPerimeter(
   ref: Uint8ClampedArray,
@@ -143,7 +147,8 @@ function refineBoundaryAlpha(
   const dist = Math.hypot(r - bg.r, g - bg.g, b - bg.b);
   const tol = bg.tolerance;
 
-  if (mode === 'glass') return resolveGlassAlpha(a, r, g, b, dist, tol);
+  // Clear glass is handled by glassMatte.ts before this point; both glass modes fall back here.
+  if (mode === 'glass' || mode === 'tinted') return resolveGlassAlpha(a, r, g, b, dist, tol);
   if (dist <= tol) return 0.0;
   if (a >= 0.85) return 1.0;
   if (mode === 'solid') return resolveSolidAlpha(a, dist, tol);
@@ -301,7 +306,7 @@ export function refineMatte(
   }
 
   const structuredAlpha =
-    transparencyMode === 'glass'
+    transparencyMode === 'glass' || transparencyMode === 'tinted'
       ? rawAlpha
       : recoverFineStructures(rawAlpha, origData.data, w, h, bg);
   const refined = refineAlphaMask(structuredAlpha, origData.data, w, h, bg, transparencyMode);

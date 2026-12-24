@@ -1,8 +1,10 @@
 import { err, type OpWarning, ok, type Result, warning } from '@mangotools/core';
-import { installChunkedModelFetch } from './chunkedModelFetch.ts';
-import { refineMatte, type TransparencyMode } from './edgeMatteRefinement.ts';
+import type { TransparencyMode } from './edgeMatteRefinement.ts';
+import { cutoutOnDevice } from './onDeviceBackgroundModel.ts';
 import { convertCutoutToPdf } from './personSegmentation.ts';
 import { applyProductShadowAndBackground, type ShadowMode } from './productShadowEngine.ts';
+import { refineForBackground } from './refineCutoutImage.ts';
+import { REFINE_LIMIT_PIXELS, refineLargeCutout } from './refineLargeCutout.ts';
 import type {
   BgFile,
   BgOutputFormat,
@@ -120,6 +122,41 @@ interface RefinedCanvasBundle {
   origCanvas: HTMLCanvasElement | null;
 }
 
+function decodeOriginal(input: UniversalCutoutInput): Promise<ImageBitmap> {
+  const bytes = input.file.bytes;
+  const buf = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
+  ) as ArrayBuffer;
+  return createImageBitmap(new Blob([buf], { type: resolveMime(input.file.name) }));
+}
+
+/** Glass at any size, and Auto / Solid / Tinted on photos over 16 MP (refineLargeCutout). */
+async function largeOrGlassCanvas(
+  input: UniversalCutoutInput,
+  cutoutBitmap: ImageBitmap,
+  w: number,
+  h: number,
+): Promise<RefinedCanvasBundle | null> {
+  try {
+    const orig = await decodeOriginal(input);
+    const canvas = refineLargeCutout(orig, cutoutBitmap, w, h, input);
+    if (!canvas) return null;
+    // The original is kept for the Cast shadow only when it fits in memory comfortably.
+    let origCanvas: HTMLCanvasElement | null = null;
+    if (w * h <= REFINE_LIMIT_PIXELS) {
+      origCanvas = document.createElement('canvas');
+      origCanvas.width = w;
+      origCanvas.height = h;
+      origCanvas.getContext('2d')?.drawImage(orig, 0, 0, w, h);
+    }
+    return { canvas, origCanvas };
+  } catch (e) {
+    console.error('matte refinement failed:', e);
+    return null;
+  }
+}
+
 async function createRefinedCanvas(
   input: UniversalCutoutInput,
   cutoutBitmap: ImageBitmap,
@@ -127,8 +164,14 @@ async function createRefinedCanvas(
   const w = cutoutBitmap.width;
   const h = cutoutBitmap.height;
 
-  // Ultra-high resolution guard (>16 MP): prevent browser tab OOM crashes
-  if (w * h > 16_000_000) {
+  // Glass works a strip at a time; photos over 16 MP are refined on a 12 MP copy and merged.
+  if (input.transparencyMode === 'glass' || w * h > REFINE_LIMIT_PIXELS) {
+    const refined = await largeOrGlassCanvas(input, cutoutBitmap, w, h);
+    if (refined) return refined;
+  }
+
+  // Last-resort guard (>16 MP and the strip path failed): keep the model's cutout as it is.
+  if (w * h > REFINE_LIMIT_PIXELS) {
     const fallbackCanvas = document.createElement('canvas');
     fallbackCanvas.width = w;
     fallbackCanvas.height = h;
@@ -157,15 +200,7 @@ async function createRefinedCanvas(
     if (ctxOrig && ctxCut) {
       ctxOrig.drawImage(origBitmap, 0, 0, w, h);
       ctxCut.drawImage(cutoutBitmap, 0, 0, w, h);
-      const refinedData = refineMatte(
-        ctxOrig,
-        ctxCut,
-        w,
-        h,
-        input.feather ?? 2,
-        input.transparencyMode ?? 'auto',
-        input.tolerance,
-      );
+      const refinedData = refineForBackground(ctxOrig, ctxCut, w, h, input);
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
@@ -245,42 +280,6 @@ async function assembleCutoutResult(
   return ok(resultData, warnings);
 }
 
-/**
- * The model is served by this site itself, under /models/ (staged by
- * scripts/models/stage-background-remover-models.ts). Large .onnx files arrive in <25 MiB parts
- * and are joined in the browser, so nothing is fetched from another host.
- */
-const MODEL_PATH_PREFIX = '/models/birefnet-lite-512/';
-
-async function configureTransformersEnv(host: string): Promise<void> {
-  const { env } = await import('@huggingface/transformers');
-  env.allowLocalModels = false;
-  env.allowRemoteModels = true;
-  env.remoteHost = host;
-  env.remotePathTemplate = 'models/birefnet-lite-512/{revision}/';
-  installChunkedModelFetch([MODEL_PATH_PREFIX]);
-
-  const isIsolated = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
-  if (env.backends?.onnx?.wasm) {
-    env.backends.onnx.wasm.wasmPaths = '/wasm/';
-    if (!isIsolated) {
-      env.backends.onnx.wasm.numThreads = 1;
-    }
-  }
-
-  try {
-    const ort = await import('onnxruntime-web');
-    if (ort?.env?.wasm) {
-      ort.env.wasm.wasmPaths = '/wasm/';
-      if (!isIsolated) {
-        ort.env.wasm.numThreads = 1;
-      }
-    }
-  } catch {
-    // ignore
-  }
-}
-
 export async function executeUniversalCutout(
   input: UniversalCutoutInput,
 ): Promise<Result<ImageBackgroundRemoverResultData>> {
@@ -296,24 +295,16 @@ export async function executeUniversalCutout(
   const inputBlob = new Blob([safeBuffer], { type: mime });
 
   try {
-    const rawHost = (window as unknown as { __MANGOTOOLS_MODELS_HOST__?: string })
-      .__MANGOTOOLS_MODELS_HOST__;
-    const host = rawHost && rawHost !== '/' ? rawHost : `${window.location.origin}/`;
-
-    await configureTransformersEnv(host);
-
-    const { removeBackground } = await import('@bg0/browser');
-    const outcome = await removeBackground(inputBlob, {
-      quality: 'quality',
-      onProgress: input.onProgress,
-      signal: input.signal,
+    const cutout = await cutoutOnDevice(inputBlob, {
+      ...(input.onProgress ? { onProgress: input.onProgress } : {}),
+      ...(input.signal ? { signal: input.signal } : {}),
     });
     input.onProgress?.({
       stage: 'finishing',
       progress: 0.96,
       message: 'Compositing shadow & canvas…',
     });
-    return await assembleCutoutResult(input, outcome.blob);
+    return await assembleCutoutResult(input, cutout);
   } catch (e) {
     console.error('Universal cutout execution error:', e);
     return err('IMAGE_BACKGROUND_REMOVAL_FAILED', {
