@@ -151,6 +151,7 @@
 
 /* TABLE CONTAINER & WRAPPER (MOBILE SAFE) */
 .tableScrollWrap {
+  container-type: inline-size;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -880,4 +881,79 @@
   font-size: 0.875rem;
   line-height: 1.45;
   margin: 8px 0;
+}
+
+@container (max-width: 500px) {
+  .itemsTable,
+  .itemsTable tbody {
+    display: block;
+  }
+  .itemsTable {
+    min-width: 0;
+  }
+  .itemsTable thead {
+    display: none;
+  }
+  .itemsTable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: center;
+    border-bottom: 1px solid var(--color-border);
+    gap: 6px;
+    padding: 8px;
+  }
+  .itemsTable tbody td {
+    grid-column: span 2;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .itemsTable tbody .rowNum {
+    grid-column: 1;
+  }
+  .itemsTable tbody td:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .itemsTable tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .itemsTable .tableInput {
+    height: 36px;
+    font-size: 14px;
+  }
+  .itemsTable .trashBtn {
+    width: 100%;
+    min-height: 36px;
+  }
+}
+@media (max-width: 640px) {
+  .detailsTable {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+  .detailsTable :is(th, td) {
+    padding: 4px 2px;
+  }
+}
+
+.printReport {
+  display: none;
+}
+@media print {
+  .workspace {
+    display: none;
+  }
+  .printReport {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: black;
+    background: white;
+    font:
+      11pt / 1.55 system-ui,
+      sans-serif;
+  }
 }

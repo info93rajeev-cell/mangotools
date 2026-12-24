@@ -1,4 +1,3 @@
-import { Icon } from '../primitives/Icon.tsx';
 import { packageColors } from './containerPlacementGeometry.ts';
 import { freightCostText as t } from './freightCostStrings.ts';
 import { type ResultKpi, ResultKpiCards } from './ResultKpiCards.tsx';
@@ -117,6 +116,7 @@ function volumetricKpis(r: VolumetricResultsProps['result']): ResultKpi[] {
     {
       tone: 'blue',
       icon: 'badge-check',
+      valueClass: styles.chargeableValue,
       label: 'Chargeable Weight',
       value: `${r.chargeableWeightKg} kg`,
       sub: governs,

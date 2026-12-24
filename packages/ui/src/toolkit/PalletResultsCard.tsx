@@ -1,3 +1,4 @@
+import { freightCostText as t } from './freightCostStrings.ts';
 import {
   layerPattern,
   PALLET_BASE_HEIGHT_CM,
@@ -25,7 +26,8 @@ function kpis(r: PalletLoadingResult, heightLimitCm: number): ResultKpi[] {
     {
       tone: 'amber',
       icon: 'package',
-      label: 'Total Boxes',
+      id: 'total-boxes',
+      label: t.boxes,
       value: fmt(r.totalBoxes, 0),
       sub: `${r.boxesPerLayer} per layer`,
       percent: r.totalBoxes > 0 ? 100 : 0,
@@ -34,9 +36,9 @@ function kpis(r: PalletLoadingResult, heightLimitCm: number): ResultKpi[] {
     {
       tone: 'green',
       icon: 'box',
-      label: 'Space Used',
+      label: t.utilization,
       value: `${fmt(r.spaceUtilizationPercent)}%`,
-      sub: 'Pallet footprint',
+      sub: t.loadedVolume,
       percent: r.spaceUtilizationPercent,
       meter: `${Math.round(r.spaceUtilizationPercent)}%`,
     },
@@ -68,10 +70,12 @@ function kpis(r: PalletLoadingResult, heightLimitCm: number): ResultKpi[] {
 export function PalletResultsCard(props: {
   result: PalletLoadingResult;
   heightLimitCm: number;
+  showWeight: boolean;
   box: { l: number; w: number; h: number; unit: string; kg: number };
 }) {
   const r = props.result;
   const ok = !r.issue && r.totalBoxes > 0;
+  const items = kpis(r, props.heightLimitCm);
   const palletDeck = PALLET_BASE_HEIGHT_CM;
   const cargo = Math.max(0, r.loadedDimensions.height - palletDeck);
   const free = Math.max(0, props.heightLimitCm - r.loadedDimensions.height);
@@ -85,12 +89,12 @@ export function PalletResultsCard(props: {
         ok={ok}
         line={
           <>
-            <strong>{r.totalLayers}</strong> layers · <strong>{r.boxesPerLayer}</strong> boxes per
-            layer
+            {t.layers} <strong>{r.totalLayers}</strong> · {t.perLayer}{' '}
+            <strong>{r.boxesPerLayer}</strong> {layerPattern(r)}
           </>
         }
       />
-      <ResultKpiCards items={kpis(r, props.heightLimitCm)} idPrefix="pallet" />
+      <ResultKpiCards items={props.showWeight ? items : items.slice(0, 3)} idPrefix="pallet" />
       <ShareBar
         title="Height Allocation on Pallet"
         parts={[
@@ -124,7 +128,7 @@ export function PalletResultsCard(props: {
               <th scope="col">Item</th>
               <th scope="col">Dimensions</th>
               <th scope="col">Qty</th>
-              <th scope="col">Weight (kg)</th>
+              {props.showWeight && <th scope="col">Weight (kg)</th>}
             </tr>
           </thead>
           <tbody>
@@ -134,7 +138,7 @@ export function PalletResultsCard(props: {
                 {props.box.l} × {props.box.w} × {props.box.h} {props.box.unit}
               </td>
               <td>{r.totalBoxes}</td>
-              <td>{fmt(r.weightBreakdown.totalBoxesWeightKg, 2)}</td>
+              {props.showWeight && <td>{fmt(r.weightBreakdown.totalBoxesWeightKg, 2)}</td>}
             </tr>
             <tr>
               <td>Pallet</td>
@@ -142,7 +146,7 @@ export function PalletResultsCard(props: {
                 {fmt(r.loadedDimensions.length)} × {fmt(r.loadedDimensions.width)} cm
               </td>
               <td>1</td>
-              <td>{PALLET_TARE_KG}</td>
+              {props.showWeight && <td>{PALLET_TARE_KG}</td>}
             </tr>
             <tr>
               <td>
@@ -153,9 +157,11 @@ export function PalletResultsCard(props: {
                 {fmt(r.loadedDimensions.height)} cm
               </td>
               <td>—</td>
-              <td>
-                <strong>{fmt(r.weightBreakdown.totalGrossWeightKg, 2)}</strong>
-              </td>
+              {props.showWeight && (
+                <td>
+                  <strong>{fmt(r.weightBreakdown.totalGrossWeightKg, 2)}</strong>
+                </td>
+              )}
             </tr>
           </tbody>
         </table>

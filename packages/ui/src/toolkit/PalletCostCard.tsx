@@ -10,19 +10,19 @@ const fixed = (n: number, d: number) => (Number.isFinite(n) && n > 0 ? n.toFixed
 const trim = (v: string) => (v.includes('.') ? v.replace(/\.?0+$/, '') : v);
 
 /** Rate bases for a pallet shipment: per pallet, per m³ of loaded pallets, per kg gross. */
-function palletBases(result: PalletLoadingResult, pallets: number): FreightBasis[] {
+function palletBases(result: PalletLoadingResult, pallets: number, raw: string): FreightBasis[] {
   const d = result.loadedDimensions;
   const toM = d.unit === 'mm' ? 0.001 : d.unit === 'inch' ? 0.0254 : 0.01;
   const m3 = d.length * toM * d.width * toM * d.height * toM * pallets;
   const kg = result.weightBreakdown.totalGrossWeightKg * pallets;
-  const cbm = fixed(m3, 3);
-  const gross = fixed(kg, 2);
+  const cbm = trim(fixed(m3, 9));
+  const gross = result.weightBreakdown.boxWeightKg > 0 ? trim(fixed(kg, 9)) : '';
   return [
     {
       id: 'per-pallet',
       label: 'Per pallet',
       unit: '/ pallet',
-      quantity: pallets > 0 ? String(pallets) : '',
+      quantity: result.totalBoxes ? raw : '',
       describe: `${pallets} pallet${pallets === 1 ? '' : 's'}`,
     },
     {
@@ -43,20 +43,29 @@ function palletBases(result: PalletLoadingResult, pallets: number): FreightBasis
 }
 
 /** Optional cost estimate under the pallet settings, using the user's own rate. */
-export function PalletCostCard(props: { result: PalletLoadingResult; preset?: ResolvedPreset }) {
+export function PalletCostCard(props: {
+  result: PalletLoadingResult;
+  onSummary: (text: string) => void;
+  preset?: ResolvedPreset;
+}) {
   const [pallets, setPallets] = useState('1');
-  const count = /^\d+$/.test(pallets) ? Number(pallets) : 0;
+  const count = /^\d+(?:\.0{1,12})?$/.test(pallets) ? Number(pallets) : 0;
+  const valid = count > 0 && count <= 100000;
   return (
     <FreightCostCard
       idPrefix="pallet-cost"
       preset={props.preset}
-      bases={palletBases(props.result, count)}
+      onSummary={props.onSummary}
+      countError={!valid}
+      bases={palletBases(props.result, valid && props.result.totalBoxes ? count : 0, pallets)}
       extra={
         <div class={`${s.costFields} ${f.extra}`}>
           <label class={s.costField}>
             {t.pallets}
             <input
               inputMode="numeric"
+              aria-invalid={!valid}
+              maxLength={32}
               value={pallets}
               onInput={(e) => setPallets(e.currentTarget.value.trim())}
             />

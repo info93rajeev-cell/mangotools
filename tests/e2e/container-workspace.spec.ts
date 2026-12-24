@@ -42,9 +42,9 @@ test.describe('Container workspace #226', () => {
     page,
   }) => {
     await ready(page);
-    await expect(kpi(page, 2)).toHaveText('200');
-    await expect(kpi(page, 0)).toHaveText('46.8 m³');
-    await expect(kpi(page, 0).locator('..')).toContainText('70.5%');
+    await expect(kpi(page, 0)).toHaveText('200');
+    await expect(kpi(page, 2)).toHaveText('46.8 m³');
+    await expect(kpi(page, 2).locator('..')).toContainText('70.5%');
     await expect(page.getByText('Loaded: 200 · Unloaded: 0', { exact: false })).toBeVisible();
     await expect(page.locator('[data-reference-artwork] img')).toBeVisible();
     await expect(
@@ -110,6 +110,12 @@ test.describe('Container workspace #226', () => {
     for (const key of ['Length', 'Width', 'Height'])
       await page.getByLabel(`${key} (cm)`, { exact: true }).fill('100');
     await expect(containers(page)).toHaveText('2');
+    await page.getByLabel('Enable cost estimate').check();
+    await page.getByLabel('Freight rate', { exact: true }).fill('100');
+    await page.getByLabel('Other charges', { exact: true }).fill('30');
+    await expect(page.getByRole('region', { name: 'Estimated Freight Cost' })).toContainText(
+      '₹230.00',
+    );
     await page.getByRole('button', { name: 'Copy Summary', exact: true }).click();
     expect((await copiedTexts(page))[0]).toContain('Containers Required: 2');
     await page.evaluate(() => {

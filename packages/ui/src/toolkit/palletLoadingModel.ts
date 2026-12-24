@@ -182,7 +182,7 @@ export function computePalletLoading(input: PalletLoadingInput): PalletLoadingRe
       ? Math.min(100, Math.round(((totalBoxes * bL * bW * bH) / footprintVolCm3) * 100))
       : 0;
   const boxWeight = Number.isFinite(input.boxWeight) && input.boxWeight > 0 ? input.boxWeight : 0;
-  const boxesWeightKg = Math.round(totalBoxes * boxWeight * 10) / 10;
+  const boxesWeightKg = Number((totalBoxes * boxWeight).toFixed(9));
 
   return {
     boxesPerLayer: issue ? 0 : layer.count,
@@ -194,16 +194,16 @@ export function computePalletLoading(input: PalletLoadingInput): PalletLoadingRe
     totalBoxes,
     spaceUtilizationPercent: utilization,
     loadedDimensions: {
-      length: Math.round(pL),
-      width: Math.round(pW),
-      height: Math.round(loadedHeightCm),
+      length: Number(pL.toFixed(9)),
+      width: Number(pW.toFixed(9)),
+      height: Number(loadedHeightCm.toFixed(9)),
       unit: 'cm',
     },
     weightBreakdown: {
       boxWeightKg: boxWeight,
       totalBoxesWeightKg: boxesWeightKg,
       palletTareWeightKg: PALLET_TARE_KG,
-      totalGrossWeightKg: Math.round((boxesWeightKg + PALLET_TARE_KG) * 10) / 10,
+      totalGrossWeightKg: Number((boxesWeightKg + PALLET_TARE_KG).toFixed(9)),
     },
   };
 }

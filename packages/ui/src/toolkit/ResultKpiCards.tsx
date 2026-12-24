@@ -3,6 +3,8 @@ import s from './containerResults.module.css';
 
 /** One result card of the approved Container Loading reference. */
 export interface ResultKpi {
+  id?: string;
+  valueClass?: string;
   tone: 'green' | 'blue' | 'amber' | 'red' | 'purple';
   icon: string;
   label: string;
@@ -16,6 +18,7 @@ export interface ResultKpi {
 
 /** The row of four result cards: coloured icon, label, large value, note and a meter. */
 export function ResultKpiCards({ items, idPrefix }: { items: ResultKpi[]; idPrefix: string }) {
+  const Value = idPrefix === 'pallet' ? 'span' : 'strong';
   return (
     <div class={s.kpis}>
       {items.map((k, i) => (
@@ -24,9 +27,12 @@ export function ResultKpiCards({ items, idPrefix }: { items: ResultKpi[]; idPref
             <Icon name={k.icon} />
           </span>
           <span class={s.kpiLabel}>{k.label}</span>
-          <strong class={s.kpiValue} {...{ [`data-${idPrefix}-kpi`]: i }}>
+          <Value
+            class={[s.kpiValue, k.valueClass].filter(Boolean).join(' ')}
+            {...{ [`data-${idPrefix}-kpi`]: k.id ?? i }}
+          >
             {k.value}
-          </strong>
+          </Value>
           <span class={s.kpiSub}>{k.sub}</span>
           <span class={s.kpiMeter}>
             <span class={s.kpiTrack}>

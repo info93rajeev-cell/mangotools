@@ -6,6 +6,7 @@ const trim = (v: string) => (v.includes('.') ? v.replace(/\.?0+$/, '') : v);
 
 /** Optional cost estimate under the calculation settings: per kg chargeable (default) or per m³. */
 export function VolumetricCostCard(props: {
+  onSummary: (text: string) => void;
   chargeableKg: string;
   volumeM3: string;
   preset?: ResolvedPreset;
@@ -28,5 +29,12 @@ export function VolumetricCostCard(props: {
       describe: `${trim(m3)} m³`,
     },
   ];
-  return <FreightCostCard idPrefix="volumetric-cost" preset={props.preset} bases={bases} />;
+  return (
+    <FreightCostCard
+      onSummary={props.onSummary}
+      idPrefix="volumetric-cost"
+      preset={props.preset}
+      bases={bases}
+    />
+  );
 }

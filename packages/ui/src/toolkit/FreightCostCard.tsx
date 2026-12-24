@@ -1,5 +1,5 @@
 import type { ResolvedPreset } from '@mangotools/schemas';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 import { formatDecimal } from '../format/numbers.ts';
 import { Icon } from '../primitives/Icon.tsx';
 import r from './cbmCostResult.module.css';
@@ -114,7 +114,11 @@ function useCost(bases: FreightBasis[]) {
         ...(c.otherCharges.trim() ? { otherCharges: c.otherCharges.trim() } : {}),
       }
     : null;
-  const run = useEngineRun<Output>('logistics.cost.estimate@1', input, {});
+  const latest = useEngineRun<Output>('logistics.cost.estimate@1', input, {});
+  // The worker retains its previous result while the next request is in flight.
+  const key = JSON.stringify(input);
+  const previous = useMemo(() => latest, [key]);
+  const run = input && latest !== previous ? latest : { value: null, error: null };
   return { on, setOn, c, setC, basis, run };
 }
 
@@ -243,7 +247,24 @@ function Result({ cost }: { cost: ReturnType<typeof useCost> }) {
   );
 }
 
+function quoteSummary(cost: ReturnType<typeof useCost>) {
+  const v = cost.run.value;
+  if (!v) return '';
+  return [
+    `${t.title} (${v.currency})`,
+    `${cost.basis?.describe} × ${formatAmount(v.rate, v.currency)}`,
+    (v.minimumApplied ? t.minimumApplied : t.freight) +
+      ': ' +
+      formatAmount(v.freightCharge, v.currency),
+    `${t.otherCharges}: ${formatAmount(v.otherCharges, v.currency)}`,
+    `${t.total}: ${formatAmount(v.estimatedTotal, v.currency)}`,
+    t.disclaimer,
+  ].join('\n');
+}
+
 export function FreightCostCard(props: {
+  onSummary: (text: string) => void;
+  countError?: boolean;
   idPrefix: string;
   bases: FreightBasis[];
   preset?: ResolvedPreset;
@@ -252,6 +273,9 @@ export function FreightCostCard(props: {
   className?: string;
 }) {
   const cost = useCost(props.bases);
+  const summary = props.countError ? '' : quoteSummary(cost);
+  const { onSummary } = props;
+  useLayoutEffect(() => onSummary(summary), [summary, onSummary]);
   return (
     <section
       class={`${s.panel} ${s.costPanel} ${f.card} ${props.className ?? ''}`}
@@ -278,7 +302,13 @@ export function FreightCostCard(props: {
           <p class={s.costHelp}>{t.help}</p>
           {props.extra}
           <Fields idPrefix={props.idPrefix} bases={props.bases} cost={cost} preset={props.preset} />
-          <Result cost={cost} />
+          {props.countError ? (
+            <p class={s.error} role="alert" data-error-code={cost.run.error?.code}>
+              {t.palletWhole}
+            </p>
+          ) : (
+            <Result cost={cost} />
+          )}
         </>
       ) : null}
     </section>

@@ -60,6 +60,7 @@ function kpisOf(r: NonNullable<LoadSnapshot['result']>): ResultKpi[] {
     {
       tone: 'green',
       icon: 'box',
+      id: '2',
       label: t.loadedVolume,
       value: `${trimNum(Number(r.loadedVolume).toFixed(1))} m³`,
       sub: `of ${trimNum((Number(r.containerVolume) * (Number(r.containersRequired) || 1)).toFixed(1))} m³`,
@@ -78,6 +79,7 @@ function kpisOf(r: NonNullable<LoadSnapshot['result']>): ResultKpi[] {
     {
       tone: 'amber',
       icon: 'package',
+      id: '0',
       label: t.loadedPieces,
       value: group(r.loadedPieces),
       sub: t.totalPiecesSub,

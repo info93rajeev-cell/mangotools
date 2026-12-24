@@ -707,3 +707,21 @@
     order: 9;
   }
 }
+.printReport {
+  display: none;
+}
+@media print {
+  .workspaceGrid {
+    display: none;
+  }
+  .printReport {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: black;
+    background: white;
+    font:
+      11pt / 1.55 system-ui,
+      sans-serif;
+  }
+}

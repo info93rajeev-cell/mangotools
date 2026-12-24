@@ -538,3 +538,8 @@
     font-size: 18px;
   }
 }
+@media (min-width: 701px) {
+  .kpis:has(:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -71,20 +71,23 @@ export function PalletLoadingLayout({ preset: _preset }: PalletLoadingLayoutProp
     });
   };
 
-  const summaryText = () =>
-    [
-      'BeyondTheAI - Pallet Loading Summary',
-      '------------------------------------',
-      `Pallet Type: ${PALLET_PRESETS.find((p) => p.id === input.palletTypeId)?.name || 'Custom'}`,
-      `Pallet Dims: ${input.palletLength} × ${input.palletWidth} × ${input.palletHeightLimit} ${input.unit}`,
-      `Box Dims: ${input.boxLength} × ${input.boxWidth} × ${input.boxHeight} ${input.unit}`,
-      `Boxes per Layer: ${result.boxesPerLayer} ${layerPattern(result)}`,
-      `Total Layers: ${result.totalLayers}`,
-      `Total Boxes: ${result.totalBoxes}`,
-      `Space Utilization: ${result.spaceUtilizationPercent}%`,
-      `Loaded Dimensions: ${result.loadedDimensions.length} × ${result.loadedDimensions.width} × ${result.loadedDimensions.height} cm`,
-      `Total Gross Weight: ${result.weightBreakdown.totalGrossWeightKg} kg (Box: ${result.weightBreakdown.boxWeightKg} kg, Pallet: ${PALLET_TARE_KG} kg)`,
-    ].join('\n');
+  const [freight, setFreight] = useState('');
+  const summaryText = [
+    'BeyondTheAI - Pallet Loading Summary',
+    '------------------------------------',
+    `Pallet Type: ${PALLET_PRESETS.find((p) => p.id === input.palletTypeId)?.name || 'Custom'}`,
+    `Pallet Dims: ${input.palletLength} × ${input.palletWidth} × ${input.palletHeightLimit} ${input.unit}`,
+    `Box Dims: ${input.boxLength} × ${input.boxWidth} × ${input.boxHeight} ${input.unit}`,
+    `Boxes per Layer: ${result.boxesPerLayer} ${layerPattern(result)}`,
+    `Total Layers: ${result.totalLayers}`,
+    `Total Boxes: ${result.totalBoxes}`,
+    `Space Utilization: ${result.spaceUtilizationPercent}%`,
+    `Loaded Dimensions: ${result.loadedDimensions.length} × ${result.loadedDimensions.width} × ${result.loadedDimensions.height} cm`,
+    `Total Gross Weight: ${result.weightBreakdown.totalGrossWeightKg} kg (Box: ${result.weightBreakdown.boxWeightKg} kg, Pallet: ${PALLET_TARE_KG} kg)`,
+    freight,
+  ]
+    .join('\n')
+    .trimEnd();
 
   return (
     <div class={styles.root} data-pallet-loading-workspace="">
@@ -322,7 +325,7 @@ export function PalletLoadingLayout({ preset: _preset }: PalletLoadingLayoutProp
             </div>
           </div>
 
-          <PalletCostCard result={result} preset={_preset} />
+          <PalletCostCard onSummary={setFreight} result={result} preset={_preset} />
           <LogisticsInfoCards info={palletInfo} />
         </div>
 
@@ -336,6 +339,7 @@ export function PalletLoadingLayout({ preset: _preset }: PalletLoadingLayoutProp
             boxHeight={convertToCm(input.boxHeight, input.unit)}
           />
           <PalletResultsCard
+            showWeight={input.showWeightInResults}
             result={result}
             heightLimitCm={convertToCm(input.palletHeightLimit, input.unit)}
             box={{
@@ -350,10 +354,11 @@ export function PalletLoadingLayout({ preset: _preset }: PalletLoadingLayoutProp
             calculateLabel="Calculate Pallet Loading"
             resultsId="pallet-results-title"
             ready={result.totalBoxes > 0}
-            summary={summaryText()}
+            summary={summaryText}
           />
         </div>
       </div>
+      <pre class={styles.printReport}>{summaryText}</pre>
     </div>
   );
 }

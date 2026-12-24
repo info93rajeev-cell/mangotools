@@ -1,6 +1,7 @@
 import type { ResolvedPreset } from '@mangotools/schemas';
 import { useState } from 'preact/hooks';
 import { Carton3DPreview } from './Carton3DPreview.tsx';
+import { freightCostText as t } from './freightCostStrings.ts';
 import { LogisticsInfoCards } from './LogisticsInfoCards.tsx';
 import { volumetricInfo } from './logisticsInfoText.ts';
 import { ToolActionRow } from './ToolActionRow.tsx';
@@ -24,6 +25,7 @@ interface VolumetricWeightLayoutProps {
 }
 
 interface ItemRowProps {
+  unit: VolumetricUnit;
   item: VolumetricItem;
   idx: number;
   canRemove: boolean;
@@ -33,7 +35,15 @@ interface ItemRowProps {
 }
 
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: Table row inputs
-function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect }: ItemRowProps) {
+function VolumetricItemRow({
+  item,
+  unit,
+  idx,
+  canRemove,
+  onUpdate,
+  onRemove,
+  onSelect,
+}: ItemRowProps) {
   return (
     <tr>
       <td class={styles.rowNum}>{idx + 1}</td>
@@ -52,7 +62,7 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
           onFocus={() => onSelect(item.id)}
         />
       </td>
-      <td>
+      <td data-label={`${t.dimensions[0]} (${unit})`}>
         <input
           type="number"
           aria-label={`Package ${idx + 1} length`}
@@ -66,7 +76,7 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
           onFocus={() => onSelect(item.id)}
         />
       </td>
-      <td>
+      <td data-label={`${t.dimensions[1]} (${unit})`}>
         <input
           type="number"
           aria-label={`Package ${idx + 1} width`}
@@ -80,7 +90,7 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
           onFocus={() => onSelect(item.id)}
         />
       </td>
-      <td>
+      <td data-label={`${t.dimensions[2]} (${unit})`}>
         <input
           type="number"
           aria-label={`Package ${idx + 1} height`}
@@ -94,7 +104,7 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
           onFocus={() => onSelect(item.id)}
         />
       </td>
-      <td>
+      <td data-label={t.weightPerBox}>
         <input
           type="number"
           aria-label={`Package ${idx + 1} weight`}
@@ -108,7 +118,7 @@ function VolumetricItemRow({ item, idx, canRemove, onUpdate, onRemove, onSelect 
           onFocus={() => onSelect(item.id)}
         />
       </td>
-      <td>
+      <td data-label={t.qty}>
         <input
           type="number"
           aria-label={`Package ${idx + 1} quantity`}
@@ -226,23 +236,26 @@ export function VolumetricWeightLayout({ preset }: VolumetricWeightLayoutProps) 
     setStandardId(DEFAULT_VOLUMETRIC_STANDARD_ID);
   };
 
-  const summaryText = () =>
-    [
-      'BeyondTheAI - Volumetric Weight Calculation Summary',
-      '--------------------------------------------------',
-      `Standard / Divisor: ${VOLUMETRIC_STANDARDS.find((s) => s.id === standardId)?.name || 'Custom'} (${divisor} cm³/kg)`,
-      `Total Pieces: ${result.totalPieces}`,
-      `Total Volume: ${result.totalVolumeM3} m³ (${result.totalVolumeCm3.toLocaleString()} cm³)`,
-      `Total Actual Weight: ${result.totalActualWeightKg} kg`,
-      `Total Volumetric Weight: ${result.totalVolumetricWeightKg} kg`,
-      `CHARGEABLE WEIGHT: ${result.chargeableWeightKg} kg (${result.governingFactor === 'equal' ? 'BOTH EQUAL' : `${result.governingFactor.toUpperCase()} GOVERNS`})`,
-      '--------------------------------------------------',
-      'Items Breakdown:',
-      ...result.itemCalculations.map(
-        (r, idx) =>
-          `#${idx + 1} ${r.description}: Vol ${r.volumeM3PerPiece} m³ | Vol Wt ${r.volumetricWeightKgPerPiece} kg/pc | Row Act ${r.totalActualWeightKg} kg | Row Vol ${r.totalVolumetricWeightKg} kg`,
-      ),
-    ].join('\n');
+  const [freight, setFreight] = useState('');
+  const summaryText = [
+    'BeyondTheAI - Volumetric Weight Calculation Summary',
+    '--------------------------------------------------',
+    `Standard / Divisor: ${VOLUMETRIC_STANDARDS.find((s) => s.id === standardId)?.name || 'Custom'} (${divisor} cm³/kg)`,
+    `Total Pieces: ${result.totalPieces}`,
+    `Total Volume: ${result.totalVolumeM3} m³ (${result.totalVolumeCm3.toLocaleString()} cm³)`,
+    `Total Actual Weight: ${result.totalActualWeightKg} kg`,
+    `Total Volumetric Weight: ${result.totalVolumetricWeightKg} kg`,
+    `CHARGEABLE WEIGHT: ${result.chargeableWeightKg} kg (${result.governingFactor === 'equal' ? 'BOTH EQUAL' : `${result.governingFactor.toUpperCase()} GOVERNS`})`,
+    '--------------------------------------------------',
+    'Items Breakdown:',
+    ...result.itemCalculations.map(
+      (r, idx) =>
+        `#${idx + 1} ${r.description}: Vol ${r.volumeM3PerPiece} m³ | Vol Wt ${r.volumetricWeightKgPerPiece} kg/pc | Row Act ${r.totalActualWeightKg} kg | Row Vol ${r.totalVolumetricWeightKg} kg`,
+    ),
+    freight,
+  ]
+    .join('\n')
+    .trimEnd();
 
   return (
     <div class={styles.root} data-volumetric-weight-workspace="">
@@ -289,6 +302,7 @@ export function VolumetricWeightLayout({ preset }: VolumetricWeightLayoutProps) 
                 <tbody>
                   {items.map((item, idx) => (
                     <VolumetricItemRow
+                      unit={unit}
                       key={item.id}
                       item={item}
                       idx={idx}
@@ -325,8 +339,9 @@ export function VolumetricWeightLayout({ preset }: VolumetricWeightLayoutProps) 
             }}
           />
           <VolumetricCostCard
+            onSummary={setFreight}
             chargeableKg={result.chargeableWeightKg}
-            volumeM3={result.totalVolumeM3}
+            volumeM3={(result.totalVolumeCm3 / 1000000).toFixed(12)}
             preset={preset}
           />
           <LogisticsInfoCards info={volumetricInfo} />
@@ -347,10 +362,11 @@ export function VolumetricWeightLayout({ preset }: VolumetricWeightLayoutProps) 
             calculateLabel="Calculate Chargeable Weight"
             resultsId="volumetric-results-title"
             ready={result.itemCalculations.length > 0 && !result.error}
-            summary={summaryText()}
+            summary={summaryText}
           />
         </div>
       </div>
+      <pre class={styles.printReport}>{summaryText}</pre>
     </div>
   );
 }
