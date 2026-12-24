@@ -1608,7 +1608,9 @@
 
 /* Card titles carry no icon boxes: the words say it. */
 .cardIconBlue {
-  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
 }
 
 /* Project details in two columns, so codes and grades are never cut. */

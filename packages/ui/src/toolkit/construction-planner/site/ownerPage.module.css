@@ -498,7 +498,7 @@
   background: var(--color-surface);
 }
 
-.kpis span {
+.kpis > div > span {
   display: block;
   color: var(--color-text-muted);
   font-size: var(--small);
@@ -850,4 +850,11 @@
   .budget .rateCell input {
     min-height: 44px;
   }
+}
+
+/* A result tile: tinted icon and label in one line, as on the other calculators. */
+.kpis > div > .tileHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

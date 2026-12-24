@@ -1,5 +1,6 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { Icon } from '../../primitives/Icon.tsx';
+import { CardIcon } from './CardIcon.tsx';
 import { memberDimensionSummary } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
 import type { MemberDraft } from './memberDraft.ts';
@@ -38,17 +39,26 @@ export function MemberRightColumn({
           </div>
           <dl class={evCss.kpiGrid}>
             <div class={evCss.kpiTile}>
-              <dt>{memberStr('revision', lang)}</dt>
+              <dt>
+                <CardIcon name="refresh-cw" tone="blue" />
+                {memberStr('revision', lang)}
+              </dt>
               <dd>{revision.revisionNumber}</dd>
             </div>
             <div class={evCss.kpiTile}>
-              <dt>{memberStr('volume', lang)}</dt>
+              <dt>
+                <CardIcon name="box" tone="green" />
+                {memberStr('volume', lang)}
+              </dt>
               <dd>
                 <QuantityValue value={revision.calculationOutput.totalConcreteVolumeM3} />
               </dd>
             </div>
             <div class={evCss.kpiTile}>
-              <dt>{memberStr('steel', lang)}</dt>
+              <dt>
+                <CardIcon name="weight" tone="amber" />
+                {memberStr('steel', lang)}
+              </dt>
               <dd>
                 <QuantityValue
                   value={revision.calculationOutput.totalRebarWeightKg}

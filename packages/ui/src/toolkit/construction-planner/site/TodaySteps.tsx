@@ -5,6 +5,7 @@ import {
   type SiteStage,
 } from '@mangotools/runtime';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -159,7 +160,10 @@ export function TodayStepsCard({
   return (
     <section class={css.card} aria-labelledby="today-steps-heading">
       <div>
-        <h3 id="today-steps-heading">{pg.todayHeading[lang]}</h3>
+        <h3 id="today-steps-heading">
+          <CardIcon name="calendar" />
+          {pg.todayHeading[lang]}
+        </h3>
         <p class={css.muted}>{pg.todayOrder[lang]}</p>
       </div>
       <ol class={css.steps}>

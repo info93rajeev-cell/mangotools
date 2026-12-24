@@ -1,6 +1,7 @@
 import type { ExtraWork } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { proofText } from './BillPayments.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
 import { rupees } from './contract.ts';
@@ -200,7 +201,10 @@ export function ExtraPanel(props: ContractProps) {
   const fmt = (v: bigint) => formatInr(rupees(v));
   return (
     <section class={css.summaryPanel}>
-      <h3 class={css.summaryPanelTitle}>{extraText('title', lang)}</h3>
+      <h3 class={css.summaryPanelTitle}>
+        <CardIcon name="square-plus" />
+        {extraText('title', lang)}
+      </h3>
       <p>
         {extraText('agreed', lang)} · {fmt(agreed)}
       </p>

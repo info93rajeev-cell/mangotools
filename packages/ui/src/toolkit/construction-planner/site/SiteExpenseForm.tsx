@@ -4,6 +4,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { useBackLayer } from '../useBackLayer.ts';
 import { DraftNote } from './DraftNote.tsx';
 import { TargetFields } from './ExpenseTarget.tsx';
@@ -158,7 +159,10 @@ export function SiteExpenseForm(props: ExpenseFormProps) {
   useBackLayer(Boolean(onClose), () => onClose?.());
   return (
     <form id={id} class={`${page.card} ${page.form}`} onSubmit={handleSubmit}>
-      <h3 class={page.wide}>{initial ? mt.edit[lang] : my.addExpenseHeading[lang]}</h3>
+      <h3 class={page.wide}>
+        <CardIcon name="pencil" />
+        {initial ? mt.edit[lang] : my.addExpenseHeading[lang]}
+      </h3>
       <DraftNote lang={lang} draft={form.typed} />
       <MainFields form={form} props={props} />
       {target && <TargetFields site={site} lang={lang} form={form} />}

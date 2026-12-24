@@ -2,6 +2,7 @@ import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../../primitives/Icon.tsx';
 import { barText } from './barStrings.ts';
+import { CardIcon } from './CardIcon.tsx';
 import { memberDimensionSummary, memberTypeLabel } from './drawingLinkHelpers.ts';
 import evCss from './engineerMemberBbs.module.css';
 import { draftFromMember, type MemberDraft, type MemberInput } from './memberDraft.ts';
@@ -163,7 +164,10 @@ export function SavedParts({
   const title = memberStr('savedMembers', a.lang);
   return (
     <section class={evCss.cardPanel} aria-label={title}>
-      <h3 class={evCss.panelHeading}>{title}</h3>
+      <h3 class={evCss.panelHeading}>
+        <CardIcon name="database" />
+        {title}
+      </h3>
       {!members.length ? (
         <p class={evCss.mutedNote}>{memberStr('noMembers', a.lang)}</p>
       ) : (

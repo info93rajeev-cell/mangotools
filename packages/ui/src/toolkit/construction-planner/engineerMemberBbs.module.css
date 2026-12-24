@@ -123,19 +123,6 @@
   border-radius: var(--radius-md, 6px);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-top: 2px solid var(--color-primary);
-}
-
-.kpiTile:nth-child(2) {
-  border-top-color: var(--color-success);
-}
-
-.kpiTile:nth-child(3) {
-  border-top-color: var(--color-accent);
-}
-
-.kpiTile:nth-child(4) {
-  border-top-color: var(--color-danger);
 }
 
 .kpiTile dt {
@@ -337,11 +324,6 @@
   border: 1px solid var(--color-border);
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-/* No icon boxes beside headings. */
-.blueIconBox {
-  display: none;
 }
 
 /* On paper the totals are a plain table and no shape card is cut in two. */
