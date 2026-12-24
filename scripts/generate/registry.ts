@@ -83,8 +83,11 @@ export function buildCategories(
   site: SiteConfig,
 ): RegistryCategory[] {
   const names = new Map(tools.map((t) => [t.id, t.name]));
+  const standalone = new Set(site.navigation.standaloneTools);
   return taxonomy.categories.map((c) => {
-    const ids = tools.filter((t) => t.listed && t.category === c.id).map((t) => t.id);
+    const ids = tools
+      .filter((t) => t.listed && t.category === c.id && !standalone.has(t.id))
+      .map((t) => t.id);
     return {
       ...c,
       url: `/${c.slug}`,

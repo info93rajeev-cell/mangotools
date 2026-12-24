@@ -15,7 +15,11 @@ export const siteConfigSchema = z.strictObject({
     .refine((e) => 'development' in e && 'production' in e, {
       message: 'environments must define development and production.',
     }),
-  navigation: z.strictObject({ minToolsPerCategory: z.int().min(1) }),
+  navigation: z.strictObject({
+    minToolsPerCategory: z.int().min(1),
+    /** Tools big enough to stand on their own: linked in the header, not listed in a category. */
+    standaloneTools: z.array(kebabId).default([]),
+  }),
   home: z.strictObject({ popular: z.array(kebabId) }),
 });
 

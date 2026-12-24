@@ -3,13 +3,28 @@ export const COPY = {
   home: {
     heading: 'Professional tools for work that should not depend on AI.',
     lede: 'Search calculators, converters and business tools with clear, checkable results. No ads, no unnecessary uploads, no AI in calculations.',
+    popular: 'Popular tools',
     categories: 'Browse by category',
+    allTools: 'See all {count} tools',
+    planner: {
+      eyebrow: 'For home owners, engineers and contractors',
+      lede: 'Run a house from foundation to handover in one place, in Hindi or English.',
+      points: [
+        'Stage-by-stage plan with checks before each pour',
+        'Labour, attendance, materials and money',
+        'Concrete, steel and bar bending schedule',
+        'Drawings, 3D progress, electrical and plumbing',
+      ],
+      action: 'Open the planner',
+      imageAlt: "Construction Project Planner: today's work on a sample house site",
+    },
     trust:
       'No ads · No unnecessary uploads · Deterministic results · Built for professional workflows',
   },
   tools: {
     heading: 'All tools',
     lede: 'Every tool runs in your browser. Pick a category or search by name.',
+    standalone: 'Complete workspace',
   },
   category: {
     startHere: 'Start here',

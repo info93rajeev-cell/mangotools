@@ -11,7 +11,7 @@ import ToolContent from '@mangotools/ui/toolkit/ToolContent.astro';
 import ToolHeader from '@mangotools/ui/toolkit/ToolHeader.astro';
 import { toolHeaderIcon } from '@mangotools/ui/toolkit/toolHeaderIcons.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { categoryById, presetFor, toolLinks, toolTitle } from '../lib/site.ts';
+import { categoryById, isStandalone, presetFor, toolLinks, toolTitle } from '../lib/site.ts';
 import { breadcrumbList, faqPage, webApplication } from '../lib/structured-data.ts';
 import { userPresetsEnabled } from '../lib/user-presets.ts';
 
@@ -30,7 +30,7 @@ const preset = presetFor(tool);
 const category = categoryById.get(tool.category);
 const crumbs = [
   { name: 'Home', url: '/' },
-  ...(category?.visible ? [{ name: category.name, url: category.url }] : []),
+  ...(category?.visible && !isStandalone(tool.id) ? [{ name: category.name, url: category.url }] : []),
   { name: tool.name, url: tool.url },
 ];
 const jsonLd = [webApplication(tool), breadcrumbList(crumbs), ...(tool.content.faq.length > 0 ? [faqPage(tool.content.faq)] : [])];

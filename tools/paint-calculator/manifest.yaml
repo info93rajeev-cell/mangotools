@@ -4,8 +4,9 @@ id: paint-calculator
 slug: paint-calculator
 status: beta
 tier: T2
-version: 0.3.2
+version: 0.3.3
 changelog:
+  - { version: 0.3.3, date: 2026-12-24, type: changed, summary: "Page text for square feet, square metres and the paint area formula; lighter picture." }
   - { version: 0.3.2, date: 2026-11-29, type: changed, summary: "Added FAQ answers for common searches, with figures checked against fixtures." }
   - { version: 0.3.1, date: 2026-11-29, type: changed, summary: "Search title and description now mention ceiling, walls, ft² and m²." }
   - { version: 0.3.0, date: 2026-10-05, type: added, summary: "Add compact workspace, Roof mode with uniform pitch, and selectable 2–4 place decimal presentation." }
@@ -26,10 +27,10 @@ capabilities: { print: true, share: true }
 privacy: { dataClass: public, network: none }
 disclaimer: professional
 seo:
-  title: Paint Calculator – Room, Wall & Ceiling (ft² or m²)
-  description: Paint calculator for a room, wall, ceiling or pitched roof in ft² or m², with doors and windows deducted, coats, coverage and wastage. Free, in your browser.
+  title: Paint Calculator – Wall & Ceiling, Sq Ft or Sqm
+  description: Paint calculator based on square footage or sqm. Enter a room, wall, ceiling or roof, deduct doors and windows, and get litres or gallons to buy. Free.
   primaryKeyword: paint calculator
-  secondaryKeywords: [wall paint calculator, paint quantity calculator, how much paint do i need]
+  secondaryKeywords: [paint calculator based on square footage, paint calculator sqm, paint area calculator, paint calculator for ceiling, wall paint calculator, paint quantity calculator, how much paint do i need]
 graph:
   related: [plaster-calculator, tile-flooring-calculator, brickwork-calculator, concrete-quantity-calculator]
 quality:

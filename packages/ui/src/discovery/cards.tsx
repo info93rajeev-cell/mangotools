@@ -12,44 +12,44 @@ const TOOL_META: Record<string, { icon: string; tags: string[]; image?: string }
   'brickwork-calculator': {
     icon: '🧱',
     tags: ['3D Wall Blueprint', 'Openings Deduction'],
-    image: '/samples/brick_wall_3d.png',
+    image: '/samples/cards/brick.webp',
   },
   'concrete-quantity-calculator': {
     icon: '🏗️',
     tags: ['3D Slab & Column', 'Cement Bags'],
-    image: '/samples/concrete_slab_3d.png',
+    image: '/samples/cards/concrete.webp',
   },
   'excavation-calculator': {
     icon: '⛏️',
     tags: ['3D Pit Cut', 'Swell Factor'],
-    image: '/samples/excavation_pit_3d.png',
+    image: '/samples/cards/excavation.webp',
   },
   'paint-calculator': {
     icon: '🎨',
     tags: ['Multi-Coat Area', 'Litres to Order'],
-    image: '/samples/paint_room_3d.png',
+    image: '/samples/cards/paint.webp',
   },
   'plaster-calculator': {
     icon: '🪵',
     tags: ['Wall & Ceiling', 'Mix Ratio'],
-    image: '/samples/plaster_wall_3d.png',
+    image: '/samples/cards/plaster.webp',
   },
   'tile-flooring-calculator': {
     icon: '🔲',
     tags: ['Floor & Wall Grid', 'Box Estimator'],
-    image: '/samples/tile_floor_3d.png',
+    image: '/samples/cards/tile.webp',
   },
 
   // Logistics
   'cbm-calculator': {
     icon: '📦',
     tags: ['3D Freight Carton', 'CBM & CFT'],
-    image: '/samples/cbm_box_3d.png',
+    image: '/samples/cards/cbm.webp',
   },
   'container-loading-calculator': {
     icon: '🚢',
     tags: ['20ft & 40ft HQ', 'Pallet Space'],
-    image: '/samples/container_3d.png',
+    image: '/samples/cards/container.webp',
   },
   'pallet-loading-calculator': {
     icon: '🪵',
@@ -114,7 +114,15 @@ const TOOL_META: Record<string, { icon: string; tags: string[]; image?: string }
     tags: ['Unix Epoch', 'ISO 8601 UTC'],
   },
 
+  // Surveying, food and planning
+  'survey-leveling-calculator': { icon: '📏', tags: ['Rise & Fall', 'Height of Instrument'] },
+  'food-planner': { icon: '🍲', tags: ['Recipe Scaling', 'Shopping List'] },
+  'construction-project-planner': { icon: '🏠', tags: ['Owner & Engineer', 'हिंदी + English'] },
+
   // PDF & Documents
+  'compress-pdf': { icon: '🗜️', tags: ['Smaller Files', 'Zero Uploads'] },
+  'pdf-to-word': { icon: '📝', tags: ['Editable DOCX', 'Zero Uploads'] },
+  'word-to-pdf': { icon: '📃', tags: ['DOCX to PDF', 'Zero Uploads'] },
   'jpg-to-pdf': {
     icon: '📄',
     tags: ['Multi-Image to PDF', 'Zero Uploads'],
@@ -132,7 +140,7 @@ const TOOL_META: Record<string, { icon: string; tags: string[]; image?: string }
   'image-crop': {
     icon: '✂️',
     tags: ['3-Panel Visual Studio', 'Aspect Ratio Presets'],
-    image: '/samples/jaipur_cropped_result.png',
+    image: '/samples/cards/crop.webp',
   },
   'image-resize': {
     icon: '📐',
@@ -148,7 +156,8 @@ const TOOL_META: Record<string, { icon: string; tags: string[]; image?: string }
   },
   'image-background-remover': {
     icon: '✨',
-    tags: ['3-Panel Visual Studio', 'Transparent PNG & PDF'],
+    tags: ['Glass & Hair Edges', 'Transparent PNG & PDF'],
+    image: '/samples/cards/background.webp',
   },
   'image-watermark': {
     icon: '🏷️',
@@ -194,7 +203,7 @@ export function ToolCard({
     <article class={styles.card} data-tool-card={tool.id}>
       {showThumbnail && meta?.image && (
         <div class={styles.thumbnailWell}>
-          <img src={meta.image} alt={tool.name} class={styles.thumbnail} loading="lazy" />
+          <img src={meta.image} alt="" class={styles.thumbnail} loading="lazy" />
         </div>
       )}
       <H class={styles.title}>
