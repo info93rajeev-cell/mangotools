@@ -41,7 +41,10 @@ const labels = {
   bottomMeshX: ['Mesh X', 'जाली X'],
   bottomMeshY: ['Mesh Y', 'जाली Y'],
   dowels: ['Dowels', 'जोड़ के सरिये'],
-  excluded: ['Lap/anchorage not included', 'जोड़ या एंकर की लंबाई शामिल नहीं है'],
+  excluded: [
+    'No separate allowance for lap or anchorage in the estimate.',
+    'अनुमान में लैप या सहारे के लिए अलग से लंबाई नहीं जोड़ी गई है।',
+  ],
   notForCuttingBanner: [
     'bar rows are blocked. Check each warning before cutting.',
     'पंक्तियों में कटाई रोकी गई है। काटने से पहले हर चेतावनी जाँचें।',

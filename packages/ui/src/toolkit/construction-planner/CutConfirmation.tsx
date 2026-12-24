@@ -92,7 +92,9 @@ export function CutStatus({ item, project, revision, lang }: Row) {
   const review = cutReview(item, project, revision, lang);
   return (
     <strong class={review.state === 'no' ? css.blocked : undefined}>
-      {review.label} {review.detail}
+      {review.label}
+      {review.detail && ' · '}
+      {review.detail}
     </strong>
   );
 }
@@ -104,7 +106,7 @@ export function CutConfirmation(props: Row) {
   if (!editable || !revision || !project?.stockLengthMm || review.blocked) return null;
   if (review.state === 'confirmed')
     return (
-      <>
+      <div class={css.review}>
         <Button
           type="button"
           disabled={busy}
@@ -113,7 +115,7 @@ export function CutConfirmation(props: Row) {
           {t('undo')}
         </Button>
         {error}
-      </>
+      </div>
     );
   return (
     <form
