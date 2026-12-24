@@ -104,16 +104,16 @@ function engine(provider: Provider, onShare: (share: number) => void): Promise<E
   return ready;
 }
 
-async function look(use: Engine, photo: Blob): Promise<AlphaMask | null> {
+async function look(use: Engine, photo: Blob): Promise<AlphaMask> {
   const { RawImage } = await import('@huggingface/transformers');
   const { pixel_values } = await use.processor(await RawImage.fromBlob(photo));
   const answer = await use.model({ input_image: pixel_values });
   const tensor = answer.output_image ?? answer.logits;
-  if (!tensor) return null;
+  if (!tensor) throw new Error('The model returned no mask');
   const h = tensor.dims.at(-2) ?? 0;
   const w = tensor.dims.at(-1) ?? 0;
   const data = toOpacity(tensor.data);
-  return isUsableMask(data, w * h) ? { data, w, h } : null;
+  return { data, w, h };
 }
 
 /** The subject's opacity at the model's own size. `onShare` reports the download, 0 to 1. */
@@ -124,13 +124,15 @@ export async function subjectMask(
   if (preferred() === 'webgpu') {
     try {
       const mask = await look(await engine('webgpu', onShare), photo);
-      if (mask) return mask;
+      if (isUsableMask(mask.data, mask.w * mask.h)) return mask;
     } catch {
       // Falls through to WASM, which runs everywhere.
     }
     rememberFailure();
   }
+  // An empty mask from WASM is an honest answer: there is no clear subject in the photo.
   const mask = await look(await engine('wasm', onShare), photo);
-  if (!mask) throw new Error('The model returned no usable mask');
+  if (mask.data.length !== mask.w * mask.h || mask.data.some((v) => !Number.isFinite(v)))
+    throw new Error('The model returned a broken mask');
   return mask;
 }
