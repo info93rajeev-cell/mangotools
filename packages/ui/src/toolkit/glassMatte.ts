@@ -208,6 +208,16 @@ export function limitsFor(noise: number): GlassLimits {
   return { from, full: from + 18 + noise };
 }
 
+/**
+ * 1 in front of a near-black background, 0 from dark grey on. Clear glass and a black stand look
+ * the same there. In "Glass + solid" the stand must not vanish, so nothing is made see-through;
+ * "All glass" and the Glass Brush still can.
+ */
+function darkness(bg: Float32Array, at: number): number {
+  const brightest = Math.max(bg[at] ?? 0, bg[at + 1] ?? 0, bg[at + 2] ?? 0);
+  return 1 - smooth(50, 80, brightest);
+}
+
 /** Per small pixel: 0..1, how much the area around it is an opaque body (legs, labels). */
 function solidAreas(small: Small, bg: Float32Array, lim: GlassLimits): Float32Array {
   const n = small.w * small.h;
@@ -217,7 +227,9 @@ function solidAreas(small: Small, bg: Float32Array, lim: GlassLimits): Float32Ar
     body[i] = smooth(lim.from, lim.full, Math.hypot(diff(0), diff(1), diff(2)));
   }
   const local = boxMean(body, small.w, small.h, Math.max(2, Math.round(small.w / 140)));
-  for (let i = 0; i < n; i++) local[i] = smooth(0.55, 0.85, local[i] ?? 0);
+  for (let i = 0; i < n; i++) {
+    local[i] = Math.max(smooth(0.55, 0.85, local[i] ?? 0), darkness(bg, i * 3));
+  }
   return local;
 }
 

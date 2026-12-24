@@ -97,3 +97,23 @@ describe('glassMatte', () => {
     }
   });
 });
+
+describe('a black stand on a black background', () => {
+  const black = () => [14, 14, 16];
+  const stand = () => [22, 22, 25];
+  const rgba = new Uint8ClampedArray(W * H * 4);
+  const cut = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const inside = i % W > 40 && i % W < 120 && i > W * 30 && i < W * 70;
+    rgba.set([...(inside ? stand() : black()), 255], i * 4);
+    cut[i * 4 + 3] = inside ? 255 : 0;
+  }
+
+  it('stays solid with "Glass + solid"', () => {
+    expect(alphaAt(glassMatte(rgba, cut, W, H), 80, 50)).toBeGreaterThan(0.95);
+  });
+
+  it('is still see-through when the person says it is all glass', () => {
+    expect(alphaAt(glassMatte(rgba, cut, W, H, true), 80, 50)).toBeLessThan(0.3);
+  });
+});

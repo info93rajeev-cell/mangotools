@@ -4,8 +4,9 @@ id: image-background-remover
 slug: image-background-remover
 status: beta
 tier: T3
-version: 0.6.0
+version: 0.6.1
 changelog:
+  - { version: 0.6.1, date: 2026-12-24, type: fixed, summary: "No dotted hair edge before a patterned background; dark parts stay solid in Glass + solid." }
   - { version: 0.6.0, date: 2026-12-24, type: fixed, summary: "Clean edges: no leftover background or holes, soft hair and thin parts kept. Real see-through glass. Starts by itself." }
   - { version: 0.5.0, date: 2026-11-08, type: added, summary: "Advanced Pen: Glass Brush (G) makes marked parts see-through without AI. Quick Auto opens empty per permanent rules." }
   - { version: 0.4.0, date: 2026-11-07, type: fixed, summary: "Opens in Quick Auto; Replace Image card. Pen: close path, curve handles, hand tool. Glass keeps coloured parts solid." }
