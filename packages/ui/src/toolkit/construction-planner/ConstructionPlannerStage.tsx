@@ -1,4 +1,5 @@
 import { BbsPanel } from './BbsPanel.tsx';
+import { CutUpdates } from './CutConfirmation.tsx';
 import { DrawingViewer } from './DrawingViewer.tsx';
 import { ModelProgressTab } from './model/ModelProgressTab.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
@@ -61,15 +62,17 @@ function PlannerEngineerTabStage({
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs')
     return (
-      <BbsPanel
-        key={revisionKey}
-        project={p.project}
-        lang={p.siteLang}
-        onOpenDrawingMark={p.openDrawingAt}
-        onPrint={() => p.printOnly('bbs')}
-        onOpenDrawings={onOpenSchedule}
-        onAddPart={() => p.setActiveTab('concrete-rebar')}
-      />
+      <CutUpdates.Provider value={p.updateProject}>
+        <BbsPanel
+          key={revisionKey}
+          project={p.project}
+          lang={p.siteLang}
+          onOpenDrawingMark={p.openDrawingAt}
+          onPrint={() => p.printOnly('bbs')}
+          onOpenDrawings={onOpenSchedule}
+          onAddPart={() => p.setActiveTab('concrete-rebar')}
+        />
+      </CutUpdates.Provider>
     );
   if (p.activeTab === 'revisions')
     return (

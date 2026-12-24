@@ -8,6 +8,7 @@ import {
   type ProposedPart,
 } from './drawingPartTags.ts';
 import { partTagText, partTagStrings as ps } from './drawingPartTagsStrings.ts';
+import { fillSheet, sheetInfo } from './sheetSources.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 export function useDrawingProposals(opts: {
@@ -22,6 +23,7 @@ export function useDrawingProposals(opts: {
   const { drawingId, sheetNumber, page, pdf, imageUrl, lang, onUpdateProject } = opts;
   const [proposals, setProposals] = useState<ProposedPart[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
+  const [info, setInfo] = useState<ReturnType<typeof sheetInfo>>();
   const [finding, setFinding] = useState(false);
   const [level, setLevel] = useState<number[]>([]);
 
@@ -43,6 +45,7 @@ export function useDrawingProposals(opts: {
     setStatusMsg(partTagText(ps.findingStatus, lang));
     try {
       const items = await extractPdfTextItems(pdf, page);
+      setInfo(sheetInfo(items));
       const view = (await pdf.getPage(page)).getViewport({ scale: 1 });
       const res = await findProposedParts(items, drawingId, page, view, sheetNumber);
       setProposals(res.proposals);
@@ -65,6 +68,7 @@ export function useDrawingProposals(opts: {
     try {
       await onUpdateProject((curr) => ({
         ...curr,
+        drawings: fillSheet(curr, drawingId, info?.revision, info?.sheetNumber),
         buildModel: acceptProposalsIntoModel(curr.buildModel, batch, floor),
       }));
     } catch (error) {

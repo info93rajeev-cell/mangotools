@@ -1,5 +1,6 @@
 import { barError } from './barInputs.ts';
 import { barText } from './barStrings.ts';
+import { type CutKey, cutText } from './cutStrings.ts';
 import type { MemberDraft } from './memberDraft.ts';
 import { type MemberField, memberFields } from './memberFields.ts';
 import { memberStr } from './site/engineerStudioStrings.ts';
@@ -50,7 +51,15 @@ export function memberWarnings(draft: MemberDraft, lang: SiteLanguage = 'en'): M
       key: axis,
       message: draft.values.mainBarsRunAlong ? barText('long', lang) : barText('confirm', lang),
     });
-  return [...warnings, ...codeLimitWarnings(draft, lang)];
+  return byField([...warnings, ...codeLimitWarnings(draft, lang)]);
+}
+function byField(notices: MemberNotice[]) {
+  const messages = new Map<string, string>();
+  for (const w of notices) {
+    const prior = messages.get(w.key);
+    messages.set(w.key, prior ? [prior, w.message].join(' ') : w.message);
+  }
+  return Array.from(messages, ([key, message]) => ({ key, message }));
 }
 
 function spacingAxes(draft: MemberDraft): [string, string][] {
@@ -100,7 +109,42 @@ function codeLimitWarnings(draft: MemberDraft, lang: SiteLanguage): MemberNotice
     wide('mainBarSpacingMm', Math.min(3 * depth, 300));
     wide('distBarSpacingMm', Math.min(5 * depth, 450));
   }
-  if (draft.type === 'column')
-    wide('tieSpacingMm', Math.min(value('widthMm'), value('depthMm'), 300));
+  const warn = (key: string, label: CutKey, n?: number) =>
+    out.push({ key, message: cutText(label, lang, n) });
+  const cover = value('clearCoverMm');
+  if (draft.type === 'footing') {
+    if (cover < 50) warn('clearCoverMm', 'footCover');
+    if (value('depthMm') < 150) warn('depthMm', 'edge');
+    const mesh = ['bottomMeshXSpacingMm', 'bottomMeshYSpacingMm'].find((k) => value(k) > 0);
+    if (mesh) warn(mesh, 'mesh');
+  }
+  if (draft.type === 'column') columnWarnings(value, warn);
+  if (draft.type === 'beam') beamWarnings(value, warn);
   return out;
+}
+function beamWarnings(value: (key: string) => number, warn: (key: string, label: CutKey) => void) {
+  const d =
+    value('depthMm') -
+    value('clearCoverMm') -
+    value('stirrupDiameterMm') -
+    value('bottomBarDiameterMm') / 2;
+  if (value('stirrupSpacingMm') > 300 || value('stirrupSpacingMm') > 0.75 * d)
+    warn('stirrupSpacingMm', 'stirrups');
+}
+function columnWarnings(
+  value: (key: string) => number,
+  warn: (key: string, label: CutKey, n?: number) => void,
+) {
+  const width = value('widthMm'),
+    depth = value('depthMm'),
+    dia = value('mainBarDiameterMm'),
+    n = value('mainBarCount');
+  const side = Math.min(width, depth);
+  const cover = side <= 200 && dia <= 12 ? 25 : 40;
+  if (value('clearCoverMm') < cover) warn('clearCoverMm', 'cover', cover);
+  if (n < 4) warn('mainBarCount', 'bars');
+  if (dia < 12) warn('mainBarDiameterMm', 'diameter');
+  if ((n * Math.PI * dia * dia) / 4 < 0.008 * width * depth) warn('mainBarCount', 'area');
+  const pitch = Math.min(side, Number.isFinite(dia) ? 16 * dia : 300, 300);
+  if (value('tieSpacingMm') > pitch) warn('tieSpacingMm', 'ties', pitch);
 }

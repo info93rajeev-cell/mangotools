@@ -33,6 +33,7 @@ export function PrintQuantityReport({
       <PrintRevisionHeader project={project} lang={lang} />
       <p>{reportStr('review', lang)}</p>
       <QuantityReport
+        project={project}
         output={revision.calculationOutput}
         lang={lang}
         includeSchedule={false}
@@ -43,7 +44,12 @@ export function PrintQuantityReport({
           <strong>{m.label}</strong> · {memberNotes(project, revision, m.id, lang)}
         </p>
       ))}
-      <PrintBbsSchedule output={revision.calculationOutput} lang={lang} />
+      <PrintBbsSchedule
+        project={project}
+        revision={revision}
+        output={revision.calculationOutput}
+        lang={lang}
+      />
       <footer class={css.signatures}>
         {(['prepared', 'checked', 'approved'] as const).map((key) => (
           <div key={key}>

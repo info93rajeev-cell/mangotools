@@ -1,0 +1,31 @@
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+  white-space: normal;
+}
+.review label {
+  display: block;
+  max-width: 100%;
+  text-align: start;
+}
+.review input:not([type="checkbox"]) {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 11rem;
+  min-height: 2.5rem;
+  padding: 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  color: inherit;
+  background: transparent;
+}
+.review small {
+  flex-basis: 100%;
+}
+.blocked {
+  color: var(--color-danger, #b42318);
+}

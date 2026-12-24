@@ -1,6 +1,30 @@
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 const labels: Record<string, [string, string]> = {
+  schedule: ['schedule', 'तालिका'],
+  page: ['page', 'पन्ना'],
+  noRev: ['Revision not recorded', 'संशोधन दर्ज नहीं है'],
+  mainShort: ['Main (short)', 'मुख्य सरिया (छोटी तरफ़)'],
+  short: ['short', 'छोटी'],
+  long: ['long', 'लंबी'],
+  directionWarning: [
+    'The sheet says main bars run the short way (# mm). You chose the long way.',
+    'शीट में मुख्य सरिया छोटी तरफ़ (# mm) है। आपने लंबी तरफ़ चुनी है।',
+  ],
+  override: [
+    'I checked this different direction with the engineer.',
+    'मैंने इस अलग दिशा की पुष्टि इंजीनियर से की है।',
+  ],
+  add: ['Add this floor', 'यह मंज़िल जोड़ें'],
+  separate: ['Save as a separate part', 'अलग हिस्सा सहेजें'],
+  replaceCount: ['Replace (total becomes #)', 'बदलें (कुल # होगा)'],
+  same: ['Replace (total stays #)', 'बदलें (कुल # ही रहेगा)'],
+  revision: ['Sheet revision', 'शीट का संशोधन'],
+  before: ['Before', 'पहले'],
+  after: ['After', 'बाद में'],
+  concrete: ['Concrete', 'कंक्रीट'],
+  steel: ['Steel', 'स्टील'],
+  duplicate: ['This page has already been counted.', 'यह पन्ना पहले ही गिना गया है।'],
   start: ['Read member schedule', 'तालिका से माप पढ़ें'],
   read: ['Read this page', 'यह पन्ना पढ़ें'],
   help: [
@@ -16,7 +40,7 @@ const labels: Record<string, [string, string]> = {
     'इस पन्ने पर फुटिंग, कॉलम, बीम या छत की तालिका नहीं मिली।',
   ],
   saved: ['Saved in a new revision.', 'नए रिवीज़न में सहेजा गया।'],
-  select: ['Select all complete new marks', 'सभी नए और पूरे हिस्से चुनें'],
+  select: ['Select all complete new marks and floors', 'सभी नए और पूरे हिस्से और मंज़िलें चुनें'],
   mark: ['Mark', 'मार्क'],
   printed: ['Printed values', 'छपे मान'],
   missing: ['Missing or conflicting', 'कमी या अंतर'],

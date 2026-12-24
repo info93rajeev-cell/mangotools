@@ -1,11 +1,13 @@
+import type { ConstructionProject, ProjectRevision } from '@mangotools/runtime';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
-import { displayedShape, rowNotes } from './barReview.ts';
+import { displayedShape, fieldValue, rowNotes } from './barReview.ts';
 import { BBS_COLUMNS, type BbsItem, type SavedOutput } from './bbsReport.ts';
+import { cutReview } from './cutReview.ts';
+import { cutText } from './cutStrings.ts';
 import css from './printReport.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
-import { formatBbsValue } from './quantityFormat.ts';
-import { cuttingMethodName, shapeDimensionLabel } from './reportLabels.ts';
-import { memberStr, reportStr } from './site/engineerStudioStrings.ts';
+import { shapeDimensionLabel } from './reportLabels.ts';
+import { reportStr } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 const MAIN_KEYS = [
@@ -26,8 +28,12 @@ type PrintKey = Parameters<typeof reportStr>[0];
 
 export function PrintBbsSchedule({
   output,
+  project,
+  revision,
   lang = 'en',
 }: {
+  project: ConstructionProject;
+  revision: ProjectRevision;
   output: SavedOutput;
   lang?: SiteLanguage;
 }) {
@@ -44,28 +50,58 @@ export function PrintBbsSchedule({
         </tr>
       </thead>
       {output.bbsItems.map((item) => (
-        <PrintBar key={`${item.memberId}-${item.barMark}`} item={item} lang={lang} />
+        <PrintBar
+          review={cutReview(item, project, revision, lang)}
+          key={`${item.memberId}-${item.barMark}`}
+          item={item}
+          lang={lang}
+        />
       ))}
     </table>
   );
 }
-function cellText(key: string, value: string, lang: SiteLanguage): string {
-  if (key === 'memberType') return memberStr(value as BbsItem['memberType'], lang);
-  return formatBbsValue(key, value);
-}
-
-function PrintBar({ item, lang }: { item: BbsItem; lang: SiteLanguage }) {
+function PrintBar({
+  item,
+  lang,
+  review,
+}: {
+  review: ReturnType<typeof cutReview>;
+  item: BbsItem;
+  lang: SiteLanguage;
+}) {
   return (
     <tbody data-bbs-group="">
       <tr>
         {MAIN_COLUMNS.map(([key]) => (
           <td key={key} data-value={item[key]} title={item[key]}>
-            {cellText(key, item[key], lang)}
+            {key === 'singleBarCuttingLengthMm' ? (
+              <strong
+                style={
+                  review.state === 'no'
+                    ? {
+                        display: 'block',
+                        border: '2px solid black',
+                        color: 'black',
+                        whiteSpace: 'normal',
+                        fontWeight: 700,
+                      }
+                    : undefined
+                }
+              >
+                {fieldValue(item, key, lang)}{' '}
+                {review.state === 'no' ? cutText('stop', lang) : review.label}
+              </strong>
+            ) : (
+              fieldValue(item, key, lang)
+            )}
           </td>
         ))}
       </tr>
       <tr>
         <td colSpan={MAIN_COLUMNS.length}>
+          <strong>
+            {review.label} {review.detail}
+          </strong>
           <PrintBarDetails item={item} lang={lang} />
         </td>
       </tr>
@@ -80,9 +116,7 @@ function PrintBarDetails({ item, lang }: { item: BbsItem; lang: SiteLanguage }) 
         <div key={key}>
           <dt>{reportStr(labelKey as PrintKey, lang)}:</dt>
           <dd data-value={item[key]} title={item[key]}>
-            {key === 'cuttingMethodLabel'
-              ? cuttingMethodName(item[key])
-              : cellText(key, item[key], lang)}
+            {fieldValue(item, key, lang)}
           </dd>
         </div>
       ))}

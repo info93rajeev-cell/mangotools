@@ -1,6 +1,8 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import type { MemberDraft, MemberInput } from './memberDraft.ts';
 import { memberFields } from './memberFields.ts';
+import { currentRevision as activeRevision } from './projectModel.ts';
+import { memberSheets } from './sheetSources.ts';
 
 function posNum(raw: string | undefined, fallback: number): number {
   const n = Number(raw);
@@ -131,20 +133,26 @@ export interface LinkedSheetChip {
 export function drawingLinksForMember(
   project: ConstructionProject | null,
   memberId: string | undefined,
+  revision = activeRevision(project),
 ): LinkedSheetChip[] {
   if (!project || !memberId) return [];
   const link = project.memberLinks?.find((l) => l.memberId === memberId);
-  if (!link || link.marks.length === 0) return [];
+
   const counts = new Map<string, number>();
-  for (const m of link.marks) {
+  for (const m of link?.marks ?? []) {
     counts.set(m.drawingId, (counts.get(m.drawingId) ?? 0) + 1);
   }
+  const sheets = revision ? memberSheets(project, revision, memberId) : [];
+  for (const s of sheets) if (!counts.has(s.drawingId)) counts.set(s.drawingId, 1);
   const chips: LinkedSheetChip[] = [];
   for (const [drawingId, markCount] of counts) {
     const drawing = project.drawings.find((d) => d.id === drawingId);
     chips.push({
       drawingId,
-      sheetNumber: drawing?.sheetNumber ?? drawingId.toUpperCase(),
+      sheetNumber:
+        sheets.find((s) => s.drawingId === drawingId)?.sheetNumber ||
+        drawing?.sheetNumber ||
+        drawingId.toUpperCase(),
       title: drawing?.title ?? drawing?.fileName ?? drawingId,
       markCount,
     });
