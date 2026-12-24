@@ -1,22 +1,23 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
-import {
-  type BezierPath,
-  createKingfisherReferencePath,
-  deletePointById,
-  insertPointAt,
-  moveHandleCoords,
-  movePointCoords,
-  simplifyPath,
-  smoothAllPoints,
-} from './bezierPathModel.ts';
-import { autoDetectForegroundPath } from './classicalAutoSelect.ts';
+import type { BezierPath } from './bezierPathModel.ts';
+import { type BrushStroke, hasNoEdits } from './selectionMask.ts';
 import {
   type RenderCutoutResult,
   renderSelectionCutout,
   type SelectionEdgeSettings,
 } from './selectionMaskRenderer.ts';
+import { type AutoSelectStatus, useAutoSelect } from './usePenAutoSelect.ts';
+import { usePenPathMutations } from './usePenPathMutations.ts';
+import { usePenSelectionHistory } from './usePenSelectionHistory.ts';
 
-export type ActiveTool = 'pen' | 'add' | 'delete' | 'brushAdd' | 'brushRemove';
+export type ActiveTool =
+  | 'pen'
+  | 'add'
+  | 'delete'
+  | 'brushAdd'
+  | 'brushRemove'
+  | 'brushGlass'
+  | 'pan';
 export type BgMode = 'transparent' | 'white' | 'black' | 'custom';
 
 function usePenImageState(notify: (msg: string) => void) {
@@ -70,75 +71,9 @@ function usePenImageState(notify: (msg: string) => void) {
   };
 }
 
-function usePenPathHistory(
-  imageDims: { width: number; height: number },
-  notify: (msg: string) => void,
-) {
-  const [path, setPath] = useState<BezierPath>({ points: [], isClosed: false });
-  const [history, setHistory] = useState<BezierPath[]>([]);
-  const [historyIndex, setHistoryIndex] = useState<number>(-1);
-  const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(null);
-
-  const pushHistory = useCallback(
-    (newPath: BezierPath) => {
-      setHistory((prev) => {
-        const upToCurrent = prev.slice(0, historyIndex + 1);
-        return [...upToCurrent.slice(-20), newPath];
-      });
-      setHistoryIndex((prev) => prev + 1);
-      setPath(newPath);
-    },
-    [historyIndex],
-  );
-
-  const undo = useCallback(() => {
-    if (historyIndex > 0) {
-      setHistoryIndex((i) => i - 1);
-      setPath(history[historyIndex - 1]);
-    }
-  }, [history, historyIndex]);
-
-  const redo = useCallback(() => {
-    if (historyIndex < history.length - 1) {
-      setHistoryIndex((i) => i + 1);
-      setPath(history[historyIndex + 1]);
-    }
-  }, [history, historyIndex]);
-
-  const smoothCurrentPath = useCallback(() => {
-    pushHistory(smoothAllPoints(path));
-    notify('Selection path smoothed');
-  }, [path, notify, pushHistory]);
-
-  const simplifyCurrentPath = useCallback(() => {
-    pushHistory(simplifyPath(path, 14));
-    notify('Selection path simplified');
-  }, [path, notify, pushHistory]);
-
-  const resetCurrentPath = useCallback(() => {
-    pushHistory(createKingfisherReferencePath(imageDims.width, imageDims.height));
-    notify('Selection path reset to default');
-  }, [imageDims, notify, pushHistory]);
-
-  return {
-    path,
-    setPath,
-    selectedPointIndex,
-    setSelectedPointIndex,
-    pushHistory,
-    undo,
-    redo,
-    canUndo: historyIndex > 0,
-    canRedo: historyIndex < history.length - 1,
-    smoothCurrentPath,
-    simplifyCurrentPath,
-    resetCurrentPath,
-  };
-}
-
 function usePenEdgeAndBgState() {
   const [edgeSettings, setEdgeSettings] = useState<SelectionEdgeSettings>({
-    featherRadius: 5,
+    featherRadius: 2,
     expandContract: 0,
     smoothPath: 0,
     edgeBlur: 0,
@@ -171,6 +106,8 @@ function usePenEdgeAndBgState() {
 function useCutoutRenderer(
   image: HTMLImageElement | null,
   path: BezierPath,
+  strokes: BrushStroke[],
+  aiMask: ImageBitmap | null,
   edgeSettings: SelectionEdgeSettings,
   bgMode: BgMode,
   customColor: string,
@@ -182,12 +119,18 @@ function useCutoutRenderer(
 
   useEffect(() => {
     if (!image) return;
+    // Nothing selected yet: show the photo itself, not an empty transparent cutout.
+    if (hasNoEdits({ path, strokes, aiMask })) {
+      setCutoutResult(null);
+      setIsProcessing(false);
+      return;
+    }
     let cancelled = false;
     setIsProcessing(true);
     const timer = setTimeout(() => {
       renderSelectionCutout({
         image,
-        path,
+        sources: { path, strokes, aiMask },
         settings: edgeSettings,
         backgroundType: bgMode,
         customBgColor: customColor,
@@ -206,7 +149,7 @@ function useCutoutRenderer(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [image, path, edgeSettings, bgMode, customColor]);
+  }, [image, path, strokes, aiMask, edgeSettings, bgMode, customColor]);
 
   const downloadCutout = useCallback(
     (format: 'png' | 'webp' | 'svg') => {
@@ -234,63 +177,23 @@ function useCutoutRenderer(
   return { cutoutResult, isProcessing, downloadCutout };
 }
 
-function usePathPointMutations(
-  pathState: ReturnType<typeof usePenPathHistory>,
-  notify: (msg: string) => void,
-) {
-  const onMovePoint = useCallback(
-    (idx: number, nx: number, ny: number) => {
-      pathState.setPath((prev) => movePointCoords(prev, idx, nx, ny));
-    },
-    [pathState.setPath],
-  );
-
-  const onMoveHandle = useCallback(
-    (idx: number, handle: 'cp1' | 'cp2', nx: number, ny: number) => {
-      pathState.setPath((prev) => moveHandleCoords(prev, idx, handle, nx, ny));
-    },
-    [pathState.setPath],
-  );
-
-  const onInsertPoint = useCallback(
-    (segIdx: number, t: number) => {
-      pathState.setPath((prev) => {
-        const updated = insertPointAt(prev, segIdx, t);
-        pathState.pushHistory(updated);
-        return updated;
-      });
-    },
-    [pathState.setPath, pathState.pushHistory],
-  );
-
-  const onDeletePoint = useCallback(
-    (idx: number) => {
-      pathState.setPath((prev) => {
-        const target = prev.points[idx];
-        if (!target) return prev;
-        const updated = deletePointById(prev, target.id);
-        pathState.pushHistory(updated);
-        return updated;
-      });
-      pathState.setSelectedPointIndex(null);
-    },
-    [pathState.setPath, pathState.pushHistory, pathState.setSelectedPointIndex],
-  );
-
-  const clearAll = useCallback(() => {
-    pathState.pushHistory({ points: [], isClosed: false });
-    notify('Selection cleared');
-  }, [pathState.pushHistory, notify]);
-
-  return { onMovePoint, onMoveHandle, onInsertPoint, onDeletePoint, clearAll };
-}
-
 export interface UseAdvancedPenSelectionReturn {
   image: HTMLImageElement | null;
   imageSrc: string | null;
   fileName: string;
   imageDims: { width: number; height: number };
   path: BezierPath;
+  strokes: BrushStroke[];
+  aiMask: ImageBitmap | null;
+  autoSelectStatus: AutoSelectStatus;
+  brushRadius: number;
+  setBrushRadius: (r: number) => void;
+  addStroke: (stroke: BrushStroke) => void;
+  onAppendPoint: (x: number, y: number) => number | null;
+  onClosePath: () => void;
+  onToggleCurve: (idx: number) => void;
+  onPullHandles: (idx: number, x: number, y: number) => void;
+  beginEdit: () => void;
   selectedPointIndex: number | null;
   activeTool: ActiveTool;
   edgeSettings: SelectionEdgeSettings;
@@ -317,7 +220,7 @@ export interface UseAdvancedPenSelectionReturn {
   ) => void;
   loadFile: (file: File) => Promise<void>;
   loadSample: () => Promise<void>;
-  runAutoSelect: () => void;
+  runAutoSelect: () => Promise<void>;
   smoothCurrentPath: () => void;
   simplifyCurrentPath: () => void;
   resetCurrentPath: () => void;
@@ -335,13 +238,16 @@ export function useAdvancedPenSelection(
   notify: (msg: string) => void,
 ): UseAdvancedPenSelectionReturn {
   const imgState = usePenImageState(notify);
-  const pathState = usePenPathHistory(imgState.imageDims, notify);
+  const pathState = usePenSelectionHistory(notify);
   const edgeState = usePenEdgeAndBgState();
   const [activeTool, setActiveTool] = useState<ActiveTool>('pen');
+  const [brushRadius, setBrushRadius] = useState<number>(24);
 
   const { cutoutResult, isProcessing, downloadCutout } = useCutoutRenderer(
     imgState.image,
     pathState.path,
+    pathState.strokes,
+    pathState.aiMask,
     edgeState.edgeSettings,
     edgeState.bgMode,
     edgeState.customColor,
@@ -349,7 +255,17 @@ export function useAdvancedPenSelection(
     notify,
   );
 
-  const mutations = usePathPointMutations(pathState, notify);
+  const mutations = usePenPathMutations(pathState, notify);
+  const auto = useAutoSelect(imgState.image, pathState, notify);
+  const { resetSelection } = pathState;
+
+  const loadFile = useCallback(
+    async (file: File) => {
+      resetSelection();
+      await imgState.loadFile(file);
+    },
+    [imgState.loadFile, resetSelection],
+  );
 
   const loadSample = useCallback(async () => {
     const img = new Image();
@@ -357,33 +273,27 @@ export function useAdvancedPenSelection(
       imgState.setImage(img);
       imgState.setImageSrc('/samples/kingfisher-sample.jpg');
       imgState.setFileName('kingfisher-sample.jpg');
-      const w = img.naturalWidth || 1200;
-      const h = img.naturalHeight || 900;
-      imgState.setImageDims({ width: w, height: h });
-      pathState.pushHistory(createKingfisherReferencePath(w, h));
-      pathState.setSelectedPointIndex(3);
-      notify('Sample Kingfisher image loaded');
+      imgState.setImageDims({ width: img.naturalWidth || 1200, height: img.naturalHeight || 900 });
+      resetSelection();
+      notify('Sample loaded — click Auto Select to select the bird.');
     };
     img.src = '/samples/kingfisher-sample.jpg';
-  }, [imgState, pathState, notify]);
-
-  const runAutoSelect = useCallback(() => {
-    if (!imgState.image) return;
-    pathState.pushHistory(autoDetectForegroundPath(imgState.image));
-    notify('Auto selection path generated');
-  }, [imgState.image, pathState.pushHistory, notify]);
+  }, [imgState, resetSelection, notify]);
 
   return {
     ...imgState,
     ...pathState,
     ...edgeState,
     ...mutations,
+    ...auto,
+    loadFile,
     loadSample,
     activeTool,
     setActiveTool,
+    brushRadius,
+    setBrushRadius,
     cutoutResult,
     isProcessing,
-    runAutoSelect,
     downloadCutout,
   };
 }

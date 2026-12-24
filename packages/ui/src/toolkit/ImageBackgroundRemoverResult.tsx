@@ -15,16 +15,27 @@ export interface ImageBackgroundRemoverResultProps {
 function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverReturn }) {
   if (!bgRemover.result) return null;
   const res = bgRemover.result;
+  const unclear = res.warnings.find((w) => w.code === 'NO_CLEAR_FOREGROUND');
+  const nothingLeft = unclear?.details?.empty === true;
 
   return (
     <div class={styles.previewCockpitCard} data-bg-result="">
       <div data-primary-result="" class="visually-hidden">
         <output>{`${bgRemover.file?.name.replace(/\.[^.]+$/, '') ?? 'sample'}-no-bg.${res.outputFormat}`}</output>
       </div>
-      <div class={styles.statusBanner} role="status">
-        <span>✓</span>
-        <span>Background Removed</span>
-      </div>
+      {unclear ? (
+        <InlineAlert tone="warning" role="alert">
+          {nothingLeft
+            ? 'No clear subject was found, so there is nothing to download.'
+            : 'Almost the whole photo was kept, because no clear background was found.'}{' '}
+          Try another photo, or mark the subject yourself in Advanced Pen Selection.
+        </InlineAlert>
+      ) : (
+        <div class={styles.statusBanner} role="status">
+          <span>✓</span>
+          <span>Background Removed</span>
+        </div>
+      )}
 
       <div class={styles.previewThumbContainer}>
         <img
@@ -67,7 +78,7 @@ function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverRetu
         </tbody>
       </table>
 
-      <div class={styles.downloadButtonGroup}>
+      <div class={styles.downloadButtonGroup} hidden={nothingLeft}>
         <button
           type="button"
           class={styles.downloadCtaBtn}
@@ -79,7 +90,7 @@ function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverRetu
         >
           <span>⬇️</span>
           <span>
-            Download transparent image ({res.outputWidth} × {res.outputHeight})
+            Download {res.outputFormat.toUpperCase()} ({res.outputWidth} × {res.outputHeight})
           </span>
         </button>
         <button
@@ -91,7 +102,7 @@ function ResultCockpit({ bgRemover }: { bgRemover: UseImageBackgroundRemoverRetu
           disabled={bgRemover.phase === 'running'}
         >
           <span>⚡</span>
-          <span>Download Web Fast (500px, ~360 KB)</span>
+          <span>Download small copy (500 px)</span>
         </button>
       </div>
     </div>
@@ -223,6 +234,16 @@ function ErrorCallout({
     detailMsg.includes('fetch') ||
     detailMsg.includes('network') ||
     detailMsg.includes('Failed to fetch');
+
+  // A file that cannot be opened is not helped by another mode or a retry.
+  if (!bgRemover.file)
+    return (
+      <div class={styles.errorContainer} data-bg-error="">
+        <InlineAlert tone="danger" role="alert">
+          {msg}
+        </InlineAlert>
+      </div>
+    );
 
   return (
     <div class={styles.errorContainer} data-bg-error="">

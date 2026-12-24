@@ -288,7 +288,8 @@ function useBgActions(
   const setWithInvalidate =
     <T>(setter: (v: T) => void) =>
     (val: T) => {
-      invalidate();
+      // A finished cutout stays on screen until the new one, made from the same mask, is ready.
+      if (!(s.result && s.phase === 'result' && s.removalMode === 'universal')) invalidate();
       setter(val);
     };
 

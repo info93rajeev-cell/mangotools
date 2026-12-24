@@ -36,7 +36,7 @@ describe('edgeMatteRefinement', () => {
     expect(bg.b).toBeGreaterThan(200);
   });
 
-  it('refineAlphaMask applies glass transmission physics in glass mode', () => {
+  it('refineAlphaMask applies glass transmission physics in tinted glass mode', () => {
     const w = 4;
     const h = 4;
     const total = w * h;
@@ -56,7 +56,7 @@ describe('edgeMatteRefinement', () => {
     ref[7] = 255;
 
     const bg = { r: 240, g: 240, b: 240, isUniform: false, tolerance: 20 };
-    const refined = refineAlphaMask(rawAlpha, ref, w, h, bg, 'glass');
+    const refined = refineAlphaMask(rawAlpha, ref, w, h, bg, 'tinted');
 
     // Luminous tinted glass pixel should have soft transmission alpha
     expect(refined[0]).toBeGreaterThanOrEqual(0.35);
