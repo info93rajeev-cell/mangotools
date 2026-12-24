@@ -6,17 +6,18 @@ import { useSay } from './SavedNotice.tsx';
 import type { ExpenseFormProps } from './SiteExpenseForm.tsx';
 import { savedLine } from './savedLine.ts';
 import { useFieldError } from './useFieldError.ts';
+import { useFormDraft } from './useFormDraft.ts';
 
 export function useExpenseDraft(props: ExpenseFormProps) {
   const { site, todayIso, lang, initial, preset, onUpdateSite, onClose, id = 'cp-exp' } = props;
-  const blank = () => expenseDraft(initial, todayIso, preset);
-  const [draft, setDraft] = useState<ExpenseDraft>(blank);
+  const typed = useFormDraft(props.draftId, expenseDraft(initial, todayIso, preset));
+  const draft = typed.values;
   const [wageAsked, setWageAsked] = useState(false);
   const errors = useFieldError<ExpenseField>(id);
   const say = useSay();
 
   const patch = (next: Partial<ExpenseDraft>) => {
-    setDraft((prev) => ({ ...prev, ...next }));
+    typed.change(next);
     setWageAsked(false);
     errors.clear();
   };
@@ -31,10 +32,26 @@ export function useExpenseDraft(props: ExpenseFormProps) {
       return errors.fail('amount', ps.saveFailed[lang]);
     }
     say(savedLine(lang, draft.description.trim(), draft.amount));
-    setDraft(blank());
+    typed.clear();
     onClose?.();
   };
 
   const askWage = () => setWageAsked(true);
-  return { id, draft, patch, errors, submit, askWage, wageAsked };
+  return {
+    id,
+    typed: {
+      restored: typed.restored,
+      clear: () => {
+        typed.clear();
+        errors.clear();
+        setWageAsked(false);
+      },
+    },
+    draft,
+    patch,
+    errors,
+    submit,
+    askWage,
+    wageAsked,
+  };
 }

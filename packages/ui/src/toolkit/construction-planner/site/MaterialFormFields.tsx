@@ -239,7 +239,7 @@ export function OptionalFields({
   ];
   const supplierShown = draft.amount.trim() !== '' && onCredit(draft.paidMode);
   return (
-    <details class={`${page.more} ${page.wide}`}>
+    <details class={`${page.more} ${page.wide}`} open={form.typed.restored}>
       <summary>{pg.moreOptional[lang]}</summary>
       <div class={page.moreBody}>
         {draft.kind === 'received' && !supplierShown && <SupplierField form={form} lang={lang} />}

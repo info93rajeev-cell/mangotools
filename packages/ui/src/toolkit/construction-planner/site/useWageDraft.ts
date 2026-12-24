@@ -10,6 +10,7 @@ import { dueAfter, savedLine } from './savedLine.ts';
 import { localTodayIso } from './siteFormat.ts';
 import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import { useFieldError } from './useFieldError.ts';
+import { useFormDraft } from './useFormDraft.ts';
 import type { WageFormProps } from './WagePaymentForm.tsx';
 
 /** Above this an advance is asked about once more. */
@@ -54,7 +55,8 @@ type Box = 'worker' | 'amount' | 'date';
 
 export function useWageDraft(props: WageFormProps) {
   const { site, summaries, lang, initial, onUpdateSite, onClose, id = 'cp-pay' } = props;
-  const [draft, setDraft] = useState(() => blank(props));
+  const typed = useFormDraft(props.draftId, blank(props));
+  const draft = typed.values;
   const [question, setQuestion] = useState<'over' | 'large' | null>(null);
   const [largeAsked, setLargeAsked] = useState('');
   const errors = useFieldError<Box>(id);
@@ -69,7 +71,7 @@ export function useWageDraft(props: WageFormProps) {
     return sign * (paise(row.balance.replace(/^-/, '')) ?? 0n) + own;
   };
   const patch = (next: Partial<WageDraft>) => {
-    setDraft((prev) => ({ ...prev, ...next }));
+    typed.change(next);
     setQuestion(null);
     errors.clear();
   };
@@ -84,7 +86,7 @@ export function useWageDraft(props: WageFormProps) {
     }
     const name = site.workers.find((w) => w.id === draft.workerId)?.name ?? '';
     say(`${savedLine(lang, name, plainNumber(draft.amount))}. ${dueAfter(lang, left)}`);
-    setDraft((prev) => ({ ...prev, workerId: props.workerId ?? '', amount: '', note: '' }));
+    typed.clearTo({ ...draft, workerId: props.workerId ?? '', amount: '', note: '' });
     onClose?.();
   };
 
@@ -107,5 +109,24 @@ export function useWageDraft(props: WageFormProps) {
     setQuestion(null);
     document.querySelector<HTMLElement>(`#${id} #${id}-amount`)?.focus();
   };
-  return { id, draft, patch, errors, dueOf, question, save, submit, correct };
+  return {
+    id,
+    typed: {
+      restored: typed.restored,
+      clear: () => {
+        typed.clear();
+        errors.clear();
+        setQuestion(null);
+        setLargeAsked('');
+      },
+    },
+    draft,
+    patch,
+    errors,
+    dueOf,
+    question,
+    save,
+    submit,
+    correct,
+  };
 }

@@ -9,6 +9,8 @@ export interface FormDraft<T extends object> {
   change: (patch: Partial<T>) => void;
   /** Call it after saving, after cancelling, and from the "Clear" button. */
   clear: () => void;
+  /** Keep convenient defaults on screen after saving, without keeping a draft. */
+  clearTo: (next: T) => void;
   /** True when the form came back with something typed before. Show <DraftNote> then. */
   restored: boolean;
 }
@@ -25,6 +27,11 @@ export interface FormDraft<T extends object> {
 export function useFormDraft<T extends object>(key: string, blank: T): FormDraft<T> {
   const [values, setValues] = useState<T>(() => (kept.get(key) as T | undefined) ?? blank);
   const [restored, setRestored] = useState(() => kept.has(key));
+  const clearTo = (next: T) => {
+    kept.delete(key);
+    setValues(next);
+    setRestored(false);
+  };
   return {
     values,
     restored,
@@ -35,11 +42,8 @@ export function useFormDraft<T extends object>(key: string, blank: T): FormDraft
         else kept.set(key, next);
         return next;
       }),
-    clear: () => {
-      kept.delete(key);
-      setValues(blank);
-      setRestored(false);
-    },
+    clear: () => clearTo(blank),
+    clearTo,
   };
 }
 

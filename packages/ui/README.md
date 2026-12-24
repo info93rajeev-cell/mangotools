@@ -468,3 +468,9 @@ Materials supports typed decision dates and lead days before a planned stage. To
 ## Construction Planner, site pages
 
 Today, Work, Labour, Material and Money share `site/ownerPage.module.css` (one type scale) and `site/SitePage.tsx` (page title with one line of guidance, tabs, wide-screen check). Today lists the day's work in order (`TodaySteps.tsx`) and puts every warning in one list (`TodayAttention.tsx`). Work shows one phase at a time. Material and Money use tables; the entry form is beside them on a wide screen and opens from a button on a phone.
+
+## Construction Planner #538 · Unfinished entries and shop payments
+
+Expense, worker, material and wage forms remember typed fields while switching tabs. Drafts belong to one project and edit record. They stay in memory, exclude photos and disappear on reload, save, Clear or cancellation. Back closes the form first.
+
+Money → Shop previews how a payment covers outstanding bills by date and then by entry order. Each share is a normal dated payment on that bill. A single bill receipt shows its own balance and the supplier total. Today counts payments on their payment date, including later payments.
