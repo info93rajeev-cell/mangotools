@@ -23,6 +23,11 @@ export const BUILD_PART_STEPS = {
   vent: ['pipe', 'pressure-test'],
   rainwater: ['pipe', 'pressure-test'],
   tank: ['base', 'placed', 'connected'],
+  sump: ['base', 'placed', 'connected'],
+  pump: ['placed', 'connected'],
+  chamber: ['base', 'pressure-test'],
+  'sewer-line': ['pipe', 'pressure-test'],
+  'septic-tank': ['base', 'pressure-test', 'connected'],
 } as const;
 
 export type BuildPartKind = keyof typeof BUILD_PART_STEPS;
@@ -50,6 +55,11 @@ export const BUILD_PART_TRADE: Readonly<Record<BuildPartKind, BuildTrade>> = {
   vent: 'plumbing',
   rainwater: 'plumbing',
   tank: 'plumbing',
+  sump: 'plumbing',
+  pump: 'plumbing',
+  chamber: 'plumbing',
+  'sewer-line': 'plumbing',
+  'septic-tank': 'plumbing',
 };
 
 /** Whole millimetres from the plan's grid origin; z is height above plinth level. */
@@ -71,7 +81,22 @@ export interface BuildRoom {
   box?: BuildBox;
 }
 
+/** What a passed leak or electrical test read. A failed test is saved as a fault, never as a step. */
+export interface PartTestResult {
+  /** kg/cm², from the pipe maker's sheet or the engineer. */
+  pressure?: string;
+  minutes?: string;
+  /** Insulation resistance in MΩ. */
+  insulation?: string;
+  /** Earth resistance in Ω. */
+  earthOhm?: string;
+  earthJoined?: true;
+  rccbTripped?: true;
+}
+
 export interface BuildPartLogEntry {
+  /** Set on leak and electrical test steps recorded since tests ask for a result. */
+  test?: PartTestResult;
   /** Local JPEG pixels only. Omit from backups without attachments. */
   photos?: string[];
   id: string;

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { BUILD_PART_STEPS, type BuildModel, type BuildPartKind } from './build-part-types.ts';
 import { drawingMarkSchema } from './member-link-schemas.ts';
-import { calendarDateSchema } from './site-schemas.ts';
+import { calendarDateSchema, quantitySchema } from './site-schemas.ts';
 
 const id = z.string().min(1).max(120);
 const text = z.string().trim().min(1).max(500);
@@ -29,7 +29,17 @@ const roomSchema = z.strictObject({
 
 import { isWorkPhoto } from './work-photo.ts';
 
+const testSchema = z.strictObject({
+  pressure: quantitySchema.optional(),
+  minutes: quantitySchema.optional(),
+  insulation: quantitySchema.optional(),
+  earthOhm: quantitySchema.optional(),
+  earthJoined: z.literal(true).optional(),
+  rccbTripped: z.literal(true).optional(),
+});
+
 const logSchema = z.strictObject({
+  test: testSchema.optional(),
   photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
   id,
   step: z.int().min(0).max(10),

@@ -45,8 +45,8 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
     refs: 'IS 4082, IS 456 cl. 5.4',
     checks: {
       'water-power': {
-        hi: 'मिश्रण के पानी की जाँच रिपोर्ट है; अस्थायी बिजली पर RCD और अर्थिंग है',
-        en: 'Mixing water test report is available; temporary supply has RCD and earthing',
+        hi: 'मिश्रण के पानी की जाँच रिपोर्ट है; पानी और बिजली का connection चालू है',
+        en: 'Mixing water test report is available; water and power connections are live',
       },
       'cement-store': {
         hi: 'सीमेंट ज़मीन से ऊपर, दीवार से दूर और FIFO क्रम में रखा है',
@@ -55,6 +55,10 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
       'safety-kit': {
         hi: 'PPE, first aid और toolbox talk का register चालू है',
         en: 'PPE, first aid and toolbox-talk register are in use',
+      },
+      'temp-power': {
+        hi: 'अस्थायी DB में 30 mA RCCB, MCB और अर्थिंग है; test button से trip दर्ज है',
+        en: 'Temporary DB has a 30 mA RCCB, MCBs and earthing; the test-button trip is recorded',
       },
     },
   },
@@ -159,14 +163,14 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
         en: 'Plinth level is checked from the TBM against the sanctioned plan',
       },
       'pipe-sleeves': {
-        hi: 'Sleeves MEP ड्रॉइंग के अनुसार हैं; बिना अनुमति बीम में छेद नहीं',
-        en: 'Sleeves follow the MEP drawing; no beam opening without approval',
+        hi: 'पानी, drain और incoming cable के sleeves MEP ड्रॉइंग के अनुसार हैं; बिना अनुमति बीम में छेद नहीं',
+        en: 'Water, drain and incoming cable sleeves follow the MEP drawing; no beam opening without approval',
       },
     },
   },
   backfill: {
     title: { hi: 'बैकफ़िलिंग और compaction', en: 'Backfilling and compaction' },
-    refs: 'IS 2720 (Part 7, 28), IS 6313 (Part 2)',
+    refs: 'IS 2720 (Part 7, 28), IS 6313 (Part 2), IS 3043, IS 1742',
     checks: {
       layers: {
         hi: 'परत की मोटाई और OMC नियंत्रित हैं; field density test का नतीजा दर्ज है',
@@ -179,6 +183,14 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
       dpc: {
         hi: 'DPC की मोटाई, mix और निरंतरता ड्रॉइंग से मिलाई',
         en: 'DPC thickness, mix and continuity match the drawing',
+      },
+      'earth-pit': {
+        hi: 'Earth electrode की जगह, inspection chamber और MET तक earthing conductor का route IS 3043 के अनुसार है',
+        en: 'Electrode position, inspection chamber and earthing conductor route to the MET follow IS 3043',
+      },
+      'under-floor-drain': {
+        hi: 'Building drain का invert, gradient, bedding और water test (कम से कम 1.5 m head, 10 मिनट) दर्ज है',
+        en: 'Building drain inverts, gradient, bedding and water test (at least 1.5 m head, 10 minutes) are recorded',
       },
     },
   },
@@ -222,9 +234,13 @@ export const ENGINEER_STAGES_CORE: Readonly<Record<string, EngineerStageText>> =
         hi: 'Bottom cover blocks और top bars के chairs लगे हैं; effective depth जाँची',
         en: 'Bottom cover blocks and top-bar chairs are fixed; effective depth is checked',
       },
-      conduits: {
-        hi: 'Conduit और sleeves reinforcement के बीच हैं; crossing और slab depth जाँची',
-        en: 'Conduits and sleeves are placed between reinforcement; crossings and slab depth are checked',
+      'slab-electric': {
+        hi: 'Conduit bottom और top steel के बीच बँधा है; crossing, deep box, fan hook और fish wire जाँचे',
+        en: 'Conduits are tied between bottom and top steel; crossings, deep boxes, fan hooks and fish wires are checked',
+      },
+      'slab-plumbing': {
+        hi: 'Sunken depth, sleeve का size और जगह ड्रॉइंग से मिली; बिना अनुमति सरिया नहीं काटा',
+        en: 'Sunken depth and sleeve size and position match the drawing; no bar is cut without approval',
       },
       'stair-steel': {
         hi: 'Waist slab, landing और cantilever की main bars, development length और top steel जाँचे',

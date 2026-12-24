@@ -66,15 +66,22 @@ export function clipBoxToHeight(b: BuildBox, maxZ: number): BuildBox | null {
   return { x: b.x, y: b.y, z: b.z, dx: b.dx, dy: b.dy, dz: Math.min(b.dz, maxZ - b.z) };
 }
 
+const WATER_COLORS: Partial<Record<BuildPart['kind'], Color3>> = {
+  'cold-water': MODEL_COLORS.plCold,
+  'hot-water': MODEL_COLORS.plHot,
+  soil: MODEL_COLORS.plSoil,
+  vent: MODEL_COLORS.plVent,
+  rainwater: MODEL_COLORS.plRain,
+  tank: MODEL_COLORS.plTank,
+};
+
 function mepColor(part: BuildPart): Color3 {
   if (part.kind === 'light-circuit' || part.kind === 'distribution-board') {
     return MODEL_COLORS.elLight;
   }
   if (part.kind === 'power-circuit') return MODEL_COLORS.elPower;
   if (part.kind === 'ac-circuit') return MODEL_COLORS.elAc;
-  if (part.kind === 'cold-water' || part.kind === 'tank') return MODEL_COLORS.plCold;
-  if (part.kind === 'hot-water') return MODEL_COLORS.plHot;
-  return MODEL_COLORS.plWaste;
+  return WATER_COLORS[part.kind] ?? MODEL_COLORS.plWaste;
 }
 
 function isPartHidden(part: BuildPart, opts: SceneBuildOptions): boolean {

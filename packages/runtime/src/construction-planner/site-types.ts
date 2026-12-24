@@ -33,6 +33,23 @@ export interface CubeResults {
   day28?: string;
 }
 
+/** Who tested the pipes or wiring of this stage, and what the meter read. */
+export interface StageTestRecord {
+  tester?: string;
+  licence?: string;
+  /** kg/cm² */
+  pressure?: string;
+  minutes?: string;
+  /** Lowest insulation reading, MΩ. */
+  insulation?: string;
+  /** Earth resistance, Ω. No pass limit is applied: it differs by supply company. */
+  earthOhm?: string;
+  /** RCCB trip time, ms. */
+  rccbMs?: string;
+}
+/** Photos kept with one stage. The oldest are never dropped by the app itself. */
+export const MAX_STAGE_PHOTOS = 6;
+
 export interface SiteStage {
   /** Template stage id plus floor where repeated, e.g. "slab-concrete@1". */
   id: string;
@@ -54,6 +71,11 @@ export interface SiteStage {
   note?: string;
   overrides?: StageOverride[];
   cubeResults?: CubeResults;
+  testRecord?: StageTestRecord;
+  /** Grade on the drawing, such as M25. M20 is meant when it is missing. */
+  concreteGrade?: string;
+  /** Proof of the work, for houses without a 3D model. */
+  photos?: string[];
 }
 
 export interface SiteWorker {
@@ -104,6 +126,12 @@ export interface PartPayment extends PaymentProof {
   amount: string;
 }
 
+export interface BillCut {
+  id: string;
+  date: string;
+  amount: string;
+}
+
 /** A fault the owner sees on site. It needs no 3D part, only words and if possible a photo. */
 export interface SiteIssue {
   id: string;
@@ -111,13 +139,15 @@ export interface SiteIssue {
   description: string;
   stageId?: string;
   photos?: string[];
+  /** Who has to repair it, such as "plumber". */
+  trade?: string;
   closedOn?: string;
   closedBy?: string;
 }
 
 export interface SiteChoice {
   id: string;
-  kind: 'tiles' | 'taps' | 'paint' | 'doors';
+  kind: 'tiles' | 'taps' | 'paint' | 'doors' | 'switches' | 'fans' | 'ac';
   detail?: string;
   decideBy?: string;
   stageId?: string;
@@ -141,6 +171,8 @@ export interface MaterialMovement {
   amount?: string;
   paidAmount?: string;
   payments?: PartPayment[];
+  /** Taken off the bill for returned goods; each id is that of the return entry. */
+  cuts?: BillCut[];
   supplier?: string;
   stageId?: string;
   note?: string;
@@ -158,6 +190,8 @@ export interface SiteExpense extends PaymentProof {
   /** Set when the money pays for approved extra work. */
   extraWorkId?: string;
   earlyReason?: string;
+  /** Money given to the contractor that belongs to no agreed stage. */
+  contractorAdvance?: true;
   id: string;
   date: string;
   category: 'contractor' | 'professional' | 'approval' | 'equipment' | 'transport' | 'other';
@@ -193,6 +227,8 @@ export interface SiteManagement {
   expenses: SiteExpense[];
   contractStages?: ContractStage[];
   issues?: SiteIssue[];
+  /** Days on which nobody worked, so attendance is not asked for. */
+  noWorkDays?: string[];
 }
 
 export function createEmptySite(role: SiteRole): SiteManagement {

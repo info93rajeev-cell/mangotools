@@ -1,15 +1,16 @@
-import type { PartPayment, SiteManagement } from '@mangotools/runtime';
+import type { BillCut, PartPayment, SiteManagement } from '@mangotools/runtime';
 import { paise, paymentProof, rupees } from './contract.ts';
 
 type Bill = { id: string; date: string } & Partial<
-  Record<'amount' | 'paidAmount', string> & { payments: PartPayment[] }
+  Record<'amount' | 'paidAmount', string> & { payments: PartPayment[]; cuts: BillCut[] }
 >;
 export type BillList = 'materials' | 'expenses';
 
 export function billState(bill: Bill) {
   const first = paise(bill.paidAmount ?? '') ?? 0n;
   const paid = (bill.payments ?? []).reduce((sum, p) => sum + (paise(p.amount) ?? 0n), first);
-  return { paid, remaining: (paise(bill.amount ?? '') ?? 0n) - paid };
+  const cut = (bill.cuts ?? []).reduce((sum, c) => sum + (paise(c.amount) ?? 0n), 0n);
+  return { paid, cut, remaining: (paise(bill.amount ?? '') ?? 0n) - paid - cut };
 }
 
 function change<T extends Bill>(rows: T[], id: string, edit: (row: T) => T): T[] {

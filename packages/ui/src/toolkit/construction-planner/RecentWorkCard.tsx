@@ -56,23 +56,24 @@ function RecentTableRow({
   const statusLabel = engineerText(isCalc ? es.statusCalculated : es.statusDraft, lang);
   return (
     <tr>
-      <td class={styles.itemNameCell}>
-        <span class={styles.rowGraphicWrap}>
-          <MemberTypeIcon type={row.memberType} />
+      <td>
+        <span class={styles.itemName}>
+          <span class={styles.rowGraphicWrap}>
+            <MemberTypeIcon type={row.memberType} />
+          </span>
+          <span class={styles.rowItemName}>{row.name}</span>
         </span>
-        <span class={styles.rowItemName}>{row.name}</span>
       </td>
       <td>
         <span class={`${styles.typeBadge} ${styles[`typeBadge_${row.memberType}`]}`}>
           {memberTypeLabel(row.memberType, lang)}
         </span>
       </td>
-      <td class={styles.rowPortion}>{row.portion}</td>
-      <td class={styles.rowDate}>{formatPlannerDate(row.lastUpdated)}</td>
+      <td class={styles.rowDate}>{formatPlannerDate(row.lastUpdated, false, lang)}</td>
       <td>
         <span class={isCalc ? styles.statusBadgeGreen : styles.statusBadgeBlue}>{statusLabel}</span>
       </td>
-      <td class={styles.rowActionCell}>
+      <td>
         <button type="button" class={styles.openItemBtn} onClick={() => onOpen(row)}>
           {engineerText(es.actionOpen, lang)}
         </button>
@@ -109,7 +110,6 @@ export function RecentWorkCard({ items, lang = 'en', onOpenItem }: RecentWorkCar
             <tr>
               <th scope="col">{engineerText(es.colItemMember, lang)}</th>
               <th scope="col">{engineerText(es.colType, lang)}</th>
-              <th scope="col">{engineerText(es.colPortion, lang)}</th>
               <th scope="col">{engineerText(es.colLastUpdated, lang)}</th>
               <th scope="col">{engineerText(es.colStatus, lang)}</th>
               <th scope="col">{engineerText(es.colAction, lang)}</th>
@@ -118,7 +118,7 @@ export function RecentWorkCard({ items, lang = 'en', onOpenItem }: RecentWorkCar
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={6} class={styles.emptyTableNotice}>
+                <td colSpan={5} class={styles.emptyTableNotice}>
                   {engineerText(es.emptyRecent, lang)}
                 </td>
               </tr>

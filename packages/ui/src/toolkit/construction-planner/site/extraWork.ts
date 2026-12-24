@@ -1,4 +1,5 @@
 import type { ExtraWork, PaymentProof, SiteManagement } from '@mangotools/runtime';
+import { billState } from './billPayments.ts';
 import { paise, pay, paymentProof, paymentState, rupees } from './contract.ts';
 import { plainNumber } from './moneyInput.ts';
 
@@ -55,10 +56,35 @@ export function reductions(site: SiteManagement): bigint {
     .filter((item) => item.status === 'approved' && BigInt(item.pricePaise) < 0n)
     .reduce((sum, item) => sum - BigInt(item.pricePaise), 0n);
 }
+/** Money given to the contractor against the whole contract, not one stage. */
+export function advances(site: SiteManagement): bigint {
+  return site.expenses
+    .filter((e) => e.contractorAdvance)
+    .reduce((sum, e) => sum + (paise(e.amount) ?? 0n), 0n);
+}
+/** Contractor money written as an ordinary expense. The agreement does not know about it. */
+export function otherContractorPayments(site: SiteManagement) {
+  return site.expenses.filter(
+    (e) =>
+      e.category === 'contractor' && !e.contractStageId && !e.extraWorkId && !e.contractorAdvance,
+  );
+}
+export const hasAgreement = (site: SiteManagement) =>
+  Boolean(site.contractStages?.length || site.extraWork?.some((e) => e.status === 'approved'));
+/** Only a bill that is fully paid can become an advance, so no rupee is counted twice. */
+export function countAsAdvance(site: SiteManagement, id: string): SiteManagement {
+  const entry = otherContractorPayments(site).find((e) => e.id === id);
+  if (!entry || billState(entry).remaining !== 0n) return site;
+  const expenses = site.expenses.map((e) =>
+    e.id === id ? { ...e, contractorAdvance: true as const } : e,
+  );
+  return { ...site, expenses };
+}
 /**
  * Money promised to the contractor and not yet given. "due" is for finished and checked stages;
  * "later" is for the other agreed stages and approved extra work. A price cut comes off what is
- * due later first, then off what is due now. "overpaid" is what was given beyond the new total.
+ * due later first, then off what is due now. An advance without a stage comes off what is due now.
+ * "overpaid" is what was given beyond the new total.
  */
 export function promises(site: SiteManagement) {
   let due = 0n;
@@ -70,10 +96,13 @@ export function promises(site: SiteManagement) {
     else later += state.remaining;
   }
   for (const item of site.extraWork ?? []) later += extraState(site, item).remaining;
-  const left = due + later - reductions(site);
+  const left = due + later - reductions(site) - advances(site);
   const total = left > 0n ? left : 0n;
-  const dueNow = due < total ? due : total;
-  return { due: dueNow, later: total - dueNow, total, overpaid: left < 0n ? -left : 0n };
+  // A price cut lowers later stages first. Money already in his hand lowers what he is owed today.
+  const owedNow = due - advances(site);
+  const dueNow = owedNow <= 0n ? 0n : owedNow < total ? owedNow : total;
+  const overpaid = left < 0n && hasAgreement(site) ? -left : 0n;
+  return { due: dueNow, later: total - dueNow, total, overpaid };
 }
 /** The most that can still be paid on one stage or extra without passing the contract total. */
 export function payable(site: SiteManagement, remaining: bigint): bigint {

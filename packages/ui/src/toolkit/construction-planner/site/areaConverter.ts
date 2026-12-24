@@ -51,3 +51,10 @@ export function areaEquivalents(
     sqm: roundTwo(sqFt / SQ_FT_PER_SQM),
   };
 }
+
+/** The same area in another unit, for the box. Text that is not a number stays as it is. */
+export function convertArea(raw: string, from: AreaUnit, to: AreaUnit): string {
+  if (from === to) return raw;
+  const equal = areaEquivalents(raw, from);
+  return equal ? equal[to] : raw;
+}

@@ -1,6 +1,6 @@
-import type { DrawingMark, MemberSiteLink, SiteStage } from '@mangotools/runtime';
+import type { DrawingMark, MemberSiteLink } from '@mangotools/runtime';
 import { SAMPLE_SHEETS } from './sampleData.ts';
-import { createSiteStages } from './site/stageBuilder.ts';
+import { addCalendarDays, localTodayIso } from './site/siteFormat.ts';
 import type { SheetMetadata } from './types.ts';
 
 const PAGE_W = 842;
@@ -182,61 +182,31 @@ export function createSampleDrawingBytes(): Map<string, ArrayBuffer> {
   return map;
 }
 
-export function createSampleStages(): SiteStage[] {
-  const doneIds = new Set([
-    'design',
-    'approvals',
-    'site-setup',
-    'layout',
-    'excavation',
-    'pcc',
-    'footing',
-  ]);
-  const partial: Record<string, number> = {
-    'columns@0': 65,
-  };
-  return createSiteStages(4).map((stage) => {
-    if (doneIds.has(stage.id)) {
-      return {
-        ...stage,
-        status: 'done',
-        progressPercent: 100,
-        actualStart: '2026-11-15',
-        actualFinish: '2026-11-20',
-      };
-    }
-    const pct = partial[stage.id];
-    if (pct !== undefined) {
-      return { ...stage, status: 'in-progress', progressPercent: pct, actualStart: '2026-11-18' };
-    }
-    return stage;
-  });
-}
-
-export function createSampleMemberLinks(): MemberSiteLink[] {
+/** Counted work of the sample. Only finished and running stages have any. */
+export function createSampleMemberLinks(today = localTodayIso()): MemberSiteLink[] {
   return [
     {
       memberId: 'f1-footing-set',
       marks: SAMPLE_PLAN_MARKS['f1-footing-set'] ?? [],
       stageId: 'footing',
-      done: [{ id: 'sample-done-f1-1', date: '2026-11-18', count: 12 }],
+      done: [{ id: 'sample-done-f1-1', date: addCalendarDays(today, -31), count: 12 }],
     },
     {
       memberId: 'c3-column-cage',
       marks: SAMPLE_PLAN_MARKS['c3-column-cage'] ?? [],
-      stageId: 'columns@0',
-      done: [{ id: 'sample-done-c3-1', date: '2026-11-22', count: 14 }],
+      stageId: 'columns@1',
+      done: [{ id: 'sample-done-c3-1', date: addCalendarDays(today, -2), count: 14 }],
     },
     {
       memberId: 'b7-beam-design',
       marks: SAMPLE_PLAN_MARKS['b7-beam-design'] ?? [],
-      stageId: 'slab-steel@0',
-      done: [{ id: 'sample-done-b7-1', date: '2026-11-25', count: 12 }],
+      stageId: 'slab-steel@1',
+      done: [],
     },
     {
       memberId: 's2-slab-zone',
       marks: SAMPLE_PLAN_MARKS['s2-slab-zone'] ?? [],
-      stageId: 'slab-steel@0',
+      stageId: 'slab-steel@1',
       done: [],
     },
   ];

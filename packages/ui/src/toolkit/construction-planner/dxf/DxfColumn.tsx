@@ -36,8 +36,13 @@ export function DxfColumn({
         error={source.error}
         onAttach={() => onReattach(drawing.id)}
       />
-      {project?.buildModel?.rooms.length && onUpdateProject ? (
-        <RoomWork model={project.buildModel} update={onUpdateProject} lang={lang} />
+      {project && onUpdateProject ? (
+        <RoomWork
+          model={project.buildModel}
+          update={onUpdateProject}
+          storeys={project.site?.plan?.storeys}
+          lang={lang}
+        />
       ) : null}
     </div>
   );

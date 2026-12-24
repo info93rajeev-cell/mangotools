@@ -11,7 +11,7 @@ export function localizeBackupError(message: string, lang: SiteLanguage): string
     return 'अमान्य प्रोजेक्ट फ़ाइल: फ़ॉर्मैट पहचाना नहीं गया या ज़रूरी जानकारी गायब है।';
   }
   if (message.includes('Unsupported project schema version')) {
-    return 'इस बैकअप का वर्ज़न नया है — कृपया ऐप अपडेट करके खोलें।';
+    return 'इस बैकअप का वर्ज़न नया है। कृपया ऐप अपडेट करके खोलें।';
   }
   if (message.includes('drawing file is unavailable')) {
     return 'कोई ड्रॉइंग फ़ाइल उपलब्ध नहीं है। बिना ड्रॉइंग के बैकअप लें या फ़ाइल दोबारा जोड़ें।';
@@ -23,21 +23,21 @@ export function localizeBackupError(message: string, lang: SiteLanguage): string
 }
 
 export const backupModalStrings = {
-  title: { hi: 'बैकअप और रिस्टोर', en: 'Backup / Restore' },
+  title: { hi: 'बैकअप लें या वापस लाएँ', en: 'Backup / Restore' },
   close: { hi: 'बंद करें', en: 'Close' },
   exportSection: { hi: 'बैकअप डाउनलोड करें', en: 'Export Project' },
   exportHelp: {
-    hi: 'अपने प्रोजेक्ट का पूरा डेटा एक .json फ़ाइल में सुरक्षित डाउनलोड करें।',
+    hi: 'अपने प्रोजेक्ट का पूरा हिसाब एक फ़ाइल में रखें।',
     en: 'Download your full project data as a portable .json backup file.',
   },
   includeDrawings: {
     hi: 'अपलोड की गई ड्रॉइंग फ़ाइलें और काम की फ़ोटो भी शामिल करें (कुल 25 MB)',
     en: 'Include uploaded drawing sheets and work photos (25 MB total)',
   },
-  exportBtn: { hi: 'प्रोजेक्ट बैकअप डाउनलोड करें (.json)', en: 'Export Project (.json)' },
-  importSection: { hi: 'पुराना बैकअप खोलें', en: 'Open project backup' },
+  exportBtn: { hi: 'बैकअप फ़ाइल डाउनलोड करें', en: 'Export Project (.json)' },
+  importSection: { hi: 'पुराना बैकअप वापस लाएँ', en: 'Open project backup' },
   importHelp: {
-    hi: 'पहले से सहेजी गई .json बैकअप फ़ाइल चुनकर प्रोजेक्ट वापस लाएँ।',
+    hi: 'पहले सहेजी हुई बैकअप फ़ाइल चुनें, प्रोजेक्ट वापस आ जाएगा।',
     en: 'Select a saved .json backup file to restore your project.',
   },
   importInputLabel: {

@@ -9,6 +9,7 @@ import styles from './memberEditor.module.css';
 import { drawingLinksForMember } from './memberPreviewHelper.ts';
 import type { MemberNotice } from './memberValidation.ts';
 import { currentRevision } from './projectModel.ts';
+import { SavedParts } from './SavedParts.tsx';
 import { ev3Ui, memberStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { MemberType } from './types.ts';
@@ -92,6 +93,22 @@ function MemberWarningsBox({ warnings, lang }: { warnings: MemberNotice[]; lang:
   );
 }
 
+/** Says plainly whether the form holds a saved part or a new one. */
+function EditorTitle({ draft, lang }: { draft: MemberDraft; lang: SiteLanguage }) {
+  if (draft.id)
+    return (
+      <h2 class={styles.title}>
+        {studioText(ev3Ui.editPartHeading, lang)}: {draft.label}
+      </h2>
+    );
+  return (
+    <div>
+      <h2 class={styles.title}>{studioText(ev3Ui.newPartHeading, lang)}</h2>
+      <p class={evCss.mutedNote}>{studioText(ev3Ui.newPartHint, lang)}</p>
+    </div>
+  );
+}
+
 export function MemberEditor({
   planner: p,
   initialType = 'footing',
@@ -115,19 +132,7 @@ export function MemberEditor({
       ) : (
         <div class={evCss.twoColGrid}>
           <div class={evCss.cardPanel}>
-            <div class={evCss.cardHeaderRow}>
-              <div class={evCss.cardHeaderLead}>
-                <span class={evCss.blueIconBox}>
-                  <Icon name="sliders-horizontal" />
-                </span>
-                <h2>{studioText(ev3Ui.selectedMemberHeading, lang)}</h2>
-              </div>
-              {draft.id && (
-                <h3 style={{ margin: 0, fontSize: '0.9375rem' }}>
-                  {memberStr('editing', lang)} {draft.label}
-                </h3>
-              )}
-            </div>
+            <EditorTitle draft={draft} lang={lang} />
 
             <MemberQuickSwitchStrip
               planner={p}
@@ -187,20 +192,22 @@ export function MemberEditor({
             <p class={evCss.mutedNote}>{memberStr('unsupported', lang)}</p>
           </div>
 
-          <MemberRightColumn
-            project={p.project}
-            revision={revision}
-            draft={draft}
-            busy={busy}
-            lang={lang}
-            onSelectMember={(next) => {
-              updateDraft(next);
-              focusEditor();
-            }}
-            onRemoveMember={(id) => void run(id)}
-            onOpenDrawing={p.openDrawingAt}
-          />
+          <MemberRightColumn revision={revision} draft={draft} lang={lang} />
         </div>
+      )}
+      {p.project && (
+        <SavedParts
+          project={p.project}
+          revision={revision}
+          busy={busy}
+          lang={lang}
+          onSelectMember={(next) => {
+            updateDraft(next);
+            focusEditor();
+          }}
+          onRemoveMember={(id) => void run(id)}
+          onOpenDrawing={p.openDrawingAt}
+        />
       )}
     </section>
   );

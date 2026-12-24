@@ -32,7 +32,7 @@ function FootingSvg({ member }: { member: Extract<MemberInput, { memberType: 'fo
       {xs.map((cx) => (
         <circle key={cx} cx={cx} cy="75" r="2.6" fill="#0f172a" />
       ))}
-      <text x="100" y="22" text-anchor="middle" font-size="10" fill="currentColor">
+      <text x="100" y="22" text-anchor="middle" font-size="12" fill="currentColor">
         {l} × {w} mm
       </text>
       <text x="18" y="66" font-size="9.5" fill="currentColor">
@@ -89,7 +89,7 @@ function ColumnSvg({ member }: { member: Extract<MemberInput, { memberType: 'col
       {pts.slice(0, count).map(([cx, cy], idx) => (
         <circle key={`${cx}-${cy}-${idx}`} cx={cx} cy={cy} r="3.2" fill="#0f172a" />
       ))}
-      <text x="100" y="13" text-anchor="middle" font-size="10" fill="currentColor">
+      <text x="100" y="13" text-anchor="middle" font-size="12" fill="currentColor">
         {b} × {d} mm
       </text>
       <text x="100" y="110" text-anchor="middle" font-size="9.5" fill="currentColor">
@@ -135,10 +135,10 @@ function BeamSvg({ member }: { member: Extract<MemberInput, { memberType: 'beam'
       {rowX(botN).map((cx) => (
         <circle key={`b-${cx}`} cx={cx} cy="84" r="3" fill="#0f172a" />
       ))}
-      <text x="100" y="13" text-anchor="middle" font-size="10" fill="currentColor">
+      <text x="100" y="13" text-anchor="middle" font-size="12" fill="currentColor">
         {b} mm
       </text>
-      <text x="48" y="60" font-size="10" fill="currentColor">
+      <text x="48" y="60" font-size="12" fill="currentColor">
         {d}
       </text>
       <text x="100" y="110" text-anchor="middle" font-size="9.5" fill="currentColor">
@@ -169,7 +169,7 @@ function SlabSvg({ member }: { member: Extract<MemberInput, { memberType: 'slab'
       {[46, 72, 98, 124, 150].map((cx) => (
         <circle key={cx} cx={cx} cy="62" r="2.4" fill="#334155" />
       ))}
-      <text x="100" y="22" text-anchor="middle" font-size="10" fill="currentColor">
+      <text x="100" y="22" text-anchor="middle" font-size="12" fill="currentColor">
         T = {thk} mm · Cover {cover} mm
       </text>
       <text x="100" y="102" text-anchor="middle" font-size="9.5" fill="currentColor">

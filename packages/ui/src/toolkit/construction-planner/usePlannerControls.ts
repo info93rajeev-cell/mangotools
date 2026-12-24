@@ -1,8 +1,9 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { NewMemberSeed } from './AssignMarkModal.tsx';
 import type { MemberInput } from './memberDraft.ts';
 import { readSiteLanguage, type SiteLanguage, writeSiteLanguage } from './site/siteStrings.ts';
 import type { MemberType, WorkspaceTab } from './types.ts';
+import { useTabHistory } from './useBackLayer.ts';
 
 export interface FocusedDrawingTarget {
   drawingId: string;
@@ -67,8 +68,32 @@ function createControlHandlers(state: {
   };
 }
 
+/** A forgotten day, opened from the Today page. From the tab bar the labour page starts with today. */
+function useAttendanceDay({
+  activeTab,
+  setActiveTab,
+}: Pick<ReturnType<typeof useTabHistory>, 'activeTab' | 'setActiveTab'>) {
+  const [attendanceDay, setAttendanceDay] = useState<string | null>(null);
+  useEffect(() => {
+    if (activeTab !== 'labour') setAttendanceDay(null);
+  }, [activeTab]);
+  return {
+    attendanceDay,
+    openAttendanceDay: (day: string) => {
+      setAttendanceDay(day);
+      setActiveTab('labour');
+    },
+  };
+}
+
+function useDeleteQuestion() {
+  const [deleteAsked, setDeleteAsked] = useState(false);
+  return { deleteAsked, setDeleteAsked };
+}
+
 export function usePlannerControls() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('setup');
+  const tabs = useTabHistory('setup');
+  const { setActiveTab } = tabs;
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [uploadTarget, setUploadTarget] = useState<string | null>(null);
@@ -78,6 +103,7 @@ export function usePlannerControls() {
   const [focusedDrawing, setFocusedDrawing] = useState<FocusedDrawingTarget | null>(null);
   const [isProjectChanging, setIsProjectChanging] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const extra = { ...useAttendanceDay(tabs), ...useDeleteQuestion() };
   const [wizardMode, setWizardMode] = useState<'create' | 'edit'>('edit');
   const [siteLang, setSiteLangState] = useState<SiteLanguage>(() => readSiteLanguage());
   const [backupNoticeTick, setBackupNoticeTick] = useState(0);
@@ -90,8 +116,7 @@ export function usePlannerControls() {
     setPrintTarget,
     isProjectChanging,
     setIsProjectChanging,
-    activeTab,
-    setActiveTab,
+    ...tabs,
     isExportModalOpen,
     setIsExportModalOpen,
     isUploadModalOpen,
@@ -104,6 +129,7 @@ export function usePlannerControls() {
     setPendingNewMember,
     focusedDrawing,
     setFocusedDrawing,
+    ...extra,
     wizardOpen,
     setWizardOpen,
     wizardMode,

@@ -21,6 +21,7 @@ export function PlannerPrintReports({
           metrics={p.metrics}
           sheets={p.sheets}
           recentWork={p.recentWork}
+          lang={p.siteLang}
         />
       )}
       {(all ? sections.quantities : p.printTarget === 'bbs') && (

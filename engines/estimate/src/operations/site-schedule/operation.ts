@@ -64,7 +64,7 @@ function markCritical(sequence: Node[], end: number, input: ScheduleInput) {
 }
 
 function schedule(input: ScheduleInput) {
-  const nodes = expand(input.storeys);
+  const nodes = expand(input.storeys, input.tradePlan);
   if (input.propsStayForSlabAbove) keepPropsForSlabAbove(nodes, input.storeys);
   const valid = validate(input, nodes);
   if (!valid.ok) return valid;

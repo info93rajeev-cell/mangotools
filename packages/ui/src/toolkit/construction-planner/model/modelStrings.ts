@@ -1,5 +1,8 @@
-import type { BuildPart, BuildPartKind, BuildTrade, SiteRole } from '@mangotools/runtime';
+import type { BuildPart, BuildPartKind, BuildTrade } from '@mangotools/runtime';
 import type { BiText, SiteLanguage } from '../site/siteStrings.ts';
+import { ROOF_ID } from './roomPlaces.ts';
+
+export { modelStepLabel } from './stepLabels.ts';
 
 export function modelText(text: BiText, lang: SiteLanguage): string {
   return text[lang];
@@ -15,7 +18,11 @@ export function modelZones(parts: readonly BuildPart[]): ModelZone[] {
 }
 
 /** The top level is the roof when nothing that carries a floor stands on it. */
-function isRoofLevel(level: number, parts: readonly BuildPart[]): boolean {
+export function isRoofLevel(level: number, parts: readonly BuildPart[]): boolean {
+  const here = parts.filter((p) => p.level === level && p.schematic);
+  if (here.some((p) => p.roomIds.includes(ROOF_ID))) return true;
+  // Work in a typed room makes it a floor to live on, even with no walls drawn yet.
+  if (here.length) return false;
   return (
     level > 0 &&
     !parts.some(
@@ -65,114 +72,17 @@ export const MODEL_KIND_LABELS: Readonly<Record<BuildPartKind, BiText>> = {
   earthing: { hi: 'अर्थिंग', en: 'Earthing' },
   'cold-water': { hi: 'ठंडा पानी', en: 'Cold water pipe' },
   'hot-water': { hi: 'गरम पानी', en: 'Hot water pipe' },
-  waste: { hi: 'निकासी पानी', en: 'Waste pipe' },
+  waste: { hi: 'निकासी पाइप', en: 'Waste pipe' },
   soil: { hi: 'मल पाइप (soil)', en: 'Soil pipe' },
-  vent: { hi: 'वेंट पाइप', en: 'Vent pipe' },
-  rainwater: { hi: 'बारिश पानी पाइप', en: 'Rainwater pipe' },
+  vent: { hi: 'हवा का पाइप (वेंट)', en: 'Air pipe (vent)' },
+  rainwater: { hi: 'बारिश का पाइप', en: 'Rainwater pipe' },
   tank: { hi: 'पानी की टंकी', en: 'Water tank' },
+  sump: { hi: 'ज़मीन के नीचे की टंकी', en: 'Underground water tank' },
+  pump: { hi: 'पानी की मोटर', en: 'Water pump' },
+  chamber: { hi: 'चैंबर', en: 'Drain chamber' },
+  'sewer-line': { hi: 'सीवर लाइन', en: 'Sewer line' },
+  'septic-tank': { hi: 'सेप्टिक टंकी', en: 'Septic tank' },
 };
-
-interface StepLabelPair {
-  readonly owner: BiText;
-  readonly engineer: BiText;
-}
-
-const STEP_LABELS: Readonly<Record<string, StepLabelPair>> = {
-  'bars-formwork': {
-    owner: { hi: 'सरिया और शटरिंग', en: 'Steel & shuttering' },
-    engineer: { hi: 'सरिया और शटरिंग जाँच', en: 'Reinforcement + formwork inspected' },
-  },
-  cast: {
-    owner: { hi: 'ढलाई', en: 'Concrete pour' },
-    engineer: { hi: 'कंक्रीट ढलाई', en: 'Concreting' },
-  },
-  cured: {
-    owner: { hi: 'तराई पूरी', en: 'Curing done' },
-    engineer: { hi: 'तराई पूरी', en: 'Curing complete' },
-  },
-  formwork: {
-    owner: { hi: 'शटरिंग', en: 'Shuttering' },
-    engineer: { hi: 'स्टेजिंग व शटरिंग', en: 'Staging + formwork' },
-  },
-  bars: {
-    owner: { hi: 'सरिया', en: 'Steel bars' },
-    engineer: { hi: 'सरिया साइन-ऑफ़', en: 'Reinforcement signed off' },
-  },
-  deshuttered: {
-    owner: { hi: 'बल्ली खुली', en: 'Props removed' },
-    engineer: { hi: 'अनुमति से बल्ली खुली', en: 'Deshuttered with permission' },
-  },
-  masonry: {
-    owner: { hi: 'ईंट की चिनाई', en: 'Brickwork' },
-    engineer: { hi: 'बीम तल तक चिनाई', en: 'Masonry to beam soffit' },
-  },
-  plaster: {
-    owner: { hi: 'प्लास्टर', en: 'Plaster' },
-    engineer: { hi: 'प्लास्टर 12/15 mm', en: 'Plaster 12/15 mm' },
-  },
-  paint: {
-    owner: { hi: 'पेंट', en: 'Paint' },
-    engineer: { hi: 'पुट्टी, प्राइमर, 2 कोट पेंट', en: 'Putty, primer, 2 coats' },
-  },
-  base: {
-    owner: { hi: 'वॉटरप्रूफिंग / बेस', en: 'Base / waterproofing' },
-    engineer: { hi: 'वॉटरप्रूफिंग / स्क्रीड', en: 'Waterproofing / screed' },
-  },
-  tile: {
-    owner: { hi: 'टाइल', en: 'Tiles' },
-    engineer: { hi: 'टाइलिंग व ग्राउटिंग', en: 'Tiling + grouting' },
-  },
-  frame: {
-    owner: { hi: 'चौखट', en: 'Frame' },
-    engineer: { hi: 'चौखट साहुल में फ़िक्स', en: 'Frame fixed, plumb' },
-  },
-  shutter: {
-    owner: { hi: 'पल्ला और फिटिंग', en: 'Shutter & fittings' },
-    engineer: { hi: 'पल्ला व हार्डवेयर', en: 'Shutter + hardware' },
-  },
-  conduit: {
-    owner: { hi: 'पाइप और बॉक्स', en: 'Conduit & boxes' },
-    engineer: { hi: 'कंड्यूट व बॉक्स', en: 'Conduit + boxes' },
-  },
-  wire: {
-    owner: { hi: 'तार', en: 'Wiring' },
-    engineer: { hi: 'वायरिंग खींची गई', en: 'Wiring pulled' },
-  },
-  'fittings-test': {
-    owner: { hi: 'फिटिंग और जाँच', en: 'Fittings & check' },
-    engineer: { hi: 'फिटिंग व IR/कंटिन्यूटी टेस्ट', en: 'Fittings + IR/continuity test' },
-  },
-  pit: {
-    owner: { hi: 'अर्थिंग गड्ढा', en: 'Earthing pit' },
-    engineer: { hi: 'अर्थ पिट व इलेक्ट्रोड', en: 'Earth pit + electrode' },
-  },
-  connected: {
-    owner: { hi: 'जोड़ा गया', en: 'Connected' },
-    engineer: { hi: 'कनेक्शन पूरा', en: 'Connected' },
-  },
-  pipe: {
-    owner: { hi: 'पाइप', en: 'Pipe' },
-    engineer: { hi: 'पाइप लाइन डाली गई', en: 'Pipe laid' },
-  },
-  'pressure-test': {
-    owner: { hi: 'प्रेशर टेस्ट', en: 'Pressure test' },
-    engineer: { hi: 'हाइड्रो प्रेशर टेस्ट पास', en: 'Hydro test passed' },
-  },
-  fixtures: {
-    owner: { hi: 'नल और फिटिंग', en: 'Taps & fittings' },
-    engineer: { hi: 'फिटिंग व लीक टेस्ट', en: 'Fixtures + leak test' },
-  },
-  placed: {
-    owner: { hi: 'रखी गई', en: 'Placed' },
-    engineer: { hi: 'टंकी स्थापित', en: 'Tank placed' },
-  },
-};
-
-export function modelStepLabel(stepKey: string, role: SiteRole, lang: SiteLanguage): string {
-  const pair = STEP_LABELS[stepKey];
-  if (!pair) return stepKey;
-  return pair[role][lang];
-}
 
 export const modelStrings = {
   heading: { hi: 'घर की प्रगति 3D में', en: '3D house progress' },
@@ -197,13 +107,17 @@ export const modelStrings = {
   loadingViewer: { hi: '3D दृश्य लोड हो रहा है…', en: 'Loading 3D viewer…' },
   noModelTitle: { hi: 'अभी कोई 3D मॉडल नहीं जुड़ा', en: 'No 3D model yet' },
   noModelBody: {
-    hi: 'पहले ड्रॉइंग खोलें और “हिस्से ढूँढें” दबाएँ। जो हिस्से आप स्वीकार करेंगे, वे यहाँ काम दर्ज करने के लिए आ जाएँगे।',
-    en: 'Open a drawing first and press “Find parts”. The parts you accept appear here, ready for recording work.',
+    hi: 'ड्रॉइंग खोलें और “हिस्से ढूँढें” दबाएँ। ड्रॉइंग न हो तो नीचे कमरे खुद जोड़ें और उनका बिजली-पानी का काम चुनें।',
+    en: 'Open a drawing and press “Find parts”. No drawing? Add rooms yourself below and choose their electrical and plumbing work.',
   },
   openDrawingsBtn: { hi: 'ड्रॉइंग खोलें', en: 'Open drawings' },
   noPositionsNotice: {
     hi: 'इन हिस्सों की 3D जगह अभी तय नहीं है, इसलिए सूची दिखाई है। काम यहीं दर्ज कर सकते हैं।',
     en: 'These parts have no 3D position yet, so the list is shown. You can record work here.',
+  },
+  somePositionsMissing: {
+    hi: 'कुछ हिस्सों की तस्वीर नहीं है। वे “सूची” में दिखेंगे।',
+    en: 'Some parts have no picture. Find them under “List”.',
   },
   sampleNotice: {
     hi: 'यह नमूना है। घर, नाप, तारीख़ें और प्रगति जाँच के लिए बनाई गई हैं, इससे निर्माण न करें।',
@@ -273,13 +187,16 @@ export const modelStrings = {
   legendCold: { hi: 'ठंडा', en: 'Cold' },
   legendHot: { hi: 'गरम', en: 'Hot' },
   legendWaste: { hi: 'निकासी', en: 'Waste' },
-  specHeading: { hi: 'तकनीकी विवरण', en: 'Technical facts' },
-  factSize: { hi: 'नाप', en: 'Size' },
-  factBars: { hi: 'सरिया', en: 'Bars' },
-  factMaterial: { hi: 'सामान', en: 'Material' },
-  factCircuit: { hi: 'सर्किट', en: 'Circuit' },
-  factPipe: { hi: 'पाइप', en: 'Pipe' },
-  factNote: { hi: 'जाँच', en: 'Test / note' },
+  legendSoil: { hi: 'मल', en: 'Soil' },
+  legendVent: { hi: 'हवा', en: 'Air' },
+  legendRain: { hi: 'बारिश', en: 'Rain' },
+  legendTank: { hi: 'टंकी', en: 'Tank' },
+  nextPrefix: { hi: 'अगला: ', en: 'Next: ' },
+  dateWrong: {
+    hi: 'तारीख़ पिछले कदम से पहले या आज के बाद की नहीं हो सकती।',
+    en: 'The date cannot be before the last step or after today.',
+  },
+  specHeading: { hi: 'साइज़ और सामान', en: 'Size and material' },
 } as const;
 
 export const PLANNED_DAY_LABELS = {

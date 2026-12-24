@@ -8,6 +8,7 @@ import { type ModelZone, modelText, modelStrings as ms } from './modelStrings.ts
 import { buildCameraFrame, type CameraFrame, projectPoint } from './modelWebgl.ts';
 import { partFaultStrings as fs } from './partFaultStrings.ts';
 import { hasOpenFault } from './partFaults.ts';
+import { getPartDisplayName, partMark } from './partLabels.ts';
 import { useCanvasInteractions, useWebglLifecycle } from './useModelCanvas.ts';
 
 interface ModelViewerCanvasProps {
@@ -47,6 +48,10 @@ function legendItems(statusLook: boolean, trade: '' | BuildTrade, lang: SiteLang
       ['#1f7ae0', modelText(ms.legendCold, lang)],
       ['#e5342b', modelText(ms.legendHot, lang)],
       ['#6b7a99', modelText(ms.legendWaste, lang)],
+      ['#8a5a2b', modelText(ms.legendSoil, lang)],
+      ['#12a594', modelText(ms.legendVent, lang)],
+      ['#7c5cd6', modelText(ms.legendRain, lang)],
+      ['#0b3f9c', modelText(ms.legendTank, lang)],
     ];
   }
   return [
@@ -136,6 +141,8 @@ function captureCanvasJpeg(canvas: HTMLCanvasElement, dark: boolean): string | n
 }
 
 function useRenderLoop(opts: {
+  /** Words beside the chosen part. */
+  labelFor: (part: BuildPart) => string;
   canvasRef: preact.RefObject<HTMLCanvasElement>;
   ctrlRef: preact.RefObject<{
     draw: (b: ReturnType<typeof buildSceneBuffers>, f: CameraFrame, w: number, h: number) => void;
@@ -155,6 +162,7 @@ function useRenderLoop(opts: {
   snapshotRef?: preact.RefObject<(() => string | null) | null>;
 }) {
   const {
+    labelFor,
     canvasRef,
     ctrlRef,
     frameRef,
@@ -191,7 +199,7 @@ function useRenderLoop(opts: {
     else {
       const [lx, ly] = projectPoint(frame.mv, [b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz], w, h);
       setLabelPos({
-        text: sel.mark,
+        text: labelFor(sel),
         left: Math.max(48, Math.min(w - 48, lx)),
         top: Math.max(32, Math.min(h - 10, ly)),
         hasFault: hasOpenFault(faults, sel.id),
@@ -238,6 +246,7 @@ export function ModelViewerCanvas(props: ModelViewerCanvasProps) {
   const { view, camRef, goHome } = useHouseView(props, scheduleDraw);
   const ctrlRef = useWebglLifecycle(canvasRef, props.onWebglUnavailable, scheduleDraw);
   useRenderLoop({
+    labelFor: (part) => partMark(part) || getPartDisplayName(part, props.rooms, lang),
     canvasRef,
     ctrlRef,
     frameRef,

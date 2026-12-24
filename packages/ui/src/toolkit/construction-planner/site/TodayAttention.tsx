@@ -1,14 +1,18 @@
-import type { ConstructionProject } from '@mangotools/runtime';
+import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import type { ComponentChildren } from 'preact';
 import { Button } from '../../../primitives/Button.tsx';
+import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import { formatIsoDate } from '../model/modelActions.ts';
 import { partFaultStrings as fs } from '../model/partFaultStrings.ts';
 import { activeFaultSummary } from '../model/partFaults.ts';
+import { partTitle } from '../model/partLabels.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { needsBackupReminder } from './backupReminder.ts';
 import { choiceName } from './ChoicesPanel.tsx';
 import { lateChoices } from './choices.ts';
+import { cubeReminder, lowCubeText, openLowCubes } from './cubeResult.ts';
+import { MissedDaysNotice } from './MissedDaysNotice.tsx';
 import { materialName, unitName } from './materialNames.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -21,6 +25,7 @@ import { openIssues } from './siteIssues.ts';
 import { siteStageStrings as st } from './siteStageStrings.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
+import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 import { overrideText, shownOverrides } from './stageStop.ts';
 
 interface AttentionProps {
@@ -31,6 +36,9 @@ interface AttentionProps {
   budgetLeft: string | null;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenBackup: () => void;
+  busy: boolean;
+  onMarkDay: (day: string) => void;
+  onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
 function Notice(props: {
@@ -63,9 +71,9 @@ function FaultNotice({ project, lang, onOpenTab }: AttentionProps) {
       action={fs.openModelBtn[lang]}
       onAction={() => onOpenTab('model-3d')}
     >
-      {part ? `${part.mark} · ` : ''}
+      {part ? `${partTitle(part, project.buildModel?.rooms ?? [], lang)} · ` : ''}
       {oldest.description}
-      {oldestDate ? ` (${formatIsoDate(oldestDate)})` : ''}
+      {oldestDate ? ` (${formatIsoDate(oldestDate, lang)})` : ''}
     </Notice>
   );
 }
@@ -91,8 +99,22 @@ function SafetyNotices({ project, lang, onOpenTab }: AttentionProps) {
   const skipped = shownOverrides(stages, addCalendarDays(localTodayIso(), -14));
   const { curing, cubes } = pourFollowUp(stages, localTodayIso());
   const open = { action: s.openWorkLink[lang], onAction: () => onOpenTab('work') };
+  const low = openLowCubes(stages);
   return (
     <>
+      {low.length > 0 && (
+        <InlineAlert tone="danger" role="alert">
+          <div class={css.stack} data-cube-alert="">
+            <strong>{fl.cubeLowTitle[lang]}</strong>
+            <p>{low.map((stage) => lowCubeText(stage, lang, role)).join('; ')}</p>
+            <div>
+              <Button size="sm" onClick={open.onAction}>
+                {open.action}
+              </Button>
+            </div>
+          </div>
+        </InlineAlert>
+      )}
       {skipped.length > 0 && (
         <Notice title={st.overrideShown[lang]} {...open}>
           {skipped.map((stage) => overrideText(stage, lang, role)).join(', ')}
@@ -111,12 +133,7 @@ function SafetyNotices({ project, lang, onOpenTab }: AttentionProps) {
       )}
       {cubes.length > 0 && (
         <Notice title={st.cubeDue[lang]} {...open}>
-          {cubes
-            .map(
-              ({ stage, due }) =>
-                `${stageFullName(stage, lang, role)}: ${(due === 'day7' ? st.cubeDay7 : st.cubeDay28)[lang]}`,
-            )
-            .join(', ')}
+          {cubes.map(({ stage, due }) => cubeReminder(stage, due, lang, role)).join('; ')}
         </Notice>
       )}
     </>
@@ -139,6 +156,9 @@ export function TodayAttention(props: AttentionProps) {
           </p>
         )}
         <SafetyNotices {...props} />
+        {project.site && (
+          <MissedDaysNotice {...props} site={project.site} today={localTodayIso()} />
+        )}
         {lowStock.length > 0 && (
           <Notice
             title={s.stockAlertTitle[lang]}

@@ -1,6 +1,6 @@
 import { err, ok } from '@mangotools/core';
-import { compare } from '@mangotools/engine-numeric';
-import { paidOnBill } from './bills.ts';
+import { add, compare } from '@mangotools/engine-numeric';
+import { creditOnBill, paidOnBill } from './bills.ts';
 import type { LedgerInput } from './schema.ts';
 
 function validateWorkers(input: LedgerInput) {
@@ -51,17 +51,19 @@ function validateMaterials(input: LedgerInput) {
   for (const [i, row] of input.materials.entries()) {
     if (
       row.kind !== 'received' &&
-      (row.amount !== undefined || row.paidAmount !== undefined || row.laterPayments)
+      (row.amount !== undefined ||
+        row.paidAmount !== undefined ||
+        row.laterPayments ||
+        row.laterCredits)
     ) {
       const field = row.amount !== undefined ? 'amount' : 'paidAmount';
       return err('ESTIMATE_RECEIPT_ONLY', { path: `materials.${i}.${field}` });
     }
-    if (
-      compare(
-        paidOnBill(row, () => true),
-        row.amount ?? '0',
-      ) > 0
-    )
+    const settled = add(
+      paidOnBill(row, () => true),
+      creditOnBill(row, () => true),
+    );
+    if (compare(settled, row.amount ?? '0') > 0)
       return err('ESTIMATE_OVERPAID', { path: `materials.${i}.paidAmount` });
   }
 

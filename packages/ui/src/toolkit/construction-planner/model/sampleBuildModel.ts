@@ -196,7 +196,18 @@ function addRoofDetails(parts: BuildPart[], baseDate: Date): void {
     boxes: [makeBox(7340, 300, 1500, 40, 380, 480)],
     done: 1,
     date: isoOffsetDate(baseDate, -5),
-    facts: { circuit: '8-way TPN DB, RCCB 30 mA, earthing IS 3043 (sample)' },
+    facts: { ways: '8 (sample)', main: '40 A', rccb: '30 mA' },
+  });
+  pushSeedPart(parts, {
+    id: 'EARTH@0',
+    mark: 'E1',
+    kind: 'earthing',
+    level: 0,
+    roomIds: ['r1'],
+    boxes: [makeBox(9200, 600, -900, 300, 300, 900), makeBox(7500, 720, -300, 1700, 40, 40)],
+    done: 1,
+    date: isoOffsetDate(baseDate, -14),
+    facts: { type: 'GI pipe (sample)' },
   });
   pushSeedPart(parts, {
     id: 'TANK@2',
@@ -207,7 +218,7 @@ function addRoofDetails(parts: BuildPart[], baseDate: Date): void {
     boxes: [makeBox(700, 5600, 6910, 1200, 1200, 1100)],
     done: 0,
     date: isoOffsetDate(baseDate, 0),
-    facts: { size: '1000 L (base per structural drawing, sample)' },
+    facts: { litres: '1000', note: 'Base per structural drawing (sample)' },
   });
   const parapets: [BuildBox, string[], string][] = [
     [makeBox(-115, -115, 6900, 7730, 115, 1000), ['r0', 'r1'], '0,-1'],
@@ -269,7 +280,7 @@ export function createSampleBuildModel(referenceDate = new Date()): BuildModel {
         level,
         roomIds: [rd.id],
         boxes: [makeBox(x0, y0, z, x1 - x0, y1 - y0, 22)],
-        done: level > 0 ? 0 : ([1, 2, 0, 2][r] ?? 0),
+        done: 0,
         date: isoOffsetDate(referenceDate, -2),
         facts: {
           material:

@@ -18,8 +18,12 @@ import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
 import { RevisionPanel } from './RevisionPanel.tsx';
 import { StageNoticeCard } from './StageNoticeCard.tsx';
+import { DeleteProjectQuestion } from './site/DeleteProjectModal.tsx';
+import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
+import { storeysFromOverview } from './site/ownerProject.ts';
 import { buildProjectMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx';
+import { projectStrings as pt } from './site/projectStrings.ts';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
 import { SiteTodayHome } from './site/SiteTodayHome.tsx';
@@ -113,6 +117,9 @@ function StorageWarningBanner({ planner: p }: { planner: Planner }) {
   );
 }
 
+/** The name the app gave by itself is not an answer to "what shall we call it?". */
+const ownName = (name: string | undefined) => (name && name !== t.newProjectName ? name : '');
+
 function PlannerBodyRegion({
   planner: p,
   onRoleChosen,
@@ -127,8 +134,11 @@ function PlannerBodyRegion({
         key={`${p.wizardMode}-${p.project?.id ?? 'new'}`}
         lang={p.siteLang}
         busy={p.isProjectChanging}
-        initialName={editingExisting ? (p.project?.name ?? '') : ''}
+        initialName={editingExisting ? ownName(p.project?.name) : ''}
         initialPlan={editingExisting ? p.project?.site?.plan : undefined}
+        initialStoreys={
+          (editingExisting && storeysFromOverview(p.project?.overview?.floors)) || undefined
+        }
         onCancel={() => p.setWizardOpen(false)}
         onComplete={p.completeOwnerSetup}
       />
@@ -149,6 +159,10 @@ function PlannerBodyRegion({
           onRoleChosen('engineer');
         }}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
+        onOpenSample={() => {
+          void p.loadSample('owner');
+          onRoleChosen('owner');
+        }}
       />
     );
   }
@@ -173,16 +187,19 @@ function PlannerOverlays({
         lang={p.siteLang}
         onProjectImported={async (result) => {
           await p.restore(result);
-          notify?.(t.importSuccessMsg);
+          notify?.(pt.imported[p.siteLang]);
         }}
         onExportProject={p.exportProjectFile}
         onExported={() => p.bumpBackupNotice()}
         existingProjectIds={p.projects.map((project) => project.id)}
+        onReadStored={(id) => p.store.getProject(id)}
       />
+      <DeleteProjectQuestion planner={p} />
       <DrawingUploadModal
         key={`${p.isUploadModalOpen}-${p.uploadSheet?.id ?? 'new'}`}
         existingSheet={p.uploadSheet}
         isOpen={p.isUploadModalOpen}
+        simple={p.siteRole === 'owner'}
         lang={p.siteLang}
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheets={p.addSheets}
@@ -195,6 +212,7 @@ function PlannerOverlays({
 function EngineerSetupView({ planner: p }: { planner: Planner }) {
   return (
     <div class={`${styles.tabContentGrid} no-print`}>
+      <h2 class={styles.tabTitle}>{engineerText(es.mobileProject, p.siteLang)}</h2>
       <div class={styles.topCardsRow}>
         {p.project && (
           <fieldset
@@ -213,6 +231,7 @@ function EngineerSetupView({ planner: p }: { planner: Planner }) {
           lang={p.siteLang}
           onOpenUpload={p.openDrawingUpload}
           onViewCategory={() => p.setActiveTab('drawings')}
+          onOpenDrawings={() => p.setActiveTab('drawings')}
         />
         <ProjectSummaryCard
           metrics={p.metrics}
@@ -282,6 +301,7 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         onStartPlan={() => p.openWizard('edit')}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
         busy={p.isProjectChanging}
+        onMarkDay={p.openAttendanceDay}
         onUpdateSite={p.updateSite}
       />
     );
@@ -295,6 +315,8 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
         busy={p.isProjectChanging}
         onUpdateProject={p.updateProject}
         onOpenDrawings={() => p.setActiveTab('drawings')}
+        onOpenWork={() => p.setActiveTab('work')}
+        onOpenSample={() => void p.loadSample('owner')}
       />
     );
   }
@@ -309,11 +331,12 @@ function PlannerStage({ planner: p }: { planner: Planner }) {
     return (
       <SiteWorkspaceTab
         tab={siteTab}
+        attendanceDay={p.attendanceDay}
         project={p.project}
         lang={p.siteLang}
         busy={p.isProjectChanging}
         onOpenTab={p.setActiveTab}
-        onStartPlan={() => p.setWizardOpen(true)}
+        onStartPlan={() => p.openWizard('edit')}
         onOpenBackup={() => p.setIsExportModalOpen(true)}
         onPrint={() => p.printOnly('site')}
         onUpdateSite={p.updateSite}
@@ -335,6 +358,8 @@ function PlannerEngineerTabStage({ planner: p }: { planner: Planner }) {
         lang={p.siteLang}
         onOpenDrawingMark={p.openDrawingAt}
         onPrint={() => p.printOnly('bbs')}
+        onOpenDrawings={() => p.setActiveTab('drawings')}
+        onAddPart={() => p.setActiveTab('concrete-rebar')}
       />
     );
   if (p.activeTab === 'revisions')

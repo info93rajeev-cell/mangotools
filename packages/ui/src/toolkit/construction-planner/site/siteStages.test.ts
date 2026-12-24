@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { engineLoaders } from '../../../../../../generated/engine-loaders.ts';
 import { runSiteSchedule } from './siteEngineAdapter.ts';
 import {
-  nextOpenStage,
   toggleStageCheck,
   unfinishedPredecessors,
   validateFinishStage,
@@ -13,6 +12,7 @@ import {
 import { createSiteStages } from './stageBuilder.ts';
 import { stageReferences, stageTemplateFor } from './stageCatalogEngineer.ts';
 import type { SiteStageRecord } from './stageDependencies.ts';
+import { nextOpenStage } from './stageOrder.ts';
 import { STAGE_TEMPLATES } from './stageStrings.ts';
 
 function realEstimateWorkerHost(): runtime.WorkerHost {

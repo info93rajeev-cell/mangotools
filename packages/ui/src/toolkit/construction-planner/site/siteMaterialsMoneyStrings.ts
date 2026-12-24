@@ -7,6 +7,23 @@ export const MATERIAL_PRESET_LABELS: Record<string, BiText> = {
   sand: { hi: 'बालू / रेत', en: 'Sand' },
   aggregate: { hi: 'गिट्टी', en: 'Aggregate' },
   bricks: { hi: 'ईंट', en: 'Bricks' },
+  'wire 1.5 sq mm': { hi: 'तार 1.5 mm²', en: 'Wire 1.5 sq mm' },
+  'wire 2.5 sq mm': { hi: 'तार 2.5 mm²', en: 'Wire 2.5 sq mm' },
+  'wire 4 sq mm': { hi: 'तार 4 mm²', en: 'Wire 4 sq mm' },
+  'conduit pipe 25 mm': { hi: 'कंड्यूट पाइप 25 mm', en: 'Conduit pipe 25 mm' },
+  'switch box': { hi: 'स्विच बॉक्स', en: 'Switch box' },
+  mcb: { hi: 'MCB', en: 'MCB' },
+  rccb: { hi: 'RCCB', en: 'RCCB' },
+  'distribution board': { hi: 'DB (बिजली का डिब्बा)', en: 'Distribution board' },
+  'cpvc water pipe': { hi: 'CPVC पानी पाइप', en: 'CPVC water pipe' },
+  'swr drain pipe': { hi: 'SWR निकासी पाइप', en: 'SWR drain pipe' },
+  'upvc pipe': { hi: 'uPVC पाइप', en: 'uPVC pipe' },
+  'pipe fittings': { hi: 'एल्बो / टी', en: 'Pipe fittings' },
+  valve: { hi: 'वाल्व', en: 'Valve' },
+  'floor trap': { hi: 'फ़्लोर ट्रैप', en: 'Floor trap' },
+  'solvent cement': { hi: 'सॉल्वेंट', en: 'Solvent cement' },
+  'wc and basin set': { hi: 'कमोड / बेसिन सेट', en: 'WC and basin set' },
+  'water tank': { hi: 'पानी की टंकी', en: 'Water tank' },
 };
 
 export const MATERIAL_UNIT_LABELS: Record<string, BiText> = {
@@ -17,6 +34,10 @@ export const MATERIAL_UNIT_LABELS: Record<string, BiText> = {
   nos: { hi: 'नग', en: 'nos' },
   cum: { hi: 'घन मीटर', en: 'm³' },
   ton: { hi: 'टन', en: 'ton' },
+  metre: { hi: 'मीटर', en: 'metre' },
+  coil: { hi: 'बंडल (90 मी)', en: 'coil (90 m)' },
+  litre: { hi: 'लीटर', en: 'litre' },
+  set: { hi: 'सेट', en: 'set' },
 };
 
 export const MOVEMENT_KIND_LABELS: Record<MaterialMovement['kind'], BiText> = {
@@ -130,16 +151,16 @@ export const siteMoneyStrings = {
     en: 'First budget talk only; not an order quantity.',
   },
   homePlanAreaPrefix: { hi: 'कुल अनुमानित क्षेत्रफल', en: 'Total built-up area' },
-  ratesHeading: {
-    hi: 'अपनी बाज़ार दरें लिखें (वैकल्पिक — अनुमानित कीमत देखने के लिए)',
-    en: 'Enter your local rates (optional — shows estimated cost range)',
-  },
+  materialCol: { hi: 'सामान', en: 'Material' },
+  quantityCol: { hi: 'मात्रा (अंदाज़न)', en: 'Quantity (approx.)' },
+  rateCol: { hi: 'दर ₹', en: 'Rate ₹' },
+  costCol: { hi: 'लागत ₹', en: 'Cost ₹' },
+  stageCol: { hi: 'चरण', en: 'Stage' },
+  amountCol: { hi: '₹', en: '₹' },
   ratePerUnitSuffix: { hi: 'प्रति', en: 'per' },
-  qtyRangeLabel: { hi: 'मात्रा सीमा', en: 'Quantity range' },
-  costRangeLabel: { hi: 'आपकी दर से लागत', en: 'Cost at your rate' },
   enterRateHint: {
-    hi: 'लागत देखने के लिए ऊपर अपनी दर लिखें',
-    en: 'Enter your rate above to see cost range',
+    hi: 'लागत देखने के लिए अपनी बाज़ार दर लिखें (ज़रूरी नहीं)',
+    en: 'Enter your local rate to see the cost (optional)',
   },
   phaseBudgetHeading: { hi: 'चरणवार अनुमानित बजट विभाजन', en: 'Estimated budget split by phase' },
   noBudgetForSplit: {

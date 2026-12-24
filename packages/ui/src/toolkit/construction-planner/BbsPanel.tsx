@@ -4,6 +4,8 @@ import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { barText } from './barStrings.ts';
 import { downloadBbs } from './bbsReport.ts';
+import plannerCss from './constructionPlanner.module.css';
+import { EmptyMembers } from './EmptyMembers.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
@@ -16,11 +18,15 @@ export function BbsPanel({
   lang = 'en',
   onOpenDrawingMark,
   onPrint,
+  onOpenDrawings,
+  onAddPart,
 }: {
   project: ConstructionProject | null;
   lang?: SiteLanguage;
   onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
   onPrint?: () => void;
+  onOpenDrawings?: () => void;
+  onAddPart?: () => void;
 }) {
   const [selected, setSelected] = useState(project?.currentRevisionNumber ?? 1);
   const [filterType, setFilterType] = useState<'all' | MemberType>('all');
@@ -35,7 +41,7 @@ export function BbsPanel({
               <Icon name="layers" />
             </span>
             <div>
-              <h2 style={{ margin: 0 }}>{reportStr('bbs', lang)}</h2>
+              <h2 class={plannerCss.tabTitle}>{reportStr('bbs', lang)}</h2>
               <p class={evCss.mutedNote}>{reportStr('snapshot', lang)}</p>
             </div>
           </div>
@@ -69,7 +75,7 @@ export function BbsPanel({
               >
                 {project?.revisions.map((r) => (
                   <option key={r.revisionNumber} value={r.revisionNumber}>
-                    {r.revisionNumber} · {formatPlannerDate(r.createdAt)}
+                    {r.revisionNumber} · {formatPlannerDate(r.createdAt, true, lang)}
                   </option>
                 ))}
               </select>
@@ -108,9 +114,10 @@ export function BbsPanel({
           </p>
         ))}
       {!revision?.calculationOutput ? (
-        <div class={evCss.cardPanel}>
-          <p class={evCss.mutedNote}>{reportStr('empty', lang)}</p>
-        </div>
+        <EmptyMembers
+          text={reportStr('empty', lang)}
+          {...{ project, lang, onOpenDrawings, onAddPart }}
+        />
       ) : (
         <QuantityReport
           output={revision.calculationOutput}

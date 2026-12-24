@@ -58,7 +58,7 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('2500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 async function captureLabourThemePair(
@@ -138,6 +138,8 @@ test('CP-7 labour attendance, mark-all, overtime, payments balance, deactivate, 
   // Switch to Balances & Payments -> record ₹1500 advance to Ram (earned 900 + 300 = 1200 -> एडवांस बाकी: ₹300)
   await page.getByRole('tab', { name: 'भुगतान और हिसाब' }).click();
   await expect(page.getByText('देना है: ₹1,200')).toBeVisible();
+  // Nobody is chosen for the person paying.
+  await page.locator('[data-pay-worker]').first().click();
   await page.getByRole('combobox', { name: 'प्रकार' }).selectOption('advance');
   await page.locator('#cp-pay-amount').fill('1500');
   await page.getByRole('button', { name: 'भुगतान सहेजें' }).click();

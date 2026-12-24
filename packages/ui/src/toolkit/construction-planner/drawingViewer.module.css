@@ -1,5 +1,5 @@
 .viewer {
-  background: var(--surface, #fff);
+  background: var(--surface, var(--color-surface));
   color: var(--text, #17243a);
   border: 1px solid #b9c9db;
   border-radius: 12px;
@@ -54,13 +54,4 @@
   .viewer {
     padding: 12px;
   }
-}
-
-:global([data-theme="dark"]) .viewer {
-  background: #152238;
-  color: #e6eef8;
-  border-color: #405573;
-}
-:global([data-theme="dark"]) .canvas {
-  background: #22344e;
 }

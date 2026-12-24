@@ -17,17 +17,19 @@ async function newHouse(page: Page) {
   await next.click();
   await page.locator('#cp-wizard-budget').fill('10,00,000');
   await next.click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
   await expect(page.locator('[data-today-step="start"]')).toHaveAttribute('data-state', 'next');
 }
 
 async function addExpense(page: Page, what: string, amount: string, unpaid = false) {
-  await page.getByRole('button', { name: 'खर्च लिखें', exact: true }).click();
+  await page.locator('[data-payee="other"]').click();
+  await page.locator('#cp-exp-cat').selectOption('other');
   await page.locator('#cp-exp-desc').fill(what);
   await page.locator('#cp-exp-amount').fill(amount);
-  if (unpaid) await page.locator('[data-paid-mode="none"]').click();
+  await page.locator(`[data-paid-mode="${unpaid ? 'none' : 'full'}"]`).click();
   await page.getByRole('button', { name: 'खर्च सहेजें' }).click();
-  await expect(page.getByText(what, { exact: true })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: what })).toBeVisible();
+  await expect(page.getByText(what, { exact: true }).first()).toBeVisible();
 }
 
 const openMoney = (page: Page) => page.getByRole('button', { name: 'पैसा', exact: true }).click();

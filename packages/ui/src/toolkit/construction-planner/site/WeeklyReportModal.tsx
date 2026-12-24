@@ -1,10 +1,12 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { usePlannerDialog } from '../usePlannerDialog.ts';
+import { sharePicture } from './pictureShare.ts';
 import { runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatSiteDate, localTodayIso } from './siteFormat.ts';
 import type { SiteLanguage } from './siteStrings.ts';
+import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 import css from './weeklyReport.module.css';
 import {
   buildWeeklyReportData,
@@ -13,9 +15,9 @@ import {
   type ReportPhotoChoice,
   type WeeklyReportData,
   weeklyReportRows,
+  weeklyReportSheet,
   weekStartMonday,
 } from './weeklyReport.ts';
-import { shareWeeklyReport } from './weeklyReportShare.ts';
 import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
 
 function ReportCards({ report, lang }: { report: WeeklyReportData; lang: SiteLanguage }) {
@@ -25,7 +27,15 @@ function ReportCards({ report, lang }: { report: WeeklyReportData; lang: SiteLan
       {cells.map(([title, value]) => (
         <div key={title} class={css.card}>
           <p class={css.cardTitle}>{title}</p>
-          <p class={css.cardValue}>{value}</p>
+          <p
+            class={css.cardValue}
+            style={{
+              whiteSpace: 'pre-line',
+              ...(title === fl.cubeLowShort[lang] ? { color: 'var(--color-danger)' } : {}),
+            }}
+          >
+            {value}
+          </p>
         </div>
       ))}
     </div>
@@ -208,10 +218,13 @@ function useWeeklyReportModalState(
     }
   };
   const handleShare = async () => {
-    const photos = collectReportPhotos(project)
+    const photos = collectReportPhotos(project, lang)
       .filter((photo) => selectedPhotos.includes(photo.id))
       .map((photo) => photo.base64);
-    const out = await shareWeeklyReport(report, photos, lang);
+    const out = await sharePicture(
+      weeklyReportSheet(report, photos, lang),
+      `weekly-report-${report.weekStart}.jpg`,
+    );
     if (out === 'cancelled') return;
     const map = {
       shared: wr.statusShared,
@@ -251,7 +264,7 @@ export function WeeklyReportModal({
 }) {
   const s = useWeeklyReportModalState(project, schedule, ledger, lang);
   const dialogRef = usePlannerDialog(true, onClose);
-  const photoChoices = collectReportPhotos(project);
+  const photoChoices = collectReportPhotos(project, lang);
   return (
     <div
       ref={dialogRef}

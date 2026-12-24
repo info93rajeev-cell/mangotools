@@ -24,8 +24,8 @@ async function preparePhoto(file: File) {
     bitmap.close();
   }
 }
-export function usePhotoDraft() {
-  const [photos, setPhotos] = useState<string[]>([]);
+export function usePhotoDraft(initial: readonly string[] = []) {
+  const [photos, setPhotos] = useState<string[]>([...initial]);
   const [reading, setReading] = useState(false);
   const [error, message] = useState('');
   const lock = useRef(false);

@@ -79,9 +79,11 @@ describe('faults found by the review team', () => {
     const slip = {
       tomorrow: [item('paint'), item('masonry')],
       running: [item('paint')],
+      notStarted: [],
       done: [item('')],
+      openFaults: [],
     } as unknown as WorkSlipData;
-    const own = slipFor(slip, 'masonry', ' सलीम ');
+    const own = slipFor(slip, { trade: 'all', stepKey: 'masonry', worker: ' सलीम ' });
     expect(own.worker).toBe('सलीम');
     expect(own.tomorrow.map((i) => i.stepKey)).toEqual(['masonry']);
     expect(own.running).toEqual([]);

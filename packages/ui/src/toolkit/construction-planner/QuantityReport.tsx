@@ -6,10 +6,10 @@ import { BbsSchedule } from './BbsSchedule.tsx';
 import { displayedShape, notForCutting } from './barReview.ts';
 import { barText } from './barStrings.ts';
 import type { SavedOutput } from './bbsReport.ts';
-import { DiameterDonutSvg } from './DiameterDonutSvg.tsx';
+import { DiameterDonutSvg, DONUT_COLORS } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
-import { formatQuantity } from './quantityFormat.ts';
+import { screenNumber } from './quantityFormat.ts';
 import styles from './quantityReport.module.css';
 import { ev3Ui, memberStr, reportStr, studioText } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
@@ -19,10 +19,17 @@ function SummaryTable({
   title,
   headers,
   rows,
+  decimals,
+  swatches,
+  grouped,
 }: {
   title: string;
   headers: string[];
   rows: string[][];
+  /** Decimals for each column after the first. */
+  decimals?: number[];
+  swatches?: readonly string[];
+  grouped?: boolean;
 }) {
   return (
     <section
@@ -47,7 +54,17 @@ function SummaryTable({
             <tr key={row[0]}>
               {row.map((cell, i) => (
                 <td key={`${headers[i]}-${i}`}>
-                  <QuantityValue value={cell} decimals={i === 0 ? 0 : 3} />
+                  {i === 0 && swatches && (
+                    <span
+                      class={evCss.swatchDot}
+                      style={{ background: swatches[rows.indexOf(row) % swatches.length] }}
+                    />
+                  )}
+                  <QuantityValue
+                    value={cell}
+                    decimals={i === 0 ? 0 : (decimals?.[i - 1] ?? 3)}
+                    grouped={grouped && i > 0}
+                  />
                 </td>
               ))}
             </tr>
@@ -94,12 +111,54 @@ function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLan
   );
 }
 
+function DiameterPanel({
+  output,
+  lang,
+  weightDp,
+}: {
+  output: SavedOutput;
+  lang: SiteLanguage;
+  weightDp: number;
+}) {
+  const dia = output.summaryByDiameter;
+  const allWeight = dia.reduce((sum, s) => sum + (Number(s.totalWeightKg) || 0), 0);
+  return (
+    <div class={evCss.cardPanel}>
+      <div class={evCss.cardHeaderRow}>
+        <h3 class={evCss.panelHeading}>{reportStr('byDiameter', lang)}</h3>
+      </div>
+      <DiameterDonutSvg rows={dia} totalWeightKg={output.totalRebarWeightKg} lang={lang} />
+      <SummaryTable
+        title={reportStr('byDiameter', lang)}
+        headers={[
+          reportStr('diameter', lang),
+          reportStr('length', lang),
+          reportStr('weight', lang),
+          reportStr('tonnes', lang),
+          '%',
+        ]}
+        swatches={DONUT_COLORS}
+        grouped={weightDp === 1}
+        decimals={[weightDp, weightDp, 3, 1]}
+        rows={dia.map((s) => [
+          s.diameterMm,
+          s.totalLengthM,
+          s.totalWeightKg,
+          s.totalWeightTonnes,
+          String(allWeight > 0 ? ((Number(s.totalWeightKg) || 0) / allWeight) * 100 : 0),
+        ])}
+      />
+    </div>
+  );
+}
+
 export function QuantityReport({
   output,
   project = null,
   lang = 'en',
   filterType = 'all',
   includeSchedule = true,
+  precise = false,
   onOpenDrawingMark,
 }: {
   output: SavedOutput;
@@ -107,6 +166,8 @@ export function QuantityReport({
   lang?: SiteLanguage;
   filterType?: 'all' | MemberType;
   includeSchedule?: boolean;
+  /** Print keeps three decimals; the screen shows one for weights. */
+  precise?: boolean;
   onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
 }) {
   const totalLenNum = output.summaryByDiameter.reduce(
@@ -119,6 +180,7 @@ export function QuantityReport({
       : output.bbsItems.filter((item) => item.memberType === filterType);
   const blocked = output.bbsItems.filter(notForCutting).length;
   const filteredOutput: SavedOutput = { ...output, bbsItems: filteredItems };
+  const weightDp = precise ? 3 : 1;
 
   return (
     <div class={`${styles.report} ${evCss.studioSection}`}>
@@ -150,7 +212,11 @@ export function QuantityReport({
             <div class={evCss.kpiTile}>
               <dt>{reportStr('weight', lang)}</dt>
               <dd>
-                <QuantityValue value={output.totalRebarWeightKg} />
+                <QuantityValue
+                  value={output.totalRebarWeightKg}
+                  decimals={weightDp}
+                  grouped={!precise}
+                />
               </dd>
             </div>
             <div class={evCss.kpiTile}>
@@ -161,7 +227,7 @@ export function QuantityReport({
             </div>
             <div class={evCss.kpiTile}>
               <dt>{studioText(ev3Ui.cuttingLengthTotal, lang)}</dt>
-              <dd>{formatQuantity(String(totalLenNum), 3)}</dd>
+              <dd>{screenNumber(String(totalLenNum), precise ? 3 : 1)}</dd>
             </div>
           </dl>
           <p class={evCss.mutedNote}>{barText('overlapRule', lang)}</p>
@@ -173,6 +239,8 @@ export function QuantityReport({
               reportStr('weight', lang),
               reportStr('tonnes', lang),
             ]}
+            decimals={[3, weightDp, 3]}
+            grouped={!precise}
             rows={output.summaryByMemberType.map((s) => [
               memberStr(s.memberType, lang),
               s.concreteVolumeM3,
@@ -187,36 +255,7 @@ export function QuantityReport({
           />
         </div>
 
-        <div class={evCss.cardPanel}>
-          <div class={evCss.cardHeaderRow}>
-            <div class={evCss.cardHeaderLead}>
-              <span class={evCss.blueIconBox}>
-                <Icon name="chart-pie" />
-              </span>
-              <h3 class={evCss.panelHeading}>{reportStr('byDiameter', lang)}</h3>
-            </div>
-          </div>
-          <DiameterDonutSvg
-            rows={output.summaryByDiameter}
-            totalWeightKg={output.totalRebarWeightKg}
-            lang={lang}
-          />
-          <SummaryTable
-            title={reportStr('byDiameter', lang)}
-            headers={[
-              reportStr('diameter', lang),
-              reportStr('length', lang),
-              reportStr('weight', lang),
-              reportStr('tonnes', lang),
-            ]}
-            rows={output.summaryByDiameter.map((s) => [
-              s.diameterMm,
-              s.totalLengthM,
-              s.totalWeightKg,
-              s.totalWeightTonnes,
-            ])}
-          />
-        </div>
+        <DiameterPanel output={output} lang={lang} weightDp={weightDp} />
       </div>
 
       <ShapeGalleryCard output={filteredOutput} lang={lang} />

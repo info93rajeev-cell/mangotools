@@ -63,7 +63,6 @@ export const siteStrings = {
   nextBtn: { hi: 'आगे बढ़ें', en: 'Next' },
   skipBtn: { hi: 'अभी छोड़ें', en: 'Skip for now' },
   finishSetupBtn: { hi: 'योजना बनाएँ और आज खोलें', en: 'Create stages & open Home' },
-  skipDrawingsBtn: { hi: 'छोड़ें और योजना बनाएँ', en: 'Skip & create stages' },
   skipDrawingsDiscardBtn: {
     hi: 'छोड़ें (चुनी फ़ाइलें नहीं रखी जाएँगी)',
     en: 'Skip (selected files will not be kept)',
@@ -84,7 +83,7 @@ export const siteStrings = {
     en: 'Built-up area per floor (sq ft)',
   },
   step2Help: {
-    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो ऊपर यूनिट चुनें — हम अपने आप वर्ग फुट में बदल देंगे। लंबाई-चौड़ाई भी लिख सकते हैं, जैसे 30x40।',
+    hi: 'अगर क्षेत्रफल गज़ या वर्ग मीटर में पता है, तो ऊपर यूनिट चुनें। हम अपने आप वर्ग फुट में बदल देंगे। लंबाई-चौड़ाई भी लिख सकते हैं, जैसे 30x40।',
     en: 'If you know the area in Gaj or sq m, choose that unit above to convert automatically to sq ft. You can also type length and width, such as 30x40.',
   },
   unitSqft: { hi: 'वर्ग फुट (sq ft)', en: 'sq ft' },
@@ -134,8 +133,8 @@ export const siteStrings = {
     en: 'Do you have house drawings or plans? (Optional)',
   },
   step6PrivacyNote: {
-    hi: 'फ़ाइलें आपके डिवाइस पर ही रहती हैं। हम ड्रॉइंग अपने आप नहीं पढ़ते — आप इन्हें संदर्भ के लिए साथ रख सकते हैं।',
-    en: 'Files stay on your device. Drawings are not read automatically — keep them beside your plan.',
+    hi: 'फ़ाइलें आपके डिवाइस पर ही रहती हैं। हम ड्रॉइंग अपने आप नहीं पढ़ते। आप इन्हें संदर्भ के लिए साथ रख सकते हैं।',
+    en: 'Files stay on your device. Drawings are not read automatically. Keep them beside your plan.',
   },
   chooseFilesLabel: {
     hi: 'ASCII DXF (8 MB), PDF या फ़ोटो (15 MB) चुनें',
@@ -162,7 +161,7 @@ export const siteStrings = {
   },
   setupPlanBtn: { hi: 'साइट योजना शुरू करें', en: 'Set up site plan' },
   holdStageWarning: {
-    hi: 'रुकिए — आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ',
+    hi: 'रुकिए। आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ',
     en: 'Hold point — get site engineer inspection before moving ahead',
   },
   fastestEstimateLabel: {
@@ -216,6 +215,34 @@ export const siteStrings = {
   stageDaysLabel: { hi: 'इस चरण के दिन', en: 'This stage' },
   daysWord: { hi: 'दिन', en: 'days' },
   glossaryTitle: { hi: 'शब्दों का आसान मतलब', en: 'Quick guide to terms' },
+  glossaryRccb: {
+    hi: 'RCCB: करंट लीक होते ही बिजली काटने वाला स्विच। झटके से बचाता है।',
+    en: 'RCCB: a switch that cuts the power when current leaks. It protects you from shock.',
+  },
+  glossaryMcb: {
+    hi: 'MCB: ज़्यादा लोड या शॉर्ट होने पर बंद होने वाला स्विच। तार को जलने से बचाता है।',
+    en: 'MCB: a switch that trips on overload or a short circuit. It protects the wire.',
+  },
+  glossaryEarthing: {
+    hi: 'अर्थिंग: ख़राबी का करंट ज़मीन में ले जाने वाला तार।',
+    en: 'Earthing: a wire that takes fault current into the ground.',
+  },
+  glossaryTrap: {
+    hi: 'ट्रैप: पाइप का मुड़ा हिस्सा जिसमें पानी रुककर बदबू रोकता है।',
+    en: 'Trap: the bend in a pipe that holds water and stops smell.',
+  },
+  glossaryVent: {
+    hi: 'हवा का पाइप: छत के ऊपर तक जाने वाला पाइप, जिससे ट्रैप का पानी नहीं खिंचता।',
+    en: 'Air pipe (vent): a pipe above the roof that keeps water in the traps.',
+  },
+  glossaryChamber: {
+    hi: 'चैंबर: ढक्कन वाला गड्ढा जहाँ से सीवर साफ़ होता है।',
+    en: 'Chamber: a covered pit for cleaning the sewer.',
+  },
+  glossarySunken: {
+    hi: 'नीची छत: बाथरूम की थोड़ी नीचे ढली छत, जिसमें निकासी पाइप जाते हैं।',
+    en: 'Sunken slab: a lowered bathroom slab that holds the drain pipes.',
+  },
   glossaryPcc: {
     hi: 'PCC: नींव के नीचे बिना सरिये की पतली कंक्रीट, ताकि ऊपर का काम साफ़ और बराबर रहे।',
     en: 'PCC: a thin layer of concrete without steel under the foundation.',
@@ -247,7 +274,7 @@ export const siteStrings = {
   editPlanLabel: { hi: 'योजना बदलें', en: 'Edit plan' },
   sampleProjectLabel: { hi: 'उदाहरण प्रोजेक्ट', en: 'Sample Project' },
   printLabel: { hi: 'प्रिंट / PDF', en: 'Print / Save PDF' },
-  backupLabel: { hi: 'बैकअप / रिस्टोर', en: 'Backup / Restore' },
+  backupLabel: { hi: 'बैकअप / वापस लाएँ', en: 'Backup / Restore' },
   floorShrinkBlockedError: {
     hi: 'ऊपरी मंज़िल कम नहीं की जा सकती क्योंकि इन चरणों में रिकॉर्ड दर्ज हैं',
     en: 'Cannot reduce storeys because removed floor stages have saved records',

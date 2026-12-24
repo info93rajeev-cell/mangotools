@@ -3,6 +3,8 @@ export interface Dependency {
   stage: string;
   at: 'once' | 'same' | 'below' | 'all' | 'top';
   wait: number;
+  /** Counts only in a plan made with the wiring stage. Older plans keep their dates. */
+  tradePlan?: true;
 }
 export interface Stage {
   id: string;
@@ -10,7 +12,9 @@ export interface Stage {
   each: 'once' | 'floor';
   days: number;
   after: Dependency[];
-  hold: boolean;
+  /** 'trade-plan' holds only in a plan made with the wiring stage. */
+  hold: boolean | 'trade-plan';
+  tradePlan?: true;
 }
 export const stages: readonly Stage[] = [
   { id: 'design', phase: 'prepare', each: 'once', days: 21, after: [], hold: false },
@@ -76,7 +80,7 @@ export const stages: readonly Stage[] = [
     each: 'once',
     days: 5,
     after: [{ stage: 'plinth', at: 'once', wait: 3 }],
-    hold: false,
+    hold: 'trade-plan',
   },
   {
     id: 'columns',
@@ -150,7 +154,10 @@ export const stages: readonly Stage[] = [
     phase: 'finishing',
     each: 'once',
     days: 5,
-    after: [{ stage: 'prop-removal', at: 'top', wait: 0 }],
+    after: [
+      { stage: 'prop-removal', at: 'top', wait: 0 },
+      { stage: 'brickwork', at: 'top', wait: 0, tradePlan: true },
+    ],
     hold: true,
   },
   {
@@ -160,6 +167,15 @@ export const stages: readonly Stage[] = [
     days: 4,
     after: [{ stage: 'inside-plaster', at: 'same', wait: 3 }],
     hold: true,
+  },
+  {
+    id: 'wiring',
+    phase: 'finishing',
+    each: 'floor',
+    days: 5,
+    after: [{ stage: 'inside-plaster', at: 'same', wait: 7 }],
+    hold: true,
+    tradePlan: true,
   },
   {
     id: 'flooring',
@@ -185,6 +201,7 @@ export const stages: readonly Stage[] = [
     after: [
       { stage: 'doors-windows', at: 'same', wait: 0 },
       { stage: 'inside-plaster', at: 'same', wait: 21 },
+      { stage: 'wiring', at: 'same', wait: 0, tradePlan: true },
     ],
     hold: false,
   },
@@ -201,7 +218,10 @@ export const stages: readonly Stage[] = [
     phase: 'finishing',
     each: 'floor',
     days: 4,
-    after: [{ stage: 'inside-paint', at: 'same', wait: 0 }],
+    after: [
+      { stage: 'inside-paint', at: 'same', wait: 0 },
+      { stage: 'outside-works', at: 'once', wait: 0, tradePlan: true },
+    ],
     hold: true,
   },
   {
@@ -210,7 +230,7 @@ export const stages: readonly Stage[] = [
     each: 'once',
     days: 10,
     after: [{ stage: 'outside-plaster', at: 'once', wait: 0 }],
-    hold: false,
+    hold: 'trade-plan',
   },
   {
     id: 'final-handover',

@@ -75,6 +75,12 @@ export const STAGE_CATALOG_EARLY: readonly StageTemplateMeta[] = [
         hi: 'मज़दूरों के लिए हेलमेट, जूते और प्राथमिक उपचार है',
         en: 'Helmets, shoes and first aid are on site',
       },
+      {
+        id: 'temp-power',
+        added: true,
+        hi: 'अस्थायी बिजली बोर्ड में RCCB और अर्थिंग है, टेस्ट बटन दबाने पर बिजली कटी, तार पानी से दूर हैं',
+        en: 'The temporary power board has an RCCB and earthing, its test button cuts the power, and cables are clear of water',
+      },
     ],
   },
   {
@@ -194,8 +200,8 @@ export const STAGE_CATALOG_EARLY: readonly StageTemplateMeta[] = [
       },
       {
         id: 'pipe-sleeves',
-        hi: 'पानी और सीवर पाइप की जगह छोड़ी',
-        en: 'Sleeves are left for water and drain pipes',
+        hi: 'पानी, सीवर और बिजली केबल की पाइप की जगह छोड़ी और मुँह बंद किए',
+        en: 'Sleeves are left for water, drain and electric cable pipes, and their ends are closed',
       },
     ],
   },
@@ -204,6 +210,8 @@ export const STAGE_CATALOG_EARLY: readonly StageTemplateMeta[] = [
     phase: 'foundation',
     each: 'once',
     days: 5,
+    hold: true,
+    holdAdded: true,
     hi: 'मिट्टी भराई और कुटाई',
     en: 'Backfilling and compaction',
     checks: [
@@ -221,6 +229,18 @@ export const STAGE_CATALOG_EARLY: readonly StageTemplateMeta[] = [
         id: 'dpc',
         hi: 'दीवार के नीचे सीलन रोकने की परत (DPC) पूरी लगी है',
         en: 'The damp-proof course (DPC) under the walls is complete',
+      },
+      {
+        id: 'earth-pit',
+        added: true,
+        hi: 'अर्थिंग के गड्ढे की जगह नींव से दूर तय की और अर्थ तार की पाइप मुख्य बोर्ड तक डाली',
+        en: 'The earth pit place is fixed away from the foundation and a pipe for the earth wire runs to the main board',
+      },
+      {
+        id: 'under-floor-drain',
+        added: true,
+        hi: 'फ़र्श के नीचे निकासी पाइप हो तो उसकी ढाल देखी, पानी भरकर जाँची, फिर मिट्टी डाली',
+        en: 'Any drain pipe under the floor was checked for slope and filled with water to test, then covered',
       },
     ],
   },

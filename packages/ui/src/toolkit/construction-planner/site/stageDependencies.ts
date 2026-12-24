@@ -9,6 +9,8 @@ export interface StageDependencyRule {
   readonly stage: string;
   readonly at: 'once' | 'same' | 'below' | 'above' | 'all' | 'top';
   readonly wait: number;
+  /** Counts only in a plan made with the wiring stage. */
+  readonly tradePlan?: true;
 }
 
 export const STAGE_DEPENDENCIES: Readonly<Record<string, readonly StageDependencyRule[]>> = {
@@ -36,16 +38,24 @@ export const STAGE_DEPENDENCIES: Readonly<Record<string, readonly StageDependenc
   services: [{ stage: 'brickwork', at: 'same', wait: 3 }],
   'inside-plaster': [{ stage: 'services', at: 'same', wait: 0 }],
   'outside-plaster': [{ stage: 'brickwork', at: 'all', wait: 7 }],
-  'roof-waterproofing': [{ stage: 'prop-removal', at: 'top', wait: 0 }],
+  'roof-waterproofing': [
+    { stage: 'prop-removal', at: 'top', wait: 0 },
+    { stage: 'brickwork', at: 'top', wait: 0, tradePlan: true },
+  ],
   'wet-waterproofing': [{ stage: 'inside-plaster', at: 'same', wait: 3 }],
+  wiring: [{ stage: 'inside-plaster', at: 'same', wait: 7 }],
   flooring: [{ stage: 'wet-waterproofing', at: 'same', wait: 3 }],
   'doors-windows': [{ stage: 'flooring', at: 'same', wait: 2 }],
   'inside-paint': [
     { stage: 'doors-windows', at: 'same', wait: 0 },
     { stage: 'inside-plaster', at: 'same', wait: 21 },
+    { stage: 'wiring', at: 'same', wait: 0, tradePlan: true },
   ],
   'outside-paint': [{ stage: 'outside-plaster', at: 'once', wait: 21 }],
-  fittings: [{ stage: 'inside-paint', at: 'same', wait: 0 }],
+  fittings: [
+    { stage: 'inside-paint', at: 'same', wait: 0 },
+    { stage: 'outside-works', at: 'once', wait: 0, tradePlan: true },
+  ],
   'outside-works': [{ stage: 'outside-plaster', at: 'once', wait: 0 }],
   'final-handover': [
     { stage: 'fittings', at: 'all', wait: 0 },
@@ -78,8 +88,11 @@ export function expandPredecessorEdges(
   stage: Pick<SiteStage, 'templateId' | 'floor'>,
   storeys: number,
   waitOverride?: number,
+  tradePlan = false,
 ): Array<{ id: string; wait: number }> {
-  const rules = STAGE_DEPENDENCIES[stage.templateId] ?? [];
+  const rules = (STAGE_DEPENDENCIES[stage.templateId] ?? []).filter(
+    (rule) => tradePlan || !rule.tradePlan,
+  );
   const edges: Array<{ id: string; wait: number }> = [];
   for (const rule of rules) {
     const wait = waitOverride ?? rule.wait;

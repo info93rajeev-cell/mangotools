@@ -21,10 +21,10 @@ test.describe('EV-4 Site Work Progress, Owner Summary & Revisions/Reports', () =
     await page.getByRole('button', { name: 'उदाहरण प्रोजेक्ट', exact: true }).click();
     await expect(page.getByText('P01 · Residence + Office (G+3)').first()).toBeVisible();
 
-    // 1. Open Site -> Work in Engineer mode and inspect ground-floor columns stage member progress
+    // 1. Open Site -> Work in Engineer mode and inspect first-floor columns stage member progress
     await page.getByRole('button', { name: 'साइट', exact: true }).click();
     await page.getByRole('tab', { name: /काम/ }).click();
-    const colCard = page.locator('[data-stage-id="columns@0"]');
+    const colCard = page.locator('[data-stage-id="columns@1"]');
     await colCard.getByRole('button').first().click();
 
     await expect(colCard.getByText('इस चरण से जुड़े हिस्से')).toBeVisible();

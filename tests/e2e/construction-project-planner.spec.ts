@@ -90,6 +90,10 @@ for (const scheme of ['light', 'dark'] as const) {
     test('project PDF reload and backup-copy preserve bytes', async ({ page }) => {
       await newProject(page);
       await attachPdf(page);
+      // The closed window gives its place in the history back before the page is loaded again.
+      await expect
+        .poll(() => page.evaluate(() => (history.state as { cpBack?: number })?.cpBack ?? 0))
+        .toBe(0);
       await page.reload();
       await expect(named(page, 'textbox', 'Project name')).toHaveValue('Construction acceptance');
       await expect(named(page, 'textbox', 'Location')).toHaveValue('Acceptance site');
@@ -174,7 +178,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await page.reload();
       await named(page, 'tab', 'Concrete & Rebar').click();
-      await expect(button(page, 'Edit F-acceptance')).toBeVisible();
+      await expect(button(page, 'Actions for F-acceptance')).toBeVisible();
       await expect(page.locator('dd [data-value="1.2"]:visible')).toBeVisible();
       await checkSavedReport(page);
     });
@@ -193,6 +197,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(csv).toContain('F-acceptance');
       expect(csv).toContain('Cutting length (mm)');
       await named(page, 'tab', 'Concrete & Rebar').click();
+      await button(page, 'Actions for F-acceptance').click();
       await button(page, 'Edit F-acceptance').click();
       await page.getByLabel('Identical member count', { exact: true }).fill('2');
       await confirmMember(page);
@@ -308,7 +313,9 @@ async function sampleRecoveryTimes(page: Page) {
     const select = named(page, 'combobox', 'Switch project');
     const previous = (await select.count()) ? await select.inputValue() : '';
     const started = Date.now();
-    await button(page, 'Sample Project').click();
+    // There is one sample. A second press opens it again, so a new one needs a reset.
+    const again = previous.startsWith('sample-');
+    await button(page, again ? 'Reset sample' : 'Sample Project').click();
     await menu.click();
     await expect(named(page, 'combobox', 'Switch project')).not.toHaveValue(previous, {
       timeout: 3000,

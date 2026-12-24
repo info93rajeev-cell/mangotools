@@ -58,7 +58,7 @@ async function setupOwnerProject(page: Page) {
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('2500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 const cementLeft = (page: Page) =>
@@ -73,7 +73,7 @@ async function recordMaterialsScenario(page: Page) {
   await page.locator('#cp-mat-qty').fill('50');
   await page.locator('#cp-mat-amount').fill('20400.50');
   await page.locator('[data-paid-mode="part"]').click();
-  await page.locator('#cp-mat-paid').fill('10,000');
+  await page.locator('#cp-mat-part').fill('10,000');
   await page.getByText('और जानकारी (वैकल्पिक)').click();
   await page.locator('#cp-mat-supplier').fill('Gupta Traders');
   await page.getByRole('button', { name: 'सामान सहेजें' }).click();
@@ -102,10 +102,11 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await expect(page.getByText(/कमाए गए वेतन का भुगतान है/)).toBeVisible();
   await expect(page.getByText('₹20,400.50').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'खर्च लिखें', exact: true }).click();
+  await page.locator('[data-payee="other"]').click();
   await page.locator('#cp-exp-cat').selectOption('equipment');
   await page.locator('#cp-exp-desc').fill('Mixer hire');
   await page.locator('#cp-exp-amount').fill('3500');
+  await page.locator('[data-paid-mode="full"]').click();
   await page.getByRole('button', { name: 'खर्च सहेजें' }).click();
   await expect(page.getByText('₹23,900.50').first()).toBeVisible();
   await expect(page.getByText('₹13,500').first()).toBeVisible();
@@ -127,10 +128,9 @@ async function verifyMoneyAndHomePlan(page: Page) {
   await page.getByRole('tab', { name: 'पहला बजट' }).click();
   await expect(page.getByText(/ऑर्डर करने की मात्रा नहीं है/)).toBeVisible();
   await expect(page.getByText('2000 sq ft')).toBeVisible();
-  await expect(page.locator('[data-plan-material="cement"]')).toContainText('700 – 1000');
-  await expect(page.locator('[data-plan-material="steel"]')).toContainText(
-    'लागत देखने के लिए ऊपर अपनी दर लिखें',
-  );
+  await expect(page.locator('[data-plan-material="cement"]')).toContainText('700 – 1,000');
+  await expect(page.getByText('लागत देखने के लिए अपनी बाज़ार दर लिखें (ज़रूरी नहीं)')).toBeVisible();
+  await expect(page.locator('[data-plan-material="steel"] input')).toBeVisible();
   await page.locator('#rate-cement').fill('380');
   await expect(page.locator('[data-plan-material="cement"]')).toContainText(
     '₹2,66,000 – ₹3,80,000',

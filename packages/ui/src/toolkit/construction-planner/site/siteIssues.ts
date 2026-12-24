@@ -17,3 +17,13 @@ export function closeIssue(site: SiteManagement, id: string, by: string, on: str
   );
   return { ...site, issues };
 }
+
+/** Whose job the repair is. An empty choice takes it away again. */
+export function setIssueTrade(site: SiteManagement, id: string, trade: string): SiteManagement {
+  const issues = site.issues?.map((issue) => {
+    if (issue.id !== id) return issue;
+    const { trade: _, ...rest } = issue;
+    return trade ? { ...rest, trade } : rest;
+  });
+  return { ...site, issues };
+}

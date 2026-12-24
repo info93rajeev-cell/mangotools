@@ -121,8 +121,11 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
       .toBeGreaterThan(200);
     await expect(page.getByRole('button', { name: /B7 - Beam Design/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /S2 - Slab Zone/ }).first()).toBeVisible();
-    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('remaining');
+    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('in-progress');
     await expect(page.getByRole('button', { name: /B7 - Beam Design/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /S2 - Slab Zone/ })).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('remaining');
+    await expect(page.getByRole('button', { name: /B7 - Beam Design/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /S2 - Slab Zone/ }).first()).toBeVisible();
     await page.getByRole('combobox', { name: 'स्थिति' }).selectOption('all');
 
@@ -186,7 +189,7 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
 
     // Verify Edit button opens preloaded member and View BBS jumps to BBS
     await partPanel.getByRole('button', { name: 'बदलें' }).click();
-    await expect(page.getByText(/संपादन: C4 Corner/)).toBeVisible();
+    await expect(page.getByText(/हिस्सा बदलें: C4 Corner/)).toBeVisible();
     await page.getByRole('tab', { name: 'ड्रॉइंग', exact: true }).click();
     await page.getByRole('combobox', { name: 'शीट चुनें' }).selectOption('s-02');
     await page

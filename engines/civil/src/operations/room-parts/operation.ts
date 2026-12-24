@@ -18,14 +18,20 @@ const marks = [
   'Vent',
   'Rainwater',
   'Tank',
+  'Sump',
+  'Pump',
+  'Chamber',
+  'Sewer line',
+  'Septic tank',
 ];
 // Relative positions distinguish trades in the viewer. They are not physical specifications.
 function slice(length: string, fraction: string) {
   const v = round(mul(length, fraction), 0);
   return compare(v, '1') < 0 ? '1' : v;
 }
-function schematic(r: Room, i: number) {
+function schematic(r: Room, i: number, n: number) {
   const { box: b, storeyHeightMm: h } = r;
+  if (!b || !h) return [];
   const [x, y, z, w, d] = [b.x, b.y, b.z, b.dx, b.dy].map(String);
   if (i === 0) return whole(x, y, z, w, d, slice(h, '0.006'));
   const alongX = r.walls.some((wall) =>
@@ -34,7 +40,9 @@ function schematic(r: Room, i: number) {
   const span = alongX ? w : d,
     depth = alongX ? d : w;
   const start = round(div(mul(span, String(i)), '14'), 0);
-  const across = slice(depth, i <= 5 ? '0.12' : '0.84');
+  const row = slice(depth, i <= 5 ? '0.12' : '0.84');
+  // A second circuit of one kind stands just behind the first, so both can be seen.
+  const across = n > 1 ? add(row, slice(depth, div(mul('4', String(n - 1)), '100'))) : row;
   const a = add(alongX ? x : y, start),
     c = add(alongX ? y : x, across);
   const base = add(z, slice(h, i <= 5 ? '0.45' : '0.05'));
@@ -45,17 +53,18 @@ function schematic(r: Room, i: number) {
 }
 function build(r: Room, c: Room['choices'][number]): Part | undefined {
   const i = kinds.indexOf(c.kind);
-  const box = schematic(r, i);
+  const n = c.n ?? 1;
+  const box = schematic(r, i, n);
   if (typeof box === 'string') return;
   return {
-    id: `work:${r.id}:${c.kind}`,
+    id: `work:${r.id}:${c.kind}${c.n ? `:${n}` : ''}`,
     kind: c.kind,
-    mark: `${marks[i]} · ${r.name.slice(0, 32)} · ${r.level}`,
+    mark: `${marks[i]}${c.n ? ` ${n}` : ''} · ${r.name.slice(0, 32)} · ${r.level}`,
     roomIds: [r.id],
     level: r.level,
     confirmed: true,
     schematic: true,
-    boxes: [box],
+    boxes: Array.isArray(box) ? box : [box],
     ...(c.facts && { facts: c.facts }),
     log: [],
   };

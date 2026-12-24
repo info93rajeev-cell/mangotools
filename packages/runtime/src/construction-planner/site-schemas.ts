@@ -1,4 +1,5 @@
 import { cementAge } from './cement-age.ts';
+import { MAX_STAGE_PHOTOS } from './site-types.ts';
 import { isWorkPhoto } from './work-photo.ts';
 /** Validation for site-management records in saved projects and imported backups. */
 
@@ -15,7 +16,8 @@ function isCalendarDate(value: string): boolean {
 export const calendarDateSchema = z.string().refine(isCalendarDate);
 const date = calendarDateSchema;
 const money = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/);
-const quantity = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
+export const quantitySchema = z.string().regex(/^\d{1,12}(\.\d{1,4})?$/);
+const quantity = quantitySchema;
 const id = z.string().min(1).max(120);
 const text = z.string().max(500);
 
@@ -52,6 +54,22 @@ const stageSchema = z.strictObject({
     )
     .optional(),
   cubeResults: z.strictObject({ day7: quantity.optional(), day28: quantity.optional() }).optional(),
+  testRecord: z
+    .strictObject({
+      tester: text.optional(),
+      licence: text.optional(),
+      pressure: quantity.optional(),
+      minutes: quantity.optional(),
+      insulation: quantity.optional(),
+      earthOhm: quantity.optional(),
+      rccbMs: quantity.optional(),
+    })
+    .optional(),
+  concreteGrade: z
+    .string()
+    .regex(/^M[1-9]\d{1,2}$/)
+    .optional(),
+  photos: z.array(z.string().refine(isWorkPhoto)).max(MAX_STAGE_PHOTOS).optional(),
 });
 
 const workerSchema = z.strictObject({
@@ -81,6 +99,12 @@ const partPayments = z
   .min(1)
   .optional();
 
+/** Money a shop took off a bill for returned goods. The id is that of the return entry. */
+const billCuts = z
+  .array(z.strictObject({ id, date, amount: money }))
+  .min(1)
+  .optional();
+
 const paymentSchema = z.strictObject({
   id,
   workerId: id,
@@ -94,7 +118,7 @@ const paymentSchema = z.strictObject({
 const choice = z
   .strictObject({
     id,
-    kind: z.enum(['tiles', 'taps', 'paint', 'doors']),
+    kind: z.enum(['tiles', 'taps', 'paint', 'doors', 'switches', 'fans', 'ac']),
     detail: text.optional(),
     chosen: z.boolean(),
     decideBy: date.optional(),
@@ -122,13 +146,15 @@ const materialSchema = z
     amount: money.optional(),
     paidAmount: money.optional(),
     payments: partPayments,
+    cuts: billCuts,
     supplier: text.optional(),
     stageId: id.optional(),
     note: text.optional(),
   })
   .refine((m) => {
     const dated = m.manufactureWeek !== undefined || m.manufactureYear !== undefined;
-    if (m.kind !== 'received') return !dated && !m.brand && !m.grade && !m.photos && !m.payments;
+    if (m.kind !== 'received')
+      return !dated && !m.brand && !m.grade && !m.photos && !m.payments && !m.cuts;
     if (!dated) return true;
     return (
       /^(cement|सीमेंट)$/i.test(m.material) &&
@@ -148,6 +174,7 @@ const expenseSchema = z.strictObject({
   payments: partPayments,
   contractStageId: id.optional(),
   earlyReason: text.trim().min(1).optional(),
+  contractorAdvance: z.literal(true).optional(),
   id,
   date,
   category: z.enum(['contractor', 'professional', 'approval', 'equipment', 'transport', 'other']),
@@ -182,6 +209,7 @@ const issueSchema = z
     description: text.trim().min(1),
     stageId: id.optional(),
     photos: z.array(z.string().refine(isWorkPhoto)).max(3).optional(),
+    trade: z.string().trim().min(1).max(60).optional(),
     closedOn: date.optional(),
     closedBy: text.trim().min(1).optional(),
   })
@@ -199,4 +227,5 @@ export const siteManagementSchema = z.strictObject({
   expenses: z.array(expenseSchema),
   contractStages: z.array(contractStage).optional(),
   issues: z.array(issueSchema).max(500).optional(),
+  noWorkDays: z.array(date).max(5000).optional(),
 });

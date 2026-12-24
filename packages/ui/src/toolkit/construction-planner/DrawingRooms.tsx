@@ -259,9 +259,12 @@ export function DrawingRooms(p: Props) {
         </form>
         {status && <p role={status === 'failed' ? 'alert' : 'status'}>{t(status)}</p>}
       </details>
-      {p.project.buildModel && (
-        <RoomWork model={p.project.buildModel} update={p.update} lang={p.lang} />
-      )}
+      <RoomWork
+        model={p.project.buildModel}
+        update={p.update}
+        storeys={p.project.site?.plan?.storeys}
+        lang={p.lang}
+      />
     </>
   );
 }

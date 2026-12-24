@@ -60,7 +60,7 @@ export function RevisionHistoryTable({
   ];
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard scrolling for responsive table
-    <div class={styles.tableWrap} tabIndex={0}>
+    <div class={styles.report} tabIndex={0}>
       <table>
         <thead>
           <tr>
@@ -75,7 +75,9 @@ export function RevisionHistoryTable({
           {revisions.map((revision) => (
             <tr key={revision.revisionNumber}>
               <td>#{revision.revisionNumber}</td>
-              <td title={revision.createdAt}>{formatPlannerDate(revision.createdAt)}</td>
+              <td title={revision.createdAt}>
+                {formatPlannerDate(revision.createdAt, true, lang)}
+              </td>
               <td>{revision.comment}</td>
               <td>
                 {revision.calculationOutput

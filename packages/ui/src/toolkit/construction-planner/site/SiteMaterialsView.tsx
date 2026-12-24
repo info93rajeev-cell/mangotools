@@ -4,9 +4,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { ChoicesPanel } from './ChoicesPanel.tsx';
 import { EntriesTable, StockTable } from './MaterialTables.tsx';
-import { addMaterialMovement, removeMaterialMovement } from './materialsMoneyActions.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { SavedNotice } from './SavedNotice.tsx';
 import { SiteMaterialForm } from './SiteMaterialForm.tsx';
 import { PageHead, PageTabs, useWideScreen } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
@@ -48,6 +48,7 @@ export function SiteMaterialsView({
     };
   }, [site, lang]);
 
+  const stock = ledgerRes?.ok ? ledgerRes.output.stock : [];
   const open = (kind: Kind) => {
     setTab('stock');
     setForm(kind);
@@ -77,38 +78,37 @@ export function SiteMaterialsView({
           ]}
         />
       )}
-      {tab === 'choices' ? (
-        <ChoicesPanel {...{ site, lang, busy, onUpdateSite }} />
-      ) : (
-        <div class={css.split} data-form={wide || undefined}>
-          {(wide || form) && (
-            <SiteMaterialForm
-              key={form ?? 'received'}
-              initialKind={form ?? 'received'}
-              stages={site.stages}
-              stock={ledgerRes?.ok ? ledgerRes.output.stock : []}
-              todayIso={localTodayIso()}
-              lang={lang}
-              busy={busy}
-              onClose={wide ? undefined : () => setForm(null)}
-              onSave={async (entry) => {
-                await onUpdateSite((prev) => addMaterialMovement(prev, entry));
-                if (!wide) setForm(null);
-              }}
-            />
-          )}
-          <div class={css.stack}>
-            <StockTable ledgerRes={ledgerRes} lang={lang} />
-            <EntriesTable
-              site={site}
-              lang={lang}
-              busy={busy}
-              onUpdateSite={onUpdateSite}
-              onRemove={(id) => void onUpdateSite((prev) => removeMaterialMovement(prev, id))}
-            />
+      <SavedNotice lang={lang}>
+        {tab === 'choices' ? (
+          <ChoicesPanel {...{ site, lang, busy, onUpdateSite }} />
+        ) : (
+          <div class={css.split} data-form={wide || undefined}>
+            {(wide || form) && (
+              <SiteMaterialForm
+                key={form ?? 'received'}
+                site={site}
+                initialKind={form ?? 'received'}
+                stock={stock}
+                todayIso={localTodayIso()}
+                lang={lang}
+                busy={busy}
+                onClose={wide ? undefined : () => setForm(null)}
+                onUpdateSite={onUpdateSite}
+              />
+            )}
+            <div class={css.stack}>
+              <StockTable ledgerRes={ledgerRes} lang={lang} />
+              <EntriesTable
+                site={site}
+                lang={lang}
+                busy={busy}
+                stock={stock}
+                onUpdateSite={onUpdateSite}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </SavedNotice>
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>
   );

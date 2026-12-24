@@ -4,6 +4,7 @@ import {
   type BuildPart,
   type BuildRoom,
   type PartFault,
+  type PartTestResult,
   type SiteRole,
 } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
@@ -13,10 +14,12 @@ import { modelGuardStrings as gs } from './modelGuardStrings.ts';
 import { describePartGuard, type PartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms, zoneLabel } from './modelStrings.ts';
-
 import { PartActionForm } from './PartActionForm.tsx';
 import { PartFaultsPanel } from './PartFaultsPanel.tsx';
 import { openFaultGuardWarning } from './partFaults.ts';
+import { partFacts, partMark } from './partLabels.ts';
+import { saveFailedTest, testText } from './partTests.ts';
+import { partWarnings } from './roomWorkRules.ts';
 import { workText } from './roomWorkStrings.ts';
 import { PhotoList } from './StepPhotos.tsx';
 export interface ModelPartPanelProps {
@@ -30,6 +33,7 @@ export interface ModelPartPanelProps {
   busy: boolean;
   guards: PartGuards;
   onRecordStep: (payload: {
+    test?: PartTestResult;
     photos?: string[];
     partId: string;
     date: string;
@@ -42,20 +46,9 @@ export interface ModelPartPanelProps {
   onUpdateModel?: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
 }
 
-function PartFacts({ part, lang }: { part: BuildPart; lang: SiteLanguage }) {
-  const facts = part.facts;
-  if (!facts) return null;
-  const rows: [string, string | undefined][] = [
-    [modelText(ms.factSize, lang), facts.size],
-    [modelText(ms.factBars, lang), facts.bars],
-    [modelText(ms.factMaterial, lang), facts.material],
-    [modelText(ms.factCircuit, lang), facts.circuit],
-    [modelText(ms.factPipe, lang), facts.pipe],
-    [workText('breaker', lang), facts.breaker],
-    [workText('wire', lang), facts.wire],
-    [workText('slope', lang), facts.slope],
-  ];
-  const visible = rows.filter(([, val]) => Boolean(val));
+function PartFacts(props: { part: BuildPart; rooms: BuildRoom[]; lang: SiteLanguage }) {
+  const { part, rooms, lang } = props;
+  const visible = partFacts(part, lang);
   if (!visible.length) return null;
   return (
     <div class={css.specBox}>
@@ -63,6 +56,11 @@ function PartFacts({ part, lang }: { part: BuildPart; lang: SiteLanguage }) {
       {visible.map(([label, val]) => (
         <span key={label}>
           <b>{label}:</b> {val}
+        </span>
+      ))}
+      {partWarnings(part, rooms).map((code) => (
+        <span key={code} data-part-warning={code}>
+          ⚠ {workText(code, lang)}
         </span>
       ))}
     </div>
@@ -86,8 +84,10 @@ function PartHistoryList({
       ) : (
         [...part.log].reverse().map((entry) => (
           <li key={entry.id}>
-            <b>{formatIsoDate(entry.date)}</b> {modelStepLabel(steps[entry.step] ?? '', role, lang)}
-            {entry.by ? ` · ${entry.by}` : ''}
+            <b>{formatIsoDate(entry.date, lang)}</b>{' '}
+            {modelStepLabel(steps[entry.step] ?? '', role, lang, part.kind)}
+            {entry.by && ` · ${entry.by}`}
+            {entry.test && <div>{testText(entry.test, lang)}</div>}
             {entry.note ? <div class={css.soft}>{entry.note}</div> : null}
             {entry.photos?.length ? <PhotoList photos={entry.photos} lang={lang} /> : null}
             {entry.allowedBy ? (
@@ -152,8 +152,8 @@ function PartStepsList({
         return (
           <li key={stepKey} class={`${css.stepItem} ${cls}`}>
             <span>{idx < doneCount ? '✓' : idx === doneCount ? '●' : '○'}</span>
-            <span>{modelStepLabel(stepKey, role, lang)}</span>
-            <span class={css.soft}>{hist ? formatIsoDate(hist.date) : ''}</span>
+            <span>{modelStepLabel(stepKey, role, lang, part.kind)}</span>
+            <span class={css.soft}>{hist ? formatIsoDate(hist.date, lang) : ''}</span>
           </li>
         );
       })}
@@ -197,7 +197,8 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
       <div>
         <h2 class={css.panelTitle}>{getPartDisplayName(part, rooms, lang)}</h2>
         <p class={css.soft}>
-          {zoneText} · {part.mark}
+          {zoneText}
+          {partMark(part) && ` · ${partMark(part)}`}
         </p>
         {!part.confirmed && (
           <p style={{ margin: '6px 0 0' }}>
@@ -205,8 +206,10 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
           </p>
         )}
       </div>
-      {part.schematic && <p class={css.soft}>{workText('hint', lang)}</p>}
-      {role === 'engineer' && <PartFacts part={part} lang={lang} />}
+      {part.schematic && (
+        <p class={css.soft}>{workText(part.boxes.length ? 'hint' : 'listOnly', lang)}</p>
+      )}
+      <PartFacts part={part} rooms={rooms} lang={lang} />
       <PartStepsList part={part} role={role} lang={lang} />
       {!part.confirmed && <p class={css.guardAlert}>{modelText(ms.unconfirmedHint, lang)}</p>}
       {(warnText || guard.message) && (
@@ -226,6 +229,9 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
         hardLock={guard.hardLock}
         guardMessage={guard.message}
         onRecord={onRecordStep}
+        onFailedTest={async (entry) =>
+          props.onUpdateModel?.((m) => saveFailedTest(m, { ...entry, partId: part.id }))
+        }
         onUndo={onUndo}
         onToggleTomorrow={onToggleTomorrow}
         onWarn={setWarnText}

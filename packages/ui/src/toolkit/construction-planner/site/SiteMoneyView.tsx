@@ -5,12 +5,13 @@ import { Button } from '../../../primitives/Button.tsx';
 import { ContractPanel } from './ContractPanel.tsx';
 import { ExpenseTable } from './ExpenseTable.tsx';
 import { ExtraPanel } from './ExtraPanel.tsx';
-import { addSiteExpense, removeSiteExpense } from './materialsMoneyActions.ts';
+import { OwedList } from './OwedList.tsx';
+import { type Owed, whoIsOwed } from './owed.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { paymentStrings as ps } from './paymentStrings.ts';
 import { paymentsCsv } from './paymentsCsv.ts';
-import { SiteExpenseForm } from './SiteExpenseForm.tsx';
+import { SavedNotice } from './SavedNotice.tsx';
 import { SiteHomePlanPanel } from './SiteHomePlanPanel.tsx';
 import { LedgerSummaryCards } from './SiteMoneySummary.tsx';
 import { PageHead, PageTabs, useWideScreen } from './SitePage.tsx';
@@ -24,9 +25,9 @@ import {
 } from './siteCsvExports.ts';
 import { type EngineResponse, runSiteLedger } from './siteEngineAdapter.ts';
 import type { SiteLedgerOutput } from './siteEngineSchemas.ts';
-import { localTodayIso } from './siteFormat.ts';
 import { siteMoneyStrings as my } from './siteMaterialsMoneyStrings.ts';
 import type { SiteLanguage } from './siteStrings.ts';
+import { type Door, WhoPaid } from './WhoPaid.tsx';
 
 type MoneySubTab = 'spending' | 'contract' | 'extra' | 'first-budget';
 
@@ -106,7 +107,7 @@ export function SiteMoneyView({
 }) {
   const site = project.site ?? createEmptySite('owner');
   const wide = useWideScreen();
-  const [formOpen, setFormOpen] = useState(false);
+  const [door, setDoor] = useState<Door>({ who: null });
   const [subTab, setSubTab] = useState<MoneySubTab>('spending');
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
@@ -122,74 +123,60 @@ export function SiteMoneyView({
 
   const shared = { project, site, lang, busy, onUpdateSite };
   /** On a phone the open form comes first, with nothing above it. */
-  const typing = !wide && formOpen;
-  const openForm = () => {
-    setSubTab('spending');
-    setFormOpen(true);
+  const typing = !wide && door.who !== null;
+  const workers = ledgerRes?.ok ? ledgerRes.output.workers : null;
+  const payOwed = (row: Owed) => {
+    setDoor({ who: row.who, key: row.key });
+    document.getElementById('money-heading')?.scrollIntoView();
   };
   return (
     <div class={`${page.page} no-print`}>
-      <PageHead id="money-heading" title={my.moneyTitle[lang]} hint={pg.moneyHint[lang]}>
-        {!wide && (
-          <Button variant="primary" icon="plus" onClick={openForm}>
-            {pg.addExpense[lang]}
-          </Button>
+      <PageHead id="money-heading" title={my.moneyTitle[lang]} hint={pg.moneyHint[lang]} />
+      <SavedNotice lang={lang}>
+        {!typing && (
+          <PageTabs
+            label={my.moneyTitle[lang]}
+            active={subTab}
+            onSelect={setSubTab}
+            tabs={[
+              { id: 'spending', label: my.tabSpending[lang] },
+              { id: 'contract', label: pg.tabContract[lang] },
+              { id: 'extra', label: pg.tabExtra[lang] },
+              { id: 'first-budget', label: my.tabFirstBudget[lang] },
+            ]}
+          />
         )}
-      </PageHead>
-      {!typing && (
-        <PageTabs
-          label={my.moneyTitle[lang]}
-          active={subTab}
-          onSelect={setSubTab}
-          tabs={[
-            { id: 'spending', label: my.tabSpending[lang] },
-            { id: 'contract', label: pg.tabContract[lang] },
-            { id: 'extra', label: pg.tabExtra[lang] },
-            { id: 'first-budget', label: my.tabFirstBudget[lang] },
-          ]}
-        />
-      )}
-      {subTab === 'contract' && <ContractPanel {...shared} />}
-      {subTab === 'extra' && <ExtraPanel {...shared} />}
-      {subTab === 'first-budget' && (
-        <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
-      )}
-      {subTab === 'spending' && (
-        <>
-          {!typing && (
-            <LedgerSummaryCards
-              ledgerRes={ledgerRes}
-              hasBudget={Boolean(site.plan?.totalBudget)}
-              lang={lang}
-            />
-          )}
+        {subTab === 'contract' && <ContractPanel {...shared} />}
+        {subTab === 'extra' && <ExtraPanel {...shared} />}
+        {subTab === 'first-budget' && (
+          <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
+        )}
+        {subTab === 'spending' && (
           <div class={page.split} data-form={wide || undefined}>
-            {(wide || formOpen) && (
-              <SiteExpenseForm
-                stages={site.stages}
-                todayIso={localTodayIso()}
-                lang={lang}
-                busy={busy}
-                onClose={wide ? undefined : () => setFormOpen(false)}
-                onSave={async (entry) => {
-                  await onUpdateSite((prev) => addSiteExpense(prev, entry));
-                  if (!wide) setFormOpen(false);
-                }}
-              />
-            )}
+            <WhoPaid
+              {...{ site, lang, busy, onUpdateSite, door }}
+              onDoor={setDoor}
+              summaries={workers}
+            />
             <div class={page.stack}>
-              <ExpenseTable
-                site={site}
-                lang={lang}
-                busy={busy}
-                onUpdateSite={onUpdateSite}
-                onRemove={(id) => void onUpdateSite((prev) => removeSiteExpense(prev, id))}
-              />
+              {!typing && (
+                <>
+                  <LedgerSummaryCards
+                    ledgerRes={ledgerRes}
+                    hasBudget={Boolean(site.plan?.totalBudget)}
+                    lang={lang}
+                  />
+                  {workers && (
+                    <OwedList rows={whoIsOwed(site, workers, lang)} lang={lang} onPay={payOwed} />
+                  )}
+                </>
+              )}
+              <ExpenseTable site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
               <MoneyExportsCard project={project} lang={lang} onPrint={onPrint} />
             </div>
           </div>
-        </>
-      )}
+        )}
+      </SavedNotice>
       <TrustAndSafetyFooter lang={lang} onOpenBackup={onOpenBackup} />
     </div>
   );

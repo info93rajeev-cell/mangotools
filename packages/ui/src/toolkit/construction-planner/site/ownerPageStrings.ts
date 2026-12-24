@@ -61,6 +61,8 @@ export const pageStrings = {
   issueClose: { hi: 'कमी बंद करें', en: 'Close fault' },
   issueClosed: { hi: 'ठीक हुई', en: 'Closed' },
   stepStart: { hi: 'यह काम शुरू करें', en: 'Start this work' },
+  stepNext: { hi: 'अगला काम', en: 'Next work' },
+  stepStopped: { hi: 'पहले रुका काम देखें', en: 'See what holds the work' },
   stepFinish: { hi: 'जाँच पूरी है, काम पूरा करें', en: 'Checks are done, finish this work' },
   stepPlanned: { hi: 'आज का तय काम', en: 'Work planned for today' },
   plannedMissed: { hi: 'छूटा हुआ', en: 'missed' },

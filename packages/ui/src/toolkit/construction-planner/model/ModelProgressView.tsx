@@ -24,6 +24,8 @@ import {
 import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
+import { OwnerNoModel } from './OwnerNoModel.tsx';
+import { RoomWork } from './RoomWork.tsx';
 import { buildWorkSlipData } from './workSlip.ts';
 
 export interface ModelProgressViewProps {
@@ -33,6 +35,8 @@ export interface ModelProgressViewProps {
   busy: boolean;
   onUpdateProject: (updater: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
   onOpenDrawings: () => void;
+  onOpenWork?: () => void;
+  onOpenSample?: () => void;
 }
 
 function ModelContentGrid(props: {
@@ -69,6 +73,7 @@ function ModelContentGrid(props: {
           lang={lang}
           role={role}
           notice={props.notice}
+          floorsFrom={props.zone === 'all' ? model.parts : undefined}
           onSelectPart={props.onSelect}
         />
       ) : (
@@ -192,6 +197,7 @@ function ModelWorkSlipPortal(props: {
   return (
     <ModelWorkSlip
       slip={slip}
+      startTrade={s.trade}
       workers={props.workers}
       imageDataUrl={s.slipImage}
       lang={lang}
@@ -247,6 +253,9 @@ function ModelActiveContent(
         onRoom={s.setRoomId}
         onTrade={s.setTrade}
       />
+      {!props.showList && filteredParts.some((part) => !part.boxes.length) && (
+        <p class={css.soft}>{modelText(ms.somePositionsMissing, lang)}</p>
+      )}
       <ModelContentGrid
         showList={props.showList}
         notice={props.notice}
@@ -324,6 +333,15 @@ function ModelActiveBody(props: ActiveBodyProps) {
   );
 }
 
+function NoModel(props: ModelProgressViewProps) {
+  const { lang, role, onOpenWork, onOpenSample, onOpenDrawings } = props;
+  return role === 'owner' && onOpenWork && onOpenSample ? (
+    <OwnerNoModel {...{ lang, onOpenWork, onOpenSample, onOpenDrawings }} />
+  ) : (
+    <ModelEmptyState lang={lang} onOpenDrawings={onOpenDrawings} />
+  );
+}
+
 export function ModelProgressView(props: ModelProgressViewProps) {
   const { project, lang, role, busy, onUpdateProject } = props;
   const s = useModelViewState();
@@ -343,23 +361,35 @@ export function ModelProgressView(props: ModelProgressViewProps) {
     s.trade,
     model?.parts.length,
   ]);
-  if (!model?.parts.length) {
-    return <ModelEmptyState lang={lang} onOpenDrawings={props.onOpenDrawings} />;
-  }
+  // A house typed in by hand has no picture, so adding rooms stays open for the next one.
+  const typedHouse = !model?.parts.some((part) => part.boxes.length > 0);
   return (
-    <ModelActiveBody
-      projectName={project.name}
-      workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
-      model={model}
-      visibleParts={visibleParts}
-      filteredParts={filteredParts}
-      state={s}
-      lang={lang}
-      role={role}
-      busy={busy}
-      isSample={project.id.startsWith('sample-')}
-      guards={guards}
-      onUpdateProject={onUpdateProject}
-    />
+    <>
+      {model?.parts.length ? (
+        <ModelActiveBody
+          projectName={project.name}
+          workers={project.site?.workers.filter((w) => w.active).map((w) => w.name)}
+          model={model}
+          visibleParts={visibleParts}
+          filteredParts={filteredParts}
+          state={s}
+          lang={lang}
+          role={role}
+          busy={busy}
+          isSample={project.id.startsWith('sample-')}
+          guards={guards}
+          onUpdateProject={onUpdateProject}
+        />
+      ) : (
+        <NoModel {...props} />
+      )}
+      <RoomWork
+        lang={lang}
+        model={model}
+        update={onUpdateProject}
+        storeys={project.site?.plan?.storeys}
+        open={typedHouse}
+      />
+    </>
   );
 }

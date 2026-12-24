@@ -606,7 +606,7 @@
 .foot p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--small);
+  font-size: 0.75rem;
 }
 
 @media (min-width: 768px) {
@@ -693,4 +693,153 @@
   flex: 1;
   padding-top: 6px;
   border-top: 1px solid #111;
+}
+
+/* The one line that says what was just saved or deleted. */
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  scroll-margin: 90px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-success);
+  border-radius: 8px;
+  background: var(--color-tint-green);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.saved[data-empty="true"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* A box with an error, and the buttons under it, stay clear of the bottom bar. */
+.form input,
+.form select,
+.form fieldset,
+.form .actions {
+  scroll-margin-bottom: 90px;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--small, 0.8125rem);
+  font-weight: 600;
+}
+
+.rowButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* On a narrow phone a wide table becomes one card per row, so nothing is off screen. */
+@media screen and (max-width: 479px) {
+  .cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cards,
+  .cards tbody {
+    display: block;
+  }
+
+  .cards tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .cards tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 6px;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .cards td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .cards td[data-title],
+  .cards td[colspan] {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .cards td[data-key] {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .cards td[data-title] {
+    order: -2;
+  }
+}
+
+/* First budget tables */
+.budget td,
+.budget th {
+  height: 36px;
+  padding-block: 4px;
+  vertical-align: middle;
+}
+
+.budget tbody th {
+  border-top: 1px solid var(--color-border-subtle);
+  background: none;
+  color: var(--color-text);
+  font-size: inherit;
+}
+
+.budget .range {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget .rateCell {
+  width: 76px;
+}
+
+.budget .rateCell > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.budget .rateCell input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding-inline: 6px;
+}
+
+@media (max-width: 767px) {
+  .budget .rateCell input {
+    min-height: 44px;
+  }
 }

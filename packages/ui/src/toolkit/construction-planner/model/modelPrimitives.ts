@@ -37,6 +37,10 @@ export const MODEL_COLORS = {
   plCold: hex('#1f7ae0'),
   plHot: hex('#e5342b'),
   plWaste: hex('#6b7a99'),
+  plSoil: hex('#8a5a2b'),
+  plVent: hex('#12a594'),
+  plRain: hex('#7c5cd6'),
+  plTank: hex('#0b3f9c'),
 } as const;
 
 const FACES: readonly [Vec3, readonly Vec3[]][] = [

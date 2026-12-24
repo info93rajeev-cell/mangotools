@@ -11,8 +11,10 @@ import {
 import wsCss from './drawingWorkspaceLayout.module.css';
 import type { MemberInput } from './memberDraft.ts';
 import type { MemberProgressResult } from './memberProgressAdapter.ts';
+import { screenNumber } from './quantityFormat.ts';
 import { SectionSketchSvg } from './SectionSketchSvg.tsx';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
+import { formatTableDate } from './site/siteFormat.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { usePlannerDialog } from './usePlannerDialog.ts';
 
@@ -114,7 +116,7 @@ function PartLogSection({
           {(link?.done ?? []).slice(-3).map((entry) => (
             <div key={entry.id} class={wsCss.logRow}>
               <span>
-                {entry.date} · +{entry.count}
+                {formatTableDate(entry.date, lang)} · +{entry.count}
               </span>
               <Button
                 variant="ghost"
@@ -197,8 +199,8 @@ function SelectedPartContent({
           )}
           {calcRow && (
             <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-              {calcRow.concreteRemainingM3} m³ · {calcRow.steelRemainingKg} kg{' '}
-              {dwgText(ds.stateRemaining, lang)}
+              {screenNumber(calcRow.concreteRemainingM3)} m³ ·{' '}
+              {screenNumber(calcRow.steelRemainingKg)} kg {dwgText(ds.stateRemaining, lang)}
             </div>
           )}
         </dd>

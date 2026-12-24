@@ -4,6 +4,7 @@ import { DrawingUploadRows } from './DrawingUploadRows.tsx';
 import type { DrawingEntry } from './drawingBatch.ts';
 import { pickUploadText, uploadModalStrings as us } from './drawingUploadStrings.ts';
 import controls from './plannerControls.module.css';
+import { projectStrings as pt } from './site/projectStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { SheetMetadata } from './types.ts';
 import { useDrawingUpload } from './useDrawingUpload.ts';
@@ -15,6 +16,8 @@ interface Props {
   onAddSheets: (entries: DrawingEntry[]) => Promise<void>;
   existingSheet?: SheetMetadata;
   lang?: SiteLanguage;
+  /** For owners: only the photo or PDF. Sheet numbers and file rules are folded away. */
+  simple?: boolean;
 }
 export function DrawingUploadModal({
   isOpen,
@@ -22,6 +25,7 @@ export function DrawingUploadModal({
   onAddSheets,
   existingSheet,
   lang = 'en',
+  simple = false,
 }: Props) {
   const state = useDrawingUpload(onAddSheets, onClose, existingSheet);
   const dialogRef = usePlannerDialog(isOpen, () => {
@@ -65,11 +69,11 @@ export function DrawingUploadModal({
             void state.submit();
           }}
         >
-          <p>{pickUploadText(us.dwgNotice, lang)}</p>
+          {!simple && <p>{pickUploadText(us.dwgNotice, lang)}</p>}
           {existingSheet && <p>{pickUploadText(us.reattachNotice, lang)}</p>}
           <fieldset disabled={state.busy}>
             <label>
-              {pickUploadText(us.selectFile, lang)}
+              {pickUploadText(simple ? pt.choosePlan : us.selectFile, lang)}
               <input
                 type="file"
                 multiple={!existingSheet}
@@ -77,7 +81,15 @@ export function DrawingUploadModal({
                 onChange={(event) => void state.selectFiles([...(event.currentTarget.files ?? [])])}
               />
             </label>
-            <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
+            {simple ? (
+              <details open={Boolean(state.error) || undefined}>
+                <summary>{pt.moreInfo[lang]}</summary>
+                <p>{pickUploadText(us.dwgNotice, lang)}</p>
+                <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
+              </details>
+            ) : (
+              <DrawingUploadRows rows={state.rows} change={state.change} lang={lang} />
+            )}
           </fieldset>
           {state.error && <p role="alert">{state.error}</p>}
           <div class={styles.conflictActions}>

@@ -6,12 +6,12 @@ import {
   type SiteRole,
 } from '@mangotools/runtime';
 import type { SiteLanguage } from '../site/siteStrings.ts';
-import { getPartDisplayName } from './modelActions.ts';
 import css from './modelProgress.module.css';
 import { modelStepLabel, modelText, modelStrings as ms } from './modelStrings.ts';
 import { partFaultStrings as fs } from './partFaultStrings.ts';
 import faultCss from './partFaults.module.css';
 import { hasOpenFault } from './partFaults.ts';
+import { partTitle } from './partLabels.ts';
 
 interface ModelListFallbackProps {
   parts: BuildPart[];
@@ -21,6 +21,8 @@ interface ModelListFallbackProps {
   lang: SiteLanguage;
   role: SiteRole;
   notice?: string;
+  /** Names the floor too, when parts of several floors are listed. */
+  floorsFrom?: readonly BuildPart[] | undefined;
   onSelectPart: (id: string) => void;
 }
 
@@ -32,6 +34,7 @@ export function ModelListFallback({
   lang,
   role,
   notice,
+  floorsFrom,
   onSelectPart,
 }: ModelListFallbackProps) {
   return (
@@ -48,7 +51,8 @@ export function ModelListFallback({
               ? modelText(ms.unconfirmedBadge, lang)
               : done >= steps.length
                 ? modelText(ms.legendDone, lang)
-                : modelStepLabel(steps[done] ?? '', role, lang);
+                : modelText(ms.nextPrefix, lang) +
+                  modelStepLabel(steps[done] ?? '', role, lang, part.kind);
             return (
               <li key={part.id}>
                 <button
@@ -58,7 +62,7 @@ export function ModelListFallback({
                   onClick={() => onSelectPart(part.id)}
                 >
                   <span>
-                    <strong>{part.mark}</strong> · {getPartDisplayName(part, rooms, lang)}{' '}
+                    <strong>{partTitle(part, rooms, lang, floorsFrom)}</strong>{' '}
                     {hasOpenFault(faults, part.id) && (
                       <span class={faultCss.badge}>⚠ {fs.badgeLabel[lang]}</span>
                     )}

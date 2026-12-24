@@ -9,6 +9,8 @@ export const scheduleInput = z.strictObject({
   actuals: z.record(z.string(), actual).optional(),
   // Keeps a floor's props standing until the slab cast above them can carry itself.
   propsStayForSlabAbove: z.boolean().optional(),
+  // A plan with the wiring stage and the electrical and plumbing order that comes with it.
+  tradePlan: z.boolean().optional(),
   today: day.optional(),
 });
 const item = z.strictObject({

@@ -1,11 +1,11 @@
-import type { SiteLanguage } from './siteStrings.ts';
-import {
-  buildWeeklyReportText,
-  type WeeklyReportData,
-  weeklyReportHeading,
-  weeklyReportRows,
-} from './weeklyReport.ts';
-import { weeklyReportStrings as wr } from './weeklyReportStrings.ts';
+/** A simple sheet of titled lines, sent as one picture. The report and the slips all use it. */
+export interface PictureSheet {
+  title: string;
+  sub: string;
+  /** Title and text. A line break in the text starts a new line in the picture. */
+  rows: readonly (readonly [string, string])[];
+  photos: readonly string[];
+}
 
 const WIDTH = 960;
 const EDGE = 44;
@@ -45,20 +45,20 @@ interface Row {
   y: number;
 }
 
-function layoutRows(ctx: CanvasRenderingContext2D, report: WeeklyReportData, lang: SiteLanguage) {
+function layoutRows(ctx: CanvasRenderingContext2D, sheet: PictureSheet) {
   const rows: Row[] = [];
   let y = 74;
   const add = (text: string, font: string, color: string, step: number) => {
     ctx.font = font;
-    for (const line of wrapWords(text, WIDTH - EDGE * 2, (t) => ctx.measureText(t).width)) {
-      rows.push({ text: line, font, color, y });
-      y += step;
-    }
+    for (const part of text.split('\n'))
+      for (const line of wrapWords(part, WIDTH - EDGE * 2, (t) => ctx.measureText(t).width)) {
+        rows.push({ text: line, font, color, y });
+        y += step;
+      }
   };
-  const [title, dates] = weeklyReportHeading(report, lang);
-  add(title, 'bold 34px sans-serif', '#0b1736', 44);
-  add(dates, '22px sans-serif', '#475569', 44);
-  for (const [name, value] of weeklyReportRows(report, lang)) {
+  add(sheet.title, 'bold 34px sans-serif', '#0b1736', 44);
+  add(sheet.sub, '22px sans-serif', '#475569', 44);
+  for (const [name, value] of sheet.rows) {
     add(name, 'bold 20px sans-serif', '#1454c0', 32);
     add(value, '24px sans-serif', '#0b1736', 34);
     y += 14;
@@ -76,16 +76,12 @@ function drawPhotos(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], t
   });
 }
 
-export async function renderWeeklyReportJpeg(
-  report: WeeklyReportData,
-  photos: readonly string[],
-  lang: SiteLanguage,
-): Promise<Blob | null> {
+async function sheetJpeg(sheet: PictureSheet): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const images = (await Promise.all(photos.map(loadPhoto))).filter((image) => image !== null);
-  const { rows, bottom } = layoutRows(ctx, report, lang);
+  const images = (await Promise.all(sheet.photos.map(loadPhoto))).filter((image) => image !== null);
+  const { rows, bottom } = layoutRows(ctx, sheet);
   canvas.width = WIDTH;
   canvas.height = bottom + Math.ceil(images.length / 2) * (PHOTO.h + 20) + 24;
   ctx.fillStyle = '#ffffff';
@@ -110,22 +106,24 @@ function download(file: File): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+export function sheetText(sheet: PictureSheet): string {
+  const rows = sheet.rows.map(([title, value]) =>
+    value.includes('\n') ? `${title}:\n${value}` : `${title}: ${value}`,
+  );
+  return [sheet.title, sheet.sub, '', ...rows].join('\n');
+}
+
 export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'failed';
 
-/** The phone's own share sheet when it takes pictures, otherwise a download. */
-export async function shareWeeklyReport(
-  report: WeeklyReportData,
-  photos: readonly string[],
-  lang: SiteLanguage,
-): Promise<ShareResult> {
+/** The phone's own share sheet with picture and text, otherwise a download. */
+export async function sharePicture(sheet: PictureSheet, fileName: string): Promise<ShareResult> {
   try {
-    const blob = await renderWeeklyReportJpeg(report, photos, lang);
+    const blob = await sheetJpeg(sheet);
     if (!blob) return 'failed';
-    const file = new File([blob], `weekly-report-${report.weekStart}.jpg`, { type: 'image/jpeg' });
+    const file = new File([blob], fileName, { type: 'image/jpeg' });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        const text = buildWeeklyReportText(report, lang);
-        await navigator.share({ title: wr.title[lang], text, files: [file] });
+        await navigator.share({ title: sheet.title, text: sheetText(sheet), files: [file] });
         return 'shared';
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';

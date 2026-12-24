@@ -23,6 +23,11 @@ export const BUILD_PART_STEPS = {
   vent: ['pipe', 'pressure-test'],
   rainwater: ['pipe', 'pressure-test'],
   tank: ['base', 'placed', 'connected'],
+  sump: ['base', 'placed', 'connected'],
+  pump: ['placed', 'connected'],
+  chamber: ['base', 'pressure-test'],
+  'sewer-line': ['pipe', 'pressure-test'],
+  'septic-tank': ['base', 'pressure-test', 'connected'],
 } as const;
 
 export type BuildPartKind = keyof typeof BUILD_PART_STEPS;
@@ -57,6 +62,10 @@ export const guardInput = z.strictObject({
   today: z.iso.date().optional(),
   /** A house without columns: the walls go up first and the slab rests on them. */
   wallsCarrySlab: z.boolean().optional(),
+  /** Also hold circuit tests for the board and earthing, and taps for the floor tile. */
+  tradeChecks: z.boolean().optional(),
+  /** Floors whose bathroom water-filling check is still open under Work. */
+  openWetLevels: z.array(z.int().min(-1).max(60)).max(62).optional(),
   finishedPropRemovalLevels: z.array(z.int().min(-1).max(60)).max(62).optional(),
 });
 export type GuardInput = z.infer<typeof guardInput>;
@@ -70,6 +79,9 @@ const guard = z.strictObject({
     'steel-inspection',
     'curing-days',
     'walls-built',
+    'board-and-earth',
+    'tiles-done',
+    'ponding-test',
   ]),
   canOverride: z.boolean(),
 });
@@ -89,6 +101,7 @@ export const guardOutput = z.strictObject({
               'conduit-and-boxes',
               'columns-cast',
               'slab-deshuttered',
+              'board-and-earth',
             ]),
             roomIds: z.array(id),
           }),

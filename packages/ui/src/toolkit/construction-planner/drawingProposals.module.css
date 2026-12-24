@@ -30,7 +30,7 @@
   padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle, #c9d4e8);
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--color-surface));
   color: var(--text-primary, #0b1736);
   font: inherit;
   font-size: 13px;
@@ -57,7 +57,7 @@
   border: 1px dashed #d97706;
   border-radius: 8px;
   padding: 3px 6px;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--color-surface));
   font-size: 13px;
 }
 

@@ -7,7 +7,7 @@ import { currentRevision } from './projectModel.ts';
 import { QuantityReport } from './QuantityReport.tsx';
 import { formatPlannerDate } from './quantityFormat.ts';
 import { cuttingMethodName } from './reportLabels.ts';
-import { reportStrings as t } from './reportStrings.ts';
+import { reportStr } from './site/engineerStudioStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 export function PrintQuantityReport({
@@ -23,28 +23,33 @@ export function PrintQuantityReport({
     return (
       <section class={css.paper} data-construction-report="" aria-hidden="true">
         <h2>
-          {project.name} · {t.revision} {revision.revisionNumber}
+          {project.name} · {reportStr('revision', lang)} {revision.revisionNumber}
         </h2>
-        <p>{t.noCalculationInRevision}</p>
+        <p>{reportStr('noCalculationInRevision', lang)}</p>
       </section>
     );
   return (
-    <section class={css.paper} data-construction-report="" aria-hidden="true">
-      <PrintRevisionHeader project={project} />
-      <p>{t.review}</p>
-      <QuantityReport output={revision.calculationOutput} lang={lang} includeSchedule={false} />
+    <section class={`${css.paper} ${css.bbsPage}`} data-construction-report="" aria-hidden="true">
+      <PrintRevisionHeader project={project} lang={lang} />
+      <p>{reportStr('review', lang)}</p>
+      <QuantityReport
+        output={revision.calculationOutput}
+        lang={lang}
+        includeSchedule={false}
+        precise
+      />
       {revision.members.map((m) => (
         <p key={m.id}>
           <strong>{m.label}</strong> · {memberNotes(project, revision, m.id, lang)}
         </p>
       ))}
-      <PrintBbsSchedule output={revision.calculationOutput} />
+      <PrintBbsSchedule output={revision.calculationOutput} lang={lang} />
       <footer class={css.signatures}>
-        {[t.prepared, t.checked, t.approved].map((label) => (
-          <div key={label}>
-            <strong>{label}</strong>
+        {(['prepared', 'checked', 'approved'] as const).map((key) => (
+          <div key={key}>
+            <strong>{reportStr(key, lang)}</strong>
             <div class={css.signatureLine} />
-            <span>{t.signature}</span>
+            <span>{reportStr('signature', lang)}</span>
           </div>
         ))}
       </footer>
@@ -52,7 +57,13 @@ export function PrintQuantityReport({
   );
 }
 
-function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
+function PrintRevisionHeader({
+  project,
+  lang,
+}: {
+  project: ConstructionProject;
+  lang: SiteLanguage;
+}) {
   const revision = currentRevision(project);
   if (!revision?.calculationOutput) return null;
   const methods = [
@@ -63,24 +74,24 @@ function PrintRevisionHeader({ project }: { project: ConstructionProject }) {
   return (
     <header>
       <h2>
-        {project.name} · {t.revision} {revision.revisionNumber}
+        {project.name} · {reportStr('revision', lang)} {revision.revisionNumber}
       </h2>
-      <p>{formatPlannerDate(revision.createdAt)}</p>
+      <p>{formatPlannerDate(revision.createdAt, true, lang)}</p>
       {project.overview?.location && (
         <p>
-          {t.location}: {project.overview.location}
+          {reportStr('location', lang)}: {project.overview.location}
         </p>
       )}
       <p>
-        {t.standards}:{' '}
+        {reportStr('standards', lang)}:{' '}
         {[project.overview?.concreteStandard, project.overview?.rebarStandard]
           .filter(Boolean)
           .join(', ')}
       </p>
       <p>
-        {t.method}: {methods.join('; ')}
+        {reportStr('method', lang)}: {methods.join('; ')}
       </p>
-      {printProvenance(revision).map(([label, value]) => (
+      {printProvenance(revision, lang).map(([label, value]) => (
         <p key={label}>
           {label}: {value}
         </p>

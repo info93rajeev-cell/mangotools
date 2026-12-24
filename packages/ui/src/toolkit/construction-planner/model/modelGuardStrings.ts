@@ -10,8 +10,20 @@ export const GUARD_TEXTS = {
     en: 'First fix the electrical conduits and boxes',
   },
   'pressure-test': {
-    hi: 'पहले पानी के पाइप का प्रेशर टेस्ट हो',
-    en: 'First pressure test the pipes',
+    hi: 'पहले पाइप की लीकेज जाँच हो (नल की पाइप में दबाव, निकासी में पानी भरकर)',
+    en: 'First leak-test the pipes (supply under pressure, drains filled with water)',
+  },
+  'board-and-earth': {
+    hi: 'पहले मुख्य बोर्ड (DB) के तार और अर्थिंग जुड़ें, फिर सर्किट टेस्ट करें',
+    en: 'First wire the main board (DB) and join the earthing, then test the circuit',
+  },
+  'tiles-done': {
+    hi: 'पहले इस कमरे की टाइल लगे, फिर नल और सीट लगाएँ',
+    en: 'Tile this room first, then fix the taps and WC',
+  },
+  'ponding-test': {
+    hi: 'पहले बाथरूम में पानी भरकर जाँच हो। “काम” में इस मंज़िल की वॉटरप्रूफिंग की जाँच पूरी करें',
+    en: 'First pass the water-filling test. Finish this floor’s bathroom waterproofing check under Work',
   },
   'prop-removal': {
     hi: 'पहले “काम” में इस मंज़िल का “छत की बल्ली खोलना” चरण इंजीनियर की जाँच के साथ पूरा करें',
@@ -44,6 +56,10 @@ export const GUARD_NOTES = {
   'pressure-test': {
     hi: 'यहाँ पानी का कोई पाइप दर्ज नहीं है। अगर पाइप है तो पहले उसका टेस्ट करवाएँ।',
     en: 'No pipes are recorded here. If there are any, test them first.',
+  },
+  'board-and-earth': {
+    hi: 'मुख्य बोर्ड या अर्थिंग दर्ज नहीं है। टेस्ट से पहले देखें कि दोनों लगे और जुड़े हैं।',
+    en: 'No main board or earthing is recorded. Before testing, check that both are in place and joined.',
   },
   'slab-deshuttered': {
     hi: 'इस मंज़िल की छत दर्ज नहीं है। अगर ऊपर छत ढली है तो पहले देखें कि उसकी बल्ली खुल गई है।',

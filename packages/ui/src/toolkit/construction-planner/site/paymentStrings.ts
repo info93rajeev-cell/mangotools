@@ -39,9 +39,9 @@ export const paymentStrings = {
     en: 'Could not save. Try again.',
   },
   confirmRemove: { hi: 'क्या यह भुगतान हटा दें?', en: 'Remove this payment?' },
-  paidFull: { hi: 'पूरा दे दिया', en: 'Paid in full' },
-  paidPart: { hi: 'कुछ दिया', en: 'Paid a part' },
-  paidNone: { hi: 'अभी नहीं दिया', en: 'Not paid yet' },
+  paidFull: { hi: 'पूरा दिया', en: 'Paid in full' },
+  paidPart: { hi: 'कुछ दिया', en: 'Part paid' },
+  paidNone: { hi: 'उधार', en: 'On credit' },
   paidQuestion: { hi: 'पैसा दे दिया?', en: 'Is it paid?' },
   contractorDue: { hi: 'इसमें ठेकेदार का', en: 'Of this, to the contractor' },
   contractorLater: {

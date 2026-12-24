@@ -466,3 +466,68 @@
     display: none;
   }
 }
+
+/* Engineer on a computer: work starts high, so the group switch shares the tab row. */
+@media (min-width: 768px) {
+  :global(body:has([data-site-mode="engineer"]) .page .breadcrumbs),
+  :global(body:has([data-site-mode="engineer"]) .page .tool-header .summary) {
+    display: none;
+  }
+
+  :global(body:has([data-site-mode="engineer"]) .page) {
+    gap: 8px;
+  }
+
+  :global([data-planner-root][data-site-mode="engineer"]) {
+    gap: 8px;
+  }
+
+  /* The project bar already shows the "sample" pill. */
+  :global([data-site-mode="engineer"]) .sampleBanner {
+    display: none;
+  }
+
+  .topBar {
+    padding: 4px 12px;
+  }
+
+  .roleOption {
+    min-height: 32px;
+  }
+
+  .compactBtn {
+    min-height: 40px;
+  }
+
+  .groupSwitch {
+    padding: 2px;
+    flex: none;
+  }
+
+  .groupBtn {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 0.875rem;
+  }
+
+  .desktopSegmentedNav {
+    padding: 2px;
+  }
+
+  .desktopSegmentedTab {
+    min-height: 40px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .engNavShell {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .engNavShell > .desktopSegmentedNav {
+    flex: 1;
+    min-width: 0;
+  }
+}

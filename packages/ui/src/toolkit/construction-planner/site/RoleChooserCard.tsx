@@ -1,5 +1,6 @@
 import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { projectStrings as pt } from './projectStrings.ts';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 
@@ -10,6 +11,7 @@ interface RoleChooserCardProps {
   onChooseOwner: () => void;
   onChooseEngineer: () => void;
   onOpenBackup: () => void;
+  onOpenSample: () => void;
 }
 
 export function RoleChooserCard({
@@ -19,6 +21,7 @@ export function RoleChooserCard({
   onChooseOwner,
   onChooseEngineer,
   onOpenBackup,
+  onOpenSample,
 }: RoleChooserCardProps) {
   return (
     <section class={`${css.roleCard} no-print`} aria-labelledby="site-role-heading">
@@ -69,6 +72,12 @@ export function RoleChooserCard({
             <Icon name="arrow-right" />
           </span>
         </button>
+      </div>
+
+      <div>
+        <Button icon="eye" disabled={!storageAvailable || busy} onClick={onOpenSample}>
+          {pt.seeSample[lang]}
+        </Button>
       </div>
 
       <div class={css.roleFooter}>

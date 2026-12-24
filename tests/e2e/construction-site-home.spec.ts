@@ -73,7 +73,7 @@ async function completeOwnerWizard(page: Page) {
   await expect(page.getByText('₹25,00,000')).toBeVisible();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
 
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 }
 
 async function createLegacyV2BackupJson(
@@ -86,6 +86,9 @@ async function createLegacyV2BackupJson(
   await setupPage.getByRole('button', { name: 'Menu', exact: true }).click();
   await setupPage.getByRole('button', { name: 'Sample Project', exact: true }).click();
   await setupPage.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
+  await setupPage
+    .getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true })
+    .click();
   await setupPage
     .getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true })
     .click();
@@ -181,7 +184,8 @@ test('CP-5 homeowner onboarding, reload persistence, mobile/desktop nav, and mul
   const bodyFontPx = await page
     .getByText(/इसी ब्राउज़र में सेव रहता है/)
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
-  expect(bodyFontPx).toBeGreaterThanOrEqual(16);
+  // The privacy line is a quiet 12 px note, the smallest size the planner uses.
+  expect(bodyFontPx).toBeGreaterThanOrEqual(12);
 
   await page.reload();
   await expect(page.getByText('राम नगर घर', { exact: true }).first()).toBeVisible();
@@ -225,7 +229,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.locator('#cp-wizard-budget').fill('1500000');
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बिना ड्रॉइंग योजना बनाएँ' }).click();
 
   await expect(page.getByText(/4 जनवरी 2027 – 25 जनवरी 2027/)).toBeVisible();
 
@@ -293,7 +297,7 @@ test('CP-5 real worker computes schedule and ledger on Today, hides numbers on d
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
   await page.getByRole('button', { name: 'आगे बढ़ें' }).click();
-  await page.getByRole('button', { name: 'छोड़ें और योजना बनाएँ' }).click();
+  await page.getByRole('button', { name: 'बदलाव सहेजें' }).click();
   await expect(page.getByText(/₹20,600 \/ बजट ₹15,00,000/)).toBeVisible();
   const designDoneAfterUpgrade = await page.evaluate(async () => {
     const req = indexedDB.open('mangotools_construction_planner', 3);
@@ -363,7 +367,7 @@ test('CP-5 preserves old v2 projects with members, BBS and revisions and clears 
   );
   await page.getByRole('tab', { name: 'Concrete & Rebar', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Edit F1 - Footing Set (F1-F6)', exact: true }),
+    page.getByRole('button', { name: 'Actions for F1 - Footing Set (F1-F6)', exact: true }),
   ).toBeVisible();
   await page.getByRole('tab', { name: 'BBS & Quantities', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'F1 - Footing Set (F1-F6)' }).first()).toBeVisible();

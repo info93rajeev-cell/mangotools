@@ -26,9 +26,20 @@ function ids({ stage, at }: Dependency, floor: number, storeys: number): string[
   }
 }
 
-export function expand(storeys: number) {
+/** The template as this plan uses it: an older plan has no wiring stage and none of its order. */
+function template(tradePlan: boolean) {
+  return stages
+    .filter((stage) => tradePlan || !stage.tradePlan)
+    .map((stage) => ({
+      ...stage,
+      after: stage.after.filter((dep) => tradePlan || !dep.tradePlan),
+      hold: stage.hold === 'trade-plan' ? tradePlan : stage.hold,
+    }));
+}
+
+export function expand(storeys: number, tradePlan = false) {
   const nodes = new Map<string, Node>();
-  for (const stage of stages) {
+  for (const stage of template(tradePlan)) {
     const repeated = stage.each === 'floor';
     for (let floor = 0; floor < (repeated ? storeys : 1); floor++) {
       const id = repeated ? `${stage.id}@${floor}` : stage.id;

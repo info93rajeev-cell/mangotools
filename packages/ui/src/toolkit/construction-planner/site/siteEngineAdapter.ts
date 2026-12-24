@@ -1,4 +1,5 @@
 import {
+  type BillCut,
   getWorkerHost,
   type PartPayment,
   type SiteManagement,
@@ -16,6 +17,7 @@ import {
 } from './siteEngineSchemas.ts';
 import { calendarDaysBetween, formatSiteDate } from './siteFormat.ts';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import { hasTradePlan } from './stageChecks.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 export type EngineResponse<T> = { ok: true; output: T } | { ok: false; errorMessage: string };
@@ -53,7 +55,9 @@ function validateStageActualDates(
 function stageActuals(stage: SiteStage, startDate: string) {
   const actual: { startDay?: number; finishDay?: number } = {};
   if (stage.actualStart) actual.startDay = calendarDaysBetween(startDate, stage.actualStart);
-  if (stage.actualFinish) actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
+  // A pour that was opened again keeps its date, but the work is not finished.
+  if (stage.status === 'done' && stage.actualFinish)
+    actual.finishDay = calendarDaysBetween(startDate, stage.actualFinish);
   return actual;
 }
 
@@ -72,13 +76,17 @@ function buildScheduleInput(site: SiteManagement, todayIso: string) {
     overrides,
     waitOverrides,
     propsStayForSlabAbove: true,
+    tradePlan: hasTradePlan(site.stages),
     actuals,
     today: Math.max(0, calendarDaysBetween(startDate, todayIso)),
   };
 }
 
+const dated = (rows: PartPayment[] | BillCut[]) =>
+  rows.map(({ date, amount }) => ({ date, amount }));
+
 function laterPayments(payments: PartPayment[] | undefined) {
-  return payments ? { laterPayments: payments.map(({ date, amount }) => ({ date, amount })) } : {};
+  return payments ? { laterPayments: dated(payments) } : {};
 }
 
 /** Adds what the contractor is owed, which the ledger engine does not know about. */
@@ -102,9 +110,19 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     attendance,
     workerPayments: site.workerPayments.map(({ paidVia, ...entry }) => entry),
     materials: site.materials.map(
-      ({ brand, grade, manufactureYear, manufactureWeek, photos, payments, ...movement }) => ({
+      ({
+        brand,
+        grade,
+        manufactureYear,
+        manufactureWeek,
+        photos,
+        payments,
+        cuts,
+        ...movement
+      }) => ({
         ...movement,
         ...laterPayments(payments),
+        ...(cuts && { laterCredits: dated(cuts) }),
       }),
     ),
     // Agreements are not costs. Each actual payment is already one ordinary expense.
@@ -116,6 +134,7 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
         paidVia,
         receivedBy,
         reference,
+        contractorAdvance,
         payments,
         ...entry
       }) => ({ ...entry, ...laterPayments(payments) }),
@@ -123,6 +142,7 @@ function buildLedgerInput(site: SiteManagement, range?: LedgerDateRange) {
     ...(budget ? { totalBudget: budget } : {}),
     ...(range?.from ? { from: range.from } : {}),
     ...(range?.to ? { to: range.to } : {}),
+    ignoreAbsentOvertime: true,
   };
 }
 
@@ -228,11 +248,4 @@ export async function runHomePlan(
   } catch {
     return homePlanFailure(lang);
   }
-}
-
-export function activeSiteStage(stages: SiteStage[]): SiteStage | undefined {
-  return (
-    stages.find((stage) => stage.status === 'in-progress' || stage.status === 'blocked') ??
-    stages.find((stage) => stage.status !== 'done')
-  );
 }

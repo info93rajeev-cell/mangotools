@@ -11,6 +11,7 @@ interface SiteWorkspaceTabProps {
   project: ConstructionProject;
   lang: SiteLanguage;
   busy: boolean;
+  attendanceDay?: string | null;
   onOpenTab: (tab: WorkspaceTab) => void;
   onStartPlan: () => void;
   onOpenBackup: () => void;
@@ -25,6 +26,7 @@ export function SiteWorkspaceTab({
   project,
   lang,
   busy,
+  attendanceDay,
   onOpenTab,
   onStartPlan,
   onOpenBackup,
@@ -51,6 +53,7 @@ export function SiteWorkspaceTab({
   if (tab === 'labour') {
     return (
       <SiteLabourView
+        firstDay={attendanceDay}
         project={project}
         lang={lang}
         busy={busy}

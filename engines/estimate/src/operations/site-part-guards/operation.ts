@@ -4,11 +4,11 @@ import {
   BUILD_PART_STEPS,
   type Guard,
   type GuardInput,
-  type GuardOutput,
   guardInput,
   guardOutput,
   type Part,
 } from './schema.ts';
+import { type Hold, type Note, OUTSIDE_KINDS, tradeChecks } from './trade-checks.ts';
 
 type Check = 'slab-deshuttered' | 'conduit-and-boxes' | 'pressure-test';
 /** Per check, level and room: the parts still pending. An empty list means recorded and done. */
@@ -34,6 +34,7 @@ function record(evidence: Evidence, part: Part, check: Check, done: boolean) {
 }
 
 function indexPart(evidence: Evidence, part: Part) {
+  if (OUTSIDE_KINDS.has(part.kind)) return;
   const steps: readonly string[] = BUILD_PART_STEPS[part.kind];
   if (part.kind === 'slab')
     record(evidence, part, 'slab-deshuttered', part.stepsDone === steps.length);
@@ -42,12 +43,6 @@ function indexPart(evidence: Evidence, part: Part) {
   if (steps.includes('pressure-test'))
     record(evidence, part, 'pressure-test', part.stepsDone > steps.indexOf('pressure-test'));
 }
-
-interface Hold {
-  code: Guard['code'];
-  pending: string[];
-}
-type Note = NonNullable<GuardOutput['parts'][number]['notes']>[number];
 
 /** Work in no known room waits for every pending part on its level. */
 function pendingFor(part: Part, rooms: Map<string, string[]>): string[] {
@@ -121,8 +116,13 @@ function wallCheck(part: Part, step: string | null, input: GuardInput): Hold[] {
 
 function next(part: Part, { evidence, columns, finished, input }: Site) {
   const nextStep = BUILD_PART_STEPS[part.kind][part.stepsDone] ?? null;
-  const open = [...pourChecks(part, nextStep, input), ...wallCheck(part, nextStep, input)];
-  const notes: Note[] = [];
+  const trade = tradeChecks(part, nextStep, input);
+  const open = [
+    ...pourChecks(part, nextStep, input),
+    ...wallCheck(part, nextStep, input),
+    ...trade.open,
+  ];
+  const notes: Note[] = [...trade.notes];
   if (nextStep === 'deshuttered' && !finished.has(part.level))
     open.push({ code: 'prop-removal', pending: [] });
   for (const code of checksBefore(part, nextStep)) {

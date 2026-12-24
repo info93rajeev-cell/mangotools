@@ -169,21 +169,23 @@ function SheetColumn({
           onChangeFilters={ws.setFilters}
         />
       )}
-      <DrawingControls
-        zoom={zoom}
-        setZoom={setZoom}
-        page={page}
-        setPage={setPage}
-        pages={source.pdf?.numPages ?? 0}
-        fit={viewport.fit}
-        lang={lang}
-        markingMode={ws.markingMode}
-        hasSheet={Boolean(drawing)}
-        onToggleMarking={() => ws.setMarkingMode((prev) => !prev)}
-        onFindParts={() => void proposals.findParts()}
-        findingParts={proposals.finding || !(source.pdf || source.imageUrl)}
-        onReattach={drawing ? () => onReattach(drawing.id) : undefined}
-      />
+      {drawings.length > 0 && (
+        <DrawingControls
+          zoom={zoom}
+          setZoom={setZoom}
+          page={page}
+          setPage={setPage}
+          pages={source.pdf?.numPages ?? 0}
+          fit={viewport.fit}
+          lang={lang}
+          markingMode={ws.markingMode}
+          hasSheet={Boolean(drawing)}
+          onToggleMarking={() => ws.setMarkingMode((prev) => !prev)}
+          onFindParts={() => void proposals.findParts()}
+          findingParts={proposals.finding || !(source.pdf || source.imageUrl)}
+          onReattach={drawing ? () => onReattach(drawing.id) : undefined}
+        />
+      )}
       {drawings.length > 0 && (
         <DrawingStepsBar {...{ project, drawing, lang }} sheetParts={buildParts.all} />
       )}

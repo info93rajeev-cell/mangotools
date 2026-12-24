@@ -1,6 +1,7 @@
+import type { BuildPart, PartFault } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
 import { createSampleBuildModel } from './sampleBuildModel.ts';
-import { buildWorkSlipData, buildWorkSlipText } from './workSlip.ts';
+import { buildWorkSlipData, buildWorkSlipText, type SlipChoice, slipFor } from './workSlip.ts';
 
 describe('CP-19 work slip (काम की पर्ची)', () => {
   it('includes only the chosen floor/room/trade and splits done, running and tomorrow', () => {
@@ -69,5 +70,77 @@ describe('CP-19 work slip (काम की पर्ची)', () => {
     const text = buildWorkSlipText(slip, 'en');
     expect(text).toContain('Finish first:');
     expect(text).toContain('L1');
+  });
+
+  const all: SlipChoice = { trade: 'all', stepKey: '', worker: '' };
+  const slipOf = (parts: BuildPart[], faults: PartFault[] = []) =>
+    buildWorkSlipData({
+      projectName: 'House',
+      filteredParts: parts,
+      allParts: parts,
+      rooms: [{ id: 'r', name: 'LIVING', level: 0 }],
+      faults,
+      zone: 'all',
+      roomId: '',
+      trade: '',
+      guards: { status: 'ready', byId: new Map(), heldUpBy: [] },
+      lang: 'en',
+      date: '2026-12-22',
+    });
+  const work = (kind: BuildPart['kind'], extra: Partial<BuildPart> = {}): BuildPart => ({
+    id: `work:r:${kind}`,
+    mark: `${kind} · LIVING · 0`,
+    kind,
+    level: 0,
+    roomIds: ['r'],
+    boxes: [],
+    confirmed: true,
+    schematic: true,
+    log: [],
+    ...extra,
+  });
+
+  it('shows work not started, sizes and the safety line on the first day', () => {
+    const slip = slipFor(
+      slipOf([
+        work('ac-circuit', { facts: { circuit: 'C5', wire: '4 mm²', breaker: '20 A' } }),
+        work('soil', { facts: { pipe: '110 mm', slope: '1:57' } }),
+        work('cold-water'),
+      ]),
+      all,
+    );
+    expect(slip.notStarted).toHaveLength(3);
+    const text = buildWorkSlipText(slip, 'en');
+    expect(text).toContain('Not started:');
+    expect(text).toContain('LIVING: AC circuit (C5) · Ground floor');
+    expect(text).toContain('Circuit: C5 · Wire: 4 mm² · Breaker: 20 A');
+    expect(text).toContain('Pipe: 110 mm · Slope: 1 in 57');
+    expect(text).toContain('Size not written, ask the engineer');
+    expect(text).toContain('Switch off the MCB');
+    expect(text).not.toContain('· LIVING · 0');
+  });
+
+  it('keeps one trade and only the faults on its parts', () => {
+    const fault = (partId: string): PartFault => ({
+      id: `f-${partId}`,
+      partId,
+      description: partId,
+      status: 'open',
+      history: [{ id: `e-${partId}`, action: 'opened', date: '2026-12-20' }],
+    });
+    const started = [{ id: 's', step: 0, date: '2026-12-20' }];
+    const data = slipOf(
+      [work('light-circuit', { log: started }), work('ac-circuit'), work('soil')],
+      [fault('work:r:light-circuit'), fault('work:r:soil')],
+    );
+    const electric = slipFor(data, { ...all, trade: 'electric' });
+    expect(electric.running).toHaveLength(1);
+    expect(electric.notStarted).toHaveLength(0);
+    expect(electric.openFaults.map((f) => f.partId)).toEqual(['work:r:light-circuit']);
+    const more = slipFor(data, { ...all, trade: 'electric', withNotStarted: true });
+    expect(more.notStarted).toHaveLength(1);
+    const water = slipFor(data, { ...all, trade: 'water' });
+    expect(water.notStarted.map((item) => item.slipTrade)).toEqual(['water']);
+    expect(buildWorkSlipText(water, 'en')).not.toContain('MCB');
   });
 });

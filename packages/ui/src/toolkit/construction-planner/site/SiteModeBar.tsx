@@ -3,8 +3,12 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
 import { tourStrings } from '../tour/tourStrings.ts';
+import type { WorkspaceTab } from '../types.ts';
 import shellCss from './engineerShell.module.css';
 import { engineerText, engineerStrings as es } from './engineerStrings.ts';
+import { ProjectMenu, useMenuDismiss } from './ProjectMenu.tsx';
+import menuCss from './projectMenu.module.css';
+import { projectStrings as pt } from './projectStrings.ts';
 import { SiteLangSwitch } from './SiteLangSwitch.tsx';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
@@ -23,6 +27,8 @@ export interface ProjectMenuTools {
   onNewProject: () => void;
   onEditPlan: () => void;
   onLoadSample: () => void;
+  onResetSample: () => void;
+  onDeleteProject: () => void;
   onPrint: () => void;
   onOpenBackup: () => void;
   onShowTour: () => void;
@@ -35,6 +41,7 @@ interface SiteModeBarProps {
   lang: SiteLanguage;
   busy: boolean;
   tools: ProjectMenuTools;
+  activeTab: WorkspaceTab;
   onChangeLang: (lang: SiteLanguage) => void;
   onSwitchRole: (role: SiteRole) => void;
 }
@@ -60,99 +67,6 @@ function savePillLabel(
   if (changing || status === 'saving') return engineerText(es.savingStatus, lang);
   if (status === 'error' || status === 'unavailable') return engineerText(es.errorStatus, lang);
   return engineerText(es.allSavedStatus, lang);
-}
-
-function ProjectMenuDrawer({
-  role,
-  lang,
-  busy,
-  tools,
-  onClose,
-}: {
-  role: SiteRole;
-  lang: SiteLanguage;
-  busy: boolean;
-  tools: ProjectMenuTools;
-  onClose: () => void;
-}) {
-  const run = (fn: () => void) => {
-    onClose();
-    fn();
-  };
-
-  return (
-    <div id="planner-actions-menu" class={css.ownerMenuDrawer}>
-      {tools.projects.length > 0 && (
-        <label class={css.ownerSelectLabel}>
-          <span>{pickText(s.switchProjectLabel, lang)}</span>
-          <select
-            class={css.ownerSelect}
-            disabled={busy}
-            value={tools.projectId}
-            onChange={(e) => {
-              onClose();
-              tools.onSelectProject(e.currentTarget.value);
-            }}
-          >
-            {!tools.hasProject && (
-              <option value="" disabled>
-                {lang === 'hi' ? 'सहेजा प्रोजेक्ट चुनें' : 'Select saved project'}
-              </option>
-            )}
-            {tools.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div class={css.ownerMenuGrid}>
-        <Button
-          variant="secondary"
-          disabled={busy}
-          icon="plus"
-          onClick={() => run(tools.onNewProject)}
-        >
-          {pickText(s.newProjectLabel, lang)}
-        </Button>
-        {tools.hasProject && (
-          <Button
-            variant="secondary"
-            disabled={busy}
-            icon="sliders-horizontal"
-            onClick={() => run(tools.onEditPlan)}
-          >
-            {role === 'owner'
-              ? pickText(s.editPlanLabel, lang)
-              : engineerText(es.editSitePlanMenu, lang)}
-          </Button>
-        )}
-        <Button
-          variant="secondary"
-          disabled={busy}
-          icon="folder-open"
-          onClick={() => run(tools.onLoadSample)}
-        >
-          {pickText(s.sampleProjectLabel, lang)}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={!tools.hasProject || busy}
-          icon="printer"
-          onClick={() => run(tools.onPrint)}
-        >
-          {pickText(s.printLabel, lang)}
-        </Button>
-        <Button variant="secondary" icon="download" onClick={() => run(tools.onOpenBackup)}>
-          {pickText(s.backupLabel, lang)}
-        </Button>
-        <Button variant="secondary" icon="circle-help" onClick={() => run(tools.onShowTour)}>
-          {pickText(tourStrings.menu, lang)}
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function RoleSwitchPills({
@@ -228,6 +142,14 @@ export function OwnerSheetActions({
         <Icon name="sliders-horizontal" />
         <span>{pickText(s.editPlanLabel, lang)}</span>
       </button>
+      <button
+        type="button"
+        class={css.moreSheetItem}
+        onClick={() => act(ownerTools.onDeleteProject)}
+      >
+        <Icon name="trash-2" />
+        <span>{pt.deleteProject[lang]}</span>
+      </button>
       {onSwitchRole && (
         <button
           type="button"
@@ -247,15 +169,18 @@ export function SiteModeBar({
   lang,
   busy,
   tools,
+  activeTab,
   onChangeLang,
   onSwitchRole,
 }: SiteModeBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const anchor = useMenuDismiss(menuOpen, activeTab, () => setMenuOpen(false));
   const saveFailed = tools.saveStatus === 'error' || tools.saveStatus === 'unavailable';
 
   return (
     <section
-      class={`${shellCss.topBar} no-print`}
+      ref={anchor}
+      class={`${shellCss.topBar} ${menuCss.anchor} no-print`}
       aria-label={engineerText(es.projectMenuTitle, lang)}
     >
       <div class={shellCss.topBarMain}>
@@ -302,7 +227,7 @@ export function SiteModeBar({
         </div>
       </div>
       {menuOpen && (
-        <ProjectMenuDrawer
+        <ProjectMenu
           role={role}
           lang={lang}
           busy={busy}

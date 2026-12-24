@@ -16,12 +16,7 @@ import page from './ownerPage.module.css';
 import { SiteIssuesPanel } from './SiteIssuesPanel.tsx';
 import { PageHead } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
-import {
-  activeSiteStage,
-  type EngineResponse,
-  runSiteLedger,
-  runSiteSchedule,
-} from './siteEngineAdapter.ts';
+import { type EngineResponse, runSiteLedger, runSiteSchedule } from './siteEngineAdapter.ts';
 import type {
   SiteLedgerOutput,
   SiteLedgerStockItem,
@@ -31,6 +26,7 @@ import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './sit
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
+import { activeSiteStage, stageReadiness } from './stageOrder.ts';
 import { floorLabel, stagePhaseById, stageTemplateById } from './stageStrings.ts';
 import { TodayAttention } from './TodayAttention.tsx';
 import { TodayStepsCard, todaySteps } from './TodaySteps.tsx';
@@ -44,6 +40,7 @@ interface SiteTodayHomeProps {
   onStartPlan: () => void;
   onOpenBackup: () => void;
   busy: boolean;
+  onMarkDay: (day: string) => void;
   onUpdateSite: (updater: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
 
@@ -107,6 +104,13 @@ function SiteGlossaryCard({ lang }: { lang: SiteLanguage }) {
         <li>{pickText(s.glossaryHold, lang)}</li>
         <li>{pickText(s.glossaryShuttering, lang)}</li>
         <li>{pickText(s.glossaryWait, lang)}</li>
+        <li>{pickText(s.glossaryRccb, lang)}</li>
+        <li>{pickText(s.glossaryMcb, lang)}</li>
+        <li>{pickText(s.glossaryEarthing, lang)}</li>
+        <li>{pickText(s.glossaryTrap, lang)}</li>
+        <li>{pickText(s.glossaryVent, lang)}</li>
+        <li>{pickText(s.glossaryChamber, lang)}</li>
+        <li>{pickText(s.glossarySunken, lang)}</li>
       </ul>
     </details>
   );
@@ -160,6 +164,7 @@ export function SiteTodayHome({
   onStartPlan,
   onOpenBackup,
   busy,
+  onMarkDay,
   onUpdateSite,
 }: SiteTodayHomeProps) {
   const todayIso = localTodayIso();
@@ -186,6 +191,7 @@ export function SiteTodayHome({
   const attention = (schedule: SiteScheduleOutput | null, lowStock: SiteLedgerStockItem[]) => (
     <TodayAttention
       {...{ project, lang, schedule, lowStock, budgetLeft, onOpenTab, onOpenBackup }}
+      {...{ busy, onMarkDay, onUpdateSite }}
     />
   );
 
@@ -211,9 +217,12 @@ export function SiteTodayHome({
 
   const schedule = scheduleRes?.ok ? scheduleRes.output : null;
   const ledger = ledgerRes?.ok ? ledgerRes.output : null;
+  const flow = { todayIso, wallsCarrySlab: project.buildModel?.wallsCarrySlab };
+  const stage = activeSiteStage(site.stages, flow);
   const steps = todaySteps({
     site,
-    stage: activeSiteStage(site.stages),
+    stage,
+    ready: stage ? stageReadiness(stage, { ...flow, stages: site.stages }) : undefined,
     today: todayIso,
     parts: project.buildModel?.parts,
     moneyNote: budgetSummary(site.plan.totalBudget, ledger, lang),
@@ -237,7 +246,7 @@ export function SiteTodayHome({
           <CurrentStageHero
             role={site.role}
             plan={site.plan}
-            stages={site.stages}
+            currentStage={stage}
             scheduleRes={scheduleRes}
             lang={lang}
             onOpenTab={onOpenTab}
@@ -247,7 +256,11 @@ export function SiteTodayHome({
         </div>
         <div class={page.stack}>
           {attention(schedule, lowStockItems(ledger))}
-          <SiteIssuesPanel site={site} lang={lang} busy={busy} onUpdateSite={onUpdateSite} />
+          <SiteIssuesPanel
+            {...{ site, lang, busy, onUpdateSite }}
+            projectId={project.id}
+            projectName={project.name}
+          />
           <OwnerMemberProgressCard
             memberCount={memberCount}
             progressResult={memberProgress}
@@ -263,7 +276,7 @@ export function SiteTodayHome({
 
 function CurrentStageHero({
   plan,
-  stages,
+  currentStage,
   scheduleRes,
   lang,
   onOpenTab,
@@ -272,13 +285,12 @@ function CurrentStageHero({
 }: {
   role: SiteRole;
   plan: HomePlanInput;
-  stages: SiteStage[];
+  currentStage: SiteStage | undefined;
   scheduleRes: EngineResponse<SiteScheduleOutput> | null;
   lang: SiteLanguage;
   onOpenTab: (tab: WorkspaceTab) => void;
   onOpenBackup: () => void;
 }) {
-  const currentStage = activeSiteStage(stages);
   if (!currentStage) {
     return (
       <section class={css.heroStage} aria-labelledby="today-stage-heading">

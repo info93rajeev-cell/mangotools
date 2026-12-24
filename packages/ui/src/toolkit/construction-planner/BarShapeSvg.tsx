@@ -23,12 +23,15 @@ export function BarShapeSvg({
   dimensionsMm = {},
   lang = 'en',
   compact = false,
+  bare = false,
 }: {
   shapeType: Shape;
   endCondition?: SavedBar['endCondition'];
   dimensionsMm?: SavedBar['shapeDetails']['dimensionsMm'];
   lang?: SiteLanguage;
   compact?: boolean;
+  /** A small picture only, where the sizes are written beside it. */
+  bare?: boolean;
 }) {
   const dims = legs(shape, dimensionsMm, endCondition);
   const label = shapeLabel(shape, lang);
@@ -38,6 +41,19 @@ export function BarShapeSvg({
   const values = Object.entries(dims)
     .map(([k, n]) => k + ' = ' + (n ?? (lang === 'hi' ? 'इंजीनियर से पूछें' : 'ask engineer')))
     .join(' · ');
+  if (bare)
+    return (
+      <svg viewBox="0 0 146 62" width="72" aria-hidden="true">
+        <path
+          d={pathFor(shape, endCondition)}
+          fill="none"
+          stroke="var(--color-primary)"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    );
   return (
     <div style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>
       <svg

@@ -8,7 +8,12 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { readyText } from './StageReadyPanel.tsx';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
+import type { SiteRole } from './stageCatalogEngineer.ts';
+import { isTicked } from './stageChecks.ts';
+import { stageFullName } from './stageDependencies.ts';
+import type { StageReadiness } from './stageOrder.ts';
 import { stageTemplateById } from './stageStrings.ts';
 
 export interface TodayStep {
@@ -20,10 +25,27 @@ export interface TodayStep {
 }
 
 /** Until the work is started nothing else on the page can move. */
-function startStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep[] {
+function startStep(
+  stage: SiteStage | undefined,
+  ready: StageReadiness | undefined,
+  lang: SiteLanguage,
+  role: SiteRole,
+): TodayStep[] {
   if (stage?.status !== 'not-started') return [];
-  const name = stage.customName ?? stageTemplateById(stage.templateId)?.[lang] ?? '';
-  return [{ id: 'start', tab: 'work', title: pg.stepStart[lang], note: name, state: 'open' }];
+  // The same name as in the heading above, technical for the engineer.
+  const name = stageFullName(stage, lang, role);
+  const base = { id: 'start', tab: 'work' } as const;
+  if (!ready || ready.state === 'ready')
+    return [{ ...base, title: pg.stepStart[lang], note: name, state: 'open' }];
+  const waits = ready.state === 'wait';
+  return [
+    {
+      ...base,
+      title: waits ? pg.stepNext[lang] : pg.stepStopped[lang],
+      note: `${name} · ${readyText(ready, lang)}`,
+      state: waits ? 'optional' : 'open',
+    },
+  ];
 }
 
 function plannedStep(parts: readonly BuildPart[], today: string, lang: SiteLanguage): TodayStep[] {
@@ -67,11 +89,12 @@ function attendanceStep(
   };
 }
 
+/** Shown once the work runs. Before that there is nothing to check. */
 function checksStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep | null {
-  if (!stage) return null;
+  if (!stage || stage.status === 'not-started') return null;
   const checks = stageTemplateById(stage.templateId)?.checks ?? [];
-  const ticked = checks.filter((check) => stage.checksDone.includes(check.id)).length;
-  const ready = stage.status !== 'not-started' && checks.length > 0 && ticked === checks.length;
+  const ticked = checks.filter((check) => isTicked(stage.checksDone, check.id)).length;
+  const ready = checks.length > 0 && ticked === checks.length;
   return {
     id: 'checks',
     tab: 'work',
@@ -85,6 +108,7 @@ function checksStep(stage: SiteStage | undefined, lang: SiteLanguage): TodayStep
 export function todaySteps(opts: {
   site: SiteManagement;
   stage: SiteStage | undefined;
+  ready?: StageReadiness | undefined;
   today: string;
   moneyNote: string;
   parts?: readonly BuildPart[];
@@ -95,7 +119,7 @@ export function todaySteps(opts: {
   const checks = checksStep(stage, lang);
   const phase = stage && stageTemplateById(stage.templateId)?.phase;
   const steps: TodayStep[] = [
-    ...startStep(stage, lang),
+    ...startStep(stage, opts.ready, lang, site.role),
     attendanceStep(site, today, lang, phase !== 'prepare'),
     ...plannedStep(opts.parts ?? [], today, lang),
     ...(checks ? [checks] : []),
@@ -152,7 +176,7 @@ export function TodayStepsCard({
                 <small>{step.note}</small>
               </span>
               <span class={css.stepEnd}>
-                {end[step.state]?.[lang]}
+                {step.id === 'start' && step.state === 'optional' ? null : end[step.state]?.[lang]}
                 <Icon name="chevron-right" />
               </span>
             </button>

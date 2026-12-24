@@ -1,6 +1,6 @@
 import { type OpWarning, warning } from '@mangotools/core';
 import { add, isNegative, sub } from '@mangotools/engine-numeric';
-import { paidOnBill } from './bills.ts';
+import { creditOnBill, paidOnBill } from './bills.ts';
 import type { LedgerInput, LedgerOutput } from './schema.ts';
 import { inPeriod, throughEnd } from './validate.ts';
 
@@ -30,6 +30,10 @@ export function materialBook(input: LedgerInput, warnings: OpWarning[]) {
     paid = add(
       paid,
       paidOnBill(row, (day) => inPeriod(input, day)),
+    );
+    material = sub(
+      material,
+      creditOnBill(row, (day) => inPeriod(input, day)),
     );
     if (!inPeriod(input, date)) continue;
     item[kind] = add(item[kind], quantity);

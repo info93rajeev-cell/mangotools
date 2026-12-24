@@ -1,10 +1,13 @@
-import type { SiteExpense, SiteStage } from '@mangotools/runtime';
+import type { SiteExpense, SiteManagement, SiteStage } from '@mangotools/runtime';
 import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
-import { type ExpenseDraft, validateExpenseDraft } from './materialsMoneyActions.ts';
+import { TargetFields } from './ExpenseTarget.tsx';
+import { isLinked, looksLikeWage, needsTarget } from './entryEdit.ts';
+import type { ExpenseDraft } from './materialsMoneyActions.ts';
+import { moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { PaidChoice } from './PaidChoice.tsx';
@@ -16,6 +19,7 @@ import {
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { floorLabel, stageTemplateById } from './stageStrings.ts';
+import { useExpenseDraft } from './useExpenseDraft.ts';
 
 const CATEGORIES: readonly SiteExpense['category'][] = [
   'contractor',
@@ -26,8 +30,10 @@ const CATEGORIES: readonly SiteExpense['category'][] = [
   'other',
 ];
 
-const categoryOptions = (lang: SiteLanguage) =>
-  CATEGORIES.map((id) => ({ value: id, label: EXPENSE_CATEGORY_LABELS[id][lang] }));
+const categoryOptions = (lang: SiteLanguage) => [
+  { value: '', label: mt.chooseType[lang] },
+  ...CATEGORIES.map((id) => ({ value: id as string, label: EXPENSE_CATEGORY_LABELS[id][lang] })),
+];
 
 function stageLabelForSelect(stage: SiteStage, lang: SiteLanguage): string {
   const base = stage.customName ?? stageTemplateById(stage.templateId)?.[lang] ?? stage.templateId;
@@ -40,60 +46,40 @@ const stageOptions = (stages: SiteStage[], lang: SiteLanguage) => [
   ...stages.map((st) => ({ value: st.id, label: stageLabelForSelect(st, lang) })),
 ];
 
-export function SiteExpenseForm({
-  stages,
-  todayIso,
-  lang,
-  busy,
-  onClose,
-  onSave,
-}: {
-  stages: SiteStage[];
+export interface ExpenseFormProps {
+  id?: string;
+  site: SiteManagement;
   todayIso: string;
   lang: SiteLanguage;
   busy: boolean;
-  onClose?: () => void;
-  onSave: (entry: SiteExpense) => Promise<void>;
-}) {
-  const [draft, setDraft] = useState<ExpenseDraft>(() => ({
-    date: todayIso,
-    category: 'contractor',
-    description: '',
-    amount: '',
-    paidAmount: '',
-    paidMode: 'full',
-    stageId: '',
-  }));
-  const [error, setError] = useState('');
+  /** Editing this saved entry instead of adding one. */
+  initial?: SiteExpense | undefined;
+  preset?: Partial<ExpenseDraft> | undefined;
+  onClose?: (() => void) | undefined;
+  /** Opens the worker payment instead, when the words are about wages. */
+  onWorker?: (() => void) | undefined;
+  onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
+}
 
-  const patch = (next: Partial<ExpenseDraft>) => {
-    setDraft((prev) => ({ ...prev, ...next }));
-    if (error) setError('');
-  };
+type Draft = ReturnType<typeof useExpenseDraft>;
 
-  const handleSubmit = (event: Event) => {
-    event.preventDefault();
-    const res = validateExpenseDraft(draft, lang);
-    if (res.error || !res.entry) return setError(res.error ?? my.expenseDescError[lang]);
-    setError('');
-    void onSave(res.entry);
-    setDraft((prev) => ({ ...prev, description: '', amount: '', paidAmount: '' }));
-  };
-
+function MainFields({ form, props }: { form: Draft; props: ExpenseFormProps }) {
+  const { lang, todayIso, initial } = props;
+  const { id, draft, patch, errors } = form;
   return (
-    <form class={`${page.card} ${page.form}`} onSubmit={handleSubmit}>
-      <h3 class={page.wide}>{my.addExpenseHeading[lang]}</h3>
-      <Field id="cp-exp-cat" label={my.categoryLabel[lang]}>
+    <>
+      <Field id={`${id}-cat`} label={my.categoryLabel[lang]} error={errors.of('cat')}>
         <Select
-          id="cp-exp-cat"
+          id={`${id}-cat`}
           value={draft.category}
+          disabled={isLinked(initial)}
           options={categoryOptions(lang)}
-          onValue={(v) => patch({ category: v as SiteExpense['category'] })}
+          onValue={(v) => patch({ category: v as ExpenseDraft['category'] })}
         />
       </Field>
-      <Field id="cp-exp-date" label={ms.dateLabel[lang]}>
+      <Field id={`${id}-date`} label={ms.dateLabel[lang]} error={errors.of('date')}>
         <input
-          id="cp-exp-date"
+          id={`${id}-date`}
           type="date"
           max={todayIso}
           class={css.dateInput}
@@ -104,50 +90,110 @@ export function SiteExpenseForm({
         />
       </Field>
       <div class={page.wide}>
-        <Field id="cp-exp-desc" label={my.descLabel[lang]}>
+        <Field id={`${id}-desc`} label={my.descLabel[lang]} error={errors.of('desc')}>
           <TextInput
-            id="cp-exp-desc"
+            id={`${id}-desc`}
             value={draft.description}
             onValue={(v) => patch({ description: v })}
           />
         </Field>
       </div>
-      <Field id="cp-exp-amount" label={my.amountLabel[lang]}>
+      <Field id={`${id}-amount`} label={my.amountLabel[lang]} error={errors.of('amount')}>
         <NumberField
-          id="cp-exp-amount"
+          id={`${id}-amount`}
           prefix="₹"
           value={draft.amount}
-          placeholder="3500"
+          placeholder={`${mt.eg[lang]} 3500`}
           onValue={(v) => patch({ amount: v })}
         />
       </Field>
-      <PaidChoice
-        id="cp-exp-paid"
-        mode={draft.paidMode ?? 'full'}
-        amount={draft.paidAmount}
-        lang={lang}
-        onPatch={patch}
-      />
-      <div class={page.wide}>
-        <Field id="cp-exp-stage" label={ms.stageLinkLabel[lang]}>
-          <Select
-            id="cp-exp-stage"
-            value={draft.stageId}
-            options={stageOptions(stages, lang)}
-            onValue={(v) => patch({ stageId: v })}
-          />
-        </Field>
-      </div>
-      {error && (
-        <div class={page.wide}>
-          <InlineAlert tone="danger" role="alert">
-            <p>{error}</p>
-          </InlineAlert>
+    </>
+  );
+}
+
+function WageQuestion({ lang, onWorker, onKeep }: WageProps) {
+  return (
+    <div class={page.wide}>
+      <InlineAlert tone="warning" role="alert">
+        <p>{mt.wageAsk[lang]}</p>
+        <div class={page.actions}>
+          {onWorker && (
+            <Button size="sm" variant="primary" onClick={onWorker}>
+              {mt.wageGo[lang]}
+            </Button>
+          )}
+          <Button size="sm" onClick={onKeep}>
+            {mt.wageKeep[lang]}
+          </Button>
         </div>
+      </InlineAlert>
+    </div>
+  );
+}
+interface WageProps {
+  lang: SiteLanguage;
+  onWorker?: (() => void) | undefined;
+  onKeep: () => void;
+}
+
+export function SiteExpenseForm(props: ExpenseFormProps) {
+  const { site, lang, busy, onClose, initial } = props;
+  const form = useExpenseDraft(props);
+  const { id, draft, patch, errors } = form;
+  const [asked, setAsked] = useState(false);
+  const target = needsTarget(site, draft, initial);
+  /** Stage money and advances are cash already given, so there is nothing to ask. */
+  const given = isLinked(initial) || (target && draft.target !== '');
+
+  const handleSubmit = (event: Event) => {
+    event.preventDefault();
+    const wage = !initial && !asked && looksLikeWage(draft.description, site.workers);
+    if (wage && draft.category !== 'contractor') return form.askWage();
+    void form.submit();
+  };
+
+  return (
+    <form id={id} class={`${page.card} ${page.form}`} onSubmit={handleSubmit}>
+      <h3 class={page.wide}>{initial ? mt.edit[lang] : my.addExpenseHeading[lang]}</h3>
+      <MainFields form={form} props={props} />
+      {target && <TargetFields site={site} lang={lang} form={form} />}
+      {given ? (
+        <p class={`${page.muted} ${page.wide}`}>{mt.givenNow[lang]}</p>
+      ) : (
+        <PaidChoice
+          id={id}
+          mode={draft.paidMode}
+          amount={draft.paidAmount}
+          lang={lang}
+          error={errors.of('paid')}
+          onPatch={patch}
+        />
+      )}
+      {!isLinked(initial) && (!target || draft.target === 'advance' || !draft.target) && (
+        <div class={page.wide}>
+          <Field id={`${id}-stage`} label={ms.stageLinkLabel[lang]}>
+            <Select
+              id={`${id}-stage`}
+              value={draft.stageId}
+              options={stageOptions(site.stages, lang)}
+              onValue={(v) => patch({ stageId: v })}
+            />
+          </Field>
+        </div>
+      )}
+      {form.wageAsked && (
+        <WageQuestion
+          lang={lang}
+          onWorker={props.onWorker}
+          onKeep={() => {
+            setAsked(true);
+            void form.submit();
+          }}
+        />
       )}
       <div class={`${page.actions} ${page.wide}`}>
         <Button type="submit" variant="primary" disabled={busy}>
-          {my.saveExpenseBtn[lang]}
+          {initial ? mt.saveEdit[lang] : my.saveExpenseBtn[lang]}
         </Button>
         {onClose && (
           <Button variant="ghost" onClick={onClose}>

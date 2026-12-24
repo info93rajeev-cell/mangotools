@@ -10,23 +10,23 @@ export type SavedOutput = NonNullable<
 >;
 export type BbsItem = SavedOutput['bbsItems'][number];
 export const BBS_COLUMNS = [
-  ['barMark', t.mark],
-  ['memberId', t.memberId],
-  ['memberLabel', t.member],
-  ['memberType', t.type],
-  ['description', t.description],
-  ['diameterMm', t.diameter],
-  ['calculatedCuttingLengthMm', t.calculated],
-  ['singleBarCuttingLengthMm', t.cut],
-  ['singleBarCuttingLengthM', t.cutM],
-  ['barsPerMember', t.perMember],
-  ['totalBarCount', t.count],
-  ['totalLengthM', t.length],
-  ['unitWeightKgPerM', t.unitWeight],
-  ['totalWeightKg', t.weight],
-  ['totalWeightTonnes', t.tonnes],
-  ['cuttingMethodLabel', t.method],
-] as const satisfies readonly (readonly [keyof BbsItem, string])[];
+  ['barMark', t.mark, 'mark'],
+  ['memberId', t.memberId, 'memberId'],
+  ['memberLabel', t.member, 'member'],
+  ['memberType', t.type, 'type'],
+  ['description', t.description, 'description'],
+  ['diameterMm', t.diameter, 'diameter'],
+  ['calculatedCuttingLengthMm', t.calculated, 'calculated'],
+  ['singleBarCuttingLengthMm', t.cut, 'cut'],
+  ['singleBarCuttingLengthM', t.cutM, 'cutM'],
+  ['barsPerMember', t.perMember, 'perMember'],
+  ['totalBarCount', t.count, 'count'],
+  ['totalLengthM', t.length, 'length'],
+  ['unitWeightKgPerM', t.unitWeight, 'unitWeight'],
+  ['totalWeightKg', t.weight, 'weight'],
+  ['totalWeightTonnes', t.tonnes, 'tonnes'],
+  ['cuttingMethodLabel', t.method, 'method'],
+] as const satisfies readonly (readonly [keyof BbsItem, string, string])[];
 export function csvCell(value: string): string {
   const safe = /^[\s]*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;

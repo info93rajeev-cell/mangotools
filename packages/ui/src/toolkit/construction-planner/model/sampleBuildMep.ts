@@ -80,18 +80,14 @@ function addRoomElectrical(
   const e = 36;
   const sx = x0 + 30;
   const sy = y1 - 700;
-  const done = level > 0 ? 0 : ([1, 3, 1, 3][r] ?? 0);
+  // The bathroom conduit is still to do, so the sample has work waiting.
+  const done = level > 0 || r === 2 ? 0 : 1;
   const v = (x: number, y: number, a: number, b: number) =>
     makeBox(x - e / 2, y - e / 2, z + a, e, e, b - a);
   const hx = (xa: number, xb: number, y: number, h: number) =>
     makeBox(Math.min(xa, xb), y - e / 2, z + h, Math.abs(xb - xa), e, e);
   const hy = (ya: number, yb: number, x: number, h: number) =>
     makeBox(x - e / 2, Math.min(ya, yb), z + h, e, Math.abs(yb - ya), e);
-  const lightLog =
-    level === 0 && r === 3
-      ? { date: isoOffsetDate(baseDate, -4), by: 'सलीम', note: 'सभी पॉइंट चालू, मेगर रीडिंग लिखी' }
-      : undefined;
-
   pushSeedPart(parts, {
     id: `L${r + 1}@${level}`,
     mark: `L${r + 1}`,
@@ -101,23 +97,32 @@ function addRoomElectrical(
     boxes: [v(sx, sy, 1200, 2960), hx(sx, cx, sy, 2940), hy(sy, cy, cx, 2940)],
     done,
     date: isoOffsetDate(baseDate, -4),
-    facts: { circuit: '1.5 mm² FR, 6 A MCB, switch 1200 mm (sample)' },
-    lastLog: lightLog,
+    facts: { wire: '1.5 mm²', breaker: '6 A', note: 'Switch at 1200 mm (sample)' },
   });
+  // No low socket beside the shower. The bathroom has a geyser on its own circuit instead.
+  const wet = r === 2;
+  const height = wet ? 1800 : 300;
   pushSeedPart(parts, {
-    id: `P${r + 1}@${level}`,
-    mark: `P${r + 1}`,
+    id: `${wet ? 'G' : 'P'}${r + 1}@${level}`,
+    mark: `${wet ? 'G' : 'P'}${r + 1}`,
     kind: 'power-circuit',
     level,
     roomIds: [`r${r}`],
     boxes: [
-      v(sx, sy + 200, 300, 1200),
-      hx(sx, x1 - 500, y1 - 30, 300),
-      hy(sy + 200, y1 - 30, sx, 300),
+      v(sx, sy + 200, Math.min(height, 1200), Math.max(height, 1200)),
+      hx(sx, x1 - 500, y1 - 30, height),
+      hy(sy + 200, y1 - 30, sx, height),
     ],
     done,
     date: isoOffsetDate(baseDate, -5),
-    facts: { circuit: '2.5 mm² FR, 16 A MCB, socket 300 mm (sample)' },
+    facts: wet
+      ? {
+          name: 'Geyser',
+          wire: '4 mm²',
+          breaker: '20 A',
+          note: '1800 mm high, away from water, on the 30 mA RCCB (sample)',
+        }
+      : { wire: '2.5 mm²', breaker: '16 A', note: 'Socket at 300 mm (sample)' },
   });
   if (r === 1 || r === 3) {
     pushSeedPart(parts, {
@@ -129,7 +134,7 @@ function addRoomElectrical(
       boxes: [v(x1 - 30, cy, 2200, 2960), hy(cy, y1 - 30, x1 - 30, 2940)],
       done,
       date: isoOffsetDate(baseDate, -5),
-      facts: { circuit: '4 mm² FR, 20 A MCB, 2200 mm (sample)' },
+      facts: { wire: '4 mm²', breaker: '20 A', note: '2200 mm high (sample)' },
     });
   }
 }
@@ -162,7 +167,7 @@ function addRoomPlumbing(
     boxes: [v(y0 + 250, 0, 2900), hy(y0 + 250, y0 + 2200, 600)],
     done,
     date: isoOffsetDate(baseDate, -3),
-    facts: { pipe: 'CPVC 20 mm, test pressure from specification' },
+    facts: { pipe: '20 mm', material: 'CPVC (sample)' },
     plannedFor: level === 0 && r === 2 ? isoOffsetDate(baseDate, 1) : undefined,
     lastLog: cwLog,
   });
@@ -176,7 +181,7 @@ function addRoomPlumbing(
       boxes: [hy(y0 + 400, y0 + 1500, 750), v(y0 + 400, 750, 2100)],
       done,
       date: isoOffsetDate(baseDate, -3),
-      facts: { pipe: 'CPVC 20 mm, geyser 25 L (sample)' },
+      facts: { pipe: '20 mm', material: 'CPVC, geyser 25 L (sample)' },
     });
   }
   const pipeSize = r === 2 ? 110 : 75;
@@ -192,9 +197,7 @@ function addRoomPlumbing(
     ],
     done,
     date: isoOffsetDate(baseDate, -3),
-    facts: {
-      pipe: r === 2 ? 'uPVC 110 mm soil + 75 mm waste (sample)' : 'uPVC 75 mm waste (sample)',
-    },
+    facts: { pipe: r === 2 ? '110 mm' : '75 mm', slope: '1:57', material: 'uPVC (sample)' },
   });
 }
 

@@ -2,6 +2,7 @@ import type { HomePlanInput } from '@mangotools/runtime';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { useBackLayer } from '../useBackLayer.ts';
 import {
   AreaStep,
   BudgetStep,
@@ -10,6 +11,7 @@ import {
   StartDateStep,
   StoreysStep,
 } from './OwnerWizardSteps.tsx';
+import menuCss from './projectMenu.module.css';
 import css from './sitePlanner.module.css';
 import { pickText, type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import {
@@ -18,6 +20,7 @@ import {
   TOTAL_WIZARD_STEPS,
   useOwnerWizardState,
 } from './useOwnerWizard.ts';
+import { wizardStrings as wz } from './wizardStrings.ts';
 
 export type { OwnerWizardResult };
 
@@ -26,6 +29,8 @@ interface OwnerSetupWizardProps {
   busy: boolean;
   initialName?: string;
   initialPlan?: HomePlanInput;
+  /** Floors chosen in the project form, before a site plan exists. */
+  initialStoreys?: number;
   onCancel: () => void;
   onComplete: (result: OwnerWizardResult) => Promise<void>;
 }
@@ -37,19 +42,21 @@ function WizardStepBody({
   state: ReturnType<typeof useOwnerWizardState>;
   lang: SiteLanguage;
 }) {
-  const clear = () => {
-    if (state.error) state.setError('');
-  };
+  /** Typing answers the error or the question that was on the screen. */
+  const then =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      state.setError('');
+      state.setQuestion('');
+    };
   if (state.step === 1) {
     return (
       <NameStep
         lang={lang}
         value={state.projectName}
         error={state.error}
-        onChange={(v) => {
-          state.setProjectName(v);
-          clear();
-        }}
+        onChange={then(state.setProjectName)}
       />
     );
   }
@@ -60,14 +67,8 @@ function WizardStepBody({
         areaInput={state.areaInput}
         areaUnit={state.areaUnit}
         error={state.error}
-        onChangeArea={(v) => {
-          state.setAreaInput(v);
-          clear();
-        }}
-        onChangeUnit={(u) => {
-          state.setAreaUnit(u);
-          clear();
-        }}
+        onChangeArea={then(state.setAreaInput)}
+        onChangeUnit={then(state.changeUnit)}
       />
     );
   }
@@ -80,10 +81,7 @@ function WizardStepBody({
         lang={lang}
         value={state.startDate}
         error={state.error}
-        onChange={(v) => {
-          state.setStartDate(v);
-          clear();
-        }}
+        onChange={then(state.setStartDate)}
       />
     );
   }
@@ -93,10 +91,7 @@ function WizardStepBody({
         lang={lang}
         value={state.budget}
         error={state.error}
-        onChange={(v) => {
-          state.setBudget(v);
-          clear();
-        }}
+        onChange={then(state.setBudget)}
       />
     );
   }
@@ -110,15 +105,76 @@ function WizardStepBody({
   );
 }
 
+/** Back is always at the left, the main button at the right, and skipping is a link below. */
+function WizardButtons({
+  state,
+  lang,
+  busy,
+  editing,
+  goBack,
+}: {
+  state: ReturnType<typeof useOwnerWizardState>;
+  lang: SiteLanguage;
+  busy: boolean;
+  editing: boolean;
+  goBack: () => void;
+}) {
+  const last = state.step === TOTAL_WIZARD_STEPS;
+  const finish = editing ? wz.saveChanges[lang] : pickText(s.finishSetupBtn, lang);
+  const main = last ? finish : pickText(s.nextBtn, lang);
+  const skip = () => {
+    if (last) return void state.submitPlan(true, false);
+    state.setBudget('');
+    state.setError('');
+    state.setQuestion('');
+    state.setStep(6);
+  };
+  const skipText = state.drawings.length
+    ? s.skipDrawingsDiscardBtn[lang]
+    : wz.withoutDrawings[lang];
+  return (
+    <>
+      {last && editing && <p class={css.leadText}>{wz.entriesStay[lang]}</p>}
+      <div class={css.wizardActions}>
+        {state.step > 1 && (
+          <Button variant="secondary" disabled={busy} onClick={goBack}>
+            {pickText(s.backBtn, lang)}
+          </Button>
+        )}
+        <div class={css.wizardActionEnd}>
+          <Button type="submit" variant="primary" disabled={busy} class={css.primaryCta}>
+            {state.question ? wz.yesRight[lang] : main}
+          </Button>
+        </div>
+      </div>
+      {(state.step === 5 || (last && !editing) || (last && state.drawings.length > 0)) && (
+        <div class={menuCss.skipRow}>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={skip}>
+            {last ? skipText : pickText(s.skipBtn, lang)}
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function OwnerSetupWizard({
   lang,
   busy,
   initialName = '',
   initialPlan,
+  initialStoreys,
   onCancel,
   onComplete,
 }: OwnerSetupWizardProps) {
-  const state = useOwnerWizardState(lang, initialName, onComplete, initialPlan);
+  const state = useOwnerWizardState(lang, initialName, onComplete, initialPlan, initialStoreys);
+  const goBack = () => {
+    state.setError('');
+    state.setQuestion('');
+    state.setStep(state.step - 1);
+  };
+  // The phone's back button goes one step back, and from the first step out of the setup.
+  useBackLayer(state.step, () => (state.step > 1 ? goBack() : onCancel()));
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -152,52 +208,12 @@ export function OwnerSetupWizard({
             </InlineAlert>
           )}
         <WizardStepBody state={state} lang={lang} />
-        <div class={css.wizardActions}>
-          {state.step > 1 && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => {
-                state.setError('');
-                state.setStep(state.step - 1);
-              }}
-            >
-              {pickText(s.backBtn, lang)}
-            </Button>
-          )}
-          <div class={css.wizardActionEnd}>
-            <Button type="submit" variant="primary" disabled={busy} class={css.primaryCta}>
-              {state.step === TOTAL_WIZARD_STEPS
-                ? pickText(s.finishSetupBtn, lang)
-                : pickText(s.nextBtn, lang)}
-            </Button>
-            {state.step === 5 && (
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => {
-                  state.setBudget('');
-                  state.setError('');
-                  state.setStep(6);
-                }}
-              >
-                {pickText(s.skipBtn, lang)}
-              </Button>
-            )}
-            {state.step === 6 && (
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => void state.submitPlan(true, false)}
-              >
-                {pickText(
-                  state.drawings.length > 0 ? s.skipDrawingsDiscardBtn : s.skipDrawingsBtn,
-                  lang,
-                )}
-              </Button>
-            )}
-          </div>
-        </div>
+        {state.question && (
+          <InlineAlert tone="warning" role="alert">
+            <p>{state.question}</p>
+          </InlineAlert>
+        )}
+        <WizardButtons {...{ state, lang, busy, goBack }} editing={Boolean(initialPlan)} />
       </form>
     </section>
   );
