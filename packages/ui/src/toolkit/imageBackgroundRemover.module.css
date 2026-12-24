@@ -61,7 +61,7 @@
 
 @media (min-width: 900px) {
   .controlsPanel {
-    max-height: 520px;
+    max-height: 516px;
     overflow-y: auto;
   }
 }
