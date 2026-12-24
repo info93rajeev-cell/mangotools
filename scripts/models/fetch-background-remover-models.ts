@@ -14,6 +14,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { ROOT } from '../lib/paths.ts';
+import { withRetry } from '../lib/retry.ts';
 
 export interface ModelAsset {
   logicalName: string;
@@ -209,7 +210,9 @@ export async function ensureBackgroundRemoverModels(
 
   for (const asset of manifest.models) {
     const destPath = join(cacheDir, asset.sourcePath);
-    const result = await downloadModelAsset(asset, destPath, baseUrl, options.force ?? false);
+    const result = await withRetry(`model ${asset.logicalName}`, () =>
+      downloadModelAsset(asset, destPath, baseUrl, options.force ?? false),
+    );
     results.push(result);
   }
 
