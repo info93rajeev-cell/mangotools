@@ -1,6 +1,8 @@
 import type { MaterialMovement, SiteManagement } from '@mangotools/runtime';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { useBackLayer } from '../useBackLayer.ts';
+import { DraftNote } from './DraftNote.tsx';
 import {
   BillFields,
   ChipRow,
@@ -21,6 +23,7 @@ import { useMaterialDraft } from './useMaterialDraft.ts';
 const KINDS: readonly MaterialMovement['kind'][] = ['received', 'used', 'returned', 'wasted'];
 
 export interface MaterialFormProps {
+  draftId: string;
   id?: string;
   site: SiteManagement;
   initialKind: MaterialMovement['kind'];
@@ -39,9 +42,11 @@ export function SiteMaterialForm(props: MaterialFormProps) {
   const { site, lang, busy, onClose, initial } = props;
   const form = useMaterialDraft(props);
   const { draft, receipt } = form;
+  useBackLayer(Boolean(onClose), () => onClose?.());
   return (
     <form id={form.id} class={`${page.card} ${page.form}`} onSubmit={form.handleSubmit}>
       <h3 class={page.wide}>{initial ? mt.edit[lang] : ms.addMaterialHeading[lang]}</h3>
+      <DraftNote lang={lang} draft={form.typed} />
       <ChipRow
         label={ms.kindLabel[lang]}
         items={KINDS.map((id) => ({ id, label: MOVEMENT_KIND_LABELS[id][lang] }))}
@@ -70,7 +75,13 @@ export function SiteMaterialForm(props: MaterialFormProps) {
           {initial ? mt.saveEdit[lang] : ms.saveMaterialBtn[lang]}
         </Button>
         {onClose && (
-          <Button variant="ghost" onClick={onClose}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              form.typed.clear();
+              onClose();
+            }}
+          >
             {pg.close[lang]}
           </Button>
         )}

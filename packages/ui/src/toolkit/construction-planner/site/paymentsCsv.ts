@@ -6,6 +6,7 @@ import type {
   SiteManagement,
 } from '@mangotools/runtime';
 import { csvCell } from '../bbsReport.ts';
+import { paise } from './contract.ts';
 
 interface Given extends PaymentProof {
   date: string;
@@ -23,7 +24,9 @@ type Bill = Pick<Given, 'date' | 'paidTo' | 'type' | 'what' | 'note'> &
 function fromBill({ paidAmount = '0', payments = [], ...bill }: Bill): Given[] {
   const { date, paidTo, type, what } = bill;
   const later = payments.map((part) => ({ ...part, paidTo, type, what }));
-  return [{ ...bill, date, amount: paidAmount }, ...later].filter((p) => Number(p.amount) > 0);
+  return [{ ...bill, date, amount: paidAmount }, ...later].filter(
+    (p) => (paise(p.amount) ?? 0n) > 0n,
+  );
 }
 
 function expenseType(e: SiteExpense): string {
@@ -52,29 +55,39 @@ function allPayments(site: SiteManagement): Given[] {
         note: e.earlyReason,
       }),
     ),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  ];
+}
+
+/** Same dated cash movements as the payment export, including later payments. */
+export function paidOn(site: SiteManagement, date: string) {
+  return allPayments(site).reduce(
+    (total, p) => (p.date === date ? total + (paise(p.amount) ?? 0n) : total),
+    0n,
+  );
 }
 
 /** Every rupee given, one row per payment, so the record can settle a dispute. */
 export function paymentsCsv({ id, name, site }: ConstructionProject): string {
   const headers =
     'Project ID,Project name,Date,Paid to,Type,For,Amount,Paid by,Received by,Reference,Note';
-  const rows = (site ? allPayments(site) : []).map((p) =>
-    [
-      id,
-      name,
-      p.date,
-      p.paidTo,
-      p.type,
-      p.what,
-      p.amount,
-      p.paidVia ?? '',
-      p.receivedBy ?? '',
-      p.reference ?? '',
-      p.note ?? '',
-    ]
-      .map(csvCell)
-      .join(','),
-  );
+  const rows = (site ? allPayments(site) : [])
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p) =>
+      [
+        id,
+        name,
+        p.date,
+        p.paidTo,
+        p.type,
+        p.what,
+        p.amount,
+        p.paidVia ?? '',
+        p.receivedBy ?? '',
+        p.reference ?? '',
+        p.note ?? '',
+      ]
+        .map(csvCell)
+        .join(','),
+    );
   return [headers, ...rows].join('\r\n');
 }

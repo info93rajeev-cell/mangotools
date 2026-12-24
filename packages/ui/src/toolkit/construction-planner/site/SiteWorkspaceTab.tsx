@@ -53,6 +53,7 @@ export function SiteWorkspaceTab({
   if (tab === 'labour') {
     return (
       <SiteLabourView
+        key={project.id}
         firstDay={attendanceDay}
         project={project}
         lang={lang}
@@ -65,6 +66,7 @@ export function SiteWorkspaceTab({
   if (tab === 'materials') {
     return (
       <SiteMaterialsView
+        key={project.id}
         project={project}
         lang={lang}
         busy={busy}
@@ -75,6 +77,7 @@ export function SiteWorkspaceTab({
   }
   return (
     <SiteMoneyView
+      key={project.id}
       project={project}
       lang={lang}
       busy={busy}

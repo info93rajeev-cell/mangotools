@@ -1,12 +1,18 @@
 import type { SiteManagement } from '@mangotools/runtime';
+import { useState } from 'preact/hooks';
+import { Button } from '../../../primitives/Button.tsx';
 import { BillPayments } from './BillPayments.tsx';
 import { ContractorDoor } from './ContractorDoor.tsx';
+import { draftKey } from './entryDrafts.ts';
 import { materialName, unitName } from './materialNames.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
 import { type Payee, shopBills, unpaidExpenses } from './owed.ts';
 import page from './ownerPage.module.css';
+import { PaymentForm } from './PaymentForm.tsx';
+import { paymentStrings as ps } from './paymentStrings.ts';
 import { SiteExpenseForm } from './SiteExpenseForm.tsx';
 import { money } from './savedLine.ts';
+import { payShop, type Shop } from './shopPayment.ts';
 import type { SiteLedgerWorkerSummary } from './siteEngineSchemas.ts';
 import { formatSiteDate, localTodayIso } from './siteFormat.ts';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -19,6 +25,7 @@ export interface Door {
 }
 
 export interface DoorProps {
+  projectId: string;
   site: SiteManagement;
   lang: SiteLanguage;
   busy: boolean;
@@ -32,6 +39,41 @@ const PAYEES: readonly [Payee, 'whoWorker' | 'whoShop' | 'whoContractor' | 'whoO
   ['other', 'whoOther'],
 ];
 
+function ShopPayment({
+  shop,
+  lang,
+  busy,
+  onUpdateSite,
+}: Pick<DoorProps, 'lang' | 'busy' | 'onUpdateSite'> & { shop: Shop }) {
+  const [open, setOpen] = useState(false);
+  if (shop.bills.length < 2 || !shop.name) return null;
+  if (!open)
+    return (
+      <Button size="sm" disabled={busy} onClick={() => setOpen(true)}>
+        {ps.payShop[lang]}
+      </Button>
+    );
+  return (
+    <PaymentForm
+      lang={lang}
+      busy={busy}
+      what={shop.name}
+      shop={shop}
+      remaining={shop.due}
+      onClose={() => setOpen(false)}
+      onPay={async (part) => {
+        let applied = false;
+        await onUpdateSite((prev) => {
+          const next = payShop(prev, shop, part);
+          applied = !!next;
+          return next ?? prev;
+        });
+        if (!applied) throw new Error('shop-changed');
+      }}
+    />
+  );
+}
+
 function ShopDoor({ site, lang, busy, onUpdateSite }: DoorProps) {
   const shops = shopBills(site);
   if (!shops.length) return <p class={page.muted}>{mt.noShopDues[lang]}</p>;
@@ -42,6 +84,7 @@ function ShopDoor({ site, lang, busy, onUpdateSite }: DoorProps) {
           <h3>
             {shop.name || mt.noShopName[lang]} · {money(shop.due)}
           </h3>
+          <ShopPayment {...{ shop, lang, busy, onUpdateSite }} />
           {shop.bills.map((bill) => (
             <div key={bill.id}>
               <p class={page.muted}>
@@ -50,6 +93,7 @@ function ShopDoor({ site, lang, busy, onUpdateSite }: DoorProps) {
               </p>
               <BillPayments
                 list="materials"
+                shopDue={shop.due}
                 bill={bill}
                 lang={lang}
                 busy={busy}
@@ -87,7 +131,11 @@ function OtherDoor(props: DoorProps & { onWorker: () => void; onClose: () => voi
           ))}
         </section>
       )}
-      <SiteExpenseForm {...props} todayIso={localTodayIso()} />
+      <SiteExpenseForm
+        draftId={draftKey(props.projectId, 'expense')}
+        {...props}
+        todayIso={localTodayIso()}
+      />
     </>
   );
 }
@@ -131,6 +179,7 @@ export function WhoPaid({
       {door.who === 'worker' && site.workers.length > 0 && (
         <WagePaymentForm
           key={door.key ?? ''}
+          draftId={draftKey(props.projectId, 'moneyWage', door.key)}
           {...props}
           summaries={summaries}
           workerId={door.key}
