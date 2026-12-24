@@ -27,7 +27,16 @@ export async function prepareMemberRevision(
   if (!project.name.trim()) throw new Error(t.nameRequired);
   const result = members.length ? await calculate(project, members, memberQueries) : {};
   const revisionNumber = Math.max(...project.revisions.map((r) => r.revisionNumber)) + 1;
-  const revision = {
+  const previous = currentRevision(project);
+  const scheduleSources = previous?.scheduleSources?.filter((s) =>
+    members.some(
+      (m) =>
+        m.id === s.memberId &&
+        JSON.stringify(m) === JSON.stringify(previous.members.find((old) => old.id === m.id)),
+    ),
+  );
+  const revision: Revision = {
+    ...(scheduleSources?.length ? { scheduleSources } : {}),
     revisionNumber,
     ...result,
     createdAt: new Date().toISOString(),

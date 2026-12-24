@@ -3,9 +3,10 @@ import { InlineAlert } from '../../primitives/feedback.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { BarShapeSvg, shapeLabel } from './BarShapeSvg.tsx';
 import { BbsSchedule } from './BbsSchedule.tsx';
-import { displayedShape, notForCutting } from './barReview.ts';
+import { displayedShape } from './barReview.ts';
 import { barText } from './barStrings.ts';
 import type { SavedOutput } from './bbsReport.ts';
+import { cutReview } from './cutReview.ts';
 import { DiameterDonutSvg, DONUT_COLORS } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
 import { QuantityValue } from './QuantityValue.tsx';
@@ -79,7 +80,7 @@ function ShapeGalleryCard({ output, lang }: { output: SavedOutput; lang: SiteLan
   const uniqueShapes = new Map<string, SavedOutput['bbsItems'][number]>();
   for (const item of output.bbsItems) {
     const shape = displayedShape(item.shapeDetails);
-    const key = shape + '-' + (item.endCondition ?? '');
+    const key = `${shape}-${item.endCondition ?? ''}`;
     if (!uniqueShapes.has(key)) uniqueShapes.set(key, item);
   }
   if (uniqueShapes.size === 0) return null;
@@ -178,7 +179,10 @@ export function QuantityReport({
     filterType === 'all'
       ? output.bbsItems
       : output.bbsItems.filter((item) => item.memberType === filterType);
-  const blocked = output.bbsItems.filter(notForCutting).length;
+  const revision = project?.revisions.find((r) => r.calculationOutput === output);
+  const blocked = output.bbsItems.filter(
+    (i) => cutReview(i, project, revision).state === 'no',
+  ).length;
   const filteredOutput: SavedOutput = { ...output, bbsItems: filteredItems };
   const weightDp = precise ? 3 : 1;
 
@@ -263,6 +267,7 @@ export function QuantityReport({
       {includeSchedule && (
         <div class={evCss.cardPanel}>
           <BbsSchedule
+            revision={revision}
             output={filteredOutput}
             project={project}
             lang={lang}

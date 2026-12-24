@@ -7,6 +7,7 @@ import type {
 } from '@mangotools/runtime';
 import type { MemberInput } from './memberDraft.ts';
 import type { MemberProgressResult } from './memberProgressAdapter.ts';
+import { extraMarks } from './sheetSources.ts';
 import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import { stageTemplateById } from './site/stageStrings.ts';
@@ -114,7 +115,7 @@ export function markCountForSheet(project: ConstructionProject | null, drawingId
   for (const link of project?.memberLinks ?? []) {
     total += link.marks.filter((m) => m.drawingId === drawingId).length;
   }
-  return total;
+  return total + (project ? extraMarks(project, drawingId) : 0);
 }
 
 export function stageTitleForId(

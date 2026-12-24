@@ -271,6 +271,7 @@ function DrawingPartTools({
       {' '}
       {source.pdf && project && drawing && onUpdateProject && (
         <DrawingSchedule
+          drawingId={drawing.id}
           key={[project.id, drawing.id, page].join('/')}
           pdf={source.pdf}
           page={page}
