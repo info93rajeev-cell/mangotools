@@ -100,6 +100,14 @@ describe('registry pipeline — valid repository', () => {
       'media',
     ]);
   });
+  it('keeps a standalone tool listed but out of its category', () => {
+    const { registry } = result.output ?? {};
+    const planner = registry?.tools.find((t) => t.id === 'construction-project-planner');
+    expect(planner?.listed).toBe(true);
+    const construction = registry?.categories.find((c) => c.id === 'construction');
+    expect(construction?.toolIds).not.toContain('construction-project-planner');
+    expect(construction?.toolIds).toHaveLength(6);
+  });
   it('injects the worked example from the fixture', () => {
     const gst = result.output?.registry.tools.find((t) => t.id === 'gst-calculator');
     const primary = gst?.content.example?.rows.find((r) => r.primary);
@@ -435,7 +443,7 @@ describe('category visibility threshold', () => {
     const visibleAt = (min: number) =>
       buildCategories(taxonomy, registry.tools, {
         ...registry.site,
-        navigation: { minToolsPerCategory: min },
+        navigation: { ...registry.site.navigation, minToolsPerCategory: min },
       })
         .filter((c) => c.visible)
         .map((c) => c.id);
@@ -480,7 +488,7 @@ describe('category visibility threshold', () => {
     ]);
     expect(visibleAt(5)).toEqual(['construction', 'developer', 'pdf', 'media']);
     expect(visibleAt(6)).toEqual(['construction', 'developer', 'pdf', 'media']);
-    expect(visibleAt(7)).toEqual(['construction', 'media']);
+    expect(visibleAt(7)).toEqual(['media']);
     expect(visibleAt(8)).toEqual(['media']);
     expect(visibleAt(9)).toEqual(['media']);
     expect(visibleAt(10)).toEqual(['media']);

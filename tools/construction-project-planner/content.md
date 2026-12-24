@@ -5,15 +5,15 @@ example: 001-residence-g3
 
 ## How to use
 
-1. Choose **New project** or **Open saved project**. Wait for the project to open, then enter its name, location and other overview fields. Use a separate project for each independent quantity scope: the site/portion label does not filter member totals.
-2. In **Upload Drawings**, select an actual PDF, PNG, JPEG or WebP file (maximum 15 MB each), enter its sheet number/title and attach it. **Drawings & Scope** displays the saved file with PDF page and zoom controls. Preview zoom is not a measurement scale; dimensions are entered manually.
-3. In **Concrete & Rebar**, choose footing, column, beam or slab. Enter drawing dimensions in millimetres, grades, counts, bars, spacing and cover. Explicitly choose a supported cutting method and its required bend factor or hook extension; confirm the inputs before calculation. No dimensions are extracted automatically from drawings.
-4. Calculate and save to create a new revision. Editing or removing a saved member creates another revision and retains earlier snapshots. **BBS & Quantities** displays saved schedules, shape dimensions, diameter/grade/member totals and CSV download for the selected revision.
-5. Use **Revisions & Reports** to compare saved member inputs and quantity changes. Header **Print / Save PDF** prints the current saved revision through the browser's print dialog; the CSV selector can export an earlier revision.
-6. Use **Share** to export a project JSON backup. Enable the drawing-content checkbox to include the actual files; the complete bundle is limited to 25 MB. Without that checkbox the backup contains drawing references only. Import offers explicit copy or replace when the project already exists.
-7. For a reference-only imported drawing, open **Drawings & Scope**, select the sheet and choose **Reattach selected drawing file**. This restores the file under the same sheet identity. Save a file-inclusive backup separately before clearing browser data or moving devices.
+The planner has two views of one project. Choose **Homeowner** for simple language, or **Engineer / contractor** for technical detail. You can switch at any time, and every page is available in Hindi and English.
 
-The sample project is demonstration data and does not contain the referenced drawing files. The workflow is local quantity planning; it does not provide CAD takeoff, independent multi-portion filtering, structural sizing, cutting-stock optimization or an engineering approval system.
+1. Press **See a sample house first** to look around, or start your own project with its name, floors and start date.
+2. **Today** lists the work of the day in order, what needs attention and the next hold point.
+3. **Work** holds the stages from site preparation to handover. Each stage has its checks. A pour waits for its steel check, and props stay until their minimum days have passed.
+4. **Labour**, **Materials** and **Money** keep attendance, wages and advances, receipts and stock, expenses, contractor stages and what is still owed.
+5. **Drawings** keeps PDF and image sheets. On a CAD-made PDF the planner can read part names and printed schedules, and you confirm each value. A DXF file can become a floor in 3D. It cannot read photos or scans.
+6. In the engineer view, **Concrete & Rebar** and **BBS & Quantities** work out concrete volume, steel weight and the bar bending schedule for footings, columns, beams and slabs.
+7. Print or share a work slip, a weekly report or the project report. Download a backup file regularly: the project is stored only in your browser.
 
 ## Method
 
@@ -38,13 +38,29 @@ For an isolated footing (F1) with length 2000 mm, width 1500 mm, depth 400 mm, c
 
 ## FAQ
 
+### What are the stages of house construction?
+
+Site preparation and layout, excavation, foundation, plinth, columns, beams and slab for each floor, brickwork, wiring and plumbing inside the walls, plaster, waterproofing, flooring, doors and windows, painting and handover. The planner lists them in order with the checks for each one.
+
+### Can a homeowner use it without a civil engineer?
+
+It helps an owner follow the work, record money and ask the right questions. It does not replace an engineer: structural design, steel checks, prop removal and safety decisions need a qualified engineer on site.
+
+### Can I track labour attendance and payments?
+
+Yes. Mark attendance for each worker, record advances and wages, and see what is still owed to workers, shops and the contractor.
+
+### Is the construction planner free, and is it in Hindi?
+
+It is free during the beta, with no sign-up. The whole planner works in Hindi and in English.
+
 ### Is my project data or drawing files uploaded to any server?
 
 No. Construction Project Planner operates 100% locally on your computer inside your web browser. No project details, dimensions, structural members, or drawing files are ever sent to an external server or cloud service.
 
 ### Which drawing file formats are supported?
 
-The tool supports vector PDF and image drawings (PNG, JPEG, WebP). DWG CAD files are proprietary binary formats and cannot be read without external server processing or heavy plugins; please export CAD sheets to PDF or high-resolution raster images before attaching them.
+PDF and image drawings (PNG, JPEG, WebP), and ASCII DXF files for a floor in 3D. DWG files cannot be opened, so export the sheet to PDF or DXF first.
 
 ### What happens if I close my browser or clear browser data?
 

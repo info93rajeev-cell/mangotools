@@ -1,25 +1,26 @@
 ---
-import { CategoryChips } from '@mangotools/ui/discovery/CategoryChips.tsx';
-import { CardGrid, CategoryCard, ToolCard } from '@mangotools/ui/discovery/cards.tsx';
+import { CardGrid, ToolCard } from '@mangotools/ui/discovery/cards.tsx';
 import { SearchBox } from '@mangotools/ui/discovery/SearchBox.tsx';
 import PageContainer from '@mangotools/ui/layout/PageContainer.astro';
+import { Icon } from '@mangotools/ui/primitives/Icon.tsx';
 import logoUrl from '../../../../assets/brand/logo.svg?url';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { organization, webSite } from '../lib/structured-data.ts';
 import { COPY } from '../lib/copy.ts';
-import { HOME, listedTools, toolLinks, visibleCategories } from '../lib/site.ts';
+import { HOME, listedTools, standaloneTools, toolLinks, visibleCategories } from '../lib/site.ts';
+import { organization, webSite } from '../lib/structured-data.ts';
 
 const copy = COPY.home;
-
-const popularIds = [
-  'image-crop',
+const popularTools = toolLinks([
   'image-background-remover',
   'concrete-quantity-calculator',
+  'paint-calculator',
+  'container-loading-calculator',
+  'excavation-calculator',
   'brickwork-calculator',
   'cbm-calculator',
-  'image-compress',
-];
-const popularTools = toolLinks(popularIds);
+  'image-crop',
+]);
+const planner = standaloneTools[0];
 const groups = visibleCategories.map((c) => ({ category: c, tools: toolLinks(c.toolIds) }));
 ---
 
@@ -41,69 +42,80 @@ const groups = visibleCategories.map((c) => ({ category: c, tools: toolLinks(c.t
         </div>
       </section>
 
-      <section class="block" aria-labelledby="popular-tools-title" data-popular-tools="">
-        <div class="block-head">
-          <h2 id="popular-tools-title">Popular Tools</h2>
-          <span class="trust-badge">🔒 100% Client-Side · Zero Uploads</span>
-        </div>
+      {
+        planner ? (
+          <section class="planner" aria-labelledby="planner-title" data-standalone-tool={planner.id}>
+            <div class="planner-text">
+              <p class="eyebrow">{copy.planner.eyebrow}</p>
+              <h2 id="planner-title">{planner.name}</h2>
+              <p>{copy.planner.lede}</p>
+              <ul>
+                {copy.planner.points.map((point) => (
+                  <li>
+                    <Icon name="circle-check" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <a class="cta" href={planner.url}>
+                {copy.planner.action}
+                <Icon name="arrow-right" />
+              </a>
+            </div>
+            <img
+              src="/samples/cards/construction-planner.webp"
+              alt={copy.planner.imageAlt}
+              width="1000"
+              height="511"
+              decoding="async"
+            />
+          </section>
+        ) : null
+      }
+
+      <section class="block popular" aria-labelledby="popular-tools-title" data-popular-tools="">
+        <h2 id="popular-tools-title">{copy.popular}</h2>
         <CardGrid>
           {
             popularTools.map((tool) => (
               <li>
-                <ToolCard tool={tool} showThumbnail showTags />
+                <ToolCard tool={tool} showThumbnail />
               </li>
             ))
           }
         </CardGrid>
       </section>
 
-      <section class="block" aria-labelledby="categories-title">
+      <section class="block" aria-labelledby="categories-title" id="all-tools">
         <div class="block-head">
           <h2 id="categories-title">{copy.categories}</h2>
+          <a href="/tools">{copy.allTools.replace('{count}', String(listedTools.length))}</a>
         </div>
-        <CardGrid>
+        <div class="groups">
           {
-            visibleCategories.map((c) => (
-              <li>
-                <CategoryCard
-                  name={c.name}
-                  summary={c.summary}
-                  url={c.url}
-                  icon={c.icon}
-                  count={c.toolIds.length}
-                  compact
-                />
-              </li>
+            groups.map(({ category, tools }) => (
+              <section class="group" data-category={category.id} aria-labelledby={`group-${category.id}`}>
+                <header>
+                  <span class="group-icon">
+                    <Icon name={category.icon} />
+                  </span>
+                  <h3 id={`group-${category.id}`}>
+                    <a href={category.url}>{category.name}</a>
+                  </h3>
+                </header>
+                <ul>
+                  {tools.map((tool) => (
+                    <li>
+                      <a href={tool.url} data-tool-link={tool.id}>
+                        {tool.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))
           }
-        </CardGrid>
-      </section>
-
-      <section class="block" aria-labelledby="all-tools-title" id="all-tools">
-        <div class="block-head">
-          <h2 id="all-tools-title">All Tools</h2>
-          <span class="tool-count-badge">{listedTools.length} Tools Available</span>
         </div>
-        <CategoryChips client:idle categories={visibleCategories.map((c) => ({ id: c.id, name: c.name }))} />
-        {
-          groups.map(({ category, tools }) => (
-            <div class="tool-group" data-category-group data-category={category.id} aria-labelledby={`group-${category.id}`}>
-              <div class="group-header">
-                <h3 id={`group-${category.id}`}>
-                  <a href={category.url}>{category.name}</a>
-                </h3>
-                <span class="group-count">{tools.length}</span>
-              </div>
-              <CardGrid>
-                {tools.map((tool) => (
-                  <li>
-                    <ToolCard tool={tool} showTags />
-                  </li>
-                ))}
-              </CardGrid>
-            </div>
-          ))
-        }
       </section>
 
       <p class="trust" data-trust-line>{copy.trust}</p>
@@ -114,83 +126,181 @@ const groups = visibleCategories.map((c) => ({ category: c, tools: toolLinks(c.t
 <style>
   .sections {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     padding-bottom: var(--space-6);
   }
+  h2 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
   .hero {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: var(--space-3);
-    padding-block: var(--space-6) 0;
+    padding-top: var(--space-6);
     text-align: center;
   }
   .hero h1 {
-    font-size: clamp(2rem, 1.6rem + 2vw, 2.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
     max-width: 26ch;
+    font-size: clamp(1.6rem, 1.3rem + 1.8vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
   }
   .lede {
     max-width: 60ch;
     color: var(--color-text-muted);
-    font-size: 1.0625rem;
   }
   .hero-search {
     width: min(100%, 680px);
     text-align: left;
   }
+  .planner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .planner-text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+  .planner-text p {
+    color: var(--color-text-muted);
+  }
+  .planner-text .eyebrow {
+    color: var(--color-primary);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-semibold);
+  }
+  .planner ul,
+  .group ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .planner ul {
+    gap: 6px;
+    font-size: var(--text-ui);
+  }
+  .planner li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .planner li :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--color-success);
+  }
+  .planner img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+  .cta:hover {
+    filter: brightness(0.95);
+  }
+  .cta :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
   .block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+  .block :global([data-tool-card]) {
+    background: var(--color-surface);
   }
   .block-head {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
     flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
     gap: var(--space-2);
   }
-  .trust-badge {
-    font-size: var(--text-caption);
-    font-weight: var(--weight-semibold);
-    color: var(--color-success, #059669);
-    background: rgba(16, 185, 129, 0.1);
-    padding: 2px 10px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-border);
-  }
-  .tool-count-badge {
-    font-size: var(--text-caption);
+  .block-head a {
+    font-size: var(--text-ui);
     font-weight: var(--weight-medium);
-    color: var(--color-text-muted);
-    background: var(--color-surface, rgba(0, 0, 0, 0.04));
-    padding: 2px 10px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-border);
   }
-  .tool-group {
+  /* Panels of different heights pack into columns, so no holes are left between them. */
+  .groups {
+    columns: 3 280px;
+    column-gap: var(--space-4);
+  }
+  .group {
     display: grid;
-    gap: var(--space-4);
-    padding-top: var(--space-2);
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    break-inside: avoid;
   }
-  .group-header {
+  .group header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--space-2);
+    align-items: center;
+    gap: 10px;
   }
-  .group-header h3 a {
-    color: inherit;
+  .group-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #1665f5;
+    color: #ffffff;
+  }
+  .group-icon :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .group h3 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .group a {
+    color: var(--color-text);
     text-decoration: none;
-    font-size: var(--text-h3);
   }
-  .group-header h3 a:hover {
+  .group a:hover {
     text-decoration: underline;
   }
-  .group-count {
-    font-size: var(--text-caption);
+  .group li a {
+    display: block;
+    padding: 5px 0 5px 40px;
     color: var(--color-text-muted);
+    font-size: var(--text-ui);
+    line-height: 1.35;
+  }
+  .group li a:hover {
+    color: var(--color-primary);
   }
   .trust {
     color: var(--color-text-muted);
@@ -198,23 +308,39 @@ const groups = visibleCategories.map((c) => ({ category: c, tools: toolLinks(c.t
     line-height: var(--leading-ui);
     text-align: center;
   }
+  @media (max-width: 899px) {
+    .planner {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-4);
+    }
+  }
   @media (max-width: 640px) {
     .sections {
-      gap: var(--space-5);
-      padding-bottom: var(--space-5);
+      gap: var(--space-6);
     }
     .hero {
-      gap: var(--space-2);
-      padding-block: var(--space-3) var(--space-1);
-    }
-    .hero h1 {
-      font-size: clamp(1.6rem, 1.3rem + 1.8vw, 2.1rem);
+      padding-top: var(--space-4);
     }
     .lede {
       font-size: 0.9375rem;
     }
-    .block {
+    .group li a {
+      padding-block: 8px;
+    }
+    /* Two short cards in a row: picture and name are enough on a phone. */
+    .popular :global(ul) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-3);
+    }
+    .popular :global([data-tool-card]) {
+      padding: var(--space-3);
+    }
+    .popular :global([data-tool-card] > :not(:has(img)):not(h3)) {
+      display: none;
+    }
+    .popular :global([data-tool-card] h3) {
+      font-size: 0.9375rem;
+      line-height: 1.3;
     }
   }
 </style>

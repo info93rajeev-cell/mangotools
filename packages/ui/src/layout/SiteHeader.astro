@@ -11,10 +11,12 @@ import type { NavCategory } from './types.ts';
 interface Props {
   brand: string;
   categories: NavCategory[];
+  /** Standalone tools with their own link beside the menu. */
+  tools?: NavCategory[];
   /** The home page has its own large search box. */
   showSearch?: boolean;
 }
-const { brand, categories, showSearch = true } = Astro.props;
+const { brand, categories, tools = [], showSearch = true } = Astro.props;
 ---
 
 <header class="site-header">
@@ -31,6 +33,13 @@ const { brand, categories, showSearch = true } = Astro.props;
         <ul class="panel">
           <li><a href="/tools">{t('site.allTools')}</a></li>
           {
+            tools.map((tool) => (
+              <li class="menu-tool">
+                <a href={tool.url}>{tool.name}</a>
+              </li>
+            ))
+          }
+          {
             categories.map((c) => (
               <li>
                 <a href={c.url}>{c.name}</a>
@@ -39,6 +48,13 @@ const { brand, categories, showSearch = true } = Astro.props;
           }
         </ul>
       </details>
+      {
+        tools.map((tool) => (
+          <a class="nav-tool" href={tool.url}>
+            {tool.name}
+          </a>
+        ))
+      }
     </nav>
     <div class="actions">
       {
@@ -124,6 +140,33 @@ const { brand, categories, showSearch = true } = Astro.props;
   }
   .menu {
     position: relative;
+  }
+  .nav-tool {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-tool:hover {
+    background: var(--color-surface-subtle);
+  }
+  .menu-tool {
+    display: none;
+  }
+  /* Narrow screens have no room for it in the bar: it moves into the menu. */
+  @media (max-width: 899px) {
+    .nav-tool {
+      display: none;
+    }
+    .menu-tool {
+      display: block;
+    }
   }
   .menu summary {
     display: inline-flex;

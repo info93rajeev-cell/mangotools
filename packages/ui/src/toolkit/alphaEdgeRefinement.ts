@@ -12,104 +12,23 @@
  * a downscaled copy (≤ LOW_RES_PIXELS) and the result is applied at full resolution.
  */
 
+import {
+  boxMean,
+  clamp01,
+  downsample,
+  localRange,
+  mul,
+  type Plane,
+  sampleAt,
+  smooth,
+  thinParts,
+} from './planeMath.ts';
+
 const LOW_RES_PIXELS = 1_600_000;
 const EPS = 1e-4;
-
-export interface Plane {
-  w: number;
-  h: number;
-  data: Float32Array;
-}
-
-/** Mean filter with a (2r+1)² window, clipped at the borders. O(w·h) for any radius. */
-export function boxMean(src: Plane, r: number): Plane {
-  const { w, h, data } = src;
-  const tmp = new Float32Array(w * h);
-  const out = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) runningMean(data, tmp, y * w, 1, w, r);
-  for (let x = 0; x < w; x++) runningMean(tmp, out, x, w, h, r);
-  return { w, h, data: out };
-}
-
-function runningMean(
-  src: Float32Array,
-  dst: Float32Array,
-  start: number,
-  step: number,
-  n: number,
-  r: number,
-): void {
-  let sum = 0;
-  let count = 0;
-  for (let i = 0; i < Math.min(r, n); i++) {
-    sum += src[start + i * step] ?? 0;
-    count++;
-  }
-  for (let i = 0; i < n; i++) {
-    const add = i + r;
-    const drop = i - r - 1;
-    if (add < n) {
-      sum += src[start + add * step] ?? 0;
-      count++;
-    }
-    if (drop >= 0) {
-      sum -= src[start + drop * step] ?? 0;
-      count--;
-    }
-    dst[start + i * step] = sum / count;
-  }
-}
-
-/** Running max (or min) along one row or column, window ±r, clamped at the ends. */
-function extremeLine(
-  src: Float32Array,
-  dst: Float32Array,
-  start: number,
-  step: number,
-  n: number,
-  r: number,
-  pick: (a: number, b: number) => number,
-): void {
-  for (let i = 0; i < n; i++) {
-    let v = src[start + i * step] ?? 0;
-    const lo = Math.max(0, i - r);
-    const hi = Math.min(n - 1, i + r);
-    for (let j = lo; j <= hi; j++) v = pick(v, src[start + j * step] ?? 0);
-    dst[start + i * step] = v;
-  }
-}
-
-function extremeFilter(p: Plane, r: number, pick: (a: number, b: number) => number): Float32Array {
-  const tmp = new Float32Array(p.w * p.h);
-  const out = new Float32Array(p.w * p.h);
-  for (let y = 0; y < p.h; y++) extremeLine(p.data, tmp, y * p.w, 1, p.w, r, pick);
-  for (let x = 0; x < p.w; x++) extremeLine(tmp, out, x, p.w, p.h, r, pick);
-  return out;
-}
-
-/** Local max − min of a plane over a (2r+1)² window: high only where the mask changes fast. */
-export function localRange(src: Plane, r: number): Plane {
-  const max = extremeFilter(src, r, Math.max);
-  const min = extremeFilter(src, r, Math.min);
-  return { w: src.w, h: src.h, data: max.map((v, i) => v - (min[i] ?? 0)) };
-}
-
-/**
- * What a morphological opening takes away: spokes, whiskers, straps, stems. High only on parts
- * narrower than the window, zero inside the body and along its edge.
- */
-export function thinParts(src: Plane, r: number): Plane {
-  const { w, h } = src;
-  const eroded: Plane = { w, h, data: extremeFilter(src, r, Math.min) };
-  const opened = extremeFilter(eroded, r, Math.max);
-  return { w, h, data: src.data.map((v, i) => v - (opened[i] ?? 0)) };
-}
-
-const mul = (a: Plane, b: Plane): Plane => ({
-  w: a.w,
-  h: a.h,
-  data: a.data.map((v, i) => v * (b.data[i] ?? 0)),
-});
+/** Background swing, as a share of the subject-to-background difference: below / above. */
+const TRUST_FULL = 0.18;
+const TRUST_NONE = 0.4;
 
 /** Solve (Σ + εI) a = c for one pixel, Σ symmetric 3×3 given as [xx, xy, xz, yy, yz, zz]. */
 function solve3(s: number[], c: [number, number, number]): [number, number, number] {
@@ -168,52 +87,6 @@ export function guidedCoefficients(I: [Plane, Plane, Plane], p: Plane, r: number
   const { w, h } = p;
   return [...a.map((d) => boxMean({ w, h, data: d }, r)), boxMean({ w, h, data: b }, r)];
 }
-
-/** Integer-factor area downsample of one RGBA channel (or the alpha) to a Plane in 0..1. */
-export function downsample(
-  rgba: Uint8ClampedArray,
-  w: number,
-  h: number,
-  k: number,
-  ch: number,
-): Plane {
-  const lw = Math.max(1, Math.floor(w / k));
-  const lh = Math.max(1, Math.floor(h / k));
-  const out = new Float32Array(lw * lh);
-  for (let y = 0; y < lh; y++) {
-    for (let x = 0; x < lw; x++) {
-      let sum = 0;
-      for (let dy = 0; dy < k; dy++) {
-        const row = ((y * k + dy) * w + x * k) * 4 + ch;
-        for (let dx = 0; dx < k; dx++) sum += rgba[row + dx * 4] ?? 0;
-      }
-      out[y * lw + x] = sum / (k * k * 255);
-    }
-  }
-  return { w: lw, h: lh, data: out };
-}
-
-/** Bilinear sample of a low-res plane at full-res pixel (x, y) for downscale factor k. */
-export function sampleAt(p: Plane, x: number, y: number, k: number): number {
-  const fx = Math.min(p.w - 1, Math.max(0, (x + 0.5) / k - 0.5));
-  const fy = Math.min(p.h - 1, Math.max(0, (y + 0.5) / k - 0.5));
-  const x0 = Math.floor(fx);
-  const y0 = Math.floor(fy);
-  const x1 = Math.min(p.w - 1, x0 + 1);
-  const y1 = Math.min(p.h - 1, y0 + 1);
-  const tx = fx - x0;
-  const ty = fy - y0;
-  const d = p.data;
-  const top = (d[y0 * p.w + x0] ?? 0) * (1 - tx) + (d[y0 * p.w + x1] ?? 0) * tx;
-  const bot = (d[y1 * p.w + x0] ?? 0) * (1 - tx) + (d[y1 * p.w + x1] ?? 0) * tx;
-  return top * (1 - ty) + bot * ty;
-}
-
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const smooth = (lo: number, hi: number, v: number) => {
-  const t = clamp01((v - lo) / (hi - lo));
-  return t * t * (3 - 2 * t);
-};
 
 /** q = a·I + b with the low-res guided-filter coefficients sampled at (x, y). */
 function guidedAlpha(
@@ -279,8 +152,37 @@ function colourEstimates(I: Plane[], alpha: Plane, r: number) {
   return { fg, bg };
 }
 
-export interface RefineResult {
-  rgba: Uint8ClampedArray;
+/**
+ * Whether colour can tell subject from background: 1 where the background keeps to its own colour,
+ * 0 where it swings towards the subject's. Only the swing along the line between the two colours
+ * counts: green and blue stripes behind something red do no harm, the dark slots of a blue crate
+ * behind dark hair do, and would otherwise be taken for hair.
+ */
+function colourTrust(I: Plane[], fg: Plane[], bg: Plane[], alpha: Plane, r: number): Plane {
+  // Sure background only. A strand the model saw faintly is subject, not a swing of the background.
+  const sure: Plane = { ...alpha, data: alpha.data.map((v) => (v < 0.02 ? 1 : 0)) };
+  const weight = boxMean(sure, r).data;
+  const mean = I.map((c) =>
+    boxMean(mul(c, sure), r).data.map((v, i) => v / Math.max(1e-4, weight[i] ?? 0)),
+  );
+  const swing = new Float32Array(alpha.data.length);
+  const length = new Float32Array(alpha.data.length);
+  const towards = I.map((_, c) => fg[c]?.data.map((v, i) => v - (bg[c]?.data[i] ?? 0)));
+  I.forEach((u, a) => {
+    I.forEach((v, b) => {
+      const products = boxMean(mul(mul(u, v), sure), r).data;
+      for (let i = 0; i < swing.length; i++) {
+        const w = Math.max(1e-4, weight[i] ?? 0);
+        const covariance = (products[i] ?? 0) / w - (mean[a]?.[i] ?? 0) * (mean[b]?.[i] ?? 0);
+        const along = (towards[a]?.[i] ?? 0) * (towards[b]?.[i] ?? 0);
+        swing[i] = (swing[i] ?? 0) + along * covariance;
+        if (a === b) length[i] = (length[i] ?? 0) + along;
+      }
+    });
+  });
+  // Standard deviation along the line, as a share of the distance between the two colours.
+  const share = swing.map((v, i) => Math.sqrt(Math.max(0, v)) / Math.max(1e-4, length[i] ?? 0));
+  return { ...alpha, data: share.map((v) => 1 - smooth(TRUST_FULL, TRUST_NONE, v)) };
 }
 
 /** Low-res analysis: guided-filter coefficients, the uncertain band and local colours. */
@@ -299,7 +201,8 @@ function analyse(rgba: Uint8ClampedArray, alpha: Uint8ClampedArray, w: number, h
   const support = boxMean(a, Math.max(2, Math.round(r / 2)));
   const thin = thinParts(a, Math.max(2, Math.ceil((3 * Math.max(1, w / 512)) / k)));
   const { fg, bg } = colourEstimates(I, a, r * 2);
-  return { k, coef, band, support, thin, fg, bg };
+  const trust = colourTrust(I, fg, bg, a, r * 2);
+  return { k, coef, band, support, thin, fg, bg, trust };
 }
 
 interface Analysis {
@@ -308,6 +211,7 @@ interface Analysis {
   band: Plane;
   support: Plane;
   thin: Plane;
+  trust: Plane;
   fg: Plane[];
   bg: Plane[];
 }
@@ -324,11 +228,14 @@ function refinePixel(
 ): number {
   const { k } = an;
   const sup = sampleAt(an.support, x, y, k);
-  const a = pixelAlpha(raw, sampleAt(an.band, x, y, k), sup, () =>
+  const guided = pixelAlpha(raw, sampleAt(an.band, x, y, k), sup, () =>
     guidedAlpha(an.coef, rgba, o, x, y, k),
   );
+  const trust = sampleAt(an.trust, x, y, k);
+  // Colour may only take away here, never add, once the background is as varied as the subject.
+  const a = guided > raw ? raw + (guided - raw) * trust : guided;
   if (raw <= 0.004 || raw >= 0.996) return a;
-  const lift = smooth(0.1, 0.9, colourLift(rgba, o, local)) * smooth(0, 0.08, sup);
+  const lift = smooth(0.1, 0.9, colourLift(rgba, o, local)) * smooth(0, 0.08, sup) * trust;
   // The guided filter averages thin parts into the background around them. The model saw them, so
   // its own value is the least they keep.
   const kept = raw * smooth(0.05, 0.2, sampleAt(an.thin, x, y, k));

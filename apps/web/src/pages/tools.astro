@@ -7,7 +7,7 @@ import Breadcrumbs from '@mangotools/ui/layout/Breadcrumbs.astro';
 import PageContainer from '@mangotools/ui/layout/PageContainer.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { COPY } from '../lib/copy.ts';
-import { ALL_TOOLS, listedTools, toolLink, toolLinks, visibleCategories } from '../lib/site.ts';
+import { ALL_TOOLS, listedTools, standaloneTools, toolLink, toolLinks, visibleCategories } from '../lib/site.ts';
 import { breadcrumbList } from '../lib/structured-data.ts';
 
 const crumbs = [
@@ -37,6 +37,18 @@ const groups = visibleCategories.map((c) => ({ category: c, tools: toolLinks(c.t
       </div>
       <RecentTools client:idle tools={allLinks} />
       <CategoryChips client:idle categories={visibleCategories.map((c) => ({ id: c.id, name: c.name }))} />
+      {
+        standaloneTools.map((tool) => (
+          <section class="group" data-category-group data-category={tool.id} aria-labelledby={`group-${tool.id}`}>
+            <h2 id={`group-${tool.id}`}>{COPY.tools.standalone}</h2>
+            <CardGrid>
+              <li>
+                <ToolCard tool={toolLink(tool)} />
+              </li>
+            </CardGrid>
+          </section>
+        ))
+      }
       {
         groups.map(({ category, tools }) => (
           <section class="group" data-category-group data-category={category.id} aria-labelledby={`group-${category.id}`}>

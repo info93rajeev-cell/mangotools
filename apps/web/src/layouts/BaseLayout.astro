@@ -6,7 +6,7 @@ import SkipLink from '@mangotools/ui/layout/SkipLink.astro';
 import faviconUrl from '../../../../assets/brand/favicon.svg?url';
 import ogImageUrl from '../../../../assets/og/default.png?url';
 import { pageLinks } from '../lib/pages.ts';
-import { absolute, brand, indexable, isDevelopment, navCategories } from '../lib/site.ts';
+import { absolute, brand, indexable, isDevelopment, navCategories, navTools } from '../lib/site.ts';
 
 export type PageTemplate = 'home' | 'tools' | 'category' | 'tool' | 'page' | '404';
 
@@ -64,7 +64,7 @@ const ogImage = absolute(pageImage ?? ogImageUrl);
   </head>
   <body>
     <SkipLink />
-    <SiteHeader brand={brand.name} categories={navCategories} showSearch={showHeaderSearch} />
+    <SiteHeader brand={brand.name} categories={navCategories} tools={navTools} showSearch={showHeaderSearch} />
     <main id="main" tabindex="-1" data-template={template}>
       <slot />
     </main>
