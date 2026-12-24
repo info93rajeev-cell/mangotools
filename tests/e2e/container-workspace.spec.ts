@@ -14,9 +14,10 @@ test.afterAll(async () => {
   await preview?.close();
 });
 const kpi = (page: Page, index: number) => page.locator(`[data-load-kpi="${index}"]`);
+const containers = (page: Page) => page.locator('[data-load-containers]');
 async function ready(page: Page) {
   await page.goto(url);
-  await expect(kpi(page, 1)).toHaveText('2');
+  await expect(containers(page)).toHaveText('2');
 }
 async function priced(page: Page) {
   await page.getByLabel('Enable cost estimate').check();
@@ -42,7 +43,8 @@ test.describe('Container workspace #226', () => {
   }) => {
     await ready(page);
     await expect(kpi(page, 0)).toHaveText('200');
-    await expect(kpi(page, 2)).toHaveText('70.5%');
+    await expect(kpi(page, 2)).toHaveText('46.8 m³');
+    await expect(kpi(page, 2).locator('..')).toContainText('70.5%');
     await expect(page.getByText('Loaded: 200 · Unloaded: 0', { exact: false })).toBeVisible();
     await expect(page.locator('[data-reference-artwork] img')).toBeVisible();
     await expect(
@@ -80,17 +82,17 @@ test.describe('Container workspace #226', () => {
     await expect(page.getByRole('region', { name: 'Estimated Freight Cost' })).not.toContainText(
       '₹3,02,000.00',
     );
-    await expect(page.getByRole('region', { name: 'Loading Result', exact: true })).toContainText(
+    await expect(page.getByRole('region', { name: 'Loading Results', exact: true })).toContainText(
       'Unloaded: 100',
     );
   });
   test('unknown or partial weights do not claim full weight utilization', async ({ page }) => {
     await ready(page);
     await page.getByLabel('Weight / item 1', { exact: true }).fill('');
-    await expect(kpi(page, 3)).toHaveText('Not available');
+    await expect(kpi(page, 1)).toHaveText('Not available');
     await expect(
       page
-        .getByRole('region', { name: 'Loading Result', exact: true })
+        .getByRole('region', { name: 'Loading Results', exact: true })
         .getByText('Some package weights are missing.', { exact: false }),
     ).toBeVisible();
   });
@@ -107,7 +109,13 @@ test.describe('Container workspace #226', () => {
     await page.getByLabel('Qty 1', { exact: true }).fill('2');
     for (const key of ['Length', 'Width', 'Height'])
       await page.getByLabel(`${key} (cm)`, { exact: true }).fill('100');
-    await expect(kpi(page, 1)).toHaveText('2');
+    await expect(containers(page)).toHaveText('2');
+    await page.getByLabel('Enable cost estimate').check();
+    await page.getByLabel('Freight rate', { exact: true }).fill('100');
+    await page.getByLabel('Other charges', { exact: true }).fill('30');
+    await expect(page.getByRole('region', { name: 'Estimated Freight Cost' })).toContainText(
+      '₹230.00',
+    );
     await page.getByRole('button', { name: 'Copy Summary', exact: true }).click();
     expect((await copiedTexts(page))[0]).toContain('Containers Required: 2');
     await page.evaluate(() => {
@@ -137,6 +145,15 @@ test.describe('Container workspace #226', () => {
       await ready(page);
       await expect(page.locator('[data-container-workspace]')).toHaveCSS('color-scheme', 'light');
       await priced(page);
+      if (width === 1366) {
+        const tops = await page
+          .locator('[data-load-kpi]')
+          .evaluateAll((els) => els.map((e) => e.parentElement?.offsetTop));
+        expect(new Set(tops).size).toBe(1);
+      } else {
+        const bounds = await page.locator('[data-cost-input]').boundingBox();
+        expect(bounds?.width).toBeGreaterThan(width * 0.8);
+      }
       await expectSharedBottom(page, width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(external).toEqual([]);
@@ -174,7 +191,7 @@ test.describe('Container workspace #226', () => {
   }) => {
     await ready(page);
     await expect(page.locator('[data-reference-artwork] img')).toBeVisible();
-    await expect(kpi(page, 1)).toHaveText('2');
+    await expect(containers(page)).toHaveText('2');
     const supporting = page.locator('[data-container-supporting]');
     await expect(supporting).toBeVisible();
     await expect(page.locator('footer')).toContainText(

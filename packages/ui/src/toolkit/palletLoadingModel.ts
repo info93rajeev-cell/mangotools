@@ -72,6 +72,8 @@ export interface PalletLoadingResult {
   totalLayers: number;
   totalBoxes: number;
   spaceUtilizationPercent: number;
+  /** Use unrounded quantities for freight. Display dimensions are whole centimetres. */
+  loadedVolumeM3: number;
   loadedDimensions: {
     length: number;
     width: number;
@@ -193,6 +195,7 @@ export function computePalletLoading(input: PalletLoadingInput): PalletLoadingRe
     totalLayers: layers,
     totalBoxes,
     spaceUtilizationPercent: utilization,
+    loadedVolumeM3: totalBoxes ? footprintVolCm3 / 1_000_000 : 0,
     loadedDimensions: {
       length: Math.round(pL),
       width: Math.round(pW),
