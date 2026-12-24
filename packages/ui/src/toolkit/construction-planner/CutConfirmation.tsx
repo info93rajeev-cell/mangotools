@@ -92,7 +92,7 @@ export function CutStatus({ item, project, revision, lang }: Row) {
   const review = cutReview(item, project, revision, lang);
   return (
     <strong class={review.state === 'no' ? css.blocked : undefined}>
-      {review.label} {review.detail}
+      {[`${cutText('ask', lang)} ${review.label}`, review.detail].filter(Boolean).join(' · ')}
     </strong>
   );
 }
