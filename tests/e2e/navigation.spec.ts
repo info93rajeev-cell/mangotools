@@ -16,7 +16,7 @@ test.describe('navigation', () => {
     );
   });
 
-  test('home displays hero, search, popular tools, categories, and all tools catalog', async ({
+  test('home displays hero, search, planner, popular tools and every tool by category', async ({
     page,
   }) => {
     await gotoReady(page, '/');
@@ -36,16 +36,25 @@ test.describe('navigation', () => {
     await expect(categories.getByRole('link', { name: 'Image & Media' })).toBeVisible();
     await expect(categories.getByRole('link', { name: 'Civil & Construction' })).toBeVisible();
 
-    // Popular tools section
-    const popularSection = page.locator('[data-popular-tools]');
-    await expect(popularSection).toBeVisible();
-    await expect(popularSection.locator('[data-tool-card]')).toHaveCount(6);
+    // The planner stands on its own: in the header, in its own section, in no category.
+    const planner = page.locator('[data-standalone-tool="construction-project-planner"]');
+    await expect(planner.getByRole('link', { name: 'Open the planner' })).toHaveAttribute(
+      'href',
+      '/construction-project-planner',
+    );
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Construction Planner' }),
+    ).toBeVisible();
 
-    // All Tools section has exactly 42 unique tool cards
-    const allToolsSection = page.locator('#all-tools');
-    await expect(allToolsSection).toBeVisible();
-    const allCards = allToolsSection.locator('[data-tool-card]');
-    await expect(allCards).toHaveCount(42);
+    const popularSection = page.locator('[data-popular-tools]');
+    await expect(popularSection.locator('[data-tool-card]')).toHaveCount(8);
+
+    // Every other listed tool is linked once, under its category.
+    const links = page.locator('#all-tools [data-tool-link]');
+    await expect(links).toHaveCount(41);
+    const ids = await links.evaluateAll((all) => all.map((a) => a.getAttribute('data-tool-link')));
+    expect(new Set(ids).size).toBe(41);
+    expect(ids).not.toContain('construction-project-planner');
 
     await expect(page.locator('[data-trust-line]')).toHaveText(
       'No ads · No unnecessary uploads · Deterministic results · Built for professional workflows',
@@ -68,48 +77,52 @@ test.describe('navigation', () => {
     }
   });
 
-  test('home search filters both old and new tools in catalog and popover', async ({ page }) => {
-    await gotoReady(page, '/');
-    const search = page.getByRole('combobox', { name: 'Search tools' });
+  test('search on the all-tools page filters the catalog and the popover', async ({ page }) => {
+    await gotoReady(page, '/tools');
+    const search = page.locator('main').getByRole('combobox', { name: 'Search tools' });
 
     // Search for a new image studio: "crop"
     await search.fill('crop');
     await expect(page.getByRole('option', { name: /Image Crop/ })).toBeVisible();
-    await expect(page.locator('#all-tools [data-tool-card="image-crop"]')).toBeVisible();
-    await expect(page.locator('#all-tools [data-tool-card="gst-calculator"]')).toBeHidden();
+    await expect(page.locator('[data-category-group] [data-tool-card="image-crop"]')).toBeVisible();
+    await expect(
+      page.locator('[data-category-group] [data-tool-card="gst-calculator"]'),
+    ).toBeHidden();
 
     // Clear and search for an older tool: "gst"
     await search.fill('gst');
     await expect(
       page.getByRole('option', { name: /Universal Tax Calculator|GST Calculator/ }),
     ).toBeVisible();
-    await expect(page.locator('#all-tools [data-tool-card="gst-calculator"]')).toBeVisible();
-    await expect(page.locator('#all-tools [data-tool-card="image-crop"]')).toBeHidden();
+    await expect(
+      page.locator('[data-category-group] [data-tool-card="gst-calculator"]'),
+    ).toBeVisible();
+    await expect(page.locator('[data-category-group] [data-tool-card="image-crop"]')).toBeHidden();
 
     // Clear search restores all cards
     await search.fill('');
-    await expect(page.locator('#all-tools [data-tool-card]')).toHaveCount(42);
+    await expect(page.locator('[data-category-group] [data-tool-card]')).toHaveCount(42);
   });
 
   test('clicking upgraded tools opens modern studio layout', async ({ page }) => {
     await gotoReady(page, '/');
 
     // Click Image Crop card
-    const cropCard = page.locator('#all-tools [data-tool-card="image-crop"] a').first();
+    const cropCard = page.locator('#all-tools [data-tool-link="image-crop"]').first();
     await cropCard.click();
     await expect(page).toHaveURL(/\/image-crop$/);
     await expect(page.locator('[data-image-crop-layout]')).toBeVisible();
 
     // Return home and click Background Remover
     await gotoReady(page, '/');
-    const bgCard = page.locator('#all-tools [data-tool-card="image-background-remover"] a').first();
+    const bgCard = page.locator('#all-tools [data-tool-link="image-background-remover"]').first();
     await bgCard.click();
     await expect(page).toHaveURL(/\/image-background-remover$/);
     await expect(page.locator('[data-image-bg-remover-layout]')).toBeVisible();
 
     // Return home and click Image Resize
     await gotoReady(page, '/');
-    const resizeCard = page.locator('#all-tools [data-tool-card="image-resize"] a').first();
+    const resizeCard = page.locator('#all-tools [data-tool-link="image-resize"]').first();
     await resizeCard.click();
     await expect(page).toHaveURL(/\/image-resize$/);
     await expect(page.locator('[data-image-resize-layout]')).toBeVisible();
@@ -122,7 +135,7 @@ test.describe('navigation', () => {
     await gotoReady(page, '/construction');
 
     const cards = page.locator('main [data-tool-card]');
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(6);
     await expect(cards.last()).toBeInViewport();
 
     for (const name of ['about', 'faq']) {

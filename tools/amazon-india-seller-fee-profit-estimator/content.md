@@ -51,6 +51,14 @@ Yes. The Amazon referral fee calculator supports percentage or price-slab inputs
 
 Yes, from the selected scenario and your explicitly configured costs, charges, reimbursements, inventory write-offs and settlement adjustments. Cancellation is also supported.
 
+### How do I calculate the selling price on Amazon India?
+
+Enter your product cost and the fees from your seller account, then look at the break-even price. It is the lowest price without a loss when the other values stay the same. Raise the price until the profit and margin suit you. Break-even is not shown when closing or referral fees use price slabs.
+
+### How is Amazon commission calculated?
+
+Commission, called the referral fee, is a percentage of the selling price that depends on the category and the price. On a ₹1,000 sale, a 10% referral fee is ₹100, and 18% GST on that fee adds ₹18. The 10% is only an example: enter the rate shown in your own seller account.
+
 ### Is the calculation uploaded?
 
 No. Processing is local in your browser. Named presets are saved only in this browser when you choose to save them.

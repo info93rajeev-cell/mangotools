@@ -40,6 +40,17 @@ if (notOnDevice.length > 0) {
 
 export const navCategories = visibleCategories.map((c) => ({ name: c.name, url: c.url }));
 
+/** Tools with their own place in the header and on the home page, outside every category. */
+export const standaloneTools: RegistryTool[] = registry.site.navigation.standaloneTools.flatMap(
+  (id) => {
+    const tool = toolById.get(id);
+    return tool?.listed ? [tool] : [];
+  },
+);
+export const navTools = standaloneTools.map((t) => ({ name: t.shortName, url: t.url }));
+const standaloneIds = new Set(standaloneTools.map((t) => t.id));
+export const isStandalone = (id: string) => standaloneIds.has(id);
+
 export function toolLink(tool: RegistryTool): ToolLink {
   return {
     id: tool.id,

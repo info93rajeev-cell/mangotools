@@ -9,6 +9,8 @@ navigation:
   # Round 1 launch: every category with at least one listed tool is visible (7 categories).
   # Export & Import has two tools, so a higher threshold would hide it.
   minToolsPerCategory: 1
+  # A whole workspace, not one calculator among others: own place in the menu and on the home page.
+  standaloneTools: [construction-project-planner]
 home:
   popular:
     [gst-calculator, json-formatter, profit-margin-calculator, base64-encode-decode, url-encode-decode]

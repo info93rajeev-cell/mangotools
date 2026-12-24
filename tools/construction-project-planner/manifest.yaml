@@ -4,8 +4,9 @@ id: construction-project-planner
 slug: construction-project-planner
 status: beta
 tier: T2
-version: 0.3.2
+version: 0.3.3
 changelog:
+  - { version: 0.3.3, date: 2026-12-24, type: changed, summary: "Own place in the menu and on the home page; page text now covers the owner view, stages, labour, materials and money." }
   - { version: 0.3.2, date: 2026-12-24, type: changed, summary: "Same colours, card icons and result tiles as the other civil calculators; safer schedule printing." }
   - { version: 0.3.1, date: 2026-12-24, type: fixed, summary: "Safer bar cutting checks, cube grade from the drawing, forms that keep typed text, phone drawing bar and pipe routes in 3D." }
   - { version: 0.3.0, date: 2026-12-24, type: changed, summary: "Owner and engineer views in Hindi and English, site stages, labour, materials, money, 3D progress, electrical and plumbing." }
@@ -21,8 +22,8 @@ changelog:
   - { version: 0.2.0, date: 2026-11-29, type: changed, summary: "Local projects, PDF/image viewing, manual member quantities, saved BBS/CSV, revision comparison and drawing backup recovery." }
   - { version: 0.1.0, date: 2026-11-15, type: added, summary: "Stage 2: Tab 1 Project Setup with project overview, drawing package, project summary, workflow roadmap, recent work, and getting started." }
 name: Construction Project Planner
-shortName: Project Planner
-summary: Estimate concrete and rebar from confirmed manual inputs, view PDF/image drawings, export BBS and compare saved revisions locally.
+shortName: Construction Planner
+summary: "Plan a house from foundation to handover: stages, labour, materials, money, drawings, concrete, steel and BBS, in Hindi or English."
 archetype: B
 preset: civil/construction-planner
 sample: residence-g3-sample
@@ -30,15 +31,15 @@ taxonomy:
   category: construction
   professions: [small-businesses]
   tags: [construction, concrete]
-  synonyms: [construction planner, structural project planner, rebar bbs planner, concrete project planner, civil construction project planner, construction project estimator]
+  synonyms: [construction planner, house construction planner, home construction planner, building construction schedule, construction site management, labour attendance, house construction cost tracker, ghar banane ka plan, structural project planner, rebar bbs planner, concrete project planner, civil construction project planner, construction project estimator]
 capabilities: { print: true, share: true }
 privacy: { dataClass: personal, network: none }
 disclaimer: professional
 seo:
-  title: Construction Project Planner – Concrete, Rebar & BBS
-  description: Organize structural drawings, concrete members, rebar calculations, BBS, revisions and reports. Runs 100% locally in your browser.
+  title: Construction Project Planner – House Stages, Cost & BBS
+  description: Free construction project planner for a house. Follow each stage, track labour, materials and payments, and get concrete, steel and BBS. Hindi and English.
   primaryKeyword: construction project planner
-  secondaryKeywords: [structural drawing planner, rebar calculator, bar bending schedule planner]
+  secondaryKeywords: [house construction planner, construction stages checklist, bar bending schedule planner, labour attendance and material tracker]
 quality:
   verifiedAgainst:
     - { citation: "IS 456:2000 Plain and Reinforced Concrete - Code of Practice", locator: "Clause 26.2.2.4(b)" }
