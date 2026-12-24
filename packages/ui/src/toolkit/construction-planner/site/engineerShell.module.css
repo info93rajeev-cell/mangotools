@@ -283,11 +283,10 @@
 .sampleBannerText {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 
 .bannerCloseBtn {
@@ -451,10 +450,15 @@
   margin-bottom: 0;
 }
 
-/* Role, language and menu stay on one line on the smallest phones too. */
+/* Keep role, language and menu tidy on the smallest phones without right-edge clipping. */
 @media (max-width: 385px) {
+  .projectCluster {
+    flex-wrap: wrap;
+  }
+
   .controlsCluster {
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 4px !important;
   }
 
