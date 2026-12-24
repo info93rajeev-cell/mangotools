@@ -45,7 +45,15 @@ function useCloseOnOutside(open: boolean, close: () => void) {
 
 function RowMenu({ member, ...a }: { member: MemberInput } & Actions) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const box = useCloseOnOutside(open, () => setOpen(false));
+  const toggle = () => {
+    if (!open && box.current) {
+      const rect = box.current.getBoundingClientRect();
+      setOpenUp(window.innerHeight - rect.bottom < 160);
+    }
+    setOpen(!open);
+  };
   const items = [
     { word: memberStr('edit', a.lang), run: () => a.onSelectMember(draftFromMember(member)) },
     {
@@ -61,12 +69,12 @@ function RowMenu({ member, ...a }: { member: MemberInput } & Actions) {
         class={css.menuToggle}
         aria-expanded={open}
         aria-label={`${studioText(ev3Ui.partActions, a.lang)} ${member.label}`}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
         <span aria-hidden="true">⋮</span>
       </button>
       {open && (
-        <div class={css.menuList}>
+        <div class={`${css.menuList} ${openUp ? css.menuListUp : ''}`}>
           {items.map((item) => (
             <button
               key={item.word}

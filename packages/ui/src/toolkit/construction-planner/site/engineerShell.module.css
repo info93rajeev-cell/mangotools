@@ -404,9 +404,12 @@
   }
 
   :global(body:has([data-site-mode="start"]) .page .tool-header h1),
-  :global(body:has([data-site-mode="owner"]) .page .tool-header h1),
-  :global(body:has([data-site-mode="engineer"]) .page .tool-header h1) {
+  :global(body:has([data-site-mode="owner"]) .page .tool-header h1) {
     font-size: 1.125rem;
+  }
+
+  :global(body:has([data-site-mode="engineer"]) .page .tool-header) {
+    display: none;
   }
 
   :global(body:has([data-site-mode="start"]) .page .tool-header .summary),

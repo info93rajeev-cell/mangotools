@@ -52,6 +52,11 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
     ...buildProjectMenuTools(p),
     onShowTour: () => tour.show(p.project ? p.siteRole : 'owner'),
   };
+  const [printRevision, setPrintRevision] = useState<number | undefined>(undefined);
+  const printBbsRevision = (rev: number) => {
+    setPrintRevision(rev);
+    p.printOnly('bbs');
+  };
   const switchRole = (role: SiteRole) => {
     p.switchSiteRole(role);
     tour.showOnce(role);
@@ -78,6 +83,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
         onRoleChosen={tour.showOnce}
         scheduleTick={scheduleTick}
         onOpenSchedule={openDrawingSchedule}
+        onPrintBbs={printBbsRevision}
       />
       {hasSiteNav && (
         <SiteNavigation
@@ -90,7 +96,7 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
           placement="bottom"
         />
       )}
-      <PlannerOverlays planner={p} notify={notify} />
+      <PlannerOverlays planner={p} notify={notify} printRevision={printRevision} />
       <RoleTourHost tour={tour} lang={p.siteLang} />
     </div>
   );
@@ -119,11 +125,13 @@ function PlannerBodyRegion({
   onRoleChosen,
   scheduleTick,
   onOpenSchedule,
+  onPrintBbs,
 }: {
   planner: Planner;
   onRoleChosen: (role: SiteRole) => void;
   scheduleTick: number;
   onOpenSchedule: () => void;
+  onPrintBbs: (revisionNumber: number) => void;
 }) {
   if (p.wizardOpen) {
     const editingExisting = p.wizardMode === 'edit' && Boolean(p.project);
@@ -165,15 +173,24 @@ function PlannerBodyRegion({
     );
   }
   if (p.activeTab === 'setup') return <EngineerSetupView planner={p} />;
-  return <PlannerStage planner={p} scheduleTick={scheduleTick} onOpenSchedule={onOpenSchedule} />;
+  return (
+    <PlannerStage
+      planner={p}
+      scheduleTick={scheduleTick}
+      onOpenSchedule={onOpenSchedule}
+      onPrintBbs={onPrintBbs}
+    />
+  );
 }
 
 function PlannerOverlays({
   planner: p,
   notify,
+  printRevision,
 }: {
   planner: Planner;
   notify?: (m: string) => void;
+  printRevision?: number;
 }) {
   return (
     <>
@@ -202,7 +219,7 @@ function PlannerOverlays({
         onClose={() => p.setIsUploadModalOpen(false)}
         onAddSheets={p.addSheets}
       />
-      <PlannerPrintReports planner={p} />
+      <PlannerPrintReports planner={p} printRevision={printRevision} />
     </>
   );
 }

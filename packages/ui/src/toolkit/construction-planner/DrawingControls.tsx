@@ -98,7 +98,7 @@ function ZoomIconGroup({
         disabled={zoom <= 0.1}
         onClick={() => setZoom(clampDrawingZoom(zoom - 0.25))}
       >
-        <Icon name="minimize-2" />
+        <span aria-hidden="true">−</span>
       </button>
       <output class={wsCss.zoomOutput}>{Math.round(zoom * 100)}%</output>
       <button

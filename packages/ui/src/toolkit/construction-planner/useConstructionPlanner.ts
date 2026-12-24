@@ -87,12 +87,28 @@ function createSitePlannerHandlers(
     },
     switchSiteRole: (nextRole: SiteRole) => {
       if (!storage.project) return;
+      if (storage.project.site?.role === 'engineer' && nextRole === 'owner') {
+        try {
+          sessionStorage.setItem('cp-last-engineer-tab', controls.activeTab);
+        } catch {
+          /* ignore */
+        }
+      }
       void runAction(async () => {
         await storage.updateProject((p) => ({
           ...p,
           site: p.site ? { ...p.site, role: nextRole } : createEmptySite(nextRole),
         }));
-        controls.resetTab(firstTab(nextRole));
+        let targetTab = firstTab(nextRole);
+        if (nextRole === 'engineer') {
+          try {
+            const saved = sessionStorage.getItem('cp-last-engineer-tab') as WorkspaceTab | null;
+            if (saved) targetTab = saved;
+          } catch {
+            /* ignore */
+          }
+        }
+        controls.resetTab(targetTab);
       });
     },
     updateSite: async (updater: (site: SiteManagement) => SiteManagement) => {

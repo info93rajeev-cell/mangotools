@@ -333,7 +333,9 @@ function CurrentStageHero({
       {meta?.hold && (
         <p class={page.hold} role="note">
           <Icon name="triangle-alert" />
-          <span>{pickText(s.holdStageWarning, lang)}</span>
+          <span>
+            {pickText(role === 'engineer' ? s.holdStageWarningEngineer : s.holdStageWarning, lang)}
+          </span>
         </p>
       )}
       {scheduleRes && !scheduleRes.ok && (

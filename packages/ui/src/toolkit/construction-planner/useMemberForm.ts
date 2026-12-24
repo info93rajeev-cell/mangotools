@@ -79,44 +79,57 @@ async function syncSavedMemberLinks(
   if (seed) p.setPendingNewMember(null);
 }
 
+export function removeConfirmText(
+  member: MemberInput,
+  kg: string | undefined,
+  lang: SiteLanguage,
+): string {
+  const count = member.count.value;
+  const weight = kg ? `, ${kg} kg` : '';
+  return lang === 'hi'
+    ? `${member.label} (${count} नग${weight}) को मौजूदा सूची से हटाएँ?`
+    : `Remove ${member.label} (${count} nos${weight}) from the current list?`;
+}
+
+function confirmMemberAction(
+  rev: ReturnType<typeof currentRevision>,
+  draft: MemberDraft,
+  removeId: string | undefined,
+  lang: SiteLanguage,
+): boolean {
+  const existing = rev?.members ?? [];
+  if (removeId) {
+    const target = existing.find((m) => m.id === removeId);
+    if (!target) return false;
+    const calcRow = rev?.calculationOutput?.members.find((c) => c.memberId === removeId);
+    const kg = calcRow ? Number(calcRow.totalRebarWeightKg).toFixed(1) : undefined;
+    return window.confirm(removeConfirmText(target, kg, lang));
+  }
+  return !duplicateMark(existing, draft) || window.confirm(barText('duplicate', lang));
+}
+
 function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type: MemberType) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<MemberNotice[]>([]);
+  const [undoSnap, setUndoSnap] = useState<{
+    members: MemberInput[];
+    queries: Record<string, string> | undefined;
+  } | null>(null);
   const clear = () => {
     setMessage('');
     setErrors([]);
   };
-  useEffect(clear, [p.project?.id, type]);
-  const run = async (removeId?: string) => {
-    const invalid = checkFields(form.draft, removeId, p.siteLang);
-    setErrors(invalid);
-    if (invalid.length) return;
+  useEffect(() => {
+    clear();
+    setUndoSnap(null);
+  }, [p.project?.id, type]);
+  const undoRemove = async () => {
+    if (!undoSnap) return;
     setBusy(true);
-    setMessage('');
     try {
-      const existing = currentRevision(p.session.project)?.members ?? [];
-      if (
-        !removeId &&
-        duplicateMark(existing, form.draft) &&
-        !window.confirm(barText('duplicate', p.siteLang))
-      )
-        return;
-      const nextMembers = withChoices(
-        editedMembers(existing, form.draft, removeId),
-        form.draft,
-        p.siteLang,
-      );
-      const queries = queriesFor(
-        currentRevision(p.session.project)?.memberQueries,
-        existing,
-        nextMembers,
-        form.draft,
-        removeId,
-      );
-      await saveMemberRevision(p.session, nextMembers, queries);
-      if (!removeId) await syncSavedMemberLinks(p, nextMembers, form.draft.id, existing);
-      form.setDraft(form.resetDraft());
+      await saveMemberRevision(p.session, undoSnap.members, undoSnap.queries);
+      setUndoSnap(null);
       setMessage(memberStr('saved', p.siteLang));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : memberStr('failure', p.siteLang));
@@ -124,7 +137,39 @@ function useMemberRun(p: Planner, form: ReturnType<typeof useMemberDraft>, type:
       setBusy(false);
     }
   };
-  return { busy, message, errors, clear, run };
+  const run = async (removeId?: string) => {
+    const invalid = checkFields(form.draft, removeId, p.siteLang);
+    setErrors(invalid);
+    if (invalid.length) return;
+    const rev = currentRevision(p.session.project);
+    const existing = rev?.members ?? [];
+    if (!confirmMemberAction(rev, form.draft, removeId, p.siteLang)) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const nextMembers = withChoices(
+        editedMembers(existing, form.draft, removeId),
+        form.draft,
+        p.siteLang,
+      );
+      const queries = queriesFor(rev?.memberQueries, existing, nextMembers, form.draft, removeId);
+      await saveMemberRevision(p.session, nextMembers, queries);
+      if (removeId) {
+        setUndoSnap({ members: existing, queries: rev?.memberQueries });
+        if (form.draft.id === removeId) form.setDraft(form.resetDraft());
+      } else {
+        setUndoSnap(null);
+        await syncSavedMemberLinks(p, nextMembers, form.draft.id, existing);
+        form.setDraft(form.resetDraft());
+      }
+      setMessage(memberStr('saved', p.siteLang));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : memberStr('failure', p.siteLang));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, message, errors, clear, run, canUndoRemove: Boolean(undoSnap), undoRemove };
 }
 
 export function useMemberForm(p: Planner, type: MemberType) {

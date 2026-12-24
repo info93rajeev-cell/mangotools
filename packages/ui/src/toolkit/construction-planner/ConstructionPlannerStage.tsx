@@ -54,10 +54,12 @@ function PlannerEngineerTabStage({
   planner: p,
   scheduleTick,
   onOpenSchedule,
+  onPrintBbs,
 }: {
   planner: Planner;
   scheduleTick: number;
   onOpenSchedule: () => void;
+  onPrintBbs: (revisionNumber: number) => void;
 }) {
   const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
   if (p.activeTab === 'bbs')
@@ -68,7 +70,7 @@ function PlannerEngineerTabStage({
           project={p.project}
           lang={p.siteLang}
           onOpenDrawingMark={p.openDrawingAt}
-          onPrint={() => p.printOnly('bbs')}
+          onPrint={onPrintBbs}
           onOpenDrawings={onOpenSchedule}
           onAddPart={() => p.setActiveTab('concrete-rebar')}
         />
@@ -103,10 +105,12 @@ export function PlannerStage({
   planner: p,
   scheduleTick,
   onOpenSchedule,
+  onPrintBbs,
 }: {
   planner: Planner;
   scheduleTick: number;
   onOpenSchedule: () => void;
+  onPrintBbs: (revisionNumber: number) => void;
 }) {
   if (p.activeTab === 'today' && p.project) {
     return (
@@ -167,6 +171,7 @@ export function PlannerStage({
       planner={p}
       scheduleTick={scheduleTick}
       onOpenSchedule={onOpenSchedule}
+      onPrintBbs={onPrintBbs}
     />
   );
 }

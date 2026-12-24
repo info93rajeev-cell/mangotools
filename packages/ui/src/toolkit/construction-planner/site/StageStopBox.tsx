@@ -64,7 +64,7 @@ export function StageStopBox({
     <InlineAlert tone="danger" role="alert">
       <div class={page.stack} data-stage-stop="">
         <strong>{stop.text}</strong>
-        {stop.names.length > 0 && <p>{stop.names.join(', ')}</p>}
+        {stop.first.length === 0 && stop.names.length > 0 && <p>{stop.names.join(', ')}</p>}
         <OpenFirstList first={stop.first} lang={lang} role={role} onOpenStage={onOpenStage} />
         {stop.skipped.length > 0 && (
           <details open={draft.restored || undefined}>
