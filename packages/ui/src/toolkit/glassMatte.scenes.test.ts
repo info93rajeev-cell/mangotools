@@ -34,6 +34,8 @@ interface Scene {
   glass: (behind: RGB) => RGB;
   colour: RGB;
   light: RGB;
+  /** Too dark to tell clear glass from a black part: "Glass + solid" keeps it, "All glass" does not. */
+  tooDark?: boolean;
 }
 
 const smoothNoise = noiseField(3);
@@ -60,6 +62,7 @@ const SCENES: Scene[] = [
     glass: (b) => add(b, 10),
     colour: [220, 170, 40],
     light: [235, 235, 235],
+    tooDark: true,
   },
   {
     name: 'green backdrop',
@@ -123,8 +126,10 @@ describe.each(SCENES)('glass matte: $name', (scene) => {
   const out = glassMatte(rgba, cut, W, H);
 
   it('glass is see-through', () => {
-    expect(meanAlpha(out, GLASS)).toBeLessThan(0.5);
-    expect(meanAlpha(out, GLASS)).toBeGreaterThan(0.03);
+    const glass = scene.tooDark ? glassMatte(rgba, cut, W, H, true) : out;
+    if (scene.tooDark) expect(meanAlpha(out, GLASS)).toBeGreaterThan(0.95);
+    expect(meanAlpha(glass, GLASS)).toBeLessThan(0.5);
+    expect(meanAlpha(glass, GLASS)).toBeGreaterThan(0.03);
   });
 
   it('coloured and light opaque parts stay solid', () => {
