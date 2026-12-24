@@ -3,11 +3,7 @@
  * photo's edges and removes local background colour from edge pixels.
  */
 import { refineCutoutEdges } from './alphaEdgeRefinement.ts';
-import {
-  applySubpixelSmoothing,
-  refineMatte,
-  type TransparencyMode,
-} from './edgeMatteRefinement.ts';
+import { applySubpixelSmoothing, type TransparencyMode } from './edgeMatteRefinement.ts';
 import { glassMatte } from './glassMatte.ts';
 
 /** Above this size the full-resolution buffers risk running a mobile tab out of memory. */
@@ -72,7 +68,7 @@ export function refineCutoutCanvas(
 /**
  * Every photo gets the guided edge refinement with local colour estimation. The older matte, which
  * takes one colour from the border of the photo, cut holes into subjects of a similar colour (a
- * white tiger on a dark ground lost its stripes), so only Tinted Glass still uses it.
+ * white tiger on a dark ground lost its stripes), so it is no longer used here.
  */
 export function refineForBackground(
   ctxOrig: CanvasRenderingContext2D,
@@ -85,13 +81,10 @@ export function refineForBackground(
   const feather = input.feather ?? 2;
   const orig = ctxOrig.getImageData(0, 0, w, h).data;
   // Glass normally runs earlier (glassCutoutCanvas); this is the same matte as a fallback.
-  if (mode === 'glass') {
+  if (mode === 'glass' || mode === 'tinted') {
     const out = ctxCut.createImageData(w, h);
-    out.data.set(glassMatte(orig, ctxCut.getImageData(0, 0, w, h).data, w, h));
+    out.data.set(glassMatte(orig, ctxCut.getImageData(0, 0, w, h).data, w, h, mode === 'tinted'));
     return out;
-  }
-  if (mode === 'tinted' || w * h > MAX_REFINE_PIXELS) {
-    return refineMatte(ctxOrig, ctxCut, w, h, feather, mode, input.tolerance);
   }
   const cut = ctxCut.getImageData(0, 0, w, h);
   // No colour-based twig recovery here: on busy backgrounds it pulled in background pixels as a

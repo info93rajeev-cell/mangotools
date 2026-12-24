@@ -17,7 +17,7 @@ function canvas2d(w: number, h: number) {
 
 export type Source = ImageBitmap | HTMLCanvasElement;
 
-function smallCopy(orig: Source, cut: Source, w: number, h: number) {
+function smallCopy(orig: Source, cut: Source, w: number, h: number, allGlass: boolean) {
   const f = Math.max(1, Math.ceil(Math.max(w, h) / WORK_SIDE));
   const sw = Math.ceil(w / f);
   const sh = Math.ceil(h / f);
@@ -38,7 +38,7 @@ function smallCopy(orig: Source, cut: Source, w: number, h: number) {
     rgb[i * 3 + 2] = o[i * 4 + 2] ?? 0;
     alpha[i] = (k[i * 4 + 3] ?? 0) / 255;
   }
-  return planGlass(rgb, alpha, sw, sh);
+  return planGlass(rgb, alpha, sw, sh, allGlass);
 }
 
 /** Draws rows y0..y0+rows (in output pixels) of a source that may be a different size. */
@@ -60,8 +60,9 @@ export function glassCutoutCanvas(
   cut: Source,
   w: number,
   h: number,
+  allGlass = false,
 ): HTMLCanvasElement | null {
-  const plan = smallCopy(orig, cut, w, h);
+  const plan = smallCopy(orig, cut, w, h, allGlass);
   const out = canvas2d(w, h);
   const rowsPer = Math.max(1, Math.floor(STRIP_PIXELS / w));
   const sa = canvas2d(w, rowsPer);

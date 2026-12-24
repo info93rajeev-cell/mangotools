@@ -368,8 +368,9 @@ function writePixel(
   a: number,
   local: (ch: number) => [number, number],
 ): void {
+  // Clear pixels get their colour too: the smoothing after this step may give them a little opacity,
+  // and an empty (black) pixel would then show as a dark dot along the edge.
   out[o + 3] = Math.round(a * 255);
-  if (a <= 0.004) return;
   for (let ch = 0; ch < 3; ch++) {
     const I = (rgba[o + ch] ?? 0) / 255;
     if (a >= 0.996) {

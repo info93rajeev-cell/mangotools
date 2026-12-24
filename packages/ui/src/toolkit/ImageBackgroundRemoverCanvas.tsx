@@ -85,7 +85,7 @@ function BackdropPicker({
       />
       <BackdropButton
         active={backdrop === 'dark'}
-        title="Dark Studio"
+        title="Black"
         icon="⬛"
         onClick={() => onBackdropChange('dark')}
       />
@@ -199,18 +199,32 @@ function StageControls({
   );
 }
 
+function StageProgress({ progress }: { progress: { progress: number; message: string } | null }) {
+  if (!progress) return null;
+  return (
+    <div class={styles.stageProgress} role="status">
+      <progress max={1} value={progress.progress} aria-label={progress.message} />
+      <span>
+        {progress.message} {Math.round(progress.progress * 100)}%
+      </span>
+    </div>
+  );
+}
+
 function ViewportDisplay({
   hasFile,
   displaySrc,
   showOriginal,
   zoom,
   backdrop,
+  progress,
 }: {
   hasFile: boolean;
   displaySrc: string | null;
   showOriginal: boolean;
   zoom: number;
   backdrop: PreviewBackdrop;
+  progress: { progress: number; message: string } | null;
 }) {
   const backdropStyle =
     !showOriginal && backdrop === 'white'
@@ -222,7 +236,8 @@ function ViewportDisplay({
           : undefined;
 
   return (
-    <div class={styles.canvasViewport} style={backdropStyle}>
+    <div class={styles.canvasViewport} style={backdropStyle} data-bg-stage="">
+      <StageProgress progress={progress} />
       {hasFile && displaySrc ? (
         <div class={styles.imageWrapper}>
           <img
@@ -251,7 +266,21 @@ export function ImageBackgroundRemoverCanvas({
 }: ImageBackgroundRemoverCanvasProps) {
   const [zoom, setZoom] = useState<number>(100);
   const [showOriginal, setShowOriginal] = useState<boolean>(false);
-  const [backdrop, setBackdrop] = useState<PreviewBackdrop>('checker');
+  // White and black are the real background of the file. Blue only helps to judge glass.
+  const [checkGlass, setCheckGlass] = useState(false);
+  const fill = bgRemover.replacementBackground;
+  const backdrop: PreviewBackdrop = checkGlass
+    ? 'cyan'
+    : fill === '#ffffff'
+      ? 'white'
+      : fill === '#000000'
+        ? 'dark'
+        : 'checker';
+  const chooseBackdrop = (next: PreviewBackdrop) => {
+    setCheckGlass(next === 'cyan');
+    const colour = next === 'white' ? '#ffffff' : next === 'dark' ? '#000000' : 'transparent';
+    if (colour !== fill) bgRemover.setReplacementBackground(colour);
+  };
 
   const hasFile = !!bgRemover.file && !!bgRemover.imageSrc;
   const hasResult = !!bgRemover.result && !!bgRemover.resultUrl;
@@ -272,7 +301,7 @@ export function ImageBackgroundRemoverCanvas({
           onZoomIn={() => setZoom((z) => Math.min(250, z + 25))}
           onZoomOut={() => setZoom((z) => Math.max(50, z - 25))}
           onResetZoom={() => setZoom(100)}
-          onBackdropChange={setBackdrop}
+          onBackdropChange={chooseBackdrop}
         />
 
         <ViewportDisplay
@@ -281,6 +310,7 @@ export function ImageBackgroundRemoverCanvas({
           showOriginal={showOriginal}
           zoom={zoom}
           backdrop={backdrop}
+          progress={bgRemover.phase === 'running' ? bgRemover.progressInfo : null}
         />
 
         <div class={styles.metaRow}>

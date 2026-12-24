@@ -23,6 +23,9 @@ export interface ModelProgress {
 export interface OnDeviceCutoutOptions {
   onProgress?: (info: ModelProgress) => void;
   signal?: AbortSignal;
+  /** The photo's own bytes. The cutout is kept while they are in use, so that a new background,
+   *  format or shadow does not run the model again. */
+  keepFor?: Uint8Array;
 }
 
 /** Same-origin model host; tests may point it elsewhere via window.__MANGOTOOLS_MODELS_HOST__. */
@@ -94,11 +97,21 @@ async function cutOnce(photo: Blob, onShare?: (share: number) => void): Promise<
   }
 }
 
+const kept = new WeakMap<Uint8Array, Blob>();
+
 /** Run the model on `input` and return a PNG whose alpha channel is the subject mask. */
 export async function cutoutOnDevice(
   input: Blob,
   options: OnDeviceCutoutOptions = {},
 ): Promise<Blob> {
+  const known = options.keepFor && kept.get(options.keepFor);
+  if (known) return known;
+  const cutout = await runModel(input, options);
+  if (options.keepFor) kept.set(options.keepFor, cutout);
+  return cutout;
+}
+
+async function runModel(input: Blob, options: OnDeviceCutoutOptions): Promise<Blob> {
   const report = (stage: string, progress: number, message: string) => {
     options.signal?.throwIfAborted();
     options.onProgress?.({ stage, progress, message });

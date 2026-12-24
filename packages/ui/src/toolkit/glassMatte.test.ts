@@ -53,7 +53,7 @@ describe('glassMatte', () => {
 
   it('makes glass (close to the wall behind it) see-through', () => {
     const a = alphaAt(out, 35, 50);
-    expect(a).toBeGreaterThan(0.1);
+    expect(a).toBeGreaterThan(0.02);
     expect(a).toBeLessThan(0.45);
   });
 

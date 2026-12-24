@@ -131,7 +131,7 @@ function decodeOriginal(input: UniversalCutoutInput): Promise<ImageBitmap> {
   return createImageBitmap(new Blob([buf], { type: resolveMime(input.file.name) }));
 }
 
-/** Glass at any size, and Auto / Solid / Tinted on photos over 16 MP (refineLargeCutout). */
+/** Glass at any size, and Auto / Solid on photos over 16 MP (refineLargeCutout). */
 async function largeOrGlassCanvas(
   input: UniversalCutoutInput,
   cutoutBitmap: ImageBitmap,
@@ -165,7 +165,8 @@ async function createRefinedCanvas(
   const h = cutoutBitmap.height;
 
   // Glass works a strip at a time; photos over 16 MP are refined on a 12 MP copy and merged.
-  if (input.transparencyMode === 'glass' || w * h > REFINE_LIMIT_PIXELS) {
+  const glass = input.transparencyMode === 'glass' || input.transparencyMode === 'tinted';
+  if (glass || w * h > REFINE_LIMIT_PIXELS) {
     const refined = await largeOrGlassCanvas(input, cutoutBitmap, w, h);
     if (refined) return refined;
   }
@@ -298,6 +299,7 @@ export async function executeUniversalCutout(
     const cutout = await cutoutOnDevice(inputBlob, {
       ...(input.onProgress ? { onProgress: input.onProgress } : {}),
       ...(input.signal ? { signal: input.signal } : {}),
+      keepFor: input.file.bytes,
     });
     input.onProgress?.({
       stage: 'finishing',

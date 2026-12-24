@@ -21,9 +21,9 @@ export interface BgImageSourceCardProps {
   disabled?: boolean;
 }
 
+/** Any file is passed on: the tool itself says when it is not a photo it can open. */
 function firstImage(list: FileList | null | undefined): File | null {
-  const f = list?.[0];
-  return f && (f.type.startsWith('image/') || f.type === '') ? f : null;
+  return list?.[0] ?? null;
 }
 
 function LoadedRow(p: BgImageSourceCardProps & { pick: () => void }) {

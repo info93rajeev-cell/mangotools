@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameSubject, subjectBox } from './closerCutout.ts';
+import { lostShare, sameSubject, subjectBox } from './closerCutout.ts';
 
 const mask = (w: number, h: number, on: (x: number, y: number) => boolean) =>
   Array.from({ length: w * h }, (_, i) => (on(i % w, Math.floor(i / w)) ? 255 : 0));
@@ -35,5 +35,21 @@ describe('closer look at the subject', () => {
     expect(sameSubject(1000, 960)).toBe(true);
     expect(sameSubject(1000, 400)).toBe(false);
     expect(sameSubject(1000, 1600)).toBe(false);
+  });
+
+  it('notices a dropped object, but not an edge that moved by one pixel', () => {
+    const first = mask(
+      60,
+      60,
+      (x, y) => y > 10 && y < 50 && ((x > 5 && x < 25) || (x > 35 && x < 55)),
+    );
+    const onePot = mask(60, 60, (x, y) => y > 10 && y < 50 && x > 5 && x < 25);
+    const tighter = mask(
+      60,
+      60,
+      (x, y) => y > 11 && y < 49 && ((x > 6 && x < 24) || (x > 36 && x < 54)),
+    );
+    expect(lostShare(first, onePot, 60, 60)).toBeGreaterThan(0.3);
+    expect(lostShare(first, tighter, 60, 60)).toBe(0);
   });
 });

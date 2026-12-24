@@ -1,6 +1,6 @@
 /**
  * Matte refinement for camera photos too large to refine in one piece (over 16 MP).
- * Glass runs a strip at a time at full size (glassCutoutCanvas). Auto / Solid / Tinted are
+ * Glass runs a strip at a time at full size (glassCutoutCanvas). Auto and Solid are
  * refined on a 12 MP copy; the full-size result then keeps the original pixels wherever the
  * subject is solid and takes the refined pixels only along the edges and see-through parts.
  */
@@ -89,7 +89,8 @@ export function refineLargeCutout(
   h: number,
   o: RefineOptions,
 ): HTMLCanvasElement | null {
-  if (o.transparencyMode === 'glass') return glassCutoutCanvas(orig, cut, w, h);
+  if (o.transparencyMode === 'glass' || o.transparencyMode === 'tinted')
+    return glassCutoutCanvas(orig, cut, w, h, o.transparencyMode === 'tinted');
   const small = refineSmall(orig, cut, w, h, o);
   return small ? upscaleMerge(orig, small, w, h) : null;
 }

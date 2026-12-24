@@ -61,9 +61,7 @@ export function TransparencyRow({
 }) {
   return (
     <div class={styles.sliderGroup}>
-      <span class={styles.dimLabel}>
-        Matte Mode (Glass keeps see-through parts; Tinted Glass also coloured glass):
-      </span>
+      <span class={styles.dimLabel}>Glass or see-through parts:</span>
       <div class={styles.bgOptionsRow}>
         <button
           type="button"
@@ -83,7 +81,7 @@ export function TransparencyRow({
           disabled={!hasFile || isExecuting}
           title="Glass parts become see-through, so a new background shows through them; other parts stay solid"
         >
-          <span>💎 Glass</span>
+          <span>💎 Glass + solid</span>
         </button>
         <button
           type="button"
@@ -91,9 +89,9 @@ export function TransparencyRow({
           data-active={String(bgRemover.transparencyMode === 'tinted')}
           onClick={() => bgRemover.setTransparencyMode('tinted')}
           disabled={!hasFile || isExecuting}
-          title="Whole product is glass, coloured glass too (amber bottle, red glass): every part is see-through"
+          title="The whole product is glass or clear plastic, coloured too: every part lets the new background through"
         >
-          <span>🍷 Tinted Glass</span>
+          <span>🍷 All glass</span>
         </button>
         <button
           type="button"
@@ -292,7 +290,7 @@ export function PrecisionSection({
         <div class={styles.sliderGroup}>
           <div class={styles.sliderHeader}>
             <label for={`${idPrefix}-tolerance`} class={styles.dimLabel}>
-              Tolerance:
+              Tolerance (Chroma):
             </label>
             <span class={styles.sliderValText}>{bgRemover.tolerance}%</span>
           </div>
@@ -308,7 +306,7 @@ export function PrecisionSection({
               bgRemover.setTolerance(Number((e.currentTarget as HTMLInputElement).value));
             }}
             class={styles.rangeSlider}
-            disabled={!hasFile || isExecuting}
+            disabled={!hasFile || isExecuting || bgRemover.removalMode !== 'solid'}
           />
         </div>
 

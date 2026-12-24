@@ -13,6 +13,9 @@
 
 export const WORK_SIDE = 512;
 
+/** Perfectly clear glass keeps a trace, so that the product does not vanish on a white page. */
+const CLEAR_GLASS = 0.03;
+
 function smooth(e0: number, e1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
@@ -210,10 +213,8 @@ function solidAreas(small: Small, bg: Float32Array, lim: GlassLimits): Float32Ar
   const n = small.w * small.h;
   const body = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const dr = (small.rgb[i * 3] ?? 0) - (bg[i * 3] ?? 0);
-    const dg = (small.rgb[i * 3 + 1] ?? 0) - (bg[i * 3 + 1] ?? 0);
-    const db = (small.rgb[i * 3 + 2] ?? 0) - (bg[i * 3 + 2] ?? 0);
-    body[i] = smooth(lim.from, lim.full, Math.hypot(dr, dg, db));
+    const diff = (k: number) => (small.rgb[i * 3 + k] ?? 0) - (bg[i * 3 + k] ?? 0);
+    body[i] = smooth(lim.from, lim.full, Math.hypot(diff(0), diff(1), diff(2)));
   }
   const local = boxMean(body, small.w, small.h, Math.max(2, Math.round(small.w / 140)));
   for (let i = 0; i < n; i++) local[i] = smooth(0.55, 0.85, local[i] ?? 0);
@@ -246,11 +247,20 @@ export interface GlassPlan {
 }
 
 /** `rgb` (0-255, 3 per pixel) and `alpha` (0-1, AI mask) of a small copy of the photo. */
-export function planGlass(rgb: Float32Array, alpha: Float32Array, w: number, h: number): GlassPlan {
+export function planGlass(
+  rgb: Float32Array,
+  alpha: Float32Array,
+  w: number,
+  h: number,
+  allGlass = false,
+): GlassPlan {
   const bg = pushPullBackground(rgb, alpha, w, h);
   const noise = backgroundNoise(rgb, alpha, w, h);
   const limits = limitsFor(noise);
-  return { w, h, bg, noise, limits, solid: solidAreas({ w, h, rgb, alpha }, bg, limits) };
+  // From the colours alone a grey pane of glass and a grey plastic leg are the same. Only the
+  // person knows, and says it with the choice between the two glass modes.
+  const solid = allGlass ? new Float32Array(w * h) : solidAreas({ w, h, rgb, alpha }, bg, limits);
+  return { w, h, bg, noise, limits, solid };
 }
 
 /**
@@ -286,9 +296,10 @@ export function glassMatte(
   cut: Uint8ClampedArray,
   w: number,
   h: number,
+  allGlass = false,
 ): Uint8ClampedArray {
   const small = shrink(rgba, cut, w, h);
-  const plan = planGlass(small.rgb, small.alpha, small.w, small.h);
+  const plan = planGlass(small.rgb, small.alpha, small.w, small.h, allGlass);
   return glassStrip(plan, rgba, cut, { w, h, y0: 0, rows: h });
 }
 
@@ -310,6 +321,23 @@ function writeGlassPixel(
   out[o + 3] = res[3];
 }
 
+/**
+ * The least opacity that explains a pixel in front of this background. A pixel brighter than the
+ * background is a reflection laid over it, a darker one is a shadow or a tint. What is left after
+ * taking out the background is that reflection, shadow or tint itself, so on a new background the
+ * glass looks as if it had been photographed there.
+ */
+export function leastAlpha(rgb: readonly number[], bg: readonly number[]): number {
+  let least = 0;
+  for (let k = 0; k < 3; k++) {
+    const c = rgb[k] ?? 0;
+    const b = bg[k] ?? 0;
+    const need = c > b ? (c - b) / Math.max(1, 255 - b) : (b - c) / Math.max(1, b);
+    least = Math.max(least, need);
+  }
+  return Math.min(1, least);
+}
+
 /** Computes decontaminated RGB and alpha for a single pixel. */
 export function glassPixel(
   rgb: [number, number, number] | number[],
@@ -318,21 +346,18 @@ export function glassPixel(
   limits: GlassLimits,
   solidWeight = 0,
 ): [number, number, number, number] {
-  const r = rgb[0] ?? 0;
-  const g = rgb[1] ?? 0;
-  const bl = rgb[2] ?? 0;
-  const br = bg[0] ?? 0;
-  const bgc = bg[1] ?? 0;
-  const bb = bg[2] ?? 0;
-  const d = Math.hypot(r - br, g - bgc, bl - bb);
-  const body = Math.max(smooth(limits.from, limits.full, d), solidWeight);
-  const glass = Math.min(1, 0.06 + d / (limits.full * 1.25));
-  const alpha = aiAlpha * (body + (1 - body) * glass);
-  const keep = Math.max(alpha, 0.05);
-  return [
-    Math.round((r - (1 - alpha) * br) / keep),
-    Math.round((g - (1 - alpha) * bgc) / keep),
-    Math.round((bl - (1 - alpha) * bb) / keep),
-    Math.round(alpha * 255),
-  ];
+  const d = Math.hypot(
+    (rgb[0] ?? 0) - (bg[0] ?? 0),
+    (rgb[1] ?? 0) - (bg[1] ?? 0),
+    (rgb[2] ?? 0) - (bg[2] ?? 0),
+  );
+  // Differences as small as the noise of the photo are not glass, only grain.
+  const seen = smooth(limits.from * 0.15, limits.from * 0.6, d);
+  const glass = Math.max(CLEAR_GLASS, leastAlpha(rgb, bg) * seen);
+  const alpha = aiAlpha * (solidWeight + (1 - solidWeight) * glass);
+  const own = (k: number) => {
+    const under = bg[k] ?? 0;
+    return Math.round(((rgb[k] ?? 0) - (1 - alpha) * under) / Math.max(alpha, 0.02));
+  };
+  return [own(0), own(1), own(2), Math.round(alpha * 255)];
 }

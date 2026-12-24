@@ -174,3 +174,19 @@ describe('thin parts the model saw', () => {
     expect(alphaAt(10)).toBe(255);
   });
 });
+
+describe('colour of clear pixels', () => {
+  it('leaves no black pixels beside a white edge, which smoothing would show as dots', () => {
+    const w = 40;
+    const h = 40;
+    const photo = new Uint8ClampedArray(w * h * 4);
+    const cut = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      const v = i % w < 20 ? 240 : 150;
+      photo.set([v, v, v, 255], i * 4);
+      cut[i * 4 + 3] = i % w < 20 ? 255 : 0;
+    }
+    const out = refineCutoutEdges(photo, cut, w, h);
+    for (let x = 20; x < 23; x++) expect(out[(20 * w + x) * 4]).toBeGreaterThan(140);
+  });
+});

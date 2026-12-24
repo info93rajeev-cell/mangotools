@@ -15,6 +15,8 @@ export interface Box {
 const MARGIN = 0.08;
 /** A crop larger than this share of the photo brings no visible gain for the extra wait. */
 const MAX_SHARE = 0.72;
+/** A larger lost patch means that the closer look dropped an object, such as one pot of a group. */
+const MAX_LOST = 0.01;
 const SCAN_SIZE = 256;
 const SEEN = 24;
 
@@ -87,6 +89,28 @@ function scan(cutout: ImageBitmap): Scan {
   return { alpha, w, h, area: (sum / (w * h)) * cutout.width * cutout.height };
 }
 
+/** Share of the first look's sure subject that the second look threw away in one piece or more. */
+export function lostShare(
+  first: ArrayLike<number>,
+  second: ArrayLike<number>,
+  w: number,
+  h: number,
+): number {
+  const lost = (x: number, y: number) =>
+    (first[y * w + x] ?? 0) > 200 && (second[y * w + x] ?? 0) < 60;
+  let sure = 0;
+  let gone = 0;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if ((first[y * w + x] ?? 0) > 200) sure++;
+      // A thin line of difference is a better edge. Only a patch is a lost part.
+      if (lost(x, y) && lost(x - 1, y) && lost(x + 1, y) && lost(x, y - 1) && lost(x, y + 1))
+        gone++;
+    }
+  }
+  return sure ? gone / sure : 0;
+}
+
 /**
  * Both looks must be about the same subject. Without the scene around it the model can settle on
  * another object, and then the first answer is the better one.
@@ -112,12 +136,12 @@ export async function closerCutout(
   partCtx.drawImage(whole, -box.x, -box.y);
   whole.close();
   const second = await createImageBitmap(await cut(await toPng(part)));
-  if (!sameSubject(seen.area, scan(second).area)) {
-    second.close();
-    return null;
-  }
+  const area = scan(second).area;
   const [out, ctx] = canvas(width, height);
   ctx.drawImage(second, box.x, box.y);
   second.close();
-  return toPng(out);
+  const placed = await createImageBitmap(out);
+  const lost = lostShare(seen.alpha, scan(placed).alpha, seen.w, seen.h);
+  placed.close();
+  return sameSubject(seen.area, area) && lost < MAX_LOST ? toPng(out) : null;
 }
