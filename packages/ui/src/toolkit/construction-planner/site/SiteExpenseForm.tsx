@@ -4,6 +4,8 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { useBackLayer } from '../useBackLayer.ts';
+import { DraftNote } from './DraftNote.tsx';
 import { TargetFields } from './ExpenseTarget.tsx';
 import { isLinked, looksLikeWage, needsTarget } from './entryEdit.ts';
 import type { ExpenseDraft } from './materialsMoneyActions.ts';
@@ -47,6 +49,7 @@ const stageOptions = (stages: SiteStage[], lang: SiteLanguage) => [
 ];
 
 export interface ExpenseFormProps {
+  draftId: string;
   id?: string;
   site: SiteManagement;
   todayIso: string;
@@ -152,9 +155,11 @@ export function SiteExpenseForm(props: ExpenseFormProps) {
     void form.submit();
   };
 
+  useBackLayer(Boolean(onClose), () => onClose?.());
   return (
     <form id={id} class={`${page.card} ${page.form}`} onSubmit={handleSubmit}>
       <h3 class={page.wide}>{initial ? mt.edit[lang] : my.addExpenseHeading[lang]}</h3>
+      <DraftNote lang={lang} draft={form.typed} />
       <MainFields form={form} props={props} />
       {target && <TargetFields site={site} lang={lang} form={form} />}
       {given ? (
@@ -196,7 +201,13 @@ export function SiteExpenseForm(props: ExpenseFormProps) {
           {initial ? mt.saveEdit[lang] : my.saveExpenseBtn[lang]}
         </Button>
         {onClose && (
-          <Button variant="ghost" onClick={onClose}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              form.typed.clear();
+              onClose();
+            }}
+          >
             {pg.close[lang]}
           </Button>
         )}

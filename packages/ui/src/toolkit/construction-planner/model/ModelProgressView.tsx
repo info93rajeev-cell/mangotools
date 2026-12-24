@@ -1,12 +1,11 @@
 import {
-  BUILD_PART_STEPS,
   BUILD_PART_TRADE,
   type BuildModel,
   type BuildTrade,
   type ConstructionProject,
   type SiteRole,
 } from '@mangotools/runtime';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { ModelEmptyState, ModelFilterBar, ModelHeaderBar } from './ModelControls.tsx';
 import { ModelListFallback } from './ModelListFallback.tsx';
@@ -25,7 +24,10 @@ import { type PartGuards, usePartGuards } from './modelGuards.ts';
 import css from './modelProgress.module.css';
 import { type ModelZone, modelText, modelZones, modelStrings as ms } from './modelStrings.ts';
 import { OwnerNoModel } from './OwnerNoModel.tsx';
+import { PipeCornerChoice } from './PipeCorner.tsx';
 import { RoomWork } from './RoomWork.tsx';
+import { withServiceRoutes } from './serviceRoutes.ts';
+import { useModelViewState, useSelectedPart } from './useModelViewState.ts';
 import { buildWorkSlipData } from './workSlip.ts';
 
 export interface ModelProgressViewProps {
@@ -111,57 +113,6 @@ function ModelContentGrid(props: {
       />
     </div>
   );
-}
-
-function useSelectedPart(
-  filteredParts: BuildModel['parts'],
-  selectedId: string,
-  setSelectedId: (id: string) => void,
-  deps: readonly unknown[],
-) {
-  useEffect(() => {
-    if (!filteredParts.length) return setSelectedId('');
-    if (filteredParts.some((p) => p.id === selectedId)) return;
-    const preferred =
-      filteredParts.find(
-        (p) => p.log.length > 0 && p.log.length < BUILD_PART_STEPS[p.kind].length,
-      ) ??
-      filteredParts.find((p) => p.log.length === 0) ??
-      filteredParts[0];
-    setSelectedId(preferred?.id ?? '');
-  }, deps);
-}
-
-function useModelViewState() {
-  const [zone, setZone] = useState<ModelZone>('0');
-  const [roomId, setRoomId] = useState('');
-  const [trade, setTrade] = useState<'' | BuildTrade>('');
-  const [selectedId, setSelectedId] = useState('');
-  const [statusLook, setStatusLook] = useState(false);
-  const [listMode, setListMode] = useState(false);
-  const [webglFailed, setWebglFailed] = useState(false);
-  const [slipOpen, setSlipOpen] = useState(false);
-  const [slipImage, setSlipImage] = useState<string | null>(null);
-  return {
-    zone,
-    setZone,
-    roomId,
-    setRoomId,
-    trade,
-    setTrade,
-    selectedId,
-    setSelectedId,
-    statusLook,
-    setStatusLook,
-    listMode,
-    setListMode,
-    webglFailed,
-    setWebglFailed,
-    slipOpen,
-    setSlipOpen,
-    slipImage,
-    setSlipImage,
-  };
 }
 
 function modelNoticeText(webglFailed: boolean, noPositions: boolean, lang: SiteLanguage) {
@@ -253,6 +204,9 @@ function ModelActiveContent(
         onRoom={s.setRoomId}
         onTrade={s.setTrade}
       />
+      {!props.showList && s.trade === 'plumbing' && (
+        <PipeCornerChoice {...{ model, lang, busy }} onUpdateModel={props.onUpdateModel} />
+      )}
       {!props.showList && filteredParts.some((part) => !part.boxes.length) && (
         <p class={css.soft}>{modelText(ms.somePositionsMissing, lang)}</p>
       )}
@@ -345,7 +299,9 @@ function NoModel(props: ModelProgressViewProps) {
 export function ModelProgressView(props: ModelProgressViewProps) {
   const { project, lang, role, busy, onUpdateProject } = props;
   const s = useModelViewState();
-  const model = project.buildModel;
+  const saved = project.buildModel;
+  // Pipes and wires are drawn along their usual way. What is saved stays as it is.
+  const model = useMemo(() => saved && withServiceRoutes(saved), [saved]);
   const guards = usePartGuards(project);
   const visibleParts = model ? filterVisibleParts(model.parts, s.zone, s.roomId) : [];
   const zones = modelZones(model?.parts ?? []);
@@ -385,7 +341,7 @@ export function ModelProgressView(props: ModelProgressViewProps) {
       )}
       <RoomWork
         lang={lang}
-        model={model}
+        model={saved}
         update={onUpdateProject}
         storeys={project.site?.plan?.storeys}
         open={typedHouse}

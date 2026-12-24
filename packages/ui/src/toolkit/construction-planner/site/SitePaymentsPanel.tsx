@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
+import { draftKey, editDraft } from './entryDrafts.ts';
 import { hasWorkerRecords, removeOrDeactivateWorker, setWorkerActive } from './labourActions.ts';
 import { PAID_VIA } from './paymentStrings.ts';
 import { RowButtons } from './RowButtons.tsx';
@@ -156,6 +157,7 @@ function PaymentLogRow({
       {mine === 'edit' && (
         <div class={css.fullRow}>
           <WagePaymentForm
+            draftId={draftKey(props.projectId, 'wage', pay.id)}
             id="cp-pay-edit"
             site={site}
             summaries={summaries}
@@ -172,6 +174,7 @@ function PaymentLogRow({
 }
 
 interface LogProps {
+  projectId: string;
   site: SiteManagement;
   summaries: SiteLedgerWorkerSummary[] | null;
   lang: SiteLanguage;
@@ -180,7 +183,9 @@ interface LogProps {
 }
 
 function PaymentLog(props: LogProps) {
-  const [action, setAction] = useState<RowAction>(null);
+  const [action, setAction] = useState<RowAction>(() =>
+    editDraft(props.projectId, 'wage', props.site.workerPayments),
+  );
   const { site, lang } = props;
   if (!site.workerPayments.length) return null;
   return (
@@ -194,6 +199,7 @@ function PaymentLog(props: LogProps) {
 }
 
 export function SitePaymentsPanel({
+  projectId,
   site,
   summaries,
   lang,
@@ -201,6 +207,7 @@ export function SitePaymentsPanel({
   onEditWorker,
   onUpdateSite,
 }: {
+  projectId: string;
   site: SiteManagement;
   summaries: SiteLedgerWorkerSummary[] | null;
   lang: SiteLanguage;
@@ -208,13 +215,19 @@ export function SitePaymentsPanel({
   onEditWorker: (worker: SiteWorker) => void;
   onUpdateSite: (updater: (prev: SiteManagement) => SiteManagement) => Promise<void>;
 }) {
+  const [showPay, setShowPay] = useState(() => !editDraft(projectId, 'wage', site.workerPayments));
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const byId = new Map((summaries ?? []).map((item) => [item.workerId, item]));
 
   return (
     <div class={css.siteShell}>
-      {site.workers.length > 0 && (
+      {site.workers.length > 0 && !showPay && (
+        <Button onClick={() => setShowPay(true)}>{lb.addPaymentBtn[lang]}</Button>
+      )}
+      {site.workers.length > 0 && showPay && (
         <WagePaymentForm
+          draftId={draftKey(projectId, 'wage')}
+          onDismiss={() => setShowPay(false)}
           site={site}
           summaries={summaries}
           lang={lang}
@@ -243,7 +256,7 @@ export function SitePaymentsPanel({
           />
         ))}
       </div>
-      <PaymentLog {...{ site, summaries, lang, busy, onUpdateSite }} />
+      <PaymentLog {...{ projectId, site, summaries, lang, busy, onUpdateSite }} />
     </div>
   );
 }

@@ -3,9 +3,14 @@ import type { SiteLanguage } from '../site/siteStrings.ts';
 const text: Record<string, [string, string]> = {
   title: ['Add the other work of this room', 'कमरे का बाकी काम जोड़ें'],
   hint: [
-    'Position is only a picture, not taken from a drawing.',
-    'जगह सिर्फ़ समझाने के लिए है, नक्शे से नहीं ली गई।',
+    'The usual way is drawn, not measured. Before the wall is closed, take a photo of the real one.',
+    'यह आम रास्ता है, नापा हुआ नहीं। दीवार बंद होने से पहले असली पाइप और तार की फ़ोटो रखें।',
   ],
+  pipeCorner: ['Pipes come down at', 'पाइप किस कोने से नीचे आते हैं?'],
+  corner0: ['Front left corner', 'आगे का बायाँ कोना'],
+  corner1: ['Front right corner', 'आगे का दायाँ कोना'],
+  corner2: ['Back left corner', 'पीछे का बायाँ कोना'],
+  corner3: ['Back right corner', 'पीछे का दायाँ कोना'],
   choose: ['Work of which room?', 'किस कमरे का काम?'],
   optional: ['Optional details', 'वैकल्पिक जानकारी'],
   noDrawing: ['No drawing? Add rooms yourself', 'नक्शा नहीं है? कमरे खुद जोड़ें'],

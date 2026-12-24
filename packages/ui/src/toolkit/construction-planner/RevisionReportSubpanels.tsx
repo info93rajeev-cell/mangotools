@@ -15,6 +15,39 @@ import type { ReportSectionFlags } from './usePlannerControls.ts';
 
 type Revision = ConstructionProject['revisions'][number];
 
+export function formatMemberTotals(rev: Revision | undefined, lang: SiteLanguage): string {
+  const members = rev?.members ?? [];
+  const marks = members.length;
+  const pieces = members.reduce((sum, m) => sum + (Number(m.count?.value) || 0), 0);
+  return lang === 'hi' ? `${marks} निशान, ${pieces} नग` : `${marks} marks, ${pieces} pieces`;
+}
+
+export function formatRevisionDiffValue(value: unknown, lang: SiteLanguage): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value !== 'object') return String(value);
+  const lapLabel = (key: string) => {
+    const map: Record<string, [string, string]> = {
+      bottom: ['Bottom', 'नीचे'],
+      top: ['Top', 'ऊपर'],
+      main: ['Main', 'मुख्य'],
+      distribution: ['Distribution', 'वितरण'],
+      bottomMeshX: ['Mesh X', 'जाली X'],
+      bottomMeshY: ['Mesh Y', 'जाली Y'],
+    };
+    const pair = map[key];
+    return pair ? pair[lang === 'hi' ? 1 : 0] : key;
+  };
+  const entries = Object.entries(value as Record<string, unknown>).filter(([, v]) => v != null);
+  const formatted = entries.map(([key, v]) => {
+    if (v && typeof v === 'object' && 'count' in v && 'lengthMm' in v) {
+      const lap = v as { count: unknown; lengthMm: unknown };
+      return `${lapLabel(key)}: ${String(lap.count)} x ${String(lap.lengthMm)} mm`;
+    }
+    return `${lapLabel(key)}: ${String(v)}`;
+  });
+  return formatted.join(', ');
+}
+
 export function RevisionTotalsStrip({
   project,
   lang,
@@ -30,7 +63,7 @@ export function RevisionTotalsStrip({
   const tiles = [
     [reportStr('volume', lang), vol !== undefined ? `${formatQuantity(vol, 3)} m³` : '—'],
     [reportStr('weight', lang), steel !== undefined ? `${formatQuantity(steel, 3)} kg` : '—'],
-    [reportStr('totalMembers', lang), String(rev?.members.length ?? 0)],
+    [reportStr('totalMembers', lang), formatMemberTotals(rev, lang)],
     [ev4Strings.revStagesDoneLabel[lang], `${doneStages} / ${stages.length}`],
   ];
   return (
@@ -175,8 +208,8 @@ export function RevisionChangesPanel({
               {member.changes.map((c) => (
                 <tr key={c.property}>
                   <td>{memberInputLabel(c.property)}</td>
-                  <td>{String(c.oldValue ?? '')}</td>
-                  <td>{String(c.newValue ?? '')}</td>
+                  <td>{formatRevisionDiffValue(c.oldValue, lang)}</td>
+                  <td>{formatRevisionDiffValue(c.newValue, lang)}</td>
                 </tr>
               ))}
             </tbody>

@@ -3,12 +3,15 @@ import { useId, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { useBackLayer } from '../useBackLayer.ts';
 import { paise, rupees } from './contract.ts';
+import { materialName } from './materialNames.ts';
 import page from './ownerPage.module.css';
 import { PAID_VIA, paymentStrings as ps } from './paymentStrings.ts';
 import { useSay } from './SavedNotice.tsx';
-import { dueAfter, savedLine } from './savedLine.ts';
-import { formatInr, localTodayIso } from './siteFormat.ts';
+import { dueAfter, money, savedLine } from './savedLine.ts';
+import { type Shop, splitShop } from './shopPayment.ts';
+import { formatInr, formatTableDate, localTodayIso } from './siteFormat.ts';
 import { siteMaterialsStrings as ms } from './siteMaterialsMoneyStrings.ts';
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
@@ -17,6 +20,8 @@ import { useFieldError } from './useFieldError.ts';
 export type NewPayment = PartPayment & { reason: string };
 
 interface Limits {
+  shop?: Shop;
+  shopDue?: bigint | undefined;
   /** What is still to pay, in paise. */
   remaining: bigint;
   /** The bill date. Money cannot be paid against a bill that did not exist. */
@@ -32,9 +37,39 @@ function problem(draft: NewPayment, limits: Limits, lang: SiteLanguage): [Box, s
   if (amount > limits.remaining)
     return ['amount', `${ps.tooMuch[lang]} ${formatInr(rupees(limits.remaining))}`];
   if (draft.date > localTodayIso()) return ['date', ms.futureDateError[lang]];
-  if (limits.notBefore && draft.date < limits.notBefore) return ['date', ps.beforeBill[lang]];
+  const last = limits.shop && splitShop(limits.shop, amount)?.at(-1)?.bill.date;
+  if ((last && draft.date < last) || (limits.notBefore && draft.date < limits.notBefore))
+    return ['date', ps.beforeBill[lang]];
   if (limits.needsReason && !draft.reason.trim()) return ['reason', ps.needReason[lang]];
   return null;
+}
+
+function preview(shop: Shop, input: string, lang: SiteLanguage) {
+  const parts = splitShop(shop, paise(input) ?? 0n);
+  if (!parts) return null;
+  return (
+    <p class={page.wide} aria-live="polite" data-shop-split="">
+      {parts
+        .map(({ bill, amount }) =>
+          [formatTableDate(bill.date, lang), materialName(bill.material, lang), money(amount)].join(
+            ' ',
+          ),
+        )
+        .join(' · ')}
+    </p>
+  );
+}
+
+function balance(lang: SiteLanguage, limits: Limits, amount: bigint) {
+  const left = limits.remaining - amount;
+  if (limits.shopDue === undefined) return dueAfter(lang, left);
+  return [
+    ps.billLeft[lang],
+    money(left),
+    '·',
+    ps.shopTotal[lang],
+    money(limits.shopDue - amount),
+  ].join(' ');
 }
 
 const VIA_IDS = Object.keys(PAID_VIA) as PaidVia[];
@@ -68,6 +103,7 @@ export function PaymentForm({
   onPay: (payment: NewPayment) => Promise<void>;
   onClose?: () => void;
 }) {
+  useBackLayer(Boolean(onClose), () => onClose?.());
   const uid = useId();
   const [draft, setDraft] = useState(() => blank(limits));
   const errors = useFieldError<Box>(uid);
@@ -98,7 +134,7 @@ export function PaymentForm({
       const amount = paise(draft.amount) ?? 0n;
       await onPay({ ...draft, id: crypto.randomUUID() });
       const line = savedLine(lang, what, draft.amount);
-      say(`${line}. ${dueAfter(lang, limits.remaining - amount)}`);
+      say(`${line}. ${balance(lang, limits, amount)}`);
       onClose?.();
     } catch {
       errors.fail('amount', ps.saveFailed[lang]);
@@ -132,6 +168,7 @@ export function PaymentForm({
           onValue={(v) => patch({ paidVia: v as PaidVia })}
         />
       </Field>
+      {limits.shop && preview(limits.shop, draft.amount, lang)}
       {text('receivedBy')}
       <div class={page.wide}>{text('reference')}</div>
       {limits.needsReason && <div class={page.wide}>{text('reason')}</div>}

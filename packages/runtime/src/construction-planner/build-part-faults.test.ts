@@ -106,4 +106,9 @@ describe('buildModel faults schema & export', () => {
     const jsonWithDrawings = exportProject(project, { includeDrawings: true });
     expect(JSON.parse(jsonWithDrawings).project.buildModel.faults[0].photos).toEqual(['/9j/fake']);
   });
+
+  it('keeps the corner chosen for the pipes and refuses any other number', () => {
+    expect(buildModelSchema.parse({ rooms: [], parts: [], pipeCorner: 2 }).pipeCorner).toBe(2);
+    expect(buildModelSchema.safeParse({ rooms: [], parts: [], pipeCorner: 4 }).success).toBe(false);
+  });
 });

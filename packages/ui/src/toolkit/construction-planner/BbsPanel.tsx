@@ -24,7 +24,7 @@ export function BbsPanel({
   project: ConstructionProject | null;
   lang?: SiteLanguage;
   onOpenDrawingMark?: (drawingId: string, memberId?: string) => void;
-  onPrint?: () => void;
+  onPrint?: (revisionNumber: number) => void;
   onOpenDrawings?: () => void;
   onAddPart?: () => void;
 }) {
@@ -56,7 +56,12 @@ export function BbsPanel({
                 {reportStr('csv', lang)}
               </Button>
               {onPrint && (
-                <Button type="button" variant="secondary" icon="printer" onClick={onPrint}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon="printer"
+                  onClick={() => onPrint(selected)}
+                >
                   {studioText(ev3Ui.printReportBtn, lang)}
                 </Button>
               )}

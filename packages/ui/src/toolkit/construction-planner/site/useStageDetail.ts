@@ -10,6 +10,7 @@ import {
 } from './stageActions.ts';
 import { type SiteRole, stageTemplateFor } from './stageCatalogEngineer.ts';
 import { defaultWaitDays, type SiteStageRecord, stageFullName } from './stageDependencies.ts';
+import { stageFlowStrings as fl } from './stageFlowStrings.ts';
 import { type StageStop, seenStages, stageStop, wallsBefore } from './stageStop.ts';
 
 function useStageDraftInputs(stage: SiteStageRecord, defaultDays: number, defaultWait: number) {
@@ -91,6 +92,13 @@ function createSaveTimingHandler(
 
 export type PendingStop = StageStop & { then: 'start' | 'finish' };
 
+/** Parts are still open. Closing the stage anyway is signed like every other exception. */
+function partsLeftStop(stage: SiteStageRecord, names: string[], lang: SiteLanguage): PendingStop {
+  const stop = { text: fl.partsLeft[lang], names, needsCube: false, first: [] };
+  const then = 'finish' as const;
+  return { ...stop, skipped: [stage.id], then };
+}
+
 function movedStage(
   prev: SiteStageRecord,
   then: 'start' | 'finish',
@@ -119,7 +127,6 @@ function createStageCallbacks(
   lang: SiteLanguage,
   draft: ReturnType<typeof useStageDraftInputs>,
   setPendingStartNames: (names: string[]) => void,
-  setPendingFinishNames: (names: string[]) => void,
   unfinishedNames: string[],
   setActionError: (msg: string) => void,
   setTimingError: (msg: string) => void,
@@ -134,7 +141,6 @@ function createStageCallbacks(
 ) {
   const commit = (then: 'start' | 'finish', override?: StageOverride) => {
     setPendingStartNames([]);
-    setPendingFinishNames([]);
     setStop(null);
     setActionError('');
     const name = draft.engineerInput.trim();
@@ -173,11 +179,8 @@ function createStageCallbacks(
       return setActionError(err);
     }
     if (stopped('finish')) return;
-    if (unfinishedNames.length > 0) {
-      setActionError('');
-      setPendingFinishNames(unfinishedNames);
-      return;
-    }
+    setActionError('');
+    if (unfinishedNames.length > 0) return setStop(partsLeftStop(stage, unfinishedNames, lang));
     commitFinish();
   };
   const handleSaveTiming = createSaveTimingHandler(
@@ -190,7 +193,6 @@ function createStageCallbacks(
   );
   return {
     commitStart,
-    commitFinish,
     commitOverride,
     handleStartClick,
     handleFinishClick,
@@ -215,7 +217,6 @@ export function useStageDetailController(
   const template = stageTemplateFor(stage.templateId, role);
   const draft = useStageDraftInputs(stage, template?.days ?? 5, defaultWaitDays(stage.templateId));
   const [pendingStartNames, setPendingStartNames] = useState<string[]>([]);
-  const [pendingFinishNames, setPendingFinishNames] = useState<string[]>([]);
   const [stop, setStop] = useState<PendingStop | null>(null);
   const [actionError, setActionError] = useState('');
   const [timingError, setTimingError] = useState('');
@@ -223,7 +224,6 @@ export function useStageDetailController(
 
   useEffect(() => {
     setPendingStartNames([]);
-    setPendingFinishNames([]);
     setStop(null);
     setActionError('');
     setTimingError('');
@@ -236,7 +236,6 @@ export function useStageDetailController(
     lang,
     draft,
     setPendingStartNames,
-    setPendingFinishNames,
     unfinishedNames,
     setActionError,
     setTimingError,
@@ -255,8 +254,6 @@ export function useStageDetailController(
     ...draft,
     pendingStartNames,
     setPendingStartNames,
-    pendingFinishNames,
-    setPendingFinishNames,
     stop,
     setStop,
     actionError,

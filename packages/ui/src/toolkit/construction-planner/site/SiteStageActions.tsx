@@ -2,7 +2,6 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { TextInput } from '../../../primitives/inputs.tsx';
-import { ev4Strings as ev4 } from './engineerStageStrings.ts';
 import { StageReadyPanel, StageUndoStart } from './StageReadyPanel.tsx';
 import { StageOverrideNotes, StageStopBox } from './StageStopBox.tsx';
 import css from './sitePlanner.module.css';
@@ -98,19 +97,6 @@ export function StageActionControls({
             </Button>
             <Button variant="ghost" onClick={() => c.setPendingStartNames([])}>
               {s.cancelWizardBtn[lang]}
-            </Button>
-          </div>
-        </InlineAlert>
-      )}
-      {c.pendingFinishNames.length > 0 && (
-        <InlineAlert tone="warning" title={ev4.unfinishedWarnTitle[lang]} role="alert">
-          <p>{c.pendingFinishNames.join(', ')}</p>
-          <div class={css.modeCluster}>
-            <Button variant="secondary" disabled={busy} onClick={c.commitFinish}>
-              {ev4.finishAnywayBtn[lang]}
-            </Button>
-            <Button variant="ghost" onClick={() => c.setPendingFinishNames([])}>
-              {ev4.cancelBtn[lang]}
             </Button>
           </div>
         </InlineAlert>

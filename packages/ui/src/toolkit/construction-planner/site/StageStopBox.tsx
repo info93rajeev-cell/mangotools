@@ -4,7 +4,7 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, TextInput } from '../../../primitives/inputs.tsx';
-import { concreteGrade, cubeLimits } from './cubeResult.ts';
+import { concreteGrade, cubeLimits, lowCubeText } from './cubeResult.ts';
 import { DraftNote } from './DraftNote.tsx';
 import { isValidQuantity } from './labourActions.ts';
 import { plainNumber } from './moneyInput.ts';
@@ -41,10 +41,14 @@ export function StageStopBox({
   const { stop } = c;
   if (!stop) return null;
   const pour = stop.slab ?? {};
+  // The buttons below name the open stages. Waiting days and cube numbers are said only here.
+  const onButtons = stop.first.map((stage) => lowCubeText(stage, lang, role));
+  const names = stop.names.filter((name) => !onButtons.includes(name));
   const strongEnough = cubeLimits(pour).props;
   const save = () => {
     if (by.trim().length < 3 || reason.trim().length < 5) return setError(st.overrideMissing[lang]);
     if (stop.needsCube && !isValidQuantity(cube)) return setError(st.overrideCubeMissing[lang]);
+    if (stop.needsCube && !stop.slab?.concreteGrade) return setError(fl.gradeOfSlabFirst[lang]);
     if (stop.needsCube && Number(plainNumber(cube)) < strongEnough)
       return setError(fl.cubePropsLowFmt(concreteGrade(pour), strongEnough, lang));
     draft.clear();
@@ -63,7 +67,7 @@ export function StageStopBox({
     <InlineAlert tone="danger" role="alert">
       <div class={page.stack} data-stage-stop="">
         <strong>{stop.text}</strong>
-        {stop.names.length > 0 && <p>{stop.names.join(', ')}</p>}
+        {names.length > 0 && <p>{names.join(', ')}</p>}
         <OpenFirstList first={stop.first} lang={lang} role={role} onOpenStage={onOpenStage} />
         {stop.skipped.length > 0 && (
           <details open={draft.restored || undefined}>

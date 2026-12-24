@@ -559,24 +559,104 @@
   .filtersRow:not(.filtersOpen) .filterExtra {
     display: none;
   }
+}
 
-  /* One row of tools; the rest is a swipe away, so the drawing starts higher. */
-  .toolbarBar {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding: 4px;
+.desktopToolbar {
+  display: flex;
+}
+
+.phoneToolbar {
+  display: none;
+}
+
+.phoneToolbarRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+
+.phoneToolBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 44px;
+  min-width: 44px;
+  max-width: 56px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.phoneToolBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.phoneMenuPopover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-popover, 60);
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+}
+
+.phoneMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phoneMenuItem:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+
+.phoneMenuItem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.phoneMenuPageNote {
+  margin: 2px 12px 4px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767px) {
+  .desktopToolbar {
+    display: none;
   }
 
-  .toolbarGroup {
-    flex: none;
-    flex-wrap: nowrap;
-  }
-
-  .iconToolBtn,
-  .markToggleBtn {
-    min-width: 44px;
-    min-height: 44px;
-    white-space: nowrap;
+  .phoneToolbar {
+    display: block;
   }
 }

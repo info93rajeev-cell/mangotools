@@ -1,74 +1,11 @@
-import type { ConstructionProject } from '@mangotools/runtime';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
-import { type Fields, readPage } from './drawingPlacement.ts';
-import { type Row, reviewRow, scheduleRevision, scheduleRows } from './drawingSchedule.ts';
+import { type Row, reviewRow } from './drawingSchedule.ts';
 import { CONCRETE_GRADES, STEEL_GRADES } from './memberStrings.ts';
 import css from './placement.module.css';
-import { currentRevision } from './projectModel.ts';
-import { scheduleText } from './scheduleStrings.ts';
-import type { SiteLanguage } from './site/siteStrings.ts';
+import { AxisChoice, FloorChoice } from './ScheduleChoices.tsx';
+import { type Form, type Props, useSchedule } from './useSchedule.ts';
 
-interface Props {
-  project: ConstructionProject;
-  pdf: PDFDocumentProxy;
-  page: number;
-  lang: SiteLanguage;
-  update: (fn: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
-}
-function useSchedule(p: Props) {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [fields, setFields] = useState<Fields>({});
-  const [status, message] = useState('');
-  const [busy, wait] = useState(false);
-  const members = currentRevision(p.project)?.members ?? [];
-  const selected = rows.filter((_, i) => fields[`row${i}`]);
-  function change(patch: Fields) {
-    message('');
-    setFields({ ...fields, confirm: '', ...patch });
-  }
-  function all() {
-    const patch: Fields = {};
-    rows.forEach((r, i) => {
-      const check = reviewRow(r, members);
-      if (!check.blocked && !check.existing) patch[`row${i}`] = 'yes';
-    });
-    change(patch);
-  }
-  async function run(save: boolean) {
-    wait(true);
-    try {
-      if (save) {
-        await p.update(await scheduleRevision(p.project, selected, fields));
-        setRows([]);
-        message('saved');
-      } else {
-        const found = await scheduleRows(await readPage(p.pdf, p.page));
-        setRows(found);
-        message(found.length ? '' : 'empty');
-      }
-      setFields({});
-    } catch {
-      message('failed');
-    } finally {
-      wait(false);
-    }
-  }
-  return {
-    rows,
-    fields,
-    status,
-    busy,
-    members,
-    selected,
-    change,
-    all,
-    run,
-    t: (key: string) => scheduleText(key, p.lang),
-  };
-}
-type Form = ReturnType<typeof useSchedule>;
 function Field({
   form,
   name,
@@ -146,8 +83,7 @@ function Notes({ form }: { form: Form }) {
 function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
   const { t, fields, change } = form;
   const { blocked, existing, different, incompatible } = reviewRow(row, form.members);
-  const key = `row${i}`,
-    replace = `replace${row.mark}`;
+  const key = `row${i}`;
   const selected = !!fields[key];
   const copies = row.kind === 'footing' ? 1 : fields[`${row.kind}Floors`];
   return (
@@ -158,7 +94,13 @@ function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
             type="checkbox"
             checked={selected}
             disabled={blocked}
-            onChange={(e) => change({ [key]: e.currentTarget.checked ? 'yes' : '', [replace]: '' })}
+            onChange={(e) =>
+              change({
+                [key]: e.currentTarget.checked ? 'yes' : '',
+                [`action${row.mark}`]: '',
+                [`override${row.mark}`]: '',
+              })
+            }
           />{' '}
           {row.mark ?? '—'}
           <br />
@@ -168,7 +110,8 @@ function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
       <td>
         {row.cells.slice(1).map((c) => (
           <div key={c.column}>
-            {t(c.column)} · <strong>{c.text ?? '—'}</strong>
+            {t(c.column === 'main' && row.mainShort ? 'mainShort' : c.column)} ·{' '}
+            <strong>{c.text ?? '—'}</strong>
           </div>
         ))}
         {row.scope !== 'printed' && t(row.scope)}
@@ -186,29 +129,11 @@ function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
               {t(c.column)} · {t(c.missing ?? '')}
             </div>
           ))}
-        {(different || row.conflict || incompatible) && <strong>{t('conflict')}</strong>}
-        {existing && !blocked && (
-          <label class={css.confirm}>
-            <input
-              type="checkbox"
-              disabled={!selected}
-              required={selected}
-              checked={fields[replace] === existing.id}
-              onChange={(e) => change({ [replace]: e.currentTarget.checked ? existing.id : '' })}
-            />
-            {t('replace')} ({existing.label} × {existing.count.value})
-          </label>
+        {(row.conflict || incompatible || (!selected && different)) && (
+          <strong>{t('conflict')}</strong>
         )}
-        {selected && row.kind === 'slab' && (
-          <div class={css.inputs}>
-            <Field
-              form={form}
-              name={`axis${row.mark}`}
-              label={`${row.mark} · ${t('axis')}`}
-              options={['length', 'width']}
-            />
-          </div>
-        )}
+        {existing && !blocked && selected && <FloorChoice form={form} row={row} />}
+        {selected && row.kind === 'slab' && <AxisChoice row={row} form={form} />}
       </td>
     </tr>
   );
@@ -216,9 +141,27 @@ function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
 export function DrawingSchedule(p: Props) {
   const form = useSchedule(p);
   const { rows, t, fields, change, run, busy } = form;
+  const [open, setOpen] = useState(Boolean(p.openTick));
+  const summaryRef = useRef<HTMLElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!p.openTick) return;
+    setOpen(true);
+    requestAnimationFrame(() => {
+      detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      summaryRef.current?.focus();
+    });
+  }, [p.openTick]);
   return (
-    <details class={css.panel}>
-      <summary>{t('start')}</summary>
+    <details
+      ref={detailsRef}
+      class={css.panel}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary ref={summaryRef} tabIndex={-1}>
+        {t('start')}
+      </summary>
       <p>{t('help')}</p>
       <form
         onSubmit={(e) => {
@@ -254,6 +197,15 @@ export function DrawingSchedule(p: Props) {
               {!!form.selected.length && (
                 <>
                   <Notes form={form} />
+                  <label>
+                    {fields.sheetNumber} · {t('revision')}
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={fields.revision ?? ''}
+                      onInput={(e) => change({ revision: e.currentTarget.value })}
+                    />
+                  </label>
                   <label class={css.confirm}>
                     <input
                       type="checkbox"
@@ -263,7 +215,12 @@ export function DrawingSchedule(p: Props) {
                     />
                     {t('confirm')}
                   </label>
-                  <Button type="submit" disabled={!fields.confirm}>
+                  {form.preview && (
+                    <p role="status">
+                      <strong>{form.preview.summary}</strong>
+                    </p>
+                  )}
+                  <Button type="submit" disabled={!fields.confirm || !form.preview}>
                     {t('save')} ({form.selected.length})
                   </Button>
                 </>
@@ -273,6 +230,14 @@ export function DrawingSchedule(p: Props) {
         </fieldset>
       </form>
       {form.status && <p role={form.status === 'failed' ? 'alert' : 'status'}>{t(form.status)}</p>}
+      {form.status === 'saved' && <p>{form.saved}</p>}
+      {form.status === 'saved' && p.onViewBbs && (
+        <div>
+          <Button variant="primary" onClick={p.onViewBbs}>
+            {t('viewBbs')}
+          </Button>
+        </div>
+      )}
     </details>
   );
 }

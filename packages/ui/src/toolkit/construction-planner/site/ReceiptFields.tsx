@@ -29,7 +29,7 @@ function receipt(entry: MaterialMovement, fields: typeof empty, photos: string[]
     ...(dated && { manufactureWeek: Number(week), manufactureYear: Number(year) }),
   };
 }
-function fieldsOf(entry: MaterialMovement | undefined): typeof empty {
+export function fieldsOf(entry: MaterialMovement | undefined): typeof empty {
   return {
     brand: entry?.brand ?? '',
     grade: entry?.grade ?? '',
@@ -41,18 +41,18 @@ function fieldsOf(entry: MaterialMovement | undefined): typeof empty {
 export function useReceipt(
   lang: SiteLanguage,
   onSave: (entry: MaterialMovement) => Promise<void>,
+  fields: typeof empty,
+  change: (patch: Partial<typeof empty>) => void,
   initial?: MaterialMovement,
 ) {
   const draft = usePhotoDraft(initial?.photos);
-  const [fields, set] = useState(() => fieldsOf(initial)),
-    [saving, save] = useState(false);
+  const [saving, save] = useState(false);
   async function submit(entry: MaterialMovement) {
     const next = receipt(entry, fields, draft.photos);
     if (!next) return t('bad', lang);
     save(true);
     try {
       await onSave(next);
-      set(empty);
       draft.clear();
       return '';
     } catch (e) {
@@ -61,7 +61,7 @@ export function useReceipt(
       save(false);
     }
   }
-  return { fields, set, draft, submit, busy: saving || draft.reading };
+  return { fields, change, draft, submit, busy: saving || draft.reading };
 }
 export function ReceiptFields({
   lang,
@@ -86,7 +86,7 @@ export function ReceiptFields({
           inputMode={numeric ? 'numeric' : 'text'}
           onInput={(e) => {
             const v = e.currentTarget.value;
-            form.set((prev) => ({ ...prev, [k]: v }));
+            form.change({ [k]: v });
           }}
         />
       </label>

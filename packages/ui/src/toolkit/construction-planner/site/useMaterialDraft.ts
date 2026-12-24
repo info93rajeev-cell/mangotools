@@ -9,11 +9,12 @@ import {
   validateMaterialDraft,
 } from './materialsMoneyActions.ts';
 import { pageStrings as pg } from './ownerPageStrings.ts';
-import { useReceipt } from './ReceiptFields.tsx';
+import { fieldsOf, useReceipt } from './ReceiptFields.tsx';
 import { useSay } from './SavedNotice.tsx';
 import type { MaterialFormProps } from './SiteMaterialForm.tsx';
 import { savedLine } from './savedLine.ts';
 import { useFieldError } from './useFieldError.ts';
+import { useFormDraft } from './useFormDraft.ts';
 
 /** Null when there is enough. Otherwise the quantity the records say is in hand. */
 function shortStock(entry: MaterialMovement, props: MaterialFormProps): string | null {
@@ -29,11 +30,15 @@ function shortStock(entry: MaterialMovement, props: MaterialFormProps): string |
 }
 
 function useDraftState(props: MaterialFormProps, errors: { clear: () => void }) {
-  const blank = () => materialDraft(props.initial, props.site, props.todayIso, props.initialKind);
-  const [draft, setDraft] = useState<MaterialDraft>(blank);
-  const [unitTyped, setUnitTyped] = useState(Boolean(props.initial));
+  const typed = useFormDraft(props.draftId, {
+    ...materialDraft(props.initial, props.site, props.todayIso, props.initialKind),
+    receipt: fieldsOf(props.initial),
+    unitTyped: Boolean(props.initial),
+  });
+  const draft = typed.values;
+  const { unitTyped } = draft;
   const patch = (next: Partial<MaterialDraft>) => {
-    setDraft((prev) => ({ ...prev, ...next }));
+    typed.change(next);
     errors.clear();
   };
   /** A unit left over from another item would be wrong, so a new name starts without one. */
@@ -42,17 +47,17 @@ function useDraftState(props: MaterialFormProps, errors: { clear: () => void }) 
     patch({ material, ...(known ? { unit: known } : unitTyped ? {} : { unit: '' }) });
   };
   const typeUnit = (unit: string) => {
-    setUnitTyped(unit !== '');
-    patch({ unit });
+    typed.change({ unitTyped: unit !== '', unit });
+    errors.clear();
   };
-  return { draft, setDraft, patch, rename, typeUnit };
+  return { draft, typed, patch, rename, typeUnit };
 }
 
 export function useMaterialDraft(props: MaterialFormProps) {
   const { lang, busy, initial, onUpdateSite, onClose, id = 'cp-mat' } = props;
   const errors = useFieldError<MaterialField>(id);
   const state = useDraftState(props, errors);
-  const { draft, setDraft } = state;
+  const { draft, typed } = state;
   const [asked, setAsked] = useState('');
   const [warning, setWarning] = useState('');
   const say = useSay();
@@ -64,6 +69,8 @@ export function useMaterialDraft(props: MaterialFormProps) {
       if (!result.next) throw new Error(result.error);
       await onUpdateSite((prev) => saveMaterial(prev, entry, initial, draft, lang).next ?? prev);
     },
+    draft.receipt,
+    (patch) => typed.change({ receipt: { ...draft.receipt, ...patch } }),
     initial,
   );
 
@@ -85,8 +92,9 @@ export function useMaterialDraft(props: MaterialFormProps) {
     if (failure) return errors.fail('qty', failure);
     const what = `${materialName(res.entry.material, lang)} ${res.entry.quantity} ${unitName(res.entry.unit, lang)}`;
     say(savedLine(lang, what, res.entry.amount));
-    setDraft((prev) => ({
-      ...prev,
+    typed.clearTo({
+      ...draft,
+      receipt: fieldsOf(undefined),
       quantity: '',
       amount: '',
       paidAmount: '',
@@ -95,9 +103,23 @@ export function useMaterialDraft(props: MaterialFormProps) {
       note: '',
       cutBill: '',
       cutAmount: '',
-    }));
+    });
     onClose?.();
   };
 
-  return { id, ...state, errors, warning, receipt, handleSubmit };
+  const clear = () => {
+    typed.clear();
+    errors.clear();
+    setAsked('');
+    setWarning('');
+  };
+  return {
+    id,
+    ...state,
+    typed: { restored: typed.restored, clear },
+    errors,
+    warning,
+    receipt,
+    handleSubmit,
+  };
 }

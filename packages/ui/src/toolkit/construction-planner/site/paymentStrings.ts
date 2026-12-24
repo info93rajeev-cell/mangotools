@@ -9,6 +9,10 @@ export const PAID_VIA: Record<PaidVia, BiText> = {
 };
 
 export const paymentStrings = {
+  payShop: { hi: 'पूरी दुकान को दें', en: 'Pay this shop' },
+  billLeft: { hi: 'इस बिल में बाकी', en: 'Left on this bill' },
+  shopTotal: { hi: 'दुकान का कुल', en: 'shop total' },
+  paidToday: { hi: 'आज दिया', en: 'Paid today' },
   payRest: { hi: 'बाकी चुकाएँ', en: 'Pay balance' },
   left: { hi: 'बाकी', en: 'Left' },
   date: { hi: 'भुगतान की तारीख़', en: 'Payment date' },

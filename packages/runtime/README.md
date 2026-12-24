@@ -120,3 +120,7 @@ Agreements hold integer paise as strings. A recorded payment is a single contrac
 ## Construction Planner #524 · choices and receipts
 
 Materials supports typed decision dates and lead days before a planned stage. Today shows late unchosen items. Receipts allow brand, grade and up to three locally resized JPEGs. Receipt photos follow the drawing backup switch. Cement age at receipt spans the possible days of the ISO manufacturing week. It carries no quality judgement.
+
+## Construction Planner #542
+
+Optional project stockLengthMm and barChecks store supplier length and per-revision row reviews. Optional revision scheduleSources preserve sheet, drawing ID, page, revision and count. Older files need no migration. These fields are separate from engine inputs and calculated quantities.

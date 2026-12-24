@@ -3,7 +3,9 @@ import { Button } from '../../../primitives/Button.tsx';
 import { Field } from '../../../primitives/Field.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { NumberField, Select, TextInput } from '../../../primitives/inputs.tsx';
+import { useBackLayer } from '../useBackLayer.ts';
 import { paise } from './contract.ts';
+import { DraftNote } from './DraftNote.tsx';
 import { fill, moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -18,6 +20,8 @@ import { useWageDraft } from './useWageDraft.ts';
 import { workerWords } from './workerWords.ts';
 
 export interface WageFormProps {
+  draftId: string;
+  onDismiss?: () => void;
   id?: string;
   site: SiteManagement;
   /** Null while the dues are being worked out. */
@@ -154,8 +158,9 @@ function OverDue({ form, lang }: { form: Form; lang: SiteLanguage }) {
 }
 
 export function WagePaymentForm(props: WageFormProps) {
-  const { lang, busy, summaries, initial, onClose } = props;
+  const { lang, busy, summaries, initial, onClose = props.onDismiss } = props;
   const form = useWageDraft(props);
+  useBackLayer(Boolean(onClose), () => onClose?.());
   return (
     <form
       id={form.id}
@@ -166,6 +171,7 @@ export function WagePaymentForm(props: WageFormProps) {
       }}
     >
       <h3 class={page.wide}>{initial ? mt.edit[lang] : lb.addPaymentBtn[lang]}</h3>
+      <DraftNote lang={lang} draft={form.typed} />
       <WorkerList form={form} props={props} />
       <Fields form={form} lang={lang} />
       {form.question === 'over' && <OverDue form={form} lang={lang} />}
@@ -181,7 +187,13 @@ export function WagePaymentForm(props: WageFormProps) {
           {initial ? mt.saveEdit[lang] : lb.savePaymentBtn[lang]}
         </Button>
         {onClose && (
-          <Button variant="ghost" onClick={onClose}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              form.typed.clear();
+              onClose();
+            }}
+          >
             {pg.close[lang]}
           </Button>
         )}

@@ -1,10 +1,13 @@
 import { BUILD_PART_STEPS, type BuildPart, type ConstructionProject } from '@mangotools/runtime';
 import { getPartDisplayName } from '../model/modelActions.ts';
 import { zoneLabel } from '../model/modelStrings.ts';
+import { partMark } from '../model/partLabels.ts';
 import { addCalendarDays } from './siteFormat.ts';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
 import { floorLabel } from './stageStrings.ts';
+
+const STRUCTURE: readonly string[] = ['footing', 'column', 'beam', 'slab'];
 
 interface DoneItem {
   level: number | undefined;
@@ -45,8 +48,12 @@ function collectPartItems(
   lang: SiteLanguage,
 ) {
   const parts = project.buildModel?.parts ?? [];
-  const shortName = (part: BuildPart) =>
-    getPartDisplayName(part, project.buildModel?.rooms ?? [], lang);
+  // Without its mark one finished column would read as if all columns were finished.
+  const shortName = (part: BuildPart) => {
+    const own = getPartDisplayName(part, project.buildModel?.rooms ?? [], lang);
+    const mark = STRUCTURE.includes(part.kind) ? partMark(part) : '';
+    return mark && !own.includes(mark) ? `${own} ${mark}` : own;
+  };
   const name = (part: BuildPart) =>
     `${shortName(part)}, ${zoneLabel(String(part.level), parts, lang)}`;
   const done: DoneItem[] = [];

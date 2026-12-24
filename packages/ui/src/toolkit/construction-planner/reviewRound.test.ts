@@ -6,7 +6,7 @@ import {
   siteManagementSchema,
 } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
-import { notForCutting } from './barReview.ts';
+import { faceSpanOnly } from './barReview.ts';
 import { accept, floorBase, type Review } from './dxf/data.ts';
 import { plannedDay } from './model/modelActions.ts';
 import { slipFor, type WorkSlipData, type WorkSlipItem } from './model/workSlip.ts';
@@ -34,18 +34,18 @@ const part = (id: string, kind: BuildPart['kind'], level: number, steps = 0): Bu
 });
 
 describe('faults found by the review team', () => {
-  it('never offers a straight beam bar without anchorage as ready to cut', () => {
+  it('distinguishes face spans from bars with geometric additions', () => {
     const bar = (
       memberType: SavedBar['memberType'],
       dimensionsMm: Record<string, string>,
       shape = 'straight',
     ) => ({ memberType, shapeDetails: { shapeType: shape, dimensionsMm } }) as unknown as SavedBar;
-    expect(notForCutting(bar('beam', { span: '3225' }))).toBe(true);
-    expect(notForCutting(bar('beam', { span: '3225', leg: '400' }))).toBe(false);
-    expect(notForCutting(bar('beam', { hook: '80' }, 'closed-tie'))).toBe(false);
-    expect(notForCutting(bar('slab', { span: '3225' }))).toBe(false);
+    expect(faceSpanOnly(bar('beam', { span: '3225' }))).toBe(true);
+    expect(faceSpanOnly(bar('beam', { span: '3225', leg: '400' }))).toBe(false);
+    expect(faceSpanOnly(bar('beam', { hook: '80' }, 'closed-tie'))).toBe(false);
+    expect(faceSpanOnly(bar('slab', { span: '3225' }))).toBe(false);
     const lapped = { ...bar('column', { span: '3100' }), lap: { count: 1, lengthMm: '800' } };
-    expect(notForCutting(lapped as unknown as SavedBar)).toBe(false);
+    expect(faceSpanOnly(lapped as unknown as SavedBar)).toBe(false);
   });
 
   it('puts a DXF floor on top of the floor below and refuses one inside it', () => {

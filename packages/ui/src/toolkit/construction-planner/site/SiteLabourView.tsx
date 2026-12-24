@@ -2,6 +2,7 @@ import type { ConstructionProject, SiteManagement, SiteWorker } from '@mangotool
 import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { draftKey, labourDraft } from './entryDrafts.ts';
 import { addOrUpdateWorker } from './labourActions.ts';
 import page from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -23,6 +24,7 @@ import { siteStrings as s } from './siteStrings.ts';
 type LabourSubTab = 'attendance' | 'balances' | 'weekly';
 
 function LabourTabContent({
+  projectId,
   subTab,
   editingWorker,
   projectName,
@@ -39,6 +41,7 @@ function LabourTabContent({
   subTab: LabourSubTab;
   editingWorker: SiteWorker | 'new' | null;
   projectName: string;
+  projectId: string;
   site: SiteManagement;
   selectedDate: string;
   ledgerRes: EngineResponse<SiteLedgerOutput> | null;
@@ -61,6 +64,11 @@ function LabourTabContent({
       {editingWorker && (
         <div class="no-print">
           <SiteWorkerForm
+            draftId={draftKey(
+              projectId,
+              'worker',
+              editingWorker === 'new' ? undefined : editingWorker.id,
+            )}
             initial={editingWorker === 'new' ? undefined : editingWorker}
             hasDays={
               editingWorker !== 'new' &&
@@ -70,11 +78,10 @@ function LabourTabContent({
             busy={busy}
             onCancel={() => setEditingWorker(null)}
             workers={site.workers}
-            onSave={(draft, another) => {
+            onSave={async (draft, another) => {
+              await onUpdateSite((prev) => addOrUpdateWorker(prev, draft));
               if (!another) setEditingWorker(null);
-              void onUpdateSite((prev) => addOrUpdateWorker(prev, draft)).then(() =>
-                say(savedLine(lang, draft.name.trim())),
-              );
+              say(savedLine(lang, draft.name.trim()));
             }}
           />
         </div>
@@ -96,6 +103,7 @@ function LabourTabContent({
       {!editingWorker && subTab === 'balances' && (
         <div class="no-print">
           <SitePaymentsPanel
+            projectId={projectId}
             site={site}
             summaries={ledger ? ledger.workers : null}
             lang={lang}
@@ -137,9 +145,14 @@ export function SiteLabourView({
   onOpenBackup: () => void;
 }) {
   const site = project.site ?? createEmptySite('owner');
-  const [subTab, setSubTab] = useState<LabourSubTab>('attendance');
+  const [resume] = useState(() => labourDraft(project.id, site));
+  const [subTab, setSubTab] = useState<LabourSubTab>(
+    resume.balances && !firstDay ? 'balances' : 'attendance',
+  );
   const [selectedDate, setSelectedDate] = useState(() => firstDay ?? localTodayIso());
-  const [editingWorker, setEditingWorker] = useState<SiteWorker | 'new' | null>(null);
+  const [editingWorker, setEditingWorker] = useState<SiteWorker | 'new' | null>(
+    firstDay ? null : resume.editing,
+  );
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
   useEffect(() => {
@@ -167,12 +180,16 @@ export function SiteLabourView({
         tabs={subTabs}
         active={subTab}
         onSelect={(id) => {
-          setEditingWorker(null);
+          const draft = labourDraft(project.id, site).editing;
+          setEditingWorker(
+            (draft === 'new' ? id === 'attendance' : id === 'balances') ? draft : null,
+          );
           setSubTab(id);
         }}
       />
       <SavedNotice lang={lang}>
         <LabourTabContent
+          projectId={project.id}
           subTab={subTab}
           editingWorker={editingWorker}
           projectName={project.name}

@@ -8,7 +8,10 @@ import { Icon } from '../../../primitives/Icon.tsx';
 import type { WorkspaceTab } from '../types.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
+import { paymentStrings as ps } from './paymentStrings.ts';
+import { paidOn } from './paymentsCsv.ts';
 import { readyText } from './StageReadyPanel.tsx';
+import { money } from './savedLine.ts';
 import { type SiteLanguage, siteStrings as s } from './siteStrings.ts';
 import type { SiteRole } from './stageCatalogEngineer.ts';
 import { isTicked } from './stageChecks.ts';
@@ -115,6 +118,7 @@ export function todaySteps(opts: {
   lang: SiteLanguage;
 }): TodayStep[] {
   const { site, stage, today, moneyNote, lang } = opts;
+  const paid = paidOn(site, today);
   const entries = site.materials.filter((entry) => entry.date === today).length;
   const checks = checksStep(stage, lang);
   const phase = stage && stageTemplateById(stage.templateId)?.phase;
@@ -134,8 +138,8 @@ export function todaySteps(opts: {
       id: 'money',
       tab: 'money',
       title: pg.stepMoney[lang],
-      note: moneyNote,
-      state: 'optional',
+      note: paid ? `${ps.paidToday[lang]} ${money(paid)}` : moneyNote,
+      state: paid ? 'done' : 'optional',
     },
   ];
   const next = steps.findIndex((step) => step.state === 'open');

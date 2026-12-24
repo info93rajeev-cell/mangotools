@@ -4,6 +4,7 @@ import { BillPayments, proofText } from './BillPayments.tsx';
 import { billState } from './billPayments.ts';
 import { ConfirmRemove } from './ConfirmRemove.tsx';
 import type { ContractProps } from './ContractPanel.tsx';
+import { draftKey, editDraft } from './entryDrafts.ts';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { RowButtons } from './RowButtons.tsx';
@@ -20,6 +21,7 @@ import { stageFullName } from './stageDependencies.ts';
 import { newestFirst, type RowAction, useRemoval } from './useRemoval.ts';
 
 interface Props extends Pick<ContractProps, 'onUpdateSite'> {
+  projectId: string;
   site: SiteManagement;
   lang: SiteLanguage;
   busy: boolean;
@@ -76,6 +78,7 @@ function ExpenseRow(
               />
             ) : (
               <SiteExpenseForm
+                draftId={draftKey(props.projectId, 'expense', entry.id)}
                 id="cp-exp-edit"
                 site={site}
                 initial={entry}
@@ -108,7 +111,9 @@ function ExpenseRow(
 
 export function ExpenseTable(props: Props) {
   const { site, lang } = props;
-  const [action, setAction] = useState<RowAction>(null);
+  const [action, setAction] = useState<RowAction>(() =>
+    editDraft(props.projectId, 'expense', props.site.expenses),
+  );
   return (
     <section class={css.card} aria-labelledby="expense-list-heading">
       <h3 id="expense-list-heading">{my.expenseHistoryHeading[lang]}</h3>

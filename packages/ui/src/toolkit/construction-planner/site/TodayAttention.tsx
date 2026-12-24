@@ -18,6 +18,7 @@ import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
 import { paymentStrings as ps } from './paymentStrings.ts';
 import { CURING_DAYS, pourFollowUp } from './pourChecks.ts';
+import { gradedStages } from './pourGrade.ts';
 import { selectText } from './selectionStrings.ts';
 import type { SiteLedgerStockItem, SiteScheduleOutput } from './siteEngineSchemas.ts';
 import { addCalendarDays, formatInr, formatSiteDate, localTodayIso } from './siteFormat.ts';
@@ -94,7 +95,7 @@ function DelayNotice({ schedule, lang, onOpenTab }: AttentionProps) {
 
 /** Skipped engineer checks, curing and cube results: what nobody can put right later. */
 function SafetyNotices({ project, lang, onOpenTab }: AttentionProps) {
-  const stages = project.site?.stages ?? [];
+  const stages = gradedStages(project);
   const role = project.site?.role;
   const skipped = shownOverrides(stages, addCalendarDays(localTodayIso(), -14));
   const { curing, cubes } = pourFollowUp(stages, localTodayIso());

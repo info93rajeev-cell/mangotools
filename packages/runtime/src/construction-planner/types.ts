@@ -58,6 +58,7 @@ export type SavedBar = ConstructionPlannerEngineOutput['bbsItems'][number] &
   Partial<Pick<ConstructionPlannerV2Output['bbsItems'][number], 'group' | 'lap' | 'endCondition'>>;
 export interface ProjectRevision {
   plannerVersion?: 2;
+  scheduleSources?: import('./schemas.ts').ScheduleSource[];
   memberQueries?: Record<string, string>;
   revisionNumber: number;
   createdAt: string;
@@ -72,6 +73,8 @@ export interface ConstructionProject {
   site?: SiteManagement;
   /** Where each member is drawn, its stage and the pieces done. Kept outside revisions. */
   memberLinks?: MemberSiteLink[];
+  stockLengthMm?: number;
+  barChecks?: import('./schemas.ts').BarCheck[];
   sheetHeights?: import('./schemas.ts').SheetHeights;
   buildModel?: BuildModel;
   overview?: ProjectOverview;

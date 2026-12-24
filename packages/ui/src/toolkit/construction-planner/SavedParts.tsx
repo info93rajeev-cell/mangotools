@@ -22,7 +22,10 @@ interface Actions {
   onOpenDrawing: (drawingId: string, memberId: string) => void;
 }
 
-/** Closes on a press outside and on Escape, like any menu. */
+/** Three rows of the menu and the bottom bar of a phone. */
+const MENU_ROOM_PX = 210;
+
+/** Closes on a press outside and on Escape, and when the page moves under it. */
 function useCloseOnOutside(open: boolean, close: () => void) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,9 +38,13 @@ function useCloseOnOutside(open: boolean, close: () => void) {
     };
     document.addEventListener('pointerdown', press);
     document.addEventListener('keydown', key);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
+    window.addEventListener('resize', close);
     return () => {
       document.removeEventListener('pointerdown', press);
       document.removeEventListener('keydown', key);
+      window.removeEventListener('scroll', close, { capture: true });
+      window.removeEventListener('resize', close);
     };
   }, [open, close]);
   return box;
@@ -45,7 +52,21 @@ function useCloseOnOutside(open: boolean, close: () => void) {
 
 function RowMenu({ member, ...a }: { member: MemberInput } & Actions) {
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<Record<string, string>>({});
   const box = useCloseOnOutside(open, () => setOpen(false));
+  const toggle = () => {
+    if (!open && box.current) {
+      const rect = box.current.getBoundingClientRect();
+      // Fixed to the window, because the table around it cuts off what hangs out.
+      const right = `${document.documentElement.clientWidth - rect.right}px`;
+      setPlace(
+        window.innerHeight - rect.bottom < MENU_ROOM_PX
+          ? { right, bottom: `${window.innerHeight - rect.top + 4}px` }
+          : { right, top: `${rect.bottom + 4}px` },
+      );
+    }
+    setOpen(!open);
+  };
   const items = [
     { word: memberStr('edit', a.lang), run: () => a.onSelectMember(draftFromMember(member)) },
     {
@@ -61,12 +82,12 @@ function RowMenu({ member, ...a }: { member: MemberInput } & Actions) {
         class={css.menuToggle}
         aria-expanded={open}
         aria-label={`${studioText(ev3Ui.partActions, a.lang)} ${member.label}`}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
         <span aria-hidden="true">⋮</span>
       </button>
       {open && (
-        <div class={css.menuList}>
+        <div class={css.menuList} style={place}>
           {items.map((item) => (
             <button
               key={item.word}

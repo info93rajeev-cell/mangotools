@@ -122,8 +122,12 @@ export function shownOverrides(stages: SiteStage[], since: string): SiteStage[] 
 }
 
 /** One line for a list: who allowed it, why, and the cube strength if one was asked for. */
-export function overrideText(stage: SiteStage, lang: SiteLanguage, role?: SiteRole): string {
-  const last = stage.overrides?.at(-1);
+export function overrideText(
+  stage: SiteStage,
+  lang: SiteLanguage,
+  role?: SiteRole,
+  last = stage.overrides?.at(-1),
+): string {
   if (!last) return stageFullName(stage, lang, role);
   const cube = last.cubeStrength ? `, ${last.cubeStrength} N/mm²` : '';
   return `${stageFullName(stage, lang, role)} (${last.by}: ${last.reason}${cube})`;
