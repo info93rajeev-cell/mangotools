@@ -5,8 +5,8 @@
 }
 .inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px 9px;
   align-items: start;
   margin: 0;
   border: 0;
@@ -17,20 +17,30 @@
   display: grid;
   align-content: start;
   gap: 4px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-text-muted);
 }
 .inputs input,
 .inputs select {
-  min-height: 44px;
+  min-height: var(--control-height-sm, 32px);
+  height: var(--control-height-sm, 32px);
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border-input);
-  border-radius: 8px;
-  color: inherit;
-  background: inherit;
+  padding: 4px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+@media (max-width: 1023px) and (min-width: 768px) {
+  .inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .confirm {
   display: flex;

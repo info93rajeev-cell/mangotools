@@ -1,35 +1,35 @@
 .studioSection {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
 .twoColGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+  gap: 12px;
   align-items: start;
 }
 
 .bbsTopGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr);
+  gap: 12px;
   align-items: start;
 }
 
 .cardPanel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl, 12px);
-  box-shadow: var(--shadow-card);
-  padding: 14px;
+  border-radius: var(--radius-lg, 8px);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
+  padding: 12px;
   min-width: 0;
   color: var(--color-text);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cardHeaderRow {
@@ -51,9 +51,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md, 6px);
   background: var(--color-primary);
   color: #ffffff;
   flex: none;
@@ -62,6 +62,7 @@
 .panelHeading {
   margin: 0;
   font-size: 1rem;
+  line-height: 1.35;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -109,39 +110,55 @@
 
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 7px;
   margin: 0;
 }
 
 .kpiTile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--color-surface-subtle);
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md, 6px);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-primary);
+}
+
+.kpiTile:nth-child(2) {
+  border-top-color: var(--color-success);
+}
+
+.kpiTile:nth-child(3) {
+  border-top-color: var(--color-accent);
+}
+
+.kpiTile:nth-child(4) {
+  border-top-color: var(--color-danger);
 }
 
 .kpiTile dt {
   font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--color-text-muted);
   margin: 0;
 }
 
 .kpiTile dd {
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text);
   margin: 0;
 }
 
 .sketchCard {
   border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface-subtle);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-surface);
   padding: 10px;
   display: flex;
   flex-direction: column;
