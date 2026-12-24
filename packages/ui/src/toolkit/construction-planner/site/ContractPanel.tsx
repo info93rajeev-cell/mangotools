@@ -6,8 +6,9 @@ import { ContractorOther } from './ContractorOther.tsx';
 import { ContractStatementButton } from './ContractStatement.tsx';
 import { addTerm, openFaults, paise, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { advances, payable, payStage, promises, reductions } from './extraWork.ts';
+import { advances, payable, payStage, promises, reductions, totals } from './extraWork.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
+import page from './ownerPage.module.css';
 import { PaymentForm } from './PaymentForm.tsx';
 import { useSay } from './SavedNotice.tsx';
 import { savedLine } from './savedLine.ts';
@@ -16,6 +17,7 @@ import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { stageFullName } from './stageDependencies.ts';
 import { stagePartProgress } from './stageParts.ts';
+
 export interface ContractProps {
   project: ConstructionProject;
   site: SiteManagement;
@@ -23,6 +25,7 @@ export interface ContractProps {
   busy: boolean;
   onUpdateSite: (fn: (site: SiteManagement) => SiteManagement) => Promise<void>;
 }
+
 function TermsForm({
   lang,
   project,
@@ -59,7 +62,6 @@ function TermsForm({
   }
   return (
     <form
-      class={css.summaryPanel}
       onSubmit={(e) => {
         e.preventDefault();
         void save(e.currentTarget);
@@ -103,9 +105,10 @@ function TermsForm({
     </form>
   );
 }
-function StageCard(props: ContractProps & { term: ContractStage }) {
-  const { term, site, lang, project } = props,
-    t = (k: string) => contractText(k, lang);
+
+function StageRow(props: ContractProps & { term: ContractStage }) {
+  const { term, site, lang, project } = props;
+  const t = (k: string) => contractText(k, lang);
   const { entries, state, due, paid, remaining } = paymentState(site, term);
   const [error, say] = useState('');
   const [paying, setPaying] = useState(false);
@@ -121,81 +124,110 @@ function StageCard(props: ContractProps & { term: ContractStage }) {
     .filter((s) => term.stageIds.includes(s.id) && s.status === 'done')
     .reduce((sum, s) => sum + (stagePartProgress(project, s)?.pending.length ?? 0), 0);
   const issues = openFaults(term, project.buildModel, project.memberLinks);
+  const leftToPay = payable(site, remaining);
   return (
-    <section class={css.summaryPanel}>
-      <h4>
-        {term.name} · {t(state)}
-      </h4>
-      <p>
-        {t('amount')} {formatInr(rupees(BigInt(term.amountPaise)))} · {t('paidSum')}{' '}
-        {formatInr(rupees(paid))} · {t('left')} {formatInr(rupees(remaining))}
-      </p>
-      <p>
-        {site.stages
-          .filter((s) => term.stageIds.includes(s.id))
-          .map((s) => stageFullName(s, lang, site.role))
-          .join(' · ')}
-      </p>
-      {!due && remaining > 0n && payable(site, remaining) > 0n && <p>{t('pending')}</p>}
-      {remaining > 0n && payable(site, remaining) === 0n && (
-        <p role="note">{(advances(site) > 0n ? mt.settledByAdvance : mt.settledByCut)[lang]}</p>
+    <>
+      <tr>
+        <td>
+          <strong>{term.name}</strong>
+          <small>
+            {t(state)} ·{' '}
+            {site.stages
+              .filter((s) => term.stageIds.includes(s.id))
+              .map((s) => stageFullName(s, lang, site.role))
+              .join(' · ')}
+          </small>
+          {!due && remaining > 0n && leftToPay > 0n && <small>{t('pending')}</small>}
+          {remaining > 0n && leftToPay === 0n && (
+            <small>{(advances(site) > 0n ? mt.settledByAdvance : mt.settledByCut)[lang]}</small>
+          )}
+          {unmatched > 0 && (
+            <small>
+              ⚠ {unmatched} {t('partsOpen')}
+            </small>
+          )}
+          {issues.map((f, i) => (
+            <small key={i}>
+              {t('wait')} {f.description}
+            </small>
+          ))}
+        </td>
+        <td class={page.num}>{formatInr(rupees(BigInt(term.amountPaise)))}</td>
+        <td class={page.num}>{formatInr(rupees(paid))}</td>
+        <td class={page.num}>{formatInr(rupees(remaining))}</td>
+        <td>
+          {leftToPay > 0n && !paying && (
+            <Button variant="secondary" disabled={props.busy} onClick={() => setPaying(true)}>
+              {t('record')}
+            </Button>
+          )}
+          {!entries.length && (
+            <Button variant="ghost" disabled={props.busy} onClick={() => void remove()}>
+              {t('remove')}
+            </Button>
+          )}
+        </td>
+      </tr>
+      {(paying || entries.length > 0 || error) && (
+        <tr data-under="">
+          <td colSpan={5}>
+            {entries.map((e) => (
+              <p key={e.id} class={page.muted}>
+                {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}
+                {proofText(e, lang) ? ` · ${proofText(e, lang)}` : ''}
+                {e.earlyReason ? ` · ${e.earlyReason}` : ''}
+              </p>
+            ))}
+            {paying && (
+              <PaymentForm
+                lang={lang}
+                busy={props.busy}
+                remaining={leftToPay}
+                what={term.name}
+                needsReason={!due}
+                onClose={() => setPaying(false)}
+                onPay={(payment) => props.onUpdateSite((prev) => payStage(prev, term.id, payment))}
+              />
+            )}
+            {error && <p role="alert">{error}</p>}
+          </td>
+        </tr>
       )}
-      {unmatched > 0 && (
-        <p role="note">
-          ⚠ {unmatched} {t('partsOpen')}
-        </p>
-      )}
-      {issues.map((f, i) => (
-        <p key={i}>
-          {t('wait')} {f.description}
-        </p>
-      ))}
-      {entries.map((e) => (
-        <p key={e.id}>
-          {formatSiteDate(e.date, lang)} · {formatInr(e.amount)}{' '}
-          {proofText(e, lang) && ` · ${proofText(e, lang)}`}
-          {e.earlyReason && ` · ${e.earlyReason}`}
-        </p>
-      ))}
-      {payable(site, remaining) > 0n && !paying && (
-        <Button variant="secondary" disabled={props.busy} onClick={() => setPaying(true)}>
-          {t('record')}
-        </Button>
-      )}
-      {paying && (
-        <PaymentForm
-          lang={lang}
-          busy={props.busy}
-          remaining={payable(site, remaining)}
-          what={term.name}
-          needsReason={!due}
-          onClose={() => setPaying(false)}
-          onPay={(payment) => props.onUpdateSite((prev) => payStage(prev, term.id, payment))}
-        />
-      )}
-      {error && <p role="alert">{error}</p>}
-      {!entries.length && (
-        <Button variant="ghost" disabled={props.busy} onClick={() => void remove()}>
-          {t('remove')}
-        </Button>
-      )}
-    </section>
+    </>
   );
 }
+
 export function ContractPanel(props: ContractProps) {
   const { lang, site } = props;
   const [adding, setAdding] = useState(!site.contractStages?.length);
+  const terms = site.contractStages ?? [];
+  const { total } = totals(site);
+  const paidSum = terms.reduce((sum, term) => sum + paymentState(site, term).paid, advances(site));
+  const toPayNow = promises(site).due;
+  const summaryLine =
+    lang === 'hi'
+      ? `काम हुआ ${formatInr(rupees(total))} · दिया ${formatInr(rupees(paidSum))} · अभी देना ${formatInr(rupees(toPayNow))}`
+      : `Work done ${formatInr(rupees(total))} · Paid ${formatInr(rupees(paidSum))} · To pay now ${formatInr(rupees(toPayNow))}`;
+
   return (
-    <section class={css.summaryPanel}>
-      <h3 class={css.summaryPanelTitle}>{contractText('title', lang)}</h3>
-      <ContractStatementButton {...props} />
-      {reductions(site) + advances(site) > 0n && (
-        <p role="note">
-          {reductions(site) > 0n &&
-            `${contractText('cut', lang)} ${formatInr(rupees(reductions(site)))} · `}
-          <strong>
-            {contractText('leftInAll', lang)} {formatInr(rupees(promises(site).total))}
-          </strong>
+    <section class={page.card}>
+      <div class={page.head}>
+        <div class={page.headText}>
+          <h3>{contractText('title', lang)}</h3>
+          <p>{summaryLine}</p>
+        </div>
+        <div class={page.actions}>
+          <ContractStatementButton {...props} />
+          {site.stages.length > 0 && !adding && (
+            <Button icon="plus" onClick={() => setAdding(true)}>
+              {contractText('add', lang)}
+            </Button>
+          )}
+        </div>
+      </div>
+      {reductions(site) > 0n && (
+        <p class={page.muted} role="note">
+          {contractText('cut', lang)} {formatInr(rupees(reductions(site)))}
         </p>
       )}
       {promises(site).overpaid > 0n && (
@@ -203,19 +235,29 @@ export function ContractPanel(props: ContractProps) {
           ⚠ {contractText('overpaid', lang)} {formatInr(rupees(promises(site).overpaid))}
         </p>
       )}
-      {site.contractStages?.map((term) => (
-        <StageCard key={term.id} {...props} term={term} />
-      ))}
-      <ContractorOther {...props} />
-      {!site.stages.length && <p>{contractText('empty', lang)}</p>}
-      {site.stages.length > 0 && adding && <TermsForm {...props} onDone={() => setAdding(false)} />}
-      {site.stages.length > 0 && !adding && (
-        <div>
-          <Button icon="plus" onClick={() => setAdding(true)}>
-            {contractText('add', lang)}
-          </Button>
+      {terms.length > 0 && (
+        <div class={page.tableWrap}>
+          <table class={page.table}>
+            <thead>
+              <tr>
+                <th>{contractText('name', lang)}</th>
+                <th class={page.num}>{contractText('amount', lang)}</th>
+                <th class={page.num}>{contractText('paidSum', lang)}</th>
+                <th class={page.num}>{contractText('left', lang)}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {terms.map((term) => (
+                <StageRow key={term.id} {...props} term={term} />
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
+      <ContractorOther {...props} />
+      {!site.stages.length && <p class={page.muted}>{contractText('empty', lang)}</p>}
+      {site.stages.length > 0 && adding && <TermsForm {...props} onDone={() => setAdding(false)} />}
     </section>
   );
 }

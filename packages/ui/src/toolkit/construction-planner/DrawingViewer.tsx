@@ -31,6 +31,7 @@ interface Props {
   onEditMember?: (member: MemberInput) => void;
   onViewBbs?: () => void;
   onStartNewMember?: (seed: NewMemberSeed) => void;
+  openScheduleTick?: number;
 }
 
 function useFocusedDrawingTarget(
@@ -140,6 +141,8 @@ export function DrawingViewer(props: Props) {
         onSelectSheet={c.selectSheet}
         onAttach={onAttach}
         onReattach={onReattach}
+        openScheduleTick={props.openScheduleTick}
+        onViewBbs={props.onViewBbs}
       />
       <WorkspaceRightColumn props={props} drawing={c.drawing} ws={c.ws} lang={lang} />
     </section>

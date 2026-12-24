@@ -1,23 +1,19 @@
 import type { SiteRole } from '@mangotools/runtime';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
-import { BbsPanel } from './BbsPanel.tsx';
+import { PlannerStage } from './ConstructionPlannerStage.tsx';
 import styles from './constructionPlanner.module.css';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
 import { DrawingMemberWorkspace } from './DrawingMemberWorkspace.tsx';
 import { DrawingPackageCard } from './DrawingPackageCard.tsx';
 import { DrawingUploadModal } from './DrawingUploadModal.tsx';
-import { DrawingViewer } from './DrawingViewer.tsx';
 import { ExportImportModal } from './ExportImportModal.tsx';
 import { GettingStartedCard } from './GettingStartedCard.tsx';
-import { ModelProgressTab } from './model/ModelProgressTab.tsx';
 import { PlannerPrintReports } from './PlannerPrintReports.tsx';
 import { ProjectOverviewCard } from './ProjectOverviewCard.tsx';
 import { ProjectSummaryCard } from './ProjectSummaryCard.tsx';
 import { RecentWorkCard } from './RecentWorkCard.tsx';
-import { RevisionPanel } from './RevisionPanel.tsx';
-import { StageNoticeCard } from './StageNoticeCard.tsx';
 import { DeleteProjectQuestion } from './site/DeleteProjectModal.tsx';
 import { engineerText, engineerStrings as es } from './site/engineerStrings.ts';
 import { OwnerSetupWizard } from './site/OwnerSetupWizard.tsx';
@@ -26,8 +22,6 @@ import { buildProjectMenuTools, PlannerSiteNav } from './site/PlannerSiteNav.tsx
 import { projectStrings as pt } from './site/projectStrings.ts';
 import { RoleChooserCard } from './site/RoleChooserCard.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
-import { SiteTodayHome } from './site/SiteTodayHome.tsx';
-import { SiteWorkspaceTab } from './site/SiteWorkspaceTab.tsx';
 import siteCss from './site/sitePlanner.module.css';
 import { RoleTourHost, useRoleTour } from './tour/useRoleTour.tsx';
 import type { PlannerTab, WorkspaceTab } from './types.ts';
@@ -40,7 +34,7 @@ export interface ConstructionPlannerStudioLayoutProps {
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-function asEngineerTab(tab: WorkspaceTab): PlannerTab {
+function _asEngineerTab(tab: WorkspaceTab): PlannerTab {
   if (
     tab === 'setup' ||
     tab === 'drawings' ||
@@ -59,6 +53,11 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
   const hasSiteNav = Boolean(p.project) && !p.wizardOpen;
   const isOwnerView = Boolean(p.project) && p.siteRole === 'owner' && !p.wizardOpen;
   const tour = useRoleTour();
+  const [scheduleTick, setScheduleTick] = useState(0);
+  const openDrawingSchedule = () => {
+    setScheduleTick((n) => n + 1);
+    p.setActiveTab('drawings');
+  };
   const projectTools = {
     ...buildProjectMenuTools(p),
     onShowTour: () => tour.show(p.project ? p.siteRole : 'owner'),
@@ -84,7 +83,12 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
           onSwitchRole={switchRole}
         />
       </div>
-      <PlannerBodyRegion planner={p} onRoleChosen={tour.showOnce} />
+      <PlannerBodyRegion
+        planner={p}
+        onRoleChosen={tour.showOnce}
+        scheduleTick={scheduleTick}
+        onOpenSchedule={openDrawingSchedule}
+      />
       {hasSiteNav && (
         <SiteNavigation
           role={p.siteRole}
@@ -123,9 +127,13 @@ const ownName = (name: string | undefined) => (name && name !== t.newProjectName
 function PlannerBodyRegion({
   planner: p,
   onRoleChosen,
+  scheduleTick,
+  onOpenSchedule,
 }: {
   planner: Planner;
   onRoleChosen: (role: SiteRole) => void;
+  scheduleTick: number;
+  onOpenSchedule: () => void;
 }) {
   if (p.wizardOpen) {
     const editingExisting = p.wizardMode === 'edit' && Boolean(p.project);
@@ -167,7 +175,7 @@ function PlannerBodyRegion({
     );
   }
   if (p.activeTab === 'setup') return <EngineerSetupView planner={p} />;
-  return <PlannerStage planner={p} />;
+  return <PlannerStage planner={p} scheduleTick={scheduleTick} onOpenSchedule={onOpenSchedule} />;
 }
 
 function PlannerOverlays({
@@ -269,120 +277,4 @@ function useTabNavigation(tab: string) {
     previous.current = tab;
   }, [tab]);
   return navigation;
-}
-
-function EngineerDrawingStage({ planner: p }: { planner: Planner }) {
-  return (
-    <DrawingViewer
-      project={p.project}
-      store={p.store}
-      mode="workspace"
-      lang={p.siteLang}
-      focusedDrawing={p.focusedDrawing}
-      onClearFocusedDrawing={() => p.setFocusedDrawing(null)}
-      onAttach={p.openDrawingUpload}
-      onReattach={p.reattachDrawing}
-      onUpdateProject={p.updateProject}
-      onEditMember={p.openEditMember}
-      onViewBbs={() => p.setActiveTab('bbs')}
-      onStartNewMember={p.startNewMemberFromDrawing}
-    />
-  );
-}
-
-function PlannerStage({ planner: p }: { planner: Planner }) {
-  if (p.activeTab === 'today' && p.project) {
-    return (
-      <SiteTodayHome
-        key={`${p.project.id}-${p.backupNoticeTick}`}
-        project={p.project}
-        lang={p.siteLang}
-        onOpenTab={p.setActiveTab}
-        onStartPlan={() => p.openWizard('edit')}
-        onOpenBackup={() => p.setIsExportModalOpen(true)}
-        busy={p.isProjectChanging}
-        onMarkDay={p.openAttendanceDay}
-        onUpdateSite={p.updateSite}
-      />
-    );
-  }
-  if (p.activeTab === 'model-3d' && p.project) {
-    return (
-      <ModelProgressTab
-        project={p.project}
-        lang={p.siteLang}
-        role={p.siteRole}
-        busy={p.isProjectChanging}
-        onUpdateProject={p.updateProject}
-        onOpenDrawings={() => p.setActiveTab('drawings')}
-        onOpenWork={() => p.setActiveTab('work')}
-        onOpenSample={() => void p.loadSample('owner')}
-      />
-    );
-  }
-  const siteTab =
-    p.activeTab === 'work' ||
-    p.activeTab === 'labour' ||
-    p.activeTab === 'materials' ||
-    p.activeTab === 'money'
-      ? p.activeTab
-      : null;
-  if (siteTab && p.project) {
-    return (
-      <SiteWorkspaceTab
-        tab={siteTab}
-        attendanceDay={p.attendanceDay}
-        project={p.project}
-        lang={p.siteLang}
-        busy={p.isProjectChanging}
-        onOpenTab={p.setActiveTab}
-        onStartPlan={() => p.openWizard('edit')}
-        onOpenBackup={() => p.setIsExportModalOpen(true)}
-        onPrint={() => p.printOnly('site')}
-        onUpdateSite={p.updateSite}
-        onUpdateProject={p.updateProject}
-        onOpenDrawingAt={p.openDrawingAt}
-      />
-    );
-  }
-  return <PlannerEngineerTabStage planner={p} />;
-}
-
-function PlannerEngineerTabStage({ planner: p }: { planner: Planner }) {
-  const revisionKey = `${p.project?.id}-${p.project?.currentRevisionNumber}`;
-  if (p.activeTab === 'bbs')
-    return (
-      <BbsPanel
-        key={revisionKey}
-        project={p.project}
-        lang={p.siteLang}
-        onOpenDrawingMark={p.openDrawingAt}
-        onPrint={() => p.printOnly('bbs')}
-        onOpenDrawings={() => p.setActiveTab('drawings')}
-        onAddPart={() => p.setActiveTab('concrete-rebar')}
-      />
-    );
-  if (p.activeTab === 'revisions')
-    return (
-      <RevisionPanel
-        key={revisionKey}
-        project={p.project}
-        lang={p.siteLang}
-        reportSections={p.reportSections}
-        onToggleReportSection={p.toggleReportSection}
-        onPrint={p.handlePrint}
-      />
-    );
-  if (p.activeTab === 'concrete-rebar') return null;
-  if (p.activeTab === 'drawings' || p.activeTab === 'site-drawings')
-    return <EngineerDrawingStage planner={p} />;
-  return (
-    <div class="no-print">
-      <StageNoticeCard
-        activeTab={asEngineerTab(p.activeTab)}
-        lang={p.siteLang}
-        onReturnToSetup={() => p.setActiveTab('setup')}
-      />
-    </div>
-  );
 }

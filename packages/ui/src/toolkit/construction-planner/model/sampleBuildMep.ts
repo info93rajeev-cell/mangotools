@@ -100,8 +100,10 @@ function addRoomElectrical(
     facts: { wire: '1.5 mm²', breaker: '6 A', note: 'Switch at 1200 mm (sample)' },
   });
   // No low socket beside the shower. The bathroom has a geyser on its own circuit instead.
+  // Kitchen (r === 0) power socket sits above the counter at 1100 mm.
   const wet = r === 2;
-  const height = wet ? 1800 : 300;
+  const kitchen = r === 0;
+  const height = wet ? 1800 : kitchen ? 1100 : 300;
   pushSeedPart(parts, {
     id: `${wet ? 'G' : 'P'}${r + 1}@${level}`,
     mark: `${wet ? 'G' : 'P'}${r + 1}`,
@@ -122,7 +124,7 @@ function addRoomElectrical(
           breaker: '20 A',
           note: '1800 mm high, away from water, on the 30 mA RCCB (sample)',
         }
-      : { wire: '2.5 mm²', breaker: '16 A', note: 'Socket at 300 mm (sample)' },
+      : { wire: '2.5 mm²', breaker: '16 A', note: `Socket at ${height} mm (sample)` },
   });
   if (r === 1 || r === 3) {
     pushSeedPart(parts, {

@@ -66,6 +66,11 @@ const labels: Record<string, [string, string]> = {
     'मैंने चुने हिस्से, कुल संख्या, दिशा और साइट नोट्स जाँचे हैं। अतिरिक्त लैप के बिना विधि A से सहेजें।',
   ],
   save: ['Save selected members', 'चुने हिस्से सहेजें'],
+  viewBbs: ['See the bar list', 'सरिया सूची देखें'],
+  noReadableSchedule: [
+    'No drawing has a readable schedule yet. Attach a PDF drawing first.',
+    'अभी किसी ड्रॉइंग में पढ़ने योग्य तालिका नहीं है। पहले PDF ड्रॉइंग जोड़ें।',
+  ],
 };
 export function scheduleText(key: string, lang: SiteLanguage) {
   return labels[key]?.[lang === 'hi' ? 1 : 0] ?? key;
