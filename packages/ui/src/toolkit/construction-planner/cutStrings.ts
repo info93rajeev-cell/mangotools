@@ -1,6 +1,7 @@
 import type { SiteLanguage } from './site/siteStrings.ts';
 
 const labels = {
+  ask: ['Cut?', 'काटें?'],
   no: ['No', 'नहीं'],
   check: ['Check first', 'पहले जाँचें'],
   confirmed: ['Confirmed', 'पुष्टि हुई'],
