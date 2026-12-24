@@ -1,5 +1,5 @@
 import type { SiteRole } from '@mangotools/runtime';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { Icon } from '../../primitives/Icon.tsx';
 import { PlannerStage } from './ConstructionPlannerStage.tsx';
@@ -24,7 +24,6 @@ import { RoleChooserCard } from './site/RoleChooserCard.tsx';
 import { SiteNavigation } from './site/SiteNavigation.tsx';
 import siteCss from './site/sitePlanner.module.css';
 import { RoleTourHost, useRoleTour } from './tour/useRoleTour.tsx';
-import type { PlannerTab, WorkspaceTab } from './types.ts';
 import { useConstructionPlanner } from './useConstructionPlanner.ts';
 import { WorkflowRoadmap } from './WorkflowRoadmap.tsx';
 
@@ -34,19 +33,6 @@ export interface ConstructionPlannerStudioLayoutProps {
 
 type Planner = ReturnType<typeof useConstructionPlanner>;
 
-function _asEngineerTab(tab: WorkspaceTab): PlannerTab {
-  if (
-    tab === 'setup' ||
-    tab === 'drawings' ||
-    tab === 'concrete-rebar' ||
-    tab === 'bbs' ||
-    tab === 'revisions'
-  ) {
-    return tab;
-  }
-  return 'setup';
-}
-
 export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerStudioLayoutProps) {
   const p = useConstructionPlanner(notify);
   const navigation = useTabNavigation(p.activeTab);
@@ -54,6 +40,10 @@ export function ConstructionPlannerStudioLayout({ notify }: ConstructionPlannerS
   const isOwnerView = Boolean(p.project) && p.siteRole === 'owner' && !p.wizardOpen;
   const tour = useRoleTour();
   const [scheduleTick, setScheduleTick] = useState(0);
+  // Only the button opens the table. Coming back to Drawings later leaves it as it was.
+  useEffect(() => {
+    if (p.activeTab !== 'drawings') setScheduleTick(0);
+  }, [p.activeTab]);
   const openDrawingSchedule = () => {
     setScheduleTick((n) => n + 1);
     p.setActiveTab('drawings');
