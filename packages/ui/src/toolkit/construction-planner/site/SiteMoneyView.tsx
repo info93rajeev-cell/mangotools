@@ -150,7 +150,12 @@ export function SiteMoneyView({
         {subTab === 'contract' && <ContractPanel {...shared} />}
         {subTab === 'extra' && <ExtraPanel {...shared} />}
         {subTab === 'first-budget' && (
-          <SiteHomePlanPanel plan={site.plan} lang={lang} onStartPlan={onStartPlan} />
+          <SiteHomePlanPanel
+            project={project}
+            plan={site.plan}
+            lang={lang}
+            onStartPlan={onStartPlan}
+          />
         )}
         {subTab === 'spending' && (
           <div class={page.split} data-form={wide || undefined}>

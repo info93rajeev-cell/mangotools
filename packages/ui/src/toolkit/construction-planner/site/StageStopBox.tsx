@@ -45,6 +45,7 @@ export function StageStopBox({
   const save = () => {
     if (by.trim().length < 3 || reason.trim().length < 5) return setError(st.overrideMissing[lang]);
     if (stop.needsCube && !isValidQuantity(cube)) return setError(st.overrideCubeMissing[lang]);
+    if (stop.needsCube && !stop.slab?.concreteGrade) return setError(fl.gradeOfSlabFirst[lang]);
     if (stop.needsCube && Number(plainNumber(cube)) < strongEnough)
       return setError(fl.cubePropsLowFmt(concreteGrade(pour), strongEnough, lang));
     draft.clear();

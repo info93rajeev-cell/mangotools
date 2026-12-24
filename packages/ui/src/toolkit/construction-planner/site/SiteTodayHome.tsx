@@ -13,6 +13,7 @@ import { currentRevision } from '../projectModel.ts';
 import type { WorkspaceTab } from '../types.ts';
 import { OwnerMemberProgressCard } from './OwnerMemberProgressCard.tsx';
 import page from './ownerPage.module.css';
+import { gradedStages } from './pourGrade.ts';
 import { SiteIssuesPanel } from './SiteIssuesPanel.tsx';
 import { PageHead } from './SitePage.tsx';
 import { TrustAndSafetyFooter } from './SiteTodayPanels.tsx';
@@ -218,11 +219,12 @@ export function SiteTodayHome({
   const schedule = scheduleRes?.ok ? scheduleRes.output : null;
   const ledger = ledgerRes?.ok ? ledgerRes.output : null;
   const flow = { todayIso, wallsCarrySlab: project.buildModel?.wallsCarrySlab };
-  const stage = activeSiteStage(site.stages, flow);
+  const stages = gradedStages(project);
+  const stage = activeSiteStage(stages, flow);
   const steps = todaySteps({
     site,
     stage,
-    ready: stage ? stageReadiness(stage, { ...flow, stages: site.stages }) : undefined,
+    ready: stage ? stageReadiness(stage, { ...flow, stages }) : undefined,
     today: todayIso,
     parts: project.buildModel?.parts,
     moneyNote: budgetSummary(site.plan.totalBudget, ledger, lang),

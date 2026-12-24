@@ -1,7 +1,8 @@
-import type { HomePlanInput } from '@mangotools/runtime';
+import type { ConstructionProject, HomePlanInput } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { currentRevision } from '../projectModel.ts';
 import { HomePlanMaterials, HomePlanStages } from './HomePlanTables.tsx';
 import { parseValidMoney } from './materialsMoneyActions.ts';
 import { type EngineResponse, runHomePlan } from './siteEngineAdapter.ts';
@@ -10,6 +11,21 @@ import { MATERIAL_PRESET_LABELS, siteMoneyStrings as my } from './siteMaterialsM
 import css from './sitePlanner.module.css';
 import type { SiteLanguage } from './siteStrings.ts';
 import { siteStrings as s } from './siteStrings.ts';
+
+/** What the saved parts really add up to, so nobody takes the area rule for their total. */
+function SavedPartsTotal({ project, lang }: { project: ConstructionProject; lang: SiteLanguage }) {
+  const total = currentRevision(project)?.calculationOutput;
+  if (project.site?.role !== 'engineer' || !total) return null;
+  return (
+    <InlineAlert tone="info" role="note">
+      <p>
+        <strong>{my.savedPartsTotal[lang]}</strong> {my.concrete[lang]}{' '}
+        {Number(total.totalConcreteVolumeM3).toFixed(2)} m³ · {my.steel[lang]}{' '}
+        {Number(total.totalRebarWeightKg).toFixed(1)} kg. {my.savedPartsOnly[lang]}
+      </p>
+    </InlineAlert>
+  );
+}
 
 function validRatesPayload(rates: Record<string, string>): {
   clean: Record<string, string>;
@@ -29,10 +45,12 @@ function validRatesPayload(rates: Record<string, string>): {
 }
 
 export function SiteHomePlanPanel({
+  project,
   plan,
   lang,
   onStartPlan,
 }: {
+  project: ConstructionProject;
   plan: HomePlanInput | undefined;
   lang: SiteLanguage;
   onStartPlan: () => void;
@@ -84,6 +102,8 @@ export function SiteHomePlanPanel({
       <InlineAlert tone="warning" role="note">
         <p>{my.homePlanWarning[lang]}</p>
       </InlineAlert>
+      <SavedPartsTotal project={project} lang={lang} />
+      <strong>{my.areaRule[lang]}</strong>
       <HomePlanMaterials
         output={planRes?.ok ? planRes.output : null}
         lang={lang}

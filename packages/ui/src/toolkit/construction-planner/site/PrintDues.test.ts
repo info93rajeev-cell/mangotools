@@ -1,6 +1,6 @@
 import type { ConstructionProject, SiteManagement } from '@mangotools/runtime';
 import { describe, expect, it } from 'vitest';
-import { doneStagesWithOverrides, formatPartFaultLine, formatSiteIssueLine } from './PrintDues.tsx';
+import { formatPartFaultLine, formatSiteIssueLine, stagesWithOverrides } from './PrintDues.tsx';
 import { overrideText } from './stageStop.ts';
 
 function sampleProject(): ConstructionProject {
@@ -99,7 +99,7 @@ describe('PrintDues formatting', () => {
 
   it('finds done stages with overrides and formats reason, name, and date', () => {
     const site = sampleProject().site as SiteManagement;
-    const overridden = doneStagesWithOverrides(site);
+    const overridden = stagesWithOverrides(site);
     expect(overridden).toHaveLength(1);
     const stage = overridden[0];
     if (!stage) throw new Error('missing stage');

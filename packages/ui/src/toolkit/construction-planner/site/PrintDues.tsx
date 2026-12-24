@@ -45,8 +45,8 @@ export function formatSiteIssueLine(
   return place ? `${place}: ${issue.description}` : issue.description;
 }
 
-export function doneStagesWithOverrides(site: SiteManagement): SiteStage[] {
-  return site.stages.filter((s) => s.status === 'done' && Boolean(s.overrides?.length));
+export function stagesWithOverrides(site: SiteManagement): SiteStage[] {
+  return site.stages.filter((s) => Boolean(s.overrides?.length));
 }
 
 function Contractor({ site, lang }: Props) {
@@ -72,21 +72,20 @@ function Contractor({ site, lang }: Props) {
 }
 
 function OverrideStages({ site, lang }: Props) {
-  const overridden = doneStagesWithOverrides(site);
+  const overridden = stagesWithOverrides(site);
   if (!overridden.length) return null;
   return (
     <section>
-      <h3>{lang === 'hi' ? 'अपवाद के साथ पूरे चरण' : 'Stages finished with an override'}</h3>
+      <h3>{lang === 'hi' ? 'जाँच छोड़कर हुए काम' : 'Work that went ahead with a check open'}</h3>
       <ul>
-        {overridden.map((stage) => {
-          const last = stage.overrides?.at(-1);
-          return (
-            <li key={stage.id}>
-              <div>{overrideText(stage, lang, site.role)}</div>
-              {last?.date && <small>{formatSiteDate(last.date, lang)}</small>}
+        {overridden.flatMap((stage) =>
+          (stage.overrides ?? []).map((item, i) => (
+            <li key={`${stage.id}-${i}`}>
+              <div>{overrideText(stage, lang, site.role, item)}</div>
+              <small>{formatSiteDate(item.date, lang)}</small>
             </li>
-          );
-        })}
+          )),
+        )}
       </ul>
     </section>
   );

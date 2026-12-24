@@ -6,7 +6,15 @@ import { ContractorOther } from './ContractorOther.tsx';
 import { ContractStatementButton } from './ContractStatement.tsx';
 import { addTerm, openFaults, paise, paymentState, removeTerm, rupees } from './contract.ts';
 import { contractText } from './contractStrings.ts';
-import { advances, payable, payStage, promises, reductions, totals } from './extraWork.ts';
+import {
+  advances,
+  extraState,
+  payable,
+  payStage,
+  promises,
+  reductions,
+  totals,
+} from './extraWork.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
 import page from './ownerPage.module.css';
 import { PaymentForm } from './PaymentForm.tsx';
@@ -202,12 +210,19 @@ export function ContractPanel(props: ContractProps) {
   const [adding, setAdding] = useState(!site.contractStages?.length);
   const terms = site.contractStages ?? [];
   const { total } = totals(site);
-  const paidSum = terms.reduce((sum, term) => sum + paymentState(site, term).paid, advances(site));
+  const done = terms
+    .filter((term) => paymentState(site, term).due)
+    .reduce((sum, term) => sum + BigInt(term.amountPaise), 0n);
+  const paidExtra = (site.extraWork ?? []).reduce((s, item) => s + extraState(site, item).paid, 0n);
+  const paidSum = terms.reduce(
+    (sum, term) => sum + paymentState(site, term).paid,
+    advances(site) + paidExtra,
+  );
   const toPayNow = promises(site).due;
   const summaryLine =
     lang === 'hi'
-      ? `काम हुआ ${formatInr(rupees(total))} · दिया ${formatInr(rupees(paidSum))} · अभी देना ${formatInr(rupees(toPayNow))}`
-      : `Work done ${formatInr(rupees(total))} · Paid ${formatInr(rupees(paidSum))} · To pay now ${formatInr(rupees(toPayNow))}`;
+      ? `ठेका ${formatInr(rupees(total))} · काम हुआ ${formatInr(rupees(done))} · दिया ${formatInr(rupees(paidSum))} · अभी देना ${formatInr(rupees(toPayNow))}`
+      : `Contract ${formatInr(rupees(total))} · Work done ${formatInr(rupees(done))} · Paid ${formatInr(rupees(paidSum))} · To pay now ${formatInr(rupees(toPayNow))}`;
 
   return (
     <section class={page.card}>

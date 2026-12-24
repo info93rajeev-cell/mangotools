@@ -8,7 +8,40 @@ export const stageDraftKey = (projectId: string | undefined, stageId: string) =>
 
 /** Words for the order of work, what holds it up, and low cube results. */
 export const stageFlowStrings = {
-  gradeLabel: { hi: 'कंक्रीट का ग्रेड (ड्रॉइंग से)', en: 'Concrete grade (from the drawing)' },
+  gradeLabel: {
+    hi: 'कंक्रीट का ग्रेड (ड्रॉइंग देखकर पक्का करें)',
+    en: 'Concrete grade (confirm from the drawing)',
+  },
+  gradePick: { hi: 'ग्रेड चुनें', en: 'Choose the grade' },
+  gradeFirst: {
+    hi: 'पहले ग्रेड चुनें। उसके बिना नतीजा पास है या कम, यह नहीं बताया जा सकता।',
+    en: 'Choose the grade first. Without it nobody can say whether a result is enough.',
+  },
+  gradeOfSlabFirst: {
+    hi: 'पहले छत की ढलाई वाला चरण खोलकर कंक्रीट का ग्रेड चुनें।',
+    en: 'First open the slab concreting stage and choose its concrete grade.',
+  },
+  cubeTooHigh: {
+    hi: 'यह ताकत सही नहीं लगती। लैब की रिपोर्ट देखें।',
+    en: 'This strength does not look right. Check the lab report.',
+  },
+  cubeTooEarlyFmt: (days: number, date: string, lang: 'hi' | 'en') =>
+    lang === 'hi'
+      ? `${days} दिन का नतीजा ${date} से पहले नहीं आ सकता।`
+      : `A ${days}-day result cannot exist before ${date}.`,
+  partsLeft: {
+    hi: 'इस चरण के कुछ हिस्से अभी बाकी हैं। फिर भी पूरा करना हो तो इंजीनियर नाम और कारण लिखे।',
+    en: 'Some parts of this stage are not finished. To close it anyway, an engineer writes a name and a reason.',
+  },
+  pourRegister: { hi: 'ढलाई और क्यूब रजिस्टर', en: 'Pour and cube register' },
+  colPour: { hi: 'ढलाई', en: 'Pour' },
+  colDate: { hi: 'तारीख़', en: 'Date' },
+  colGrade: { hi: 'ग्रेड', en: 'Grade' },
+  colDay7: { hi: '7 दिन (N/mm²)', en: '7 days (N/mm²)' },
+  colDay28: { hi: '28 दिन (N/mm²)', en: '28 days (N/mm²)' },
+  colBy: { hi: 'किसने जाँचा', en: 'Checked by' },
+  notWritten: { hi: 'लिखा नहीं', en: 'Not written' },
+  low: { hi: 'कम', en: 'low' },
   gradeHelp: {
     hi: 'ड्रॉइंग में दूसरा ग्रेड लिखा हो तो बदलें।',
     en: 'Change it if the drawing gives another grade.',

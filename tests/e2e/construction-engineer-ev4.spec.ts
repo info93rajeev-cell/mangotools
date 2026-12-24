@@ -61,7 +61,12 @@ test.describe('EV-4 Site Work Progress, Owner Summary & Revisions/Reports', () =
     }
     await colCard.getByLabel(/साइट इंजीनियर का नाम/).fill('Er. Sharma');
     await colCard.getByRole('button', { name: 'काम पूरा करें', exact: true }).click();
-    await expect(colCard.getByText(/कुछ हिस्से अभी पूरे नहीं हुए हैं/)).toBeVisible();
+    await expect(colCard.getByText(/कुछ हिस्से अभी बाकी हैं/)).toBeVisible();
+    // Closing with parts left needs a name and a reason.
+    const goAhead = 'इंजीनियर की ज़िम्मेदारी पर आगे बढ़ें';
+    await colCard.locator('summary', { hasText: goAhead }).click();
+    await colCard.getByRole('button', { name: goAhead, exact: true }).click();
+    await expect(colCard.getByText('इंजीनियर का पूरा नाम और साफ़ कारण लिखें।')).toBeVisible();
     await colCard.getByRole('button', { name: 'रद्द करें', exact: true }).click();
     await expectAccessible(page, 1366);
 
