@@ -6,8 +6,6 @@ export interface SiteFooterContentProps {
   tagline: string;
   categories: NavCategory[];
   pages?: NavCategory[];
-  /** Standalone tools, listed before the categories. */
-  tools?: NavCategory[];
 }
 /** Shared site footer; Astro pages and interactive local previews use identical markup. */
 export function SiteFooterContent({
@@ -15,7 +13,6 @@ export function SiteFooterContent({
   tagline,
   categories,
   pages = [],
-  tools = [],
 }: SiteFooterContentProps) {
   return (
     <footer class={`site-footer no-print ${s.footer}`}>
@@ -37,11 +34,6 @@ export function SiteFooterContent({
         <nav class={s.categories} aria-label={t.categories}>
           <h2>{t.categories}</h2>
           <a href="/tools">{t.allTools}</a>
-          {tools.map((tool) => (
-            <a key={tool.url} href={tool.url}>
-              {tool.name}
-            </a>
-          ))}
           {categories
             .filter((c) => sharedFooterCategories.some((approved) => approved.url === c.url))
             .map((c) => (
