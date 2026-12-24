@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boxMean, refineCutoutEdges, sampleAt } from './alphaEdgeRefinement.ts';
+import { refineCutoutEdges } from './alphaEdgeRefinement.ts';
+import { boxMean, sampleAt } from './planeMath.ts';
 
 const RED = [220, 30, 40, 255];
 const stripe = (y: number) => (y % 8 < 4 ? [20, 200, 40, 255] : [20, 120, 200, 255]);
@@ -188,5 +189,28 @@ describe('colour of clear pixels', () => {
     }
     const out = refineCutoutEdges(photo, cut, w, h);
     for (let x = 20; x < 23; x++) expect(out[(20 * w + x) * 4]).toBeGreaterThan(140);
+  });
+});
+
+describe('a patterned background that shares colours with the subject', () => {
+  it('does not take the dark slots of a crate behind dark hair for hair', () => {
+    const w = 160;
+    const h = 100;
+    const photo = new Uint8ClampedArray(w * h * 4);
+    const cut = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      const x = i % w;
+      const y = Math.floor(i / w);
+      const dark = y >= 50 || x % 8 < 3;
+      photo.set(dark ? [28, 26, 30, 255] : [30, 50, 190, 255], i * 4);
+      cut[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (y - 46) / 6)));
+    }
+    const out = refineCutoutEdges(photo, cut, w, h);
+    for (let y = 40; y < 50; y++) {
+      for (let x = 24; x < 136; x++) {
+        const o = (y * w + x) * 4 + 3;
+        expect(out[o] ?? 0).toBeLessThanOrEqual((cut[o] ?? 0) + 40);
+      }
+    }
   });
 });
