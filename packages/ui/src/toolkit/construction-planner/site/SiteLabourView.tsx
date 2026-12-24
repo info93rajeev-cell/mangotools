@@ -64,6 +64,7 @@ function LabourTabContent({
       {editingWorker && (
         <div class="no-print">
           <SiteWorkerForm
+            key={editingWorker === 'new' ? 'new' : editingWorker.id}
             draftId={draftKey(
               projectId,
               'worker',

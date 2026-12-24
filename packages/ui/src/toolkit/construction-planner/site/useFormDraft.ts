@@ -38,8 +38,9 @@ export function useFormDraft<T extends object>(key: string, blank: T): FormDraft
     change: (patch) =>
       setValues((prev) => {
         const next = { ...prev, ...patch };
-        if (JSON.stringify(next) === JSON.stringify(blank)) kept.delete(key);
-        else kept.set(key, next);
+        // Insertion order tells a page which of several unfinished forms was typed in last.
+        kept.delete(key);
+        if (JSON.stringify(next) !== JSON.stringify(blank)) kept.set(key, next);
         return next;
       }),
     clear: () => clearTo(blank),
@@ -49,3 +50,10 @@ export function useFormDraft<T extends object>(key: string, blank: T): FormDraft
 
 /** Tells a page to open the form again, because something was typed in it. */
 export const hasFormDraft = (key: string): boolean => kept.has(key);
+
+export function lastFormDraft<T>(items: readonly T[], key: (item: T) => string): T | null {
+  const drafts = new Map(items.map((item) => [key(item), item]));
+  let last: T | null = null;
+  for (const id of kept.keys()) last = drafts.get(id) ?? last;
+  return last;
+}

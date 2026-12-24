@@ -54,6 +54,23 @@ describe('shop payments (#538)', () => {
       shopBills(required(payShop(credit, shop, { ...part, amount: '29.94' }))).map((s) => s.name),
     ).toEqual(['Another']);
   });
+  it('subtracts previous payments and returns without paying another supplier', () => {
+    const materials = credit.materials.map((b) =>
+      b.id === 'z'
+        ? {
+            ...b,
+            cuts: [{ id: 'return', date, amount: '2.25' }],
+            payments: [{ ...part, amount: '7.72' }],
+          }
+        : b,
+    );
+    const site = { ...credit, materials };
+    const shop = required(shopBills(site)[0]);
+    const next = required(payShop(site, shop, { ...part, id: 'after-return', amount: '0.02' }));
+    expect(next.materials[1]?.payments?.at(-1)?.amount).toBe('0.01');
+    expect(next.materials[2]?.payments?.at(-1)?.amount).toBe('0.01');
+    expect(next.materials[3]).toEqual(credit.materials[3]);
+  });
   it('counts the split once in the ledger, Today and payment CSV', async () => {
     vi.spyOn(runtime, 'getWorkerHost').mockReturnValue(realEstimateWorkerHost());
     const site = required(payShop(credit, shop, part));

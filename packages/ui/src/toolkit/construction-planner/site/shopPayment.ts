@@ -32,7 +32,14 @@ export function payShop(site: SiteManagement, preview: Shop, part: PartPayment) 
   let next = site;
   for (const [i, { bill, amount: share }] of parts.entries()) {
     const before = shown[i];
-    if (!before || before.bill.id !== bill.id || before.amount !== share || bill.date > part.date)
+    if (
+      !before ||
+      before.bill.id !== bill.id ||
+      before.bill.date !== bill.date ||
+      before.bill.material !== bill.material ||
+      before.amount !== share ||
+      bill.date > part.date
+    )
       return null;
     const id = `${part.id}-${i}`;
     if (bill.payments?.some((p) => p.id === id)) return null;

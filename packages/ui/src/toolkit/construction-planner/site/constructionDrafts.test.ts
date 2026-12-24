@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { draftKey, editDraft } from './entryDrafts.ts';
+import { draftKey, editDraft, materialKey, materialStart } from './entryDrafts.ts';
 import { hasFormDraft, useFormDraft } from './useFormDraft.ts';
 
 vi.mock('preact/hooks', () => ({
@@ -24,6 +24,21 @@ describe('unfinished forms (#538)', () => {
     });
     useFormDraft(key, empty).clear();
     expect(editDraft('a', 'expense', [{ id: 'r' }])).toBeNull();
+  });
+  it('keeps the usage shortcut separate from an unfinished purchase', () => {
+    const empty = { quantity: '' };
+    const purchase = materialKey('p', 'received');
+    const use = materialKey('p', 'used');
+    useFormDraft(purchase, empty).change({ quantity: '4' });
+    expect(materialStart('p')).toBe('received');
+    expect(useFormDraft(use, empty).restored).toBe(false);
+    useFormDraft(use, empty).change({ quantity: '2' });
+    expect(materialStart('p')).toBe('used');
+    expect(useFormDraft(purchase, empty).values.quantity).toBe('4');
+    useFormDraft(use, empty).clear();
+    expect(materialStart('p')).toBe('received');
+    useFormDraft(purchase, empty).clear();
+    expect(materialStart('p')).toBeNull();
   });
   it('forgets a field changed back to its starting value', () => {
     const key = draftKey('p', 'wage');

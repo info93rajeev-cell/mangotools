@@ -3,7 +3,7 @@ import { createEmptySite } from '@mangotools/runtime';
 import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../../../primitives/Button.tsx';
 import { ChoicesPanel } from './ChoicesPanel.tsx';
-import { draftKey, unfinished } from './entryDrafts.ts';
+import { materialKey, materialStart } from './entryDrafts.ts';
 import { EntriesTable, StockTable } from './MaterialTables.tsx';
 import css from './ownerPage.module.css';
 import { pageStrings as pg } from './ownerPageStrings.ts';
@@ -36,9 +36,7 @@ export function SiteMaterialsView({
   const site = project.site ?? createEmptySite('owner');
   const wide = useWideScreen();
   const [tab, setTab] = useState<'stock' | 'choices'>('stock');
-  const [form, setForm] = useState<Kind | null>(() =>
-    unfinished(project.id, 'material') ? 'received' : null,
-  );
+  const [form, setForm] = useState<Kind | null>(() => materialStart(project.id));
   const [ledgerRes, setLedgerRes] = useState<EngineResponse<SiteLedgerOutput> | null>(null);
 
   useEffect(() => {
@@ -88,7 +86,7 @@ export function SiteMaterialsView({
           <div class={css.split} data-form={wide || undefined}>
             {(wide || form) && (
               <SiteMaterialForm
-                draftId={draftKey(project.id, 'material')}
+                draftId={materialKey(project.id, form)}
                 key={form ?? 'received'}
                 site={site}
                 initialKind={form ?? 'received'}
