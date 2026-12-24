@@ -50,7 +50,11 @@ function RowMenu({ member, ...a }: { member: MemberInput } & Actions) {
   const toggle = () => {
     if (!open && box.current) {
       const rect = box.current.getBoundingClientRect();
-      setOpenUp(window.innerHeight - rect.bottom < 160);
+      const card = box.current.closest('section');
+      const limitBottom = card
+        ? Math.min(window.innerHeight, card.getBoundingClientRect().bottom)
+        : window.innerHeight;
+      setOpenUp(limitBottom - rect.bottom < 160);
     }
     setOpen(!open);
   };
