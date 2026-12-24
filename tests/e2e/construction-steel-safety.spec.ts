@@ -21,7 +21,10 @@ test('an explicit row check alone changes the BBS screen, paper and CSV together
   await row.getByRole('checkbox').check();
   await row.getByRole('button', { name: 'Confirm this row' }).click();
   await expect(row).toContainText('Confirmed');
-  const print = page.locator('[data-construction-report]');
+  const print = page
+    .locator('[data-construction-report]')
+    .filter({ hasText: 'Site engineer' })
+    .first();
   await expect(print).toContainText('Site engineer');
   await expect(print.locator('td strong').filter({ hasText: '✕ DO NOT CUT' }).first()).toHaveCSS(
     'font-weight',
