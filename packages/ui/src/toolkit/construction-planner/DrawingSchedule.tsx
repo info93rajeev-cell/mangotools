@@ -1,6 +1,6 @@
 import type { ConstructionProject } from '@mangotools/runtime';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Button } from '../../primitives/Button.tsx';
 import { type Fields, readPage } from './drawingPlacement.ts';
 import { type Row, reviewRow, scheduleRevision, scheduleRows } from './drawingSchedule.ts';
@@ -15,6 +15,8 @@ interface Props {
   pdf: PDFDocumentProxy;
   page: number;
   lang: SiteLanguage;
+  openTick?: number;
+  onViewBbs?: () => void;
   update: (fn: (p: ConstructionProject) => ConstructionProject) => Promise<void>;
 }
 function useSchedule(p: Props) {
@@ -216,9 +218,27 @@ function Review({ form, row, i }: { form: Form; row: Row; i: number }) {
 export function DrawingSchedule(p: Props) {
   const form = useSchedule(p);
   const { rows, t, fields, change, run, busy } = form;
+  const [open, setOpen] = useState(Boolean(p.openTick));
+  const summaryRef = useRef<HTMLElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!p.openTick) return;
+    setOpen(true);
+    requestAnimationFrame(() => {
+      detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      summaryRef.current?.focus();
+    });
+  }, [p.openTick]);
   return (
-    <details class={css.panel}>
-      <summary>{t('start')}</summary>
+    <details
+      ref={detailsRef}
+      class={css.panel}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary ref={summaryRef} tabIndex={-1}>
+        {t('start')}
+      </summary>
       <p>{t('help')}</p>
       <form
         onSubmit={(e) => {
@@ -273,6 +293,13 @@ export function DrawingSchedule(p: Props) {
         </fieldset>
       </form>
       {form.status && <p role={form.status === 'failed' ? 'alert' : 'status'}>{t(form.status)}</p>}
+      {form.status === 'saved' && p.onViewBbs && (
+        <div>
+          <Button variant="primary" onClick={p.onViewBbs}>
+            {t('viewBbs')}
+          </Button>
+        </div>
+      )}
     </details>
   );
 }

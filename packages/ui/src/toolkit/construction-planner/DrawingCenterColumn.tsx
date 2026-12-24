@@ -18,6 +18,7 @@ import { DrawingFiltersBar, KeyboardMarksStrip } from './DrawingWorkspaceSubpane
 import { DRAWING_BASE_WIDTH } from './drawingViewGeometry.ts';
 import wsCss from './drawingWorkspaceLayout.module.css';
 import { DxfColumn } from './dxf/DxfColumn.tsx';
+import { scheduleText } from './scheduleStrings.ts';
 import { dwgStrings as ds, dwgText } from './site/drawingWorkspaceStrings.ts';
 import type { SiteLanguage } from './site/siteStrings.ts';
 import type { useDrawingProposals } from './useDrawingProposals.ts';
@@ -119,25 +120,7 @@ export function WorkspaceCenterColumn(props: Parameters<typeof SheetColumn>[0]) 
     <SheetColumn {...props} />
   );
 }
-function SheetColumn({
-  project,
-  drawings,
-  drawing,
-  ws,
-  source,
-  viewport,
-  proposals,
-  buildParts,
-  onUpdateProject,
-  page,
-  zoom,
-  setPage,
-  setZoom,
-  lang,
-  onSelectSheet,
-  onAttach,
-  onReattach,
-}: {
+interface SheetColumnProps {
   project: ConstructionProject | null;
   drawings: DrawingReference[];
   drawing: DrawingReference | undefined;
@@ -155,9 +138,13 @@ function SheetColumn({
   onSelectSheet: (id: string) => void;
   onAttach: () => void;
   onReattach: (id: string) => void;
-}) {
+  openScheduleTick?: number;
+  onViewBbs?: () => void;
+}
+function SheetColumnHeader({ props }: { props: SheetColumnProps }) {
+  const { project, drawings, drawing, ws, source, viewport, proposals, page, zoom, lang } = props;
   return (
-    <div class={`${wsCss.cardPanel} ${wsCss.drawingColumn} ${wsCss.drawingPanelOrder}`}>
+    <>
       {drawings.length > 0 && (
         <DrawingFiltersBar
           project={project}
@@ -165,16 +152,16 @@ function SheetColumn({
           selectedId={drawing?.id ?? ''}
           filters={ws.filters}
           lang={lang}
-          onSelectSheet={onSelectSheet}
+          onSelectSheet={props.onSelectSheet}
           onChangeFilters={ws.setFilters}
         />
       )}
       {drawings.length > 0 && (
         <DrawingControls
           zoom={zoom}
-          setZoom={setZoom}
+          setZoom={props.setZoom}
           page={page}
-          setPage={setPage}
+          setPage={props.setPage}
           pages={source.pdf?.numPages ?? 0}
           fit={viewport.fit}
           lang={lang}
@@ -183,9 +170,17 @@ function SheetColumn({
           onToggleMarking={() => ws.setMarkingMode((prev) => !prev)}
           onFindParts={() => void proposals.findParts()}
           findingParts={proposals.finding || !(source.pdf || source.imageUrl)}
-          onReattach={drawing ? () => onReattach(drawing.id) : undefined}
+          onReattach={drawing ? () => props.onReattach(drawing.id) : undefined}
         />
       )}
+    </>
+  );
+}
+function SheetColumn(props: SheetColumnProps) {
+  const { project, drawings, drawing, ws, source, viewport, proposals, buildParts, lang } = props;
+  return (
+    <div class={`${wsCss.cardPanel} ${wsCss.drawingColumn} ${wsCss.drawingPanelOrder}`}>
+      <SheetColumnHeader props={props} />
       {drawings.length > 0 && (
         <DrawingStepsBar {...{ project, drawing, lang }} sheetParts={buildParts.all} />
       )}
@@ -210,7 +205,7 @@ function SheetColumn({
         <div class={wsCss.uploadBox}>
           <p class={wsCss.uploadCaption}>{dwgText(ds.noDrawingFiles, lang)}</p>
           <div>
-            <Button variant="primary" icon="file-plus" disabled={!project} onClick={onAttach}>
+            <Button variant="primary" icon="file-plus" disabled={!project} onClick={props.onAttach}>
               {dwgText(ds.uploadBtn, lang)}
             </Button>
           </div>
@@ -223,13 +218,26 @@ function SheetColumn({
           drawing={drawing}
           proposals={proposals}
           buildParts={buildParts}
-          page={page}
-          zoom={zoom}
+          page={props.page}
+          zoom={props.zoom}
           lang={lang}
         />
       )}
+      {Boolean(props.openScheduleTick) && !source.pdf && (
+        <p class={wsCss.manualNote} role="status">
+          {scheduleText('noReadableSchedule', lang)}
+        </p>
+      )}
       <DrawingPartTools
-        {...{ source, drawing, page, buildParts, project, lang, onUpdateProject }}
+        source={source}
+        drawing={drawing}
+        page={props.page}
+        buildParts={buildParts}
+        project={project}
+        lang={lang}
+        onUpdateProject={props.onUpdateProject}
+        openScheduleTick={props.openScheduleTick}
+        onViewBbs={props.onViewBbs}
       />
       <p class={wsCss.manualNote}>{dwgText(ds.manualNotice, lang)}</p>
     </div>
@@ -244,9 +252,19 @@ function DrawingPartTools({
   project,
   lang,
   onUpdateProject,
+  openScheduleTick,
+  onViewBbs,
 }: Pick<
   Parameters<typeof WorkspaceCenterColumn>[0],
-  'source' | 'drawing' | 'page' | 'buildParts' | 'project' | 'lang' | 'onUpdateProject'
+  | 'source'
+  | 'drawing'
+  | 'page'
+  | 'buildParts'
+  | 'project'
+  | 'lang'
+  | 'onUpdateProject'
+  | 'openScheduleTick'
+  | 'onViewBbs'
 >) {
   return (
     <>
@@ -259,6 +277,8 @@ function DrawingPartTools({
           project={project}
           update={onUpdateProject}
           lang={lang}
+          openTick={openScheduleTick}
+          onViewBbs={onViewBbs}
         />
       )}
       <BuildPartsPanel

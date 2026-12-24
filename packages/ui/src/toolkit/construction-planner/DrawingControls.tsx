@@ -1,5 +1,6 @@
 import { Icon } from '../../primitives/Icon.tsx';
 import { constructionPlannerStrings as t } from './constructionPlannerStrings.ts';
+import { PhoneDrawingToolbar } from './DrawingToolbarMenu.tsx';
 import { partTagText, partTagStrings as ps } from './drawingPartTagsStrings.ts';
 import css from './drawingViewer.module.css';
 import { clampDrawingZoom } from './drawingViewGeometry.ts';
@@ -159,60 +160,79 @@ export function DrawingControls(props: Props) {
     lang === 'hi' ? dwgText(ds[key], 'hi') : fallbackEn;
 
   return (
-    <div class={wsCss.toolbarBar}>
-      <div class={wsCss.toolbarGroup}>
-        {props.onFindParts && (
-          <button
-            type="button"
-            class={wsCss.markToggleBtn}
-            disabled={!hasSheet || props.findingParts}
-            onClick={props.onFindParts}
-          >
-            <Icon name="search" />
-            <span>{partTagText(ps.findBtn, lang)}</span>
-          </button>
-        )}
-        {props.onToggleMarking && (
-          <button
-            type="button"
-            class={wsCss.markToggleBtn}
-            aria-pressed={markingMode}
-            disabled={!hasSheet}
-            onClick={props.onToggleMarking}
-          >
-            <Icon name={markingMode ? 'x' : 'square-plus'} />
-            <span>{dwgText(markingMode ? ds.cancelMarkBtn : ds.markPartBtn, lang)}</span>
-          </button>
-        )}
+    <>
+      <div class={`${wsCss.toolbarBar} ${wsCss.desktopToolbar}`}>
+        <div class={wsCss.toolbarGroup}>
+          {props.onFindParts && (
+            <button
+              type="button"
+              class={wsCss.markToggleBtn}
+              disabled={!hasSheet || props.findingParts}
+              onClick={props.onFindParts}
+            >
+              <Icon name="search" />
+              <span>{partTagText(ps.findBtn, lang)}</span>
+            </button>
+          )}
+          {props.onToggleMarking && (
+            <button
+              type="button"
+              class={wsCss.markToggleBtn}
+              aria-pressed={markingMode}
+              disabled={!hasSheet}
+              onClick={props.onToggleMarking}
+            >
+              <Icon name={markingMode ? 'x' : 'square-plus'} />
+              <span>{dwgText(markingMode ? ds.cancelMarkBtn : ds.markPartBtn, lang)}</span>
+            </button>
+          )}
+        </div>
+        <ZoomIconGroup
+          zoom={props.zoom}
+          setZoom={props.setZoom}
+          fit={props.fit}
+          hasSheet={hasSheet}
+          onReattach={props.onReattach}
+          lbl={lbl}
+        />
+        <div class={wsCss.toolbarGroup}>
+          {props.pages > 1 && (
+            <label class={wsCss.toolbarGroup} style={{ fontSize: '0.8125rem' }}>
+              <span>{lbl('drawingPage', t.drawingPage)}</span>
+              <input
+                type="number"
+                class={wsCss.pageInput}
+                min="1"
+                max={props.pages}
+                value={Math.min(props.page, props.pages)}
+                onChange={(e) =>
+                  props.setPage(
+                    Math.min(props.pages, Math.max(1, Number(e.currentTarget.value) || 1)),
+                  )
+                }
+              />
+              <span>/ {props.pages}</span>
+            </label>
+          )}
+        </div>
       </div>
-      <ZoomIconGroup
-        zoom={props.zoom}
-        setZoom={props.setZoom}
-        fit={props.fit}
-        hasSheet={hasSheet}
-        onReattach={props.onReattach}
-        lbl={lbl}
-      />
-      <div class={wsCss.toolbarGroup}>
-        {props.pages > 1 && (
-          <label class={wsCss.toolbarGroup} style={{ fontSize: '0.8125rem' }}>
-            <span>{lbl('drawingPage', t.drawingPage)}</span>
-            <input
-              type="number"
-              class={wsCss.pageInput}
-              min="1"
-              max={props.pages}
-              value={Math.min(props.page, props.pages)}
-              onChange={(e) =>
-                props.setPage(
-                  Math.min(props.pages, Math.max(1, Number(e.currentTarget.value) || 1)),
-                )
-              }
-            />
-            <span>/ {props.pages}</span>
-          </label>
-        )}
+      <div class={wsCss.phoneToolbar}>
+        <PhoneDrawingToolbar
+          zoom={props.zoom}
+          setZoom={props.setZoom}
+          page={props.page}
+          setPage={props.setPage}
+          pages={props.pages}
+          fit={props.fit}
+          lang={lang}
+          markingMode={markingMode}
+          hasSheet={hasSheet}
+          onToggleMarking={props.onToggleMarking}
+          onFindParts={props.onFindParts}
+          findingParts={props.findingParts}
+          onReattach={props.onReattach}
+        />
       </div>
-    </div>
+    </>
   );
 }
