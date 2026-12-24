@@ -145,6 +145,15 @@ test.describe('Container workspace #226', () => {
       await ready(page);
       await expect(page.locator('[data-container-workspace]')).toHaveCSS('color-scheme', 'light');
       await priced(page);
+      if (width === 1366) {
+        const tops = await page
+          .locator('[data-load-kpi]')
+          .evaluateAll((els) => els.map((e) => e.parentElement?.offsetTop));
+        expect(new Set(tops).size).toBe(1);
+      } else {
+        const bounds = await page.locator('[data-cost-input]').boundingBox();
+        expect(bounds?.width).toBeGreaterThan(width * 0.8);
+      }
       await expectSharedBottom(page, width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(external).toEqual([]);

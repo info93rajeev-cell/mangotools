@@ -324,6 +324,14 @@ test.describe('CBM results responsive and accessible (#219 B)', () => {
     await enableCost(page, '4500', { other: '2000' });
     const totalTile = cost(page).locator('[data-cost-total]');
     await expect(totalTile).toBeVisible();
+    const spill = await summary(page)
+      .locator('[data-kpi]')
+      .evaluateAll((cards) =>
+        cards
+          .filter((card) => card.scrollWidth > card.clientWidth + 1)
+          .map((card) => card.getAttribute('data-kpi')),
+      );
+    expect(spill).toEqual([]);
     const top = async (target: Locator) => Math.round((await target.boundingBox())?.y ?? 0);
     const [title, views] = [
       visual(page).getByRole('heading', { name: 'Shipment Visualization' }),
