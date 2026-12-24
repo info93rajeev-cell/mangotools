@@ -45,9 +45,11 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
     expect(canvasBox?.y ?? 9999).toBeLessThan(partBarBox?.y ?? 0);
     expect(partBarBox?.y ?? 9999).toBeLessThan(sheetSidebarBox?.y ?? 0);
 
-    // Toolbar controls sit directly above drawing
+    // Toolbar controls sit directly above drawing; secondary tools live in the overflow menu on phones
     await expect(page.getByRole('button', { name: 'ज़ूम बढ़ाएँ' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'हिस्सा चिह्नित करें' })).toBeVisible();
+    await page.getByRole('button', { name: 'और विकल्प', exact: true }).click();
+    await expect(page.getByRole('menuitem', { name: 'हिस्सा चिह्नित करें' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByText(/नाप अपने आप नहीं पढ़ी जाती/)).toBeVisible();
     await expectAccessible(page, 390);
 
@@ -79,8 +81,9 @@ test.describe('EV-2 Interactive Drawing Workspace', () => {
     await expect(page.getByRole('dialog').getByText(/28 में से 16 पूरे, 12 बाकी/)).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: 'बंद करें' }).first().click();
 
-    // Two-corner tap to mark a part on 390px
-    await page.getByRole('button', { name: 'हिस्सा चिह्नित करें' }).click();
+    // Two-corner tap to mark a part on 390px (opened from the phone overflow menu)
+    await page.getByRole('button', { name: 'और विकल्प', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'हिस्सा चिह्नित करें' }).click();
     await expect(page.getByText(/नक्शे पर बॉक्स खींचें/)).toBeVisible();
     const viewport = page.getByLabel(/Drawing viewport/);
     const vBox = await viewport.boundingBox();
