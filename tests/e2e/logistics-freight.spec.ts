@@ -46,6 +46,9 @@ test('pallet freight counts every loaded pallet including tare and rejects fract
   await expect(area).toContainText('914 kg gross');
   await expect(area).toContainText('₹ 3,045.50');
   await outputs(page, '3,045.50');
+  await page.getByLabel('Rate basis', { exact: true }).selectOption('per-cbm');
+  await page.getByLabel('Freight rate', { exact: true }).fill('1000');
+  await expect(area).toContainText('₹ 3,300.60');
   await page.getByLabel('Show weight in results').uncheck();
   await expect(page.locator('[aria-labelledby=pallet-results-title]')).not.toContainText(
     'Gross Weight',

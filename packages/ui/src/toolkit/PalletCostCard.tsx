@@ -11,10 +11,9 @@ const trim = (v: string) => (v.includes('.') ? v.replace(/\.?0+$/, '') : v);
 
 /** Rate bases for a pallet shipment: per pallet, per m³ of loaded pallets, per kg gross. */
 function palletBases(result: PalletLoadingResult, pallets: number, raw: string): FreightBasis[] {
-  const d = result.loadedDimensions;
-  const toM = d.unit === 'mm' ? 0.001 : d.unit === 'inch' ? 0.0254 : 0.01;
-  const m3 = d.length * toM * d.width * toM * d.height * toM * pallets;
-  const kg = result.weightBreakdown.totalGrossWeightKg * pallets;
+  const m3 = result.loadedVolumeM3 * pallets;
+  const { boxWeightKg, palletTareWeightKg } = result.weightBreakdown;
+  const kg = (boxWeightKg * result.totalBoxes + palletTareWeightKg) * pallets;
   const cbm = trim(fixed(m3, 9));
   const gross = result.weightBreakdown.boxWeightKg > 0 ? trim(fixed(kg, 9)) : '';
   return [
