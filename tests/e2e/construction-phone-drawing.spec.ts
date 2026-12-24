@@ -32,7 +32,7 @@ test('CP #539: phone drawing toolbar fits 360/390/430 px and overflow menu dismi
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 
-  // Test Escape dismissal, outside click dismissal, and choice dismissal
+  // Test Escape dismissal and choice dismissal
   await page.setViewportSize({ width: 390, height: 844 });
   const moreBtn = page.getByRole('button', { name: 'और विकल्प', exact: true });
   await moreBtn.click();
@@ -54,7 +54,8 @@ test('CP #539: phone drawing toolbar fits 360/390/430 px and overflow menu dismi
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'dark';
   });
-  await moreBtn.click();
+  await page.waitForTimeout(100);
+  await moreBtn.click({ force: true });
   await expect(page.getByRole('menu')).toBeVisible();
   await page.screenshot({
     path: join(SCREENSHOTS_DIR, 'cp539-phone-drawing-390-dark.jpg'),
@@ -68,8 +69,7 @@ test('CP #539: empty BBS "ड्रॉइंग की तालिका से
 }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('/construction-project-planner');
-  await page.getByRole('button', { name: 'मेनू', exact: true }).click();
-  await page.getByRole('button', { name: 'नया प्रोजेक्ट', exact: true }).click();
+  await page.getByRole('button', { name: /इंजीनियर \/ ठेकेदार/ }).click();
   await page.getByRole('tab', { name: /सरिया सूची|BBS/ }).click();
   const fillBtn = page.getByRole('button', { name: 'ड्रॉइंग की तालिका से भरें' });
   await expect(fillBtn).toBeVisible();

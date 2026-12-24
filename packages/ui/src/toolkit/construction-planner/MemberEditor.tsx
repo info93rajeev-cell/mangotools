@@ -109,6 +109,34 @@ function EditorTitle({ draft, lang }: { draft: MemberDraft; lang: SiteLanguage }
   );
 }
 
+function MemberStatusLine({
+  message,
+  canUndo,
+  busy,
+  lang,
+  onUndo,
+}: {
+  message: string;
+  canUndo: boolean;
+  busy: boolean;
+  lang: SiteLanguage;
+  onUndo: () => void;
+}) {
+  return (
+    <p role="status">
+      {message}
+      {canUndo && (
+        <>
+          {' '}
+          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={onUndo}>
+            {lang === 'hi' ? 'वापस लाएँ' : 'Undo'}
+          </Button>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function MemberEditor({
   planner: p,
   initialType = 'footing',
@@ -118,8 +146,8 @@ export function MemberEditor({
   initialType?: MemberType;
   lang?: SiteLanguage;
 }) {
-  const { draft, busy, message, errors, warnings, resetDraft, updateDraft, run, setDraft } =
-    useMemberForm(p, initialType);
+  const f = useMemberForm(p, initialType);
+  const { draft, busy, message, errors, warnings, resetDraft, updateDraft, run, setDraft } = f;
   const revision = currentRevision(p.project);
 
   return (
@@ -186,7 +214,13 @@ export function MemberEditor({
                 </Button>
               </div>
             </form>
-            <p role="status">{message}</p>
+            <MemberStatusLine
+              message={message}
+              canUndo={f.canUndoRemove}
+              busy={busy}
+              lang={lang}
+              onUndo={() => void f.undoRemove()}
+            />
             <p class={evCss.mutedNote}>{memberStr('draftNotice', lang)}</p>
             <p class={evCss.mutedNote}>{memberStr('notice', lang)}</p>
             <p class={evCss.mutedNote}>{memberStr('unsupported', lang)}</p>

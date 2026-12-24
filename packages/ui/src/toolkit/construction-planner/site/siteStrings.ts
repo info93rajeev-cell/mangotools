@@ -164,6 +164,10 @@ export const siteStrings = {
     hi: 'रुकिए। आगे बढ़ने से पहले इंजीनियर से जाँच कराएँ',
     en: 'Hold point — get site engineer inspection before moving ahead',
   },
+  holdStageWarningEngineer: {
+    hi: 'होल्ड पॉइंट: अगले काम से पहले जाँच करके दस्तख़त करें',
+    en: 'Hold point: inspect and sign before the next work',
+  },
   fastestEstimateLabel: {
     hi: 'बिना रुकावट का सबसे तेज़ अनुमान',
     en: 'Fastest estimate with no delays',

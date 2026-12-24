@@ -171,7 +171,7 @@ export function PhoneDrawingToolbar(props: PhoneToolbarProps) {
         disabled={zoom <= 0.1}
         onClick={() => setZoom(clampDrawingZoom(zoom - 0.25))}
       >
-        <Icon name="minimize-2" />
+        <span aria-hidden="true">−</span>
       </button>
       <button
         type="button"
