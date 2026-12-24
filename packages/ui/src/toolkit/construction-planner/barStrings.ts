@@ -42,7 +42,7 @@ const labels = {
   bottomMeshY: ['Mesh Y', 'जाली Y'],
   dowels: ['Dowels', 'जोड़ के सरिये'],
   excluded: [
-    'No separate allowance for lap or anchorage in the estimate.',
+    'Lap/anchorage not included as a separate allowance in the estimate.',
     'अनुमान में लैप या सहारे के लिए अलग से लंबाई नहीं जोड़ी गई है।',
   ],
   notForCuttingBanner: [
