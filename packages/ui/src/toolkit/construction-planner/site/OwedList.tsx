@@ -1,4 +1,5 @@
 import { Button } from '../../../primitives/Button.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { paise } from './contract.ts';
 import { moneyText as mt } from './moneyDoorStrings.ts';
 import type { Owed } from './owed.ts';
@@ -18,7 +19,10 @@ export function OwedList({
 }) {
   return (
     <section class={page.card} aria-labelledby="owed-heading">
-      <h3 id="owed-heading">{mt.whoIsOwed[lang]}</h3>
+      <h3 id="owed-heading">
+        <CardIcon name="users" />
+        {mt.whoIsOwed[lang]}
+      </h3>
       {!rows.length && <p class={page.muted}>{mt.nothingOwed[lang]}</p>}
       {rows.map((row) => (
         <p key={`${row.who}-${row.key}`} class={page.payLine} data-owed={row.who}>

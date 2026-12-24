@@ -1,16 +1,15 @@
 .plannerContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4, 16px);
+  gap: 10px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   margin: 0;
   box-sizing: border-box;
   overflow-x: hidden;
-  /* The site body uses a fixed 26px line, too loose for 12px to 14px labels. */
-  line-height: 1.45;
-  /* Named Hindi fonts keep matra weight predictable on each system. */
+  /* Generous line height keeps Hindi matras unclipped across small and body text. */
+  line-height: 1.5;
   font-family:
     "Inter Variable", "Inter", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari",
     var(--font-sans);
@@ -21,50 +20,31 @@
   max-width: 100%;
 }
 
-:global(body:has([data-planner-root]) .tool-header .privacy) {
-  display: none !important;
-}
-
+/* Match Excavation Calculator header: large bold title, summary, and pills on the right. */
 :global(body:has([data-planner-root]) .tool-header .title-row) {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: nowrap !important;
-  gap: 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
 }
 
 :global(body:has([data-planner-root]) .tool-header h1) {
-  font-size: 26px !important;
-  white-space: nowrap !important;
-  letter-spacing: -0.5px !important;
-  margin: 0 !important;
-  line-height: 1.2 !important;
+  font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin: 0;
+  color: var(--color-text);
 }
 
 :global(body:has([data-planner-root]) .tool-header .header-badges) {
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: nowrap !important;
-  gap: 6px !important;
-  justify-content: flex-end !important;
-  max-width: 100% !important;
-}
-
-:global(body:has([data-planner-root]) .tool-header .guide-btn) {
-  display: none !important;
-}
-
-@media (max-width: 1150px) {
-  :global(body:has([data-planner-root]) .tool-header .title-row) {
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-  }
-  :global(body:has([data-planner-root]) .tool-header h1) {
-    white-space: normal !important;
-  }
-  :global(body:has([data-planner-root]) .tool-header .header-badges) {
-    flex-wrap: wrap !important;
-  }
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  max-width: 100%;
 }
 
 .headerSlotWrap {
@@ -1628,7 +1608,9 @@
 
 /* Card titles carry no icon boxes: the words say it. */
 .cardIconBlue {
-  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
 }
 
 /* Project details in two columns, so codes and grades are never cut. */

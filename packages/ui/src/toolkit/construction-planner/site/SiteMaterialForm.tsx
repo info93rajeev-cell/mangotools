@@ -1,6 +1,7 @@
 import type { MaterialMovement, SiteManagement } from '@mangotools/runtime';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { useBackLayer } from '../useBackLayer.ts';
 import { DraftNote } from './DraftNote.tsx';
 import {
@@ -45,7 +46,10 @@ export function SiteMaterialForm(props: MaterialFormProps) {
   useBackLayer(Boolean(onClose), () => onClose?.());
   return (
     <form id={form.id} class={`${page.card} ${page.form}`} onSubmit={form.handleSubmit}>
-      <h3 class={page.wide}>{initial ? mt.edit[lang] : ms.addMaterialHeading[lang]}</h3>
+      <h3 class={page.wide}>
+        <CardIcon name="pencil" />
+        {initial ? mt.edit[lang] : ms.addMaterialHeading[lang]}
+      </h3>
       <DraftNote lang={lang} draft={form.typed} />
       <ChipRow
         label={ms.kindLabel[lang]}

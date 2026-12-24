@@ -62,6 +62,7 @@ export function cutReview(
       reasons.push(
         `${cutText('start', lang)} ${check.startMm}`,
         `${cutText('end', lang)} ${check.endMm}`,
+        cutText('evidence', lang),
       );
   }
   return { state, label: cutText(state, lang), detail: reasons.join(' · '), blocked };

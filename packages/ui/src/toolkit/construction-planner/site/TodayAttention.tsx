@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { Button } from '../../../primitives/Button.tsx';
 import { InlineAlert } from '../../../primitives/feedback.tsx';
 import { Icon } from '../../../primitives/Icon.tsx';
+import { CardIcon } from '../CardIcon.tsx';
 import { formatIsoDate } from '../model/modelActions.ts';
 import { partFaultStrings as fs } from '../model/partFaultStrings.ts';
 import { activeFaultSummary } from '../model/partFaults.ts';
@@ -148,7 +149,10 @@ export function TodayAttention(props: AttentionProps) {
   const choices = project.site ? lateChoices(project.site, schedule, localTodayIso()) : [];
   return (
     <section class={css.card} aria-labelledby="today-attention-heading">
-      <h3 id="today-attention-heading">{pg.attention[lang]}</h3>
+      <h3 id="today-attention-heading">
+        <CardIcon name="triangle-alert" />
+        {pg.attention[lang]}
+      </h3>
       <div data-attention="">
         <FaultNotice {...props} />
         {issues.length > 0 && (

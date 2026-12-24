@@ -6,6 +6,7 @@ import { BbsSchedule } from './BbsSchedule.tsx';
 import { displayedShape } from './barReview.ts';
 import { barText } from './barStrings.ts';
 import type { SavedOutput } from './bbsReport.ts';
+import { CardIcon } from './CardIcon.tsx';
 import { cutReview } from './cutReview.ts';
 import { DiameterDonutSvg, DONUT_COLORS } from './DiameterDonutSvg.tsx';
 import evCss from './engineerMemberBbs.module.css';
@@ -126,7 +127,10 @@ function DiameterPanel({
   return (
     <div class={evCss.cardPanel}>
       <div class={evCss.cardHeaderRow}>
-        <h3 class={evCss.panelHeading}>{reportStr('byDiameter', lang)}</h3>
+        <h3 class={evCss.panelHeading}>
+          <CardIcon name="chart-pie" />
+          {reportStr('byDiameter', lang)}
+        </h3>
       </div>
       <DiameterDonutSvg rows={dia} totalWeightKg={output.totalRebarWeightKg} lang={lang} />
       <SummaryTable
@@ -208,13 +212,19 @@ export function QuantityReport({
           </div>
           <dl class={evCss.kpiGrid}>
             <div class={evCss.kpiTile}>
-              <dt>{reportStr('volume', lang)}</dt>
+              <dt>
+                <CardIcon name="box" tone="green" />
+                {reportStr('volume', lang)}
+              </dt>
               <dd>
                 <QuantityValue value={output.totalConcreteVolumeM3} />
               </dd>
             </div>
             <div class={evCss.kpiTile}>
-              <dt>{reportStr('weight', lang)}</dt>
+              <dt>
+                <CardIcon name="weight" tone="blue" />
+                {reportStr('weight', lang)}
+              </dt>
               <dd>
                 <QuantityValue
                   value={output.totalRebarWeightKg}
@@ -224,13 +234,19 @@ export function QuantityReport({
               </dd>
             </div>
             <div class={evCss.kpiTile}>
-              <dt>{reportStr('tonnes', lang)}</dt>
+              <dt>
+                <CardIcon name="scale" tone="amber" />
+                {reportStr('tonnes', lang)}
+              </dt>
               <dd>
                 <QuantityValue value={output.totalRebarWeightTonnes} />
               </dd>
             </div>
             <div class={evCss.kpiTile}>
-              <dt>{studioText(ev3Ui.cuttingLengthTotal, lang)}</dt>
+              <dt>
+                <CardIcon name="ruler" tone="red" />
+                {studioText(ev3Ui.cuttingLengthTotal, lang)}
+              </dt>
               <dd>{screenNumber(String(totalLenNum), precise ? 3 : 1)}</dd>
             </div>
           </dl>
