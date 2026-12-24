@@ -26,6 +26,22 @@ export function downloadDataUrl(dataUrl: string, fileName: string): void {
 
 export type WorkSlipShareStatus = 'shared' | 'downloaded-copied' | 'copied' | 'failed';
 
+/** Without a picture, as in a house without a drawing, the words alone are sent. */
+async function openShareSheet(
+  nav: Navigator | undefined,
+  words: { title: string; text: string },
+  file: File | null,
+): Promise<'shared' | 'failed' | null> {
+  const files = file && nav?.canShare?.({ files: [file] }) ? [file] : undefined;
+  if (!nav?.share || (file && !files)) return null;
+  try {
+    await nav.share({ ...words, ...(files && { files }) });
+    return 'shared';
+  } catch (err) {
+    return err instanceof DOMException && err.name === 'AbortError' ? 'failed' : null;
+  }
+}
+
 export async function shareWorkSlip(
   slip: WorkSlipData,
   imageDataUrl: string | null,
@@ -35,14 +51,8 @@ export async function shareWorkSlip(
   const fileName = `work-slip-${slip.date}.jpg`;
   const file = imageDataUrl ? dataUrlToJpegFile(imageDataUrl, fileName) : null;
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  if (nav?.share && file && nav.canShare?.({ files: [file] })) {
-    try {
-      await nav.share({ title: modelText(ws.title, lang), text, files: [file] });
-      return 'shared';
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return 'failed';
-    }
-  }
+  const sent = await openShareSheet(nav, { title: modelText(ws.title, lang), text }, file);
+  if (sent) return sent;
   let copied = false;
   try {
     await nav?.clipboard?.writeText(text);

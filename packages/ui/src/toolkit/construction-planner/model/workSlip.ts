@@ -101,7 +101,7 @@ function toSlipItem(
   return {
     id: part.id,
     name: partTitle(part, rooms, lang, floorsFrom),
-    facts: slipFacts(part, lang),
+    facts: slipFacts(part, lang, rooms),
     slipTrade: slipTradeOf(part, nextStepKey ?? ''),
     nextStep: nextStepKey
       ? modelStepLabel(nextStepKey, 'owner', lang, part.kind)

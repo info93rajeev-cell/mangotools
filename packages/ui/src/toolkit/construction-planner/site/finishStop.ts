@@ -65,6 +65,28 @@ function openLeakTests(stage: SiteStageRecord, { model, lang }: Site): StageStop
   };
 }
 
+/** Tests that failed and were not passed since, in the work this stage closes. */
+function failedTests(stage: SiteStageRecord, { model, lang }: Site): StageStop | null {
+  if (!['fittings', 'outside-works', 'final-handover'].includes(stage.templateId)) return null;
+  const open = new Set(
+    (model?.faults ?? []).filter((f) => f.status !== 'closed').map((f) => f.partId),
+  );
+  const parts = (model?.parts ?? []).filter(
+    (part) =>
+      open.has(part.id) &&
+      nextTest(part) !== null &&
+      (stage.floor === undefined || part.level === stage.floor),
+  );
+  if (!parts.length) return null;
+  return {
+    text: tt.failedTestOpen[lang],
+    skipped: parts.map((part) => part.id),
+    names: parts.map((part) => partTitle(part, model?.rooms ?? [], lang)),
+    needsCube: false,
+    first: [],
+  };
+}
+
 /** What keeps a stage from being finished although every box is ticked. */
 export function finishStop(stage: SiteStageRecord, site: Site): StageStop | null {
   const reading = stage.testRecord?.insulation;
@@ -77,6 +99,6 @@ export function finishStop(stage: SiteStageRecord, site: Site): StageStop | null
       needsCube: false,
       first: [],
     };
-  const stop = openWork(stage, site) ?? openLeakTests(stage, site);
-  return stop && answered(stage, stop.skipped) ? null : stop;
+  const stops = [openWork(stage, site), openLeakTests(stage, site), failedTests(stage, site)];
+  return stops.find((stop) => stop && !answered(stage, stop.skipped)) ?? null;
 }

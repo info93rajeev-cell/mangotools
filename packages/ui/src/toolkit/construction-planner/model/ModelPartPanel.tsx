@@ -19,6 +19,7 @@ import { PartFaultsPanel } from './PartFaultsPanel.tsx';
 import { openFaultGuardWarning } from './partFaults.ts';
 import { partFacts, partMark } from './partLabels.ts';
 import { saveFailedTest, testText } from './partTests.ts';
+import { partWarnings } from './roomWorkRules.ts';
 import { workText } from './roomWorkStrings.ts';
 import { PhotoList } from './StepPhotos.tsx';
 export interface ModelPartPanelProps {
@@ -45,7 +46,8 @@ export interface ModelPartPanelProps {
   onUpdateModel?: (fn: (m: BuildModel) => BuildModel) => Promise<void>;
 }
 
-function PartFacts({ part, lang }: { part: BuildPart; lang: SiteLanguage }) {
+function PartFacts(props: { part: BuildPart; rooms: BuildRoom[]; lang: SiteLanguage }) {
+  const { part, rooms, lang } = props;
   const visible = partFacts(part, lang);
   if (!visible.length) return null;
   return (
@@ -54,6 +56,11 @@ function PartFacts({ part, lang }: { part: BuildPart; lang: SiteLanguage }) {
       {visible.map(([label, val]) => (
         <span key={label}>
           <b>{label}:</b> {val}
+        </span>
+      ))}
+      {partWarnings(part, rooms).map((code) => (
+        <span key={code} data-part-warning={code}>
+          ⚠ {workText(code, lang)}
         </span>
       ))}
     </div>
@@ -202,7 +209,7 @@ export function ModelPartPanel(props: ModelPartPanelProps) {
       {part.schematic && (
         <p class={css.soft}>{workText(part.boxes.length ? 'hint' : 'listOnly', lang)}</p>
       )}
-      <PartFacts part={part} lang={lang} />
+      <PartFacts part={part} rooms={rooms} lang={lang} />
       <PartStepsList part={part} role={role} lang={lang} />
       {!part.confirmed && <p class={css.guardAlert}>{modelText(ms.unconfirmedHint, lang)}</p>}
       {(warnText || guard.message) && (

@@ -122,13 +122,16 @@ function Fields({ form, lang }: { form: Form; lang: SiteLanguage }) {
   );
 }
 
+/** On a phone the question would otherwise open behind the bottom bar. */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
+
 /** More than is due is asked about, because one extra zero is easy to type. */
 function OverDue({ form, lang }: { form: Form; lang: SiteLanguage }) {
   const due = form.draft.workerId ? form.dueOf(form.draft.workerId) : null;
   const amount = paise(form.draft.amount) ?? 0n;
   const owed = due !== null && due > 0n ? due : 0n;
   return (
-    <div class={page.wide}>
+    <div class={page.wide} ref={intoView}>
       <InlineAlert tone="warning" role="alert">
         <p>
           {fill(mt.overDue[lang], {
@@ -167,7 +170,7 @@ export function WagePaymentForm(props: WageFormProps) {
       <Fields form={form} lang={lang} />
       {form.question === 'over' && <OverDue form={form} lang={lang} />}
       {form.question === 'large' && (
-        <div class={page.wide}>
+        <div class={page.wide} ref={intoView}>
           <InlineAlert tone="danger" role="alert">
             <p>{lb.largePaymentAsk[lang]}</p>
           </InlineAlert>

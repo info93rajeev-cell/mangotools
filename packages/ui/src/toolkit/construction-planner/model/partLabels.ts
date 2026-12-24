@@ -3,6 +3,7 @@ import { BUILD_PART_TRADE, type BuildPart, type BuildRoom } from '@mangotools/ru
 import type { SiteLanguage } from '../site/siteStrings.ts';
 import { MODEL_KIND_LABELS, modelText, zoneLabel } from './modelStrings.ts';
 import { roomName } from './roomNames.ts';
+import { partWarnings } from './roomWorkRules.ts';
 import { workText } from './roomWorkStrings.ts';
 
 /** A circuit is known by what it feeds, such as a geyser, when that is written. */
@@ -94,9 +95,15 @@ export function partFacts(part: BuildPart, lang: SiteLanguage): [label: string, 
 }
 
 /** Size line for a work slip. A missing size is said aloud, so nobody guesses it. */
-export function slipFacts(part: BuildPart, lang: SiteLanguage): string {
-  const facts = partFacts(part, lang);
-  if (facts.length) return facts.map(([label, value]) => `${label}: ${value}`).join(' · ');
+export function slipFacts(
+  part: BuildPart,
+  lang: SiteLanguage,
+  rooms: readonly BuildRoom[] = [],
+): string {
+  const facts = partFacts(part, lang).map(([label, value]) => `${label}: ${value}`);
+  // The worker never sees the form, so its warnings go out with the sizes.
+  const warnings = partWarnings(part, rooms).map((code) => `⚠ ${workText(code, lang)}`);
+  if (facts.length) return [...facts, ...warnings].join(' · ');
   const trade = BUILD_PART_TRADE[part.kind];
   if (trade !== 'electrical' && trade !== 'plumbing') return '';
   return workText(trade === 'electrical' ? 'noWire' : 'noPipe', lang);

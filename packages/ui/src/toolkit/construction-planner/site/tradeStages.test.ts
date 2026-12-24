@@ -101,6 +101,28 @@ describe('stages of the electrician and the plumber', () => {
     expect(finishStop(fittings, { ...site, stages: old })?.skipped).toHaveLength(2);
   });
 
+  it('stops the fittings stage and the handover while a failed test is open', () => {
+    const wire = part('light-circuit', 2);
+    const fault = {
+      id: 'f1',
+      partId: wire.id,
+      description: '0.2 MΩ',
+      status: 'fixed' as const,
+      history: [],
+    };
+    const model = { ...house(wire).buildModel, rooms: house(wire).buildModel?.rooms ?? [] };
+    const failed = { ...model, parts: [wire], faults: [fault] };
+    const stages = createSiteStages(1).map((s) => ({ ...s, status: 'done' as const }));
+    for (const id of ['fittings@0', 'final-handover']) {
+      const stage = stages.find((s) => s.id === id);
+      if (!stage) throw new Error(id);
+      const site = { stages, model: failed, lang: 'en' as const };
+      expect(finishStop(stage, site)?.skipped).toEqual([wire.id]);
+      const closed = { ...failed, faults: [{ ...fault, status: 'closed' as const }] };
+      expect(finishStop(stage, { ...site, model: closed })).toBeNull();
+    }
+  });
+
   it('names pipes without a leak test before the wall closes', () => {
     const stages = createSiteStages(1);
     const services = find(stages, 'services@0');

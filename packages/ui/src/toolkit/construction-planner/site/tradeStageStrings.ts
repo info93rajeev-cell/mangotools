@@ -9,6 +9,10 @@ export const tradeStageStrings = {
     hi: 'इन पाइपों की लीकेज जाँच दर्ज नहीं है। प्लास्टर के बाद लीकेज ढूँढने के लिए दीवार तोड़नी पड़ेगी।',
     en: 'No leak test is recorded for these pipes. After plaster, finding a leak means breaking the wall.',
   },
+  failedTestOpen: {
+    hi: 'इन हिस्सों का टेस्ट फेल हुआ था और दोबारा पास नहीं हुआ है। ठीक कराकर दोबारा टेस्ट करें।',
+    en: 'A test failed on these parts and has not been passed since. Repair them and test again.',
+  },
   insulationLow: {
     hi: 'इंसुलेशन 1 MΩ से कम है। बिजली चालू न करें। खराब तार ठीक करें और दोबारा टेस्ट करें।',
     en: 'Insulation is below 1 MΩ. Do not switch on. Repair the wiring and test again.',

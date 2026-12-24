@@ -65,6 +65,15 @@ export function StageTestRecordBlock(props: Props) {
   const { stage, lang, role } = props;
   const readings = READINGS[stage.templateId];
   if (!readings) return null;
+  // Once the stage is signed the readings stay as they were. Reopening it is seen by everybody.
+  if (stage.status === 'done') {
+    const text = testRecordText(stage, lang);
+    return text ? (
+      <p class={page.muted} data-test-record="signed">
+        {tt.recordHeading[lang]}: {text}
+      </p>
+    ) : null;
+  }
   const low = Number(stage.testRecord?.insulation ?? MIN_INSULATION) < MIN_INSULATION;
   // An owner still sees readings an engineer wrote.
   const keys = readings.filter((key) => role === 'engineer' || stage.testRecord?.[key]);

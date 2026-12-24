@@ -81,6 +81,18 @@ describe('money entries', () => {
     });
   });
 
+  it('takes an advance off what is due today, not off a stage that is agreed later', () => {
+    const saved = contractorEntry(agreed, { amount: '50000', target: 'advance' });
+    if (!saved.next) throw new Error(saved.error);
+    const first = saved.next.contractStages?.[0];
+    if (!first) throw new Error('no stage');
+    const later = { ...first, id: 'later', stageIds: ['s2'], amountPaise: '20000000' };
+    const running = { ...stage, id: 's2', status: 'not-started' as const };
+    const stages = [stage, running];
+    const site = { ...saved.next, stages, contractStages: [first, later] };
+    expect(promises(site)).toMatchObject({ due: 2000000n, later: 20000000n, total: 22000000n });
+  });
+
   it('pays a named stage and refuses more than is left', () => {
     const saved = contractorEntry(agreed, { amount: '500', target: 't1' });
     if (!saved.next) throw new Error(saved.error);

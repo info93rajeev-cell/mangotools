@@ -83,7 +83,7 @@ export function countAsAdvance(site: SiteManagement, id: string): SiteManagement
 /**
  * Money promised to the contractor and not yet given. "due" is for finished and checked stages;
  * "later" is for the other agreed stages and approved extra work. A price cut comes off what is
- * due later first, then off what is due now. An advance without a stage comes off the same way.
+ * due later first, then off what is due now. An advance without a stage comes off what is due now.
  * "overpaid" is what was given beyond the new total.
  */
 export function promises(site: SiteManagement) {
@@ -98,7 +98,9 @@ export function promises(site: SiteManagement) {
   for (const item of site.extraWork ?? []) later += extraState(site, item).remaining;
   const left = due + later - reductions(site) - advances(site);
   const total = left > 0n ? left : 0n;
-  const dueNow = due < total ? due : total;
+  // A price cut lowers later stages first. Money already in his hand lowers what he is owed today.
+  const owedNow = due - advances(site);
+  const dueNow = owedNow <= 0n ? 0n : owedNow < total ? owedNow : total;
   const overpaid = left < 0n && hasAgreement(site) ? -left : 0n;
   return { due: dueNow, later: total - dueNow, total, overpaid };
 }

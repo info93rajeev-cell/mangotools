@@ -1,5 +1,5 @@
 /** What is asked about each kind of room work, and what to warn about. Nothing here stops a save. */
-import type { BuildRoom } from '@mangotools/runtime';
+import type { BuildPart, BuildRoom } from '@mangotools/runtime';
 import { OUTSIDE_ID, ROOF_ID } from './roomPlaces.ts';
 import type { ChoiceKey, Choices, Kind } from './roomWork.ts';
 
@@ -142,6 +142,14 @@ export function roomWarnings(
   if (FIELDS[kind] === DRAIN && isFlat(pipe, facts.slope)) out.push('slopeFlat');
   if (kind === 'soil' && !hasVent) out.push('noVent');
   return out;
+}
+
+/** The same questions for work that is already saved, for the slip and the part card. */
+export function partWarnings(part: BuildPart, rooms: readonly BuildRoom[]): RoomWarning[] {
+  const room = rooms.find((r) => r.id === part.roomIds[0]);
+  if (!part.facts || !room) return [];
+  // A missing vent belongs to the room and not to this pipe.
+  return roomWarnings(part.kind as Kind, part.facts, room, true);
 }
 
 export const kindOf = (key: ChoiceKey): Kind => key.split(':')[0] as Kind;
